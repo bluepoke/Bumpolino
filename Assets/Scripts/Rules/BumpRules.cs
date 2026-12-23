@@ -1,0 +1,31 @@
+using System;
+
+namespace Bumpolino.Rules
+{
+    /// <summary>Decides which impacts are Bumps and who was Bumped. Repeatable like the other race rules.</summary>
+    public static class BumpRules
+    {
+        /// <summary>m/s. Anything weaker is just a light touch.</summary>
+        const float WeakestBump = 4f;
+
+        /// <summary>Only who caused less than this share of the impact counts as the one who was Bumped.</summary>
+        const float LargestOwnShare = 0.6f;
+
+        const float SecondsPerBump = 1f;
+
+        /// <param name="impact">What the Vehicle was hit by in this step, if anything.</param>
+        /// <param name="seconds">How long the step takes.</param>
+        public static BumpState Step(BumpState state, Impact? impact, float seconds)
+        {
+            state.SecondsLeftOfBump = Math.Max(0f, state.SecondsLeftOfBump - seconds);
+            if (!(impact is { } hit) || hit.Strength < WeakestBump || hit.OwnSpeed > hit.Strength * LargestOwnShare) return state;
+
+            if (state.SecondsLeftOfBump == 0f)
+            {
+                state.BumpsTaken++;
+                state.SecondsLeftOfBump = SecondsPerBump;
+            }
+            return state;
+        }
+    }
+}

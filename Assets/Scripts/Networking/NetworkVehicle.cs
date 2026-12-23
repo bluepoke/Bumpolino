@@ -22,8 +22,12 @@ namespace Bumpolino.Networking
         // it did last.
         GhostField<VehicleCommand> lastCommand;
 
+        // Decided by the Host alone. A predicted Bump might turn out not to have happened.
+        GhostField<int> bumpsTaken;
+
         GhostInput<VehicleCommand> command;
         Vehicle vehicle;
+        BumpCounter bumps;
 
         /// <summary>Counts up from 0 through all Vehicles in the game. Assigned by the Host.</summary>
         public int Place => place.Value;
@@ -41,9 +45,19 @@ namespace Bumpolino.Networking
         {
             base.Awake();
             vehicle = GetComponent<Vehicle>();
+            bumps = GetComponent<BumpCounter>();
         }
 
-        void Start() => GetComponent<VehiclePaint>().Paint(Place);
+        void Start()
+        {
+            GetComponent<VehiclePaint>().Paint(Place);
+            Update();
+        }
+
+        void Update()
+        {
+            if (!IsServer) bumps.Accept(bumpsTaken.Value);
+        }
 
         /// <param name="newLocalPlayer">Counts from 0 through the Players on the PC that drives it.</param>
         public void Assign(int newPlace, NetworkId owner, int newLocalPlayer)
@@ -65,6 +79,7 @@ namespace Bumpolino.Networking
                 lastCommand.Value = IsOutdated(given) ? default : given;
             }
             vehicle.Step(lastCommand.Value.ToInput(), context.TickedDeltaTime);
+            if (IsServer) bumpsTaken.Value = bumps.BumpsTaken;
         }
 
         static bool IsOutdated(VehicleCommand given) =>

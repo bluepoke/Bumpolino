@@ -39,6 +39,35 @@ namespace Bumpolino.Tests
             Assert.That(MetresPushedBy(weight: 1600f), Is.GreaterThan(MetresPushedBy(weight: 600f) * 1.2f));
         }
 
+        [UnityTest]
+        public IEnumerator Only_the_Driver_who_was_Bumped_swears()
+        {
+            yield return null;
+            Assert.That(IsSwearing(bumped), Is.False, "not before the Bump");
+
+            MetresPushed();
+            yield return null;
+            Assert.That(IsSwearing(bumped), Is.True);
+            Assert.That(IsSwearing(bumping), Is.False);
+
+            yield return new WaitForSeconds(2.5f);
+            Assert.That(IsSwearing(bumped), Is.False, "calms down");
+        }
+
+        [UnityTest]
+        public IEnumerator Nobody_swears_at_a_light_touch()
+        {
+            TestScene.Place(bumped, TestScene.OpenGround, heading: 90f);
+            TestScene.Place(bumping, TestScene.OpenGround + new Vector3(0f, 0f, -4f), heading: 0f);
+            TestScene.Simulate(1.5f, (bumping, new VehicleInput { Throttle = 0.08f }), (bumped, default));
+            yield return null;
+
+            Assert.That(bumped.GetComponent<Rigidbody>().position.z, Is.GreaterThan(TestScene.OpenGround.z + 0.05f), "was touched");
+            Assert.That(IsSwearing(bumped) || IsSwearing(bumping), Is.False);
+        }
+
+        static bool IsSwearing(Vehicle vehicle) => vehicle.GetComponentInChildren<TextMesh>() is { text: "#@%!" };
+
         float MetresPushedBy(float weight)
         {
             var stats = Object.Instantiate(bumped.Stats);

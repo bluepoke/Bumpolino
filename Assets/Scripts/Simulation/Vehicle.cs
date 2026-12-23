@@ -6,7 +6,7 @@ namespace Bumpolino.Simulation
     /// Arcade driving model on four sprung wheels. All state that matters for driving lives in the
     /// Rigidbody, so that a step can be repeated from an earlier state (see ADR 0001).
     /// </summary>
-    [RequireComponent(typeof(Rigidbody))]
+    [RequireComponent(typeof(Rigidbody), typeof(BumpCounter))]
     public sealed class Vehicle : MonoBehaviour
     {
         const float SuspensionLength = 0.9f;
@@ -34,12 +34,16 @@ namespace Bumpolino.Simulation
         Transform[] wheelMounts;
 
         Rigidbody body;
+        BumpCounter bumps;
         Vector3[] wheelContactPoints;
 
         public VehicleStats Stats { get => stats; set => stats = value; }
 
         /// <summary>m/s along the direction the Vehicle is facing, negative when reversing.</summary>
         public float ForwardSpeed => Vector3.Dot(body.linearVelocity, body.rotation * Vector3.forward);
+
+        /// <summary>How the Vehicle moved before the last physics step, so also before an impact in it.</summary>
+        public Vector3 VelocityBeforeStep { get; private set; }
 
         /// <summary>The steering input of the last step.</summary>
         public float Steer { get; private set; }
@@ -52,6 +56,7 @@ namespace Bumpolino.Simulation
         void Awake()
         {
             body = GetComponent<Rigidbody>();
+            bumps = GetComponent<BumpCounter>();
             body.centerOfMass = new Vector3(0f, -0.3f, 0f);
             body.linearDamping = 0f;
             body.angularDamping = 0f;
@@ -61,6 +66,8 @@ namespace Bumpolino.Simulation
         /// <summary>Applies one step of driving. Call it once before each physics step.</summary>
         public void Step(VehicleInput input, float deltaTime)
         {
+            bumps.Step(deltaTime);
+            VelocityBeforeStep = body.linearVelocity;
             Steer = Mathf.Clamp(input.Steer, -1f, 1f);
             body.mass = stats.weight;
 

@@ -133,6 +133,21 @@ namespace Bumpolino.Tests
                 Assert.That(Vector3.Distance(vehicle.transform.position, secondPlace), Is.GreaterThan(3f));
         }
 
+        [UnityTest]
+        public IEnumerator A_Bump_makes_only_the_Bumped_Driver_swear_and_counts_once()
+        {
+            var controls = new ScriptedControls();
+            game.Host(Port, new ScriptedControls(), controls);
+            yield return new WaitForSeconds(0.2f);
+            var vehicles = VehiclesInOrder();
+            vehicles[1].transform.position = vehicles[0].transform.TransformPoint(0f, 0f, -10f);
+            controls.Input.Throttle = 1f;
+            yield return new WaitForSeconds(1.2f);
+
+            Assert.That(vehicles.Select(vehicle => vehicle.GetComponent<BumpCounter>().BumpsTaken), Is.EqualTo(new[] { 1, 0 }));
+            Assert.That(vehicles.Select(vehicle => vehicle.GetComponentInChildren<TextMesh>() != null), Is.EqualTo(new[] { true, false }));
+        }
+
         static NetworkVehicle[] VehiclesInOrder() =>
             Object.FindObjectsByType<NetworkVehicle>().OrderBy(vehicle => vehicle.Place).ToArray();
 
