@@ -1,0 +1,7 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <Style src="RaceDisplay.uss" />
+    <ui:VisualElement class="screen" picking-mode="Ignore">
+        <ui:Label name="lap" class="plate lap" picking-mode="Ignore" />
+        <ui:Label name="message" class="plate message" picking-mode="Ignore" />
+    </ui:VisualElement>
+</ui:UXML>

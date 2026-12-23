@@ -8,5 +8,8 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/TestArea.unity
     guid: 5fb7c37999354dd47986bf14e54265e0
+  - enabled: 1
+    path: Assets/Scenes/RaceCircuit.unity
+    guid: a15b910efbcf7bf4fbf558ded8a558e3
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}

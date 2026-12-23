@@ -1,4 +1,5 @@
 {
     "name": "Bumpolino.Simulation",
-    "rootNamespace": "Bumpolino.Simulation"
+    "rootNamespace": "Bumpolino.Simulation",
+    "references": ["Bumpolino.Rules", "Unity.Splines", "Unity.Mathematics"]
 }

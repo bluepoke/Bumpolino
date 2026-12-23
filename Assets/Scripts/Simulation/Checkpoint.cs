@@ -1,0 +1,37 @@
+using UnityEngine;
+
+namespace Bumpolino.Simulation
+{
+    /// <summary>A gate across the road. It is a little wider than the road, but ends before the next road begins.</summary>
+    public readonly struct Checkpoint
+    {
+        const float RoomBesideRoad = 3f;
+        const float Height = 4f;
+
+        public readonly Vector3 Position;
+
+        /// <summary>The direction of the Race.</summary>
+        public readonly Vector3 Forward;
+
+        readonly float halfWidth;
+
+        public Checkpoint(Vector3 position, Vector3 forward, float roadWidth)
+        {
+            Position = position;
+            Forward = forward;
+            halfWidth = roadWidth / 2f + RoomBesideRoad;
+        }
+
+        /// <summary>Whether a movement leads through the gate, in either direction.</summary>
+        public bool IsPassed(Vector3 from, Vector3 to, out bool backwards)
+        {
+            var before = Vector3.Dot(from - Position, Forward);
+            var after = Vector3.Dot(to - Position, Forward);
+            backwards = after < before;
+            if (before < 0f == after < 0f) return false;
+
+            var offset = Vector3.Lerp(from, to, before / (before - after)) - Position;
+            return Mathf.Abs(offset.y) < Height && Vector3.ProjectOnPlane(offset, Vector3.up).magnitude < halfWidth;
+        }
+    }
+}

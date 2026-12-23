@@ -1,0 +1,142 @@
+using System.Linq;
+using Bumpolino.Rules;
+using NUnit.Framework;
+
+namespace Bumpolino.Tests
+{
+    /// <summary>Counts laps on a Track with six Checkpoints, 0 being the start and finish line.</summary>
+    public class LapTests
+    {
+        static readonly RaceConfiguration ThreeLaps = new RaceConfiguration(laps: 3, checkpoints: 6);
+
+        RaceProgress progress;
+        RaceEvents events;
+
+        [SetUp]
+        public void LineUp() => progress = default;
+
+        [Test]
+        public void The_first_lap_begins_before_the_start_line()
+        {
+            Assert.That(progress.LapOf(ThreeLaps), Is.EqualTo(1));
+            Pass(0);
+            Assert.That(progress.LapOf(ThreeLaps), Is.EqualTo(1));
+        }
+
+        [Test]
+        public void Passing_every_Checkpoint_and_the_line_starts_the_next_lap()
+        {
+            Pass(0, 1, 2, 3, 4, 5);
+            Assert.That(progress.LapOf(ThreeLaps), Is.EqualTo(1));
+
+            Pass(0);
+            Assert.That(progress.LapOf(ThreeLaps), Is.EqualTo(2));
+            Assert.That(events, Is.EqualTo(RaceEvents.LapStarted));
+        }
+
+        [Test]
+        public void The_Race_is_over_after_the_last_lap()
+        {
+            DriveLaps(3);
+            Assert.That(progress.HasFinished, Is.False, "not before the line");
+
+            Pass(0);
+            Assert.That(progress.HasFinished, Is.True);
+            Assert.That(events, Is.EqualTo(RaceEvents.Finished));
+            Assert.That(progress.LapOf(ThreeLaps), Is.EqualTo(3), "there is no fourth lap");
+        }
+
+        [Test]
+        public void Nothing_counts_after_the_finish()
+        {
+            DriveLaps(3);
+            Pass(0);
+            var finished = progress;
+
+            DriveLaps(1);
+            PassBackwards(0);
+            Pass(3);
+            Assert.That(progress, Is.EqualTo(finished));
+            Assert.That(events, Is.EqualTo(RaceEvents.None));
+        }
+
+        [Test]
+        public void A_shortcut_does_not_count_as_a_lap()
+        {
+            Pass(0, 1, 4, 5, 0);
+            Assert.That(progress.LapOf(ThreeLaps), Is.EqualTo(1));
+        }
+
+        [Test]
+        public void After_a_shortcut_the_lap_counts_once_the_missed_part_has_been_driven()
+        {
+            Pass(0, 1, 4);
+            Assert.That(progress.HasMissedCheckpoint, Is.True);
+            Assert.That(events, Is.EqualTo(RaceEvents.CheckpointMissed));
+
+            Pass(2);
+            Assert.That(progress.HasMissedCheckpoint, Is.False);
+            Assert.That(events, Is.EqualTo(RaceEvents.BackOnTrack));
+
+            Pass(3, 4, 5, 0);
+            Assert.That(progress.LapOf(ThreeLaps), Is.EqualTo(2));
+        }
+
+        [Test]
+        public void Driving_backwards_does_not_count_as_a_lap()
+        {
+            Pass(0);
+            for (var lap = 0; lap < 4; lap++) PassBackwards(0, 5, 4, 3, 2, 1);
+            Assert.That(progress.LapOf(ThreeLaps), Is.EqualTo(1));
+
+            PassBackwards(0);
+            Pass(0);
+            Assert.That(progress.LapOf(ThreeLaps), Is.EqualTo(1), "crossing the line again is no lap either");
+        }
+
+        [Test]
+        public void Turning_around_for_a_moment_costs_nothing()
+        {
+            Pass(0, 1, 2);
+            PassBackwards(2, 1);
+            Pass(1, 2);
+            Assert.That(progress.HasMissedCheckpoint, Is.False);
+
+            Pass(3, 4, 5, 0);
+            Assert.That(progress.LapOf(ThreeLaps), Is.EqualTo(2));
+        }
+
+        [Test]
+        public void Repeating_a_step_from_the_same_state_gives_the_same_result()
+        {
+            DriveLaps(1);
+            foreach (var facts in new[] { default, Facts(0), Facts(3), Facts(0, backwards: true) })
+            {
+                var before = progress;
+                var first = RaceRules.Step(ThreeLaps, progress, facts);
+                var repeated = RaceRules.Step(ThreeLaps, progress, facts);
+
+                Assert.That(repeated, Is.EqualTo(first));
+                Assert.That(progress, Is.EqualTo(before), "the old state can be used again");
+            }
+        }
+
+        void DriveLaps(int laps)
+        {
+            for (var lap = 0; lap < laps; lap++) Pass(0, 1, 2, 3, 4, 5);
+        }
+
+        void Pass(params int[] checkpoints) => Step(checkpoints.Select(checkpoint => Facts(checkpoint)).ToArray());
+
+        void PassBackwards(params int[] checkpoints) =>
+            Step(checkpoints.Select(checkpoint => Facts(checkpoint, backwards: true)).ToArray());
+
+        void Step(StepFacts[] steps)
+        {
+            foreach (var facts in steps) (progress, events) = RaceRules.Step(ThreeLaps, progress, facts);
+        }
+
+        static StepFacts Facts(int checkpoint, bool backwards = false) =>
+            new StepFacts { PassedCheckpoint = checkpoint, Backwards = backwards };
+    }
+}

@@ -1,0 +1,25 @@
+.screen {
+    flex-grow: 1;
+    align-items: center;
+}
+
+.plate {
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+    color: white;
+    background-color: rgba(32, 44, 70, 0.8);
+    border-radius: 18px;
+    padding: 6px 28px;
+}
+
+.lap {
+    margin-top: 18px;
+    font-size: 40px;
+}
+
+.message {
+    position: absolute;
+    top: 40%;
+    font-size: 72px;
+    padding: 16px 48px;
+}

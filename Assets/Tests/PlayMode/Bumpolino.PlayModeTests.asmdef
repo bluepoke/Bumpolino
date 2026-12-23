@@ -2,7 +2,9 @@
     "name": "Bumpolino.PlayModeTests",
     "rootNamespace": "Bumpolino.Tests",
     "references": [
+        "Bumpolino.Rules",
         "Bumpolino.Simulation",
+        "Bumpolino.Presentation",
         "Bumpolino.Controls",
         "Bumpolino.Networking",
         "Unity.NetCode",
