@@ -4,6 +4,8 @@
     "references": [
         "Bumpolino.Simulation",
         "Bumpolino.Controls",
+        "Bumpolino.Networking",
+        "Unity.NetCode",
         "Unity.InputSystem",
         "Unity.InputSystem.TestFramework",
         "UnityEngine.TestRunner",

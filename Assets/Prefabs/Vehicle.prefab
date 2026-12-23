@@ -1958,6 +1958,7 @@ GameObject:
   - component: {fileID: 7832184715862345550}
   - component: {fileID: 2188617515492910221}
   - component: {fileID: 4098865599977650862}
+  - component: {fileID: 7201897354577666930}
   m_Layer: 0
   m_Name: Vehicle
   m_TagString: Untagged
@@ -2108,6 +2109,21 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Bumpolino.Controls::Bumpolino.Controls.PlayerControls
   actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
+--- !u!114 &7201897354577666930
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7074496503779627857}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4580d7e2777633f44a0c8a4e11406226, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Bumpolino.Presentation::Bumpolino.Presentation.VehiclePaint
+  bodywork:
+  - {fileID: 6510850703448265749}
+  - {fileID: 6566103382568639196}
 --- !u!1 &7214735522415875429
 GameObject:
   m_ObjectHideFlags: 0
