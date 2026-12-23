@@ -1,121 +1,121 @@
 # Bumpolino
 
-Ein niedliches Arcade-Autorennen in einer Spielzeugwelt, bei dem bis zu acht Fahrzeuge auf kompakten Strecken gegeneinander fahren und sich anrempeln.
+A cute arcade racing game set in a toy world, in which up to eight vehicles race and bump each other on compact tracks.
 
 ## Language
 
-### Teilnehmer
+### Participants
 
-**Spieler**:
-Ein Mensch, der genau ein **Fahrzeug** steuert. Mehrere **Spieler** können am selben **Spielplatz** sitzen.
-_Avoid_: Client, User, Teilnehmer
+**Player**:
+A human who controls exactly one **Vehicle**. Several **Players** can share one **PC**.
+_Avoid_: Client, user, participant
 
 **Bot**:
-Ein computergesteuerter Gegner, der im Rennen einen freien Platz einnimmt.
-_Avoid_: KI, NPC, Computergegner
+A computer-controlled opponent that fills a free place in a **Race**.
+_Avoid_: AI, NPC, CPU
 
-**Fahrer**:
-Die sichtbare Figur mit Helm, die im **Fahrzeug** sitzt. Sie ist nicht der **Spieler**.
-_Avoid_: Pilot, Männchen, Spieler
+**Driver**:
+The visible figure with a helmet sitting in the **Vehicle**. It is not the **Player**.
+_Avoid_: Pilot, character, player
 
-**Spielplatz**:
-Ein PC samt Bildschirm, an dem ein bis vier **Spieler** gemeinsam sitzen.
-_Avoid_: Client, Rechner, Station
+**PC**:
+A computer with its screen, shared by one to four **Players**.
+_Avoid_: Client, machine, station
 
-**Gastgeber**:
-Der **Spielplatz**, der ein Netzwerkspiel eröffnet und über den Rennverlauf entscheidet.
-_Avoid_: Server, Host
+**Host**:
+The **PC** that opens a network game and decides what happens in the **Race**.
+_Avoid_: Server
 
-**Kennzeichen**:
-Das feste Paar aus Farbe und Dachsymbol, an dem man erkennt, welcher **Spieler** oder **Bot** ein **Fahrzeug** steuert.
-_Avoid_: Skin, Nummer, Logo
+**Player Marker**:
+The fixed pair of colour and roof symbol that shows which **Player** or **Bot** controls a **Vehicle**.
+_Avoid_: Skin, number, logo
 
-**Beitrittscode**:
-Der kurze Code, mit dem ein **Spielplatz** über das Internet einem **Gastgeber** beitritt.
-_Avoid_: Lobby-ID, Passwort
+**Join Code**:
+The short code a **PC** uses to join a **Host** over the internet.
+_Avoid_: Lobby ID, password
 
-### Welt
+### World
 
-**Fahrzeug**:
-Das Auto, mit dem ein **Spieler** oder **Bot** das Rennen bestreitet.
-_Avoid_: Auto, Wagen, Kart
+**Vehicle**:
+What a **Player** or **Bot** drives in a **Race**.
+_Avoid_: Car, kart
 
-**Strecke**:
-Ein geschlossener Rundkurs, der in der **Gesamtansicht** vollständig zu sehen ist.
-_Avoid_: Level, Map, Karte
+**Track**:
+A closed circuit that is completely visible in the **Full Track View**.
+_Avoid_: Level, map, course
 
 **Setting**:
-Die thematische Welt einer **Strecke**: Rennstrecke, Wüste, Strand, Stadt oder Gebirge.
-_Avoid_: Thema, Umgebung, Biom
+The themed world of a **Track**: race circuit, desert, beach, city or mountains.
+_Avoid_: Theme, environment, biome
 
-### Sicht
+### View
 
-**Gesamtansicht**:
-Die am weitesten herausgezoomte Sicht, in der die ganze **Strecke** auf den Bildschirm passt.
-_Avoid_: Übersicht, Totale
+**Full Track View**:
+The view zoomed out the furthest, in which the whole **Track** fits on the screen.
+_Avoid_: Overview, wide shot
 
-**Mitspielerzoom**:
-Die Sicht eines **Spielplatzes**, die immer alle eigenen **Spieler** zeigt und höchstens bis zur **Gesamtansicht** herauszoomt.
-_Avoid_: Verfolgerkamera, Auto-Zoom
+**Shared Zoom**:
+The view of one **PC** that always shows all of its own **Players** and zooms out no further than the **Full Track View**.
+_Avoid_: Follow camera, auto zoom
 
-### Rennen
+### Racing
 
-**Rennen**:
-Eine Wettfahrt über eine feste Zahl von Runden auf einer **Strecke**.
-_Avoid_: Match, Spiel, Partie
+**Race**:
+A contest over a fixed number of laps on one **Track**.
+_Avoid_: Match, game, round
 
 **Cup**:
-Eine Folge von **Rennen** auf verschiedenen **Strecken**, bei der Punkte über den Gesamtsieg entscheiden.
-_Avoid_: Turnier, Meisterschaft, Saison
+A series of **Races** on different **Tracks** in which points decide the overall winner.
+_Avoid_: Tournament, championship, season
 
-**Kontrollpunkt**:
-Eine unsichtbare Marke auf der **Strecke**, die in richtiger Reihenfolge passiert werden muss, damit eine Runde zählt.
-_Avoid_: Checkpoint, Wegpunkt
+**Checkpoint**:
+An invisible mark on the **Track** that must be passed in the right order for a lap to count.
+_Avoid_: Waypoint, gate
 
-**Rücksetzen**:
-Das Absetzen eines gestürzten, umgekippten oder feststeckenden **Fahrzeugs** am zuletzt passierten **Kontrollpunkt**.
-_Avoid_: Respawn, Reset
+**Reset**:
+Placing a fallen, overturned or stuck **Vehicle** back at the last **Checkpoint** it passed.
+_Avoid_: Respawn
 
-**Boxengasse**:
-Der Abschnitt einer **Strecke**, in dem **Fahrzeuge** tanken.
-_Avoid_: Tankstelle, Pit
+**Pit Lane**:
+The section of a **Track** where **Vehicles** refuel.
+_Avoid_: Petrol station, pit stop
 
-**Notlauf**:
-Der Zustand eines **Fahrzeugs** mit leerem Tank, in dem es nur noch langsam fährt.
-_Avoid_: Liegenbleiben
+**Limp Mode**:
+The state of a **Vehicle** with an empty tank, in which it can only drive slowly.
+_Avoid_: Breakdown
 
-**Ideallinie**:
-Der Weg entlang der **Strecke**, an dem sich **Bots** orientieren.
-_Avoid_: Pfad, Route
+**Racing Line**:
+The path along the **Track** that **Bots** use for orientation.
+_Avoid_: Path, route
 
-**Blitzstart**:
-Der kurze Schub für einen **Spieler**, der beim Ampelstart im richtigen Moment Gas gibt.
-_Avoid_: Turbostart, Boost
+**Start Boost**:
+The short burst of speed for a **Player** who accelerates at the right moment of the traffic-light start.
+_Avoid_: Turbo start, turbo
 
-### Zusammenstöße
+### Collisions
 
-**Rempler**:
-Ein leichter Zusammenstoß zweier **Fahrzeuge**, nach dem der gerempelte **Fahrer** flucht.
-_Avoid_: Kollision, Unfall
+**Bump**:
+A light collision between two **Vehicles**, after which the **Driver** who was hit swears.
+_Avoid_: Collision, accident
 
 **Crash**:
-Ein heftiger Aufprall auf ein **Fahrzeug** oder **Hindernis**, der einen **Rauswurf** auslöst.
-_Avoid_: Kollision, Unfall
+A violent impact with a **Vehicle** or **Obstacle** that triggers an **Ejection**.
+_Avoid_: Collision, accident
 
-**Rauswurf**:
-Der Ablauf nach einem **Crash**: Der **Fahrer** fliegt durch die Windschutzscheibe, steht auf, schüttelt den Kopf, läuft zurück und steigt wieder ein.
-_Avoid_: Ejection, Ausstieg
+**Ejection**:
+The sequence after a **Crash**: the **Driver** flies out through the windscreen, gets up, shakes their head, runs back and climbs in again.
+_Avoid_: Exit, knockout
 
-### Auf der Strecke
+### On the track
 
-**Hindernis**:
-Ein Gegenstand auf der **Strecke**, mit dem **Fahrzeuge** zusammenstoßen können. Es ist entweder lose, fest oder beweglich.
-_Avoid_: Objekt, Barriere
+**Obstacle**:
+An object on the **Track** that **Vehicles** can collide with. It is either loose, fixed or moving.
+_Avoid_: Object, barrier
 
-**Loses Hindernis**:
-Ein kleines **Hindernis**, das sich wegschubsen lässt und für den Rest des **Rennens** dort liegen bleibt, wo es landet.
-_Avoid_: Deko, Physikobjekt
+**Loose Obstacle**:
+A small **Obstacle** that can be pushed away and stays where it lands for the rest of the **Race**.
+_Avoid_: Decoration, prop
 
 **Power-Up**:
-Eine einmalig einsetzbare Fähigkeit aus einer Kiste auf der **Strecke**. Ein **Fahrzeug** trägt höchstens eine.
-_Avoid_: Item, Bonus, Extra
+A single-use ability from a crate on the **Track**. A **Vehicle** carries at most one.
+_Avoid_: Item, bonus, extra
