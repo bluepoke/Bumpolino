@@ -11,5 +11,8 @@ namespace Bumpolino.Simulation
 
         /// <summary>-1 (left) to 1 (right), as seen by the Driver.</summary>
         public float Steer;
+
+        /// <summary>Locks the rear wheels: slows down and lets the tail step out.</summary>
+        public bool Handbrake;
     }
 }

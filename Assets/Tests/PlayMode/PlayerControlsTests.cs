@@ -1,5 +1,4 @@
 using System.Collections;
-using Bumpolino.Controls;
 using Bumpolino.Simulation;
 using NUnit.Framework;
 using UnityEngine;
@@ -19,7 +18,6 @@ namespace Bumpolino.Tests
         Gamepad gamepad;
         Keyboard keyboard;
         Vehicle vehicle;
-        PlayerControls controls;
         Vector3 start;
 
         [UnitySetUp]
@@ -30,7 +28,6 @@ namespace Bumpolino.Tests
             keyboard = InputSystem.AddDevice<Keyboard>();
             yield return SceneManager.LoadSceneAsync("TestArea");
             vehicle = Object.FindAnyObjectByType<Vehicle>();
-            controls = vehicle.GetComponent<PlayerControls>();
             yield return new WaitForFixedUpdate();
             start = vehicle.transform.position;
         }
@@ -39,14 +36,7 @@ namespace Bumpolino.Tests
         public void RemoveDevices() => devices.TearDown();
 
         [UnityTest]
-        public IEnumerator Starts_with_steering_relative_to_the_Vehicle()
-        {
-            Assert.That(controls.SteeringMode, Is.EqualTo(SteeringMode.VehicleRelative));
-            yield break;
-        }
-
-        [UnityTest]
-        public IEnumerator Gamepad_steers_relative_to_the_Vehicle()
+        public IEnumerator Steers_with_the_gamepad()
         {
             devices.Set(gamepad.rightTrigger, 1f);
             devices.Set(gamepad.leftStick, Vector2.right);
@@ -56,7 +46,7 @@ namespace Bumpolino.Tests
         }
 
         [UnityTest]
-        public IEnumerator Keyboard_steers_relative_to_the_Vehicle()
+        public IEnumerator Steers_with_the_keyboard()
         {
             devices.Press(keyboard.upArrowKey);
             yield return null;
@@ -64,47 +54,6 @@ namespace Bumpolino.Tests
             yield return new WaitForSeconds(0.7f);
 
             Assert.That(Mathf.DeltaAngle(90f, Heading()), Is.LessThan(-30f), "turned left, up the screen");
-        }
-
-        [UnityTest]
-        public IEnumerator Gamepad_steers_relative_to_the_screen()
-        {
-            devices.PressAndRelease(gamepad.buttonNorth);
-            devices.Set(gamepad.leftStick, Vector2.up);
-            yield return new WaitForSeconds(1.3f);
-
-            Assert.That(Mathf.DeltaAngle(0f, Heading()), Is.EqualTo(0f).Within(15f), "faces up the screen");
-            Assert.That(vehicle.transform.position.z, Is.GreaterThan(start.z + 4f));
-        }
-
-        [UnityTest]
-        public IEnumerator Keyboard_steers_relative_to_the_screen_and_turns_around()
-        {
-            devices.PressAndRelease(keyboard.tKey);
-            devices.Press(keyboard.aKey);
-            yield return new WaitForSeconds(2f);
-
-            Assert.That(Mathf.DeltaAngle(270f, Heading()), Is.EqualTo(0f).Within(15f), "faces left");
-        }
-
-        [UnityTest]
-        public IEnumerator Can_reverse_in_both_steering_modes([Values] bool screenRelative)
-        {
-            if (screenRelative) devices.PressAndRelease(gamepad.buttonNorth);
-            devices.Set(gamepad.leftTrigger, 1f);
-            yield return new WaitForSeconds(0.8f);
-
-            Assert.That(vehicle.transform.position.x, Is.LessThan(start.x - 1f));
-        }
-
-        [UnityTest]
-        public IEnumerator Keyboard_can_reverse_in_both_steering_modes([Values] bool screenRelative)
-        {
-            if (screenRelative) devices.PressAndRelease(keyboard.tKey);
-            devices.Press(screenRelative ? keyboard.spaceKey : keyboard.sKey);
-            yield return new WaitForSeconds(0.8f);
-
-            Assert.That(vehicle.transform.position.x, Is.LessThan(start.x - 1f));
         }
 
         [UnityTest]
@@ -119,31 +68,32 @@ namespace Bumpolino.Tests
         }
 
         [UnityTest]
-        public IEnumerator Steering_relative_to_the_screen_gets_away_from_a_wall_without_the_brake([Values(180f, 90f)] float stickAngle)
+        public IEnumerator Brakes_and_reverses_with_the_left_trigger()
         {
-            var body = vehicle.GetComponent<Rigidbody>();
-            body.position = GameObject.Find("Fence East").transform.position + Vector3.left * 2.45f;
-            devices.PressAndRelease(gamepad.buttonNorth);
-            yield return new WaitForSeconds(0.3f);
-            var atTheWall = body.position;
-            var wanted = Quaternion.Euler(0f, 0f, stickAngle) * Vector3.right;
-            devices.Set(gamepad.leftStick, (Vector2)wanted);
-            yield return new WaitForSeconds(2.5f);
+            devices.Set(gamepad.leftTrigger, 1f);
+            yield return new WaitForSeconds(0.8f);
 
-            var travelled = vehicle.transform.position - atTheWall;
-            Assert.That(Vector3.Dot(travelled, new Vector3(wanted.x, 0f, wanted.y)), Is.GreaterThan(5f));
+            Assert.That(vehicle.transform.position.x, Is.LessThan(start.x - 1f));
         }
 
         [UnityTest]
-        public IEnumerator Switching_twice_returns_to_the_first_steering_mode()
+        public IEnumerator Brakes_and_reverses_with_the_keyboard()
         {
-            devices.PressAndRelease(gamepad.buttonNorth);
-            yield return null;
-            Assert.That(controls.SteeringMode, Is.EqualTo(SteeringMode.ScreenRelative));
+            devices.Press(keyboard.sKey);
+            yield return new WaitForSeconds(0.8f);
 
-            devices.PressAndRelease(keyboard.tKey);
-            yield return null;
-            Assert.That(controls.SteeringMode, Is.EqualTo(SteeringMode.VehicleRelative));
+            Assert.That(vehicle.transform.position.x, Is.LessThan(start.x - 1f));
+        }
+
+        [UnityTest]
+        public IEnumerator Pulls_the_handbrake([Values] bool withKeyboard)
+        {
+            devices.Set(gamepad.rightTrigger, 1f);
+            yield return new WaitForSeconds(0.5f);
+            devices.Press(withKeyboard ? keyboard.spaceKey : gamepad.buttonWest);
+            yield return new WaitForSeconds(1.2f);
+
+            Assert.That(vehicle.ForwardSpeed, Is.EqualTo(0f).Within(0.2f), "stands still although the Player accelerates");
         }
 
         float Heading() => vehicle.transform.eulerAngles.y;

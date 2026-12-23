@@ -2108,7 +2108,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Bumpolino.Controls::Bumpolino.Controls.PlayerControls
   actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
-  steeringMode: 0
 --- !u!1 &7214735522415875429
 GameObject:
   m_ObjectHideFlags: 0

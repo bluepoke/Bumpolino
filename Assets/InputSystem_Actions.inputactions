@@ -24,16 +24,7 @@
                     "initialStateCheck": true
                 },
                 {
-                    "name": "Direction",
-                    "type": "Value",
-                    "id": "6ccd1393-6d57-4d65-92a5-da9879bc3885",
-                    "expectedControlType": "Vector2",
-                    "processors": "",
-                    "interactions": "",
-                    "initialStateCheck": true
-                },
-                {
-                    "name": "Reverse",
+                    "name": "Brake",
                     "type": "Value",
                     "id": "ea1a4ce4-6b95-41c5-98a8-3bf11f649539",
                     "expectedControlType": "Axis",
@@ -42,9 +33,9 @@
                     "initialStateCheck": true
                 },
                 {
-                    "name": "Switch Steering Mode",
+                    "name": "Handbrake",
                     "type": "Button",
-                    "id": "8fba53ce-5743-491d-b39c-dd15d036b3c2",
+                    "id": "bc2d7bfa-1798-402f-9290-db2cd74ce165",
                     "expectedControlType": "Button",
                     "processors": "",
                     "interactions": "",
@@ -208,133 +199,12 @@
                 },
                 {
                     "name": "",
-                    "id": "20068884-6ad2-4247-af42-6e6d9b99956e",
-                    "path": "<Gamepad>/leftStick",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": "Gamepad",
-                    "action": "Direction",
-                    "isComposite": false,
-                    "isPartOfComposite": false
-                },
-                {
-                    "name": "2DVector",
-                    "id": "13040483-2924-40ee-88bf-02ed79aa0acc",
-                    "path": "2DVector",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": "",
-                    "action": "Direction",
-                    "isComposite": true,
-                    "isPartOfComposite": false
-                },
-                {
-                    "name": "up",
-                    "id": "5fceb402-d65f-49cf-8372-8b728919b026",
-                    "path": "<Keyboard>/w",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": "Keyboard&Mouse",
-                    "action": "Direction",
-                    "isComposite": false,
-                    "isPartOfComposite": true
-                },
-                {
-                    "name": "down",
-                    "id": "6ae8d566-6fea-49f1-b461-d6f3bbd48836",
-                    "path": "<Keyboard>/s",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": "Keyboard&Mouse",
-                    "action": "Direction",
-                    "isComposite": false,
-                    "isPartOfComposite": true
-                },
-                {
-                    "name": "left",
-                    "id": "9c160df4-9f07-4e62-9d64-3b8174c9b615",
-                    "path": "<Keyboard>/a",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": "Keyboard&Mouse",
-                    "action": "Direction",
-                    "isComposite": false,
-                    "isPartOfComposite": true
-                },
-                {
-                    "name": "right",
-                    "id": "35f002f6-e688-4ad8-b679-dd09d910c239",
-                    "path": "<Keyboard>/d",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": "Keyboard&Mouse",
-                    "action": "Direction",
-                    "isComposite": false,
-                    "isPartOfComposite": true
-                },
-                {
-                    "name": "2DVector",
-                    "id": "459ed27d-0989-4441-b509-2d44b46e1b6b",
-                    "path": "2DVector",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": "",
-                    "action": "Direction",
-                    "isComposite": true,
-                    "isPartOfComposite": false
-                },
-                {
-                    "name": "up",
-                    "id": "dbc05767-8d1c-434e-bb5a-fe0a96d6993e",
-                    "path": "<Keyboard>/upArrow",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": "Keyboard&Mouse",
-                    "action": "Direction",
-                    "isComposite": false,
-                    "isPartOfComposite": true
-                },
-                {
-                    "name": "down",
-                    "id": "0e484d80-0d4e-415b-8c38-3532fa74ef74",
-                    "path": "<Keyboard>/downArrow",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": "Keyboard&Mouse",
-                    "action": "Direction",
-                    "isComposite": false,
-                    "isPartOfComposite": true
-                },
-                {
-                    "name": "left",
-                    "id": "e06948d2-ed5d-4e0e-8900-83c1c4aed8c8",
-                    "path": "<Keyboard>/leftArrow",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": "Keyboard&Mouse",
-                    "action": "Direction",
-                    "isComposite": false,
-                    "isPartOfComposite": true
-                },
-                {
-                    "name": "right",
-                    "id": "359e7eff-072c-48bf-a7f6-35d956d02214",
-                    "path": "<Keyboard>/rightArrow",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": "Keyboard&Mouse",
-                    "action": "Direction",
-                    "isComposite": false,
-                    "isPartOfComposite": true
-                },
-                {
-                    "name": "",
                     "id": "064c3a86-8001-4cd6-8c39-56a3d00d5db8",
                     "path": "<Gamepad>/leftTrigger",
                     "interactions": "",
                     "processors": "",
                     "groups": "Gamepad",
-                    "action": "Reverse",
+                    "action": "Brake",
                     "isComposite": false,
                     "isPartOfComposite": false
                 },
@@ -345,29 +215,18 @@
                     "interactions": "",
                     "processors": "",
                     "groups": "Keyboard&Mouse",
-                    "action": "Reverse",
+                    "action": "Handbrake",
                     "isComposite": false,
                     "isPartOfComposite": false
                 },
                 {
                     "name": "",
-                    "id": "6c431ba8-807c-4650-818d-0c50d60a0403",
-                    "path": "<Gamepad>/buttonNorth",
+                    "id": "46aeed85-54b7-4fd6-8a88-10f81c7ceffe",
+                    "path": "<Gamepad>/buttonWest",
                     "interactions": "",
                     "processors": "",
                     "groups": "Gamepad",
-                    "action": "Switch Steering Mode",
-                    "isComposite": false,
-                    "isPartOfComposite": false
-                },
-                {
-                    "name": "",
-                    "id": "35eae510-a216-495c-a39c-d6a92ed1f11e",
-                    "path": "<Keyboard>/t",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": "Keyboard&Mouse",
-                    "action": "Switch Steering Mode",
+                    "action": "Handbrake",
                     "isComposite": false,
                     "isPartOfComposite": false
                 }

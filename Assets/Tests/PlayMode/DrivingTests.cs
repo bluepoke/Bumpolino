@@ -122,7 +122,7 @@ namespace Bumpolino.Tests
         public void Swings_its_nose_to_the_opposite_side_when_reversing()
         {
             PlaceInTheMiddle();
-            Drive(throttle: -1f, steer: 1f, seconds: 1.5f);
+            Drive(throttle: -1f, steer: 1f, seconds: 0.8f);
 
             Assert.That(HeadingChange(), Is.LessThan(-15f));
         }
@@ -139,13 +139,13 @@ namespace Bumpolino.Tests
         [Test]
         public void Low_grip_makes_it_drift_further_out_of_a_corner()
         {
-            stats.grip = 30f;
+            stats.grip = shippedStats.grip;
             var sharpest = LargestDriftAngleInACorner();
             stats.grip = 10f;
             var slippery = LargestDriftAngleInACorner();
 
-            TestContext.WriteLine($"drift {sharpest:F1} with grip 30, {slippery:F1} with grip 10");
-            Assert.That(sharpest, Is.InRange(2f, 25f), "light drift with good grip");
+            TestContext.WriteLine($"drift {sharpest:F1} with shipped grip, {slippery:F1} with grip 10");
+            Assert.That(sharpest, Is.InRange(20f, 35f), "clear drift even with good grip");
             Assert.That(slippery, Is.GreaterThan(sharpest + 5f));
             Assert.That(slippery, Is.LessThan(75f), "never spins out");
         }
@@ -160,6 +160,55 @@ namespace Bumpolino.Tests
             Drive(throttle: 1f, steer: 1f, seconds: 4f, eachStep: () => fastest = Mathf.Max(fastest, body.linearVelocity.magnitude));
 
             Assert.That(fastest, Is.LessThan(12.5f));
+        }
+
+        [Test]
+        public void Shipped_Vehicle_is_quick_and_corners_tightly()
+        {
+            vehicle.Stats = shippedStats;
+            PlaceOnOpenGround();
+            Drive(throttle: 1f, steer: 0f, seconds: 2f);
+            Assert.That(vehicle.ForwardSpeed, Is.GreaterThan(24f));
+
+            PlaceInTheMiddle();
+            Drive(throttle: 1f, steer: 0f, seconds: 0.6f);
+            Drive(throttle: 1f, steer: 1f, seconds: 1f);
+            Assert.That(HeadingChange(), Is.GreaterThan(130f).Or.LessThan(0f), "more than half a turn within a second");
+        }
+
+        [Test]
+        public void Handbrake_makes_the_tail_step_out_further_in_a_corner([Values(0.6f, 1.1f)] float secondsOfRunUp)
+        {
+            vehicle.Stats = shippedStats;
+            var normal = LargestDriftAngleInACorner(steer: 0.6f, secondsOfRunUp: secondsOfRunUp);
+            var withHandbrake = LargestDriftAngleInACorner(steer: 0.6f, handbrake: true, secondsOfRunUp: secondsOfRunUp);
+
+            TestContext.WriteLine($"drift {normal:F1}, with handbrake {withHandbrake:F1}");
+            Assert.That(withHandbrake, Is.InRange(normal + 8f, 75f));
+        }
+
+        [Test]
+        public void Handbrake_stops_the_Vehicle_in_a_straight_line_without_reversing()
+        {
+            PlaceOnOpenGround();
+            Drive(throttle: 1f, steer: 0f, seconds: 1f);
+            var before = vehicle.ForwardSpeed;
+            Drive(throttle: 1f, steer: 0f, seconds: 0.4f, handbrake: true);
+            Assert.That(vehicle.ForwardSpeed, Is.LessThan(before - 3f), "slows down even at full throttle");
+
+            Drive(throttle: -1f, steer: 0f, seconds: 3f, handbrake: true);
+            Assert.That(vehicle.ForwardSpeed, Is.EqualTo(0f).Within(0.1f));
+            Assert.That(HeadingChange(), Is.EqualTo(0f).Within(3f));
+        }
+
+        [Test]
+        public void Regains_its_grip_after_the_handbrake_is_released()
+        {
+            LargestDriftAngleInACorner(steer: 0.6f, handbrake: true);
+            Assume.That(DriftAngle(), Is.GreaterThan(5f));
+            Drive(throttle: 1f, steer: 0f, seconds: 0.8f);
+
+            Assert.That(DriftAngle(), Is.LessThan(3f));
         }
 
         [Test]
@@ -192,7 +241,7 @@ namespace Bumpolino.Tests
             var airborneSeconds = 0f;
             var highest = 0f;
             var steepestTilt = 0f;
-            Drive(throttle: 1f, steer: 0f, seconds: 3f, eachStep: () =>
+            Drive(throttle: 1f, steer: 0f, seconds: 2.8f, eachStep: () =>
             {
                 if (!vehicle.IsGrounded) airborneSeconds += DeltaTime;
                 highest = Mathf.Max(highest, body.position.y);
@@ -215,7 +264,7 @@ namespace Bumpolino.Tests
             vehicle.Stats = shippedStats;
             PlaceBeforeRamp(metresOffCentre);
             var steepestTilt = 0f;
-            Drive(throttle: 1f, steer: 0f, seconds: 3f, eachStep: () =>
+            Drive(throttle: 1f, steer: 0f, seconds: 2.8f, eachStep: () =>
                 steepestTilt = Mathf.Max(steepestTilt, Tilt()));
 
             TestContext.WriteLine($"tilt {steepestTilt:F0}, heading {HeadingChange():F0}");
@@ -243,12 +292,12 @@ namespace Bumpolino.Tests
             return HeadingChange();
         }
 
-        float LargestDriftAngleInACorner()
+        float LargestDriftAngleInACorner(float steer = 1f, bool handbrake = false, float secondsOfRunUp = 0.7f)
         {
             PlaceInTheMiddle();
-            Drive(throttle: 1f, steer: 0f, seconds: 1f);
+            Drive(throttle: 1f, steer: 0f, seconds: secondsOfRunUp);
             var largest = 0f;
-            Drive(throttle: 1f, steer: 1f, seconds: 1f, eachStep: () => largest = Mathf.Max(largest, DriftAngle()));
+            Drive(throttle: 1f, steer: steer, seconds: 0.5f, eachStep: () => largest = Mathf.Max(largest, DriftAngle()), handbrake: handbrake);
             return largest;
         }
 
@@ -282,12 +331,12 @@ namespace Bumpolino.Tests
             startForward = vehicle.transform.forward;
         }
 
-        void Drive(float throttle, float steer, float seconds, System.Action eachStep = null)
+        void Drive(float throttle, float steer, float seconds, System.Action eachStep = null, bool handbrake = false)
         {
             var steps = Mathf.RoundToInt(seconds / DeltaTime);
             for (var i = 0; i < steps; i++)
             {
-                vehicle.Step(new VehicleInput { Throttle = throttle, Steer = steer }, DeltaTime);
+                vehicle.Step(new VehicleInput { Throttle = throttle, Steer = steer, Handbrake = handbrake }, DeltaTime);
                 Physics.Simulate(DeltaTime);
                 eachStep?.Invoke();
             }

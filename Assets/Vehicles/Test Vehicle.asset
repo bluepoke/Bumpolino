@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 28ee3c6b7b34f5e4bbc05a505f99e7d3, type: 3}
   m_Name: Test Vehicle
   m_EditorClassIdentifier: Bumpolino.Simulation::Bumpolino.Simulation.VehicleStats
-  topSpeed: 20
-  acceleration: 14
-  grip: 28
+  topSpeed: 26
+  acceleration: 20
+  grip: 42
   weight: 1000

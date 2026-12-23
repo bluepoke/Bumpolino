@@ -15,10 +15,16 @@ namespace Bumpolino.Simulation
         const float CoastingDeceleration = 4f;
         const float BrakingFactor = 2f;
         const float ReverseSpeedFactor = 0.35f;
-        const float TightestTurnRadius = 4.5f;
-        const float OversteerRate = 1.2f;
-        const float DriftAngleTimesGrip = 420f;
-        const float TurnInRate = 9f;
+        const float TightestTurnRadius = 3.5f;
+        const float OversteerRate = 2.4f;
+        const float DriftAngleTimesGrip = 1180f;
+        const float WidestDriftAngle = 50f;
+        const float HandbrakeDeceleration = 10f;
+        const float HandbrakeGripFactor = 0.35f;
+        const float HandbrakeTurnRadius = 2.2f;
+        const float HandbrakeOversteerRate = 3f;
+        const float HandbrakeDriftAngle = 15f;
+        const float TurnInRate = 12f;
         const float ReferenceWeight = 1000f;
         const float LevellingStrength = 60f;
         const float LevellingDamping = 9f;
@@ -63,9 +69,10 @@ namespace Bumpolino.Simulation
             LevelOut(1f - groundedShare, deltaTime);
             if (!IsGrounded) return;
 
-            ApplyDrive(Mathf.Clamp(input.Throttle, -1f, 1f), groundNormal, groundedShare, deltaTime);
-            ApplyGrip(groundNormal, groundedShare, deltaTime);
-            ApplySteering(groundedShare, deltaTime);
+            if (input.Handbrake) ApplyHandbrake(groundNormal, groundedShare, deltaTime);
+            else ApplyDrive(Mathf.Clamp(input.Throttle, -1f, 1f), groundNormal, groundedShare, deltaTime);
+            ApplyGrip(groundNormal, input.Handbrake, groundedShare, deltaTime);
+            ApplySteering(input.Handbrake, groundedShare, deltaTime);
         }
 
         /// <param name="groundedShare">0 with all wheels in the air, 1 with all of them on the ground.</param>
@@ -111,15 +118,24 @@ namespace Bumpolino.Simulation
             body.AddForce(forward * change, ForceMode.VelocityChange);
         }
 
+        void ApplyHandbrake(Vector3 groundNormal, float groundedShare, float deltaTime)
+        {
+            var forward = Vector3.ProjectOnPlane(body.rotation * Vector3.forward, groundNormal).normalized;
+            var speed = Vector3.Dot(body.linearVelocity, forward);
+            var change = Mathf.MoveTowards(speed, 0f, HandbrakeDeceleration * groundedShare * deltaTime) - speed;
+            body.AddForce(forward * change, ForceMode.VelocityChange);
+        }
+
         float SpeedReserve(Vector3 groundNormal) =>
             Mathf.Max(0f, stats.topSpeed - Vector3.ProjectOnPlane(body.linearVelocity, groundNormal).magnitude);
 
         /// <summary>Cancels sideways movement, but only as fast as the tyres can. The rest is drift.</summary>
-        void ApplyGrip(Vector3 groundNormal, float groundedShare, float deltaTime)
+        void ApplyGrip(Vector3 groundNormal, bool handbrake, float groundedShare, float deltaTime)
         {
             var right = Vector3.ProjectOnPlane(body.rotation * Vector3.right, groundNormal).normalized;
             var sideSpeed = Vector3.Dot(body.linearVelocity, right);
-            var change = Mathf.MoveTowards(sideSpeed, 0f, stats.grip * groundedShare * deltaTime) - sideSpeed;
+            var grip = stats.grip * (handbrake ? HandbrakeGripFactor : 1f);
+            var change = Mathf.MoveTowards(sideSpeed, 0f, grip * groundedShare * deltaTime) - sideSpeed;
             body.AddForce(right * change, ForceMode.VelocityChange);
         }
 
@@ -127,13 +143,13 @@ namespace Bumpolino.Simulation
         /// Turns as tightly as the grip allows at this speed, plus a little more, so that the tail
         /// steps out in fast corners. The extra shrinks as the drift grows, so it never spins out.
         /// </summary>
-        void ApplySteering(float groundedShare, float deltaTime)
+        void ApplySteering(bool handbrake, float groundedShare, float deltaTime)
         {
             var speed = ForwardSpeed;
             var pace = Mathf.Abs(speed);
-            var tightest = pace / TightestTurnRadius;
-            var driftLimit = DriftAngleTimesGrip / stats.grip;
-            var oversteer = OversteerRate * (1f - OutwardDriftAngle(speed) / driftLimit);
+            var tightest = pace / (handbrake ? HandbrakeTurnRadius : TightestTurnRadius);
+            var driftLimit = Mathf.Min(WidestDriftAngle, DriftAngleTimesGrip / stats.grip) + (handbrake ? HandbrakeDriftAngle : 0f);
+            var oversteer = (handbrake ? HandbrakeOversteerRate : OversteerRate) * (1f - OutwardDriftAngle(speed) / driftLimit);
             var holdable = Mathf.Max(0f, stats.grip / Mathf.Max(pace, 0.1f) + oversteer);
             var targetRate = Steer * Mathf.Sign(speed) * Mathf.Min(tightest, holdable);
 
