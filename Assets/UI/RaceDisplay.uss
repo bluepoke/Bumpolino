@@ -12,7 +12,6 @@
     padding: 6px 28px;
 }
 
-/* In a corner, where even on a wide screen no road is. */
 .lap {
     align-self: flex-start;
     margin: 18px 0 0 24px;

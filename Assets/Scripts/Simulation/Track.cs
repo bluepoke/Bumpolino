@@ -12,6 +12,7 @@ namespace Bumpolino.Simulation
     public sealed class Track : MonoBehaviour
     {
         const float MetresBetweenPoints = 1f;
+        const int PointsToSearch = 15;
         const float RacingLineRoomToEdge = 2f;
         const int RacingLineSmoothing = 300;
 
@@ -38,6 +39,36 @@ namespace Bumpolino.Simulation
 
         /// <summary>A place beside a point of the centre line, metres to the right or negative to the left.</summary>
         public Vector3 PointBeside(int point, float metres) => CentreLine[point] + RightAt(point) * metres;
+
+        /// <summary>The point of the centre line that is nearest to a place.</summary>
+        /// <param name="last">
+        /// Where it was a moment ago. Keeps to this part of the road as long as the place is near it, so that
+        /// another part passing close by or above is not mistaken for it.
+        /// </param>
+        public int NearestPoint(Vector3 place, int? last = null)
+        {
+            if (last is { } start)
+            {
+                var near = NearestPoint(place, start - PointsToSearch, 2 * PointsToSearch);
+                if (Vector3.Distance(CentreLine[near], place) < roadWidth) return near;
+            }
+            return NearestPoint(place, 0, CentreLine.Count);
+        }
+
+        int NearestPoint(Vector3 place, int from, int count)
+        {
+            var nearest = 0;
+            var smallest = float.MaxValue;
+            for (var i = from; i < from + count; i++)
+            {
+                var point = (i + CentreLine.Count) % CentreLine.Count;
+                var distance = (CentreLine[point] - place).sqrMagnitude;
+                if (distance >= smallest) continue;
+                smallest = distance;
+                nearest = point;
+            }
+            return nearest;
+        }
 
         /// <summary>Has to be called after the curve was changed.</summary>
         public void Refresh()

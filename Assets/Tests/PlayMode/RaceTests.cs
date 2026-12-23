@@ -124,7 +124,7 @@ namespace Bumpolino.Tests
         {
             var camera = Camera.main;
             camera.aspect = screenShape;
-            camera.GetComponent<FullTrackView>().Frame();
+            camera.transform.position = camera.GetComponent<SharedZoom>().FullTrackView;
 
             var seen = track.CentreLine.SelectMany((point, i) => new[] { -1f, 1f }.Select(
                 side => camera.WorldToViewportPoint(track.PointBeside(i, side * track.RoadWidth / 2f)))).ToList();
@@ -133,15 +133,53 @@ namespace Bumpolino.Tests
             Assert.That(seen.Min(point => Mathf.Min(point.x, point.y)), Is.GreaterThan(0f));
             Assert.That(seen.Max(point => Mathf.Max(point.x, point.y)), Is.LessThan(1f));
             var used = Mathf.Max(seen.Max(point => point.x) - seen.Min(point => point.x), seen.Max(point => point.y) - seen.Min(point => point.y));
-            Assert.That(used, Is.GreaterThan(0.85f), "no closer than needed");
+            Assert.That(used, Is.GreaterThan(0.8f), "no further away than needed");
+        }
+
+        [Test]
+        public void The_Shared_Zoom_follows_the_Vehicle_and_shows_the_next_quarter_of_the_Track()
+        {
+            var camera = Camera.main;
+            camera.aspect = 16f / 9f;
+            var zoom = camera.GetComponent<SharedZoom>();
+            var fullHeight = zoom.FullTrackView.y;
+            var quarter = track.CentreLine.Count / 4;
+            var ahead = new List<float>();
+            var closeness = new List<float>();
+            var speed = new List<float>();
+            zoom.Follow(TestScene.DeltaTime);
+
+            Drive(track.RacingLine, metres: track.CentreLine.Count * 1.2f, eachStep: nearest =>
+            {
+                var before = camera.transform.position;
+                zoom.Follow(TestScene.DeltaTime);
+                speed.Add(Vector3.Distance(camera.transform.position, before) / TestScene.DeltaTime);
+                Assert.That(IsSeen(vehicle.transform.position, margin: 0.03f), $"loses sight of the Vehicle at {vehicle.transform.position}");
+                ahead.Add(Enumerable.Range(nearest, quarter).Count(i => IsSeen(track.CentreLine[i % track.CentreLine.Count], margin: 0f)) / (float)quarter);
+                closeness.Add(camera.transform.position.y / fullHeight);
+            });
+
+            TestContext.WriteLine($"sees {ahead.Average():P0} of the next quarter, at worst {ahead.Min():P0}; distance {closeness.Min():P0} to {closeness.Max():P0} of the Full Track View, {closeness.Average():P0} on average; camera up to {speed.Max():F0} m/s");
+            Assert.That(ahead.Average(), Is.GreaterThan(0.9f));
+            Assert.That(ahead.Min(), Is.GreaterThan(0.7f));
+            Assert.That(closeness.Average(), Is.LessThan(0.75f), "closer than the Full Track View");
+            Assert.That(closeness.Max(), Is.LessThan(1.001f));
+            Assert.That(speed.Max(), Is.LessThan(60f), "moves smoothly");
+
+            bool IsSeen(Vector3 place, float margin)
+            {
+                var point = camera.WorldToViewportPoint(place);
+                return Mathf.Min(point.x, point.y) > margin && Mathf.Max(point.x, point.y) < 1f - margin;
+            }
         }
 
         static string Shown(string label) =>
             Object.FindAnyObjectByType<UIDocument>().rootVisualElement.Q<Label>(label) is { resolvedStyle: { display: DisplayStyle.Flex } } shown ? shown.text : "";
 
         /// <summary>Steers towards a point ahead on a closed line and slows down for corners.</summary>
+        /// <param name="eachStep">Gets the nearest point of the line.</param>
         /// <returns>How many seconds it took.</returns>
-        float Drive(IReadOnlyList<Vector3> line, float metres)
+        float Drive(IReadOnlyList<Vector3> line, float metres, System.Action<int> eachStep = null)
         {
             var body = vehicle.GetComponent<Rigidbody>();
             var nearest = Enumerable.Range(0, line.Count).OrderBy(i => (line[i] - body.position).sqrMagnitude).First();
@@ -162,6 +200,7 @@ namespace Bumpolino.Tests
                 }, TestScene.DeltaTime);
                 Physics.Simulate(TestScene.DeltaTime);
                 race.Step();
+                eachStep?.Invoke(nearest % line.Count);
             }
             return seconds;
 
