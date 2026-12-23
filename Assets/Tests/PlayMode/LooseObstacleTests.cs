@@ -1,10 +1,8 @@
 using System.Collections;
 using System.Linq;
-using Bumpolino.Controls;
 using Bumpolino.Simulation;
 using NUnit.Framework;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 
 namespace Bumpolino.Tests
@@ -12,8 +10,6 @@ namespace Bumpolino.Tests
     /// <summary>Drives a Vehicle into every kind of Loose Obstacle in the test area, faster than real time.</summary>
     public class LooseObstacleTests
     {
-        const float DeltaTime = 1f / 60f;
-        static readonly Vector3 OpenGround = new Vector3(-25f, 0.75f, -8f);
         static readonly string[] Kinds = { "Crate", "Barrel" };
 
         Vehicle vehicle;
@@ -21,14 +17,12 @@ namespace Bumpolino.Tests
         [UnitySetUp]
         public IEnumerator LoadTestArea()
         {
-            yield return SceneManager.LoadSceneAsync("TestArea");
-            Physics.simulationMode = SimulationMode.Script;
-            vehicle = Object.FindAnyObjectByType<Vehicle>();
-            vehicle.GetComponent<PlayerControls>().enabled = false;
+            yield return TestArea.Load();
+            vehicle = TestArea.FindVehicle();
         }
 
         [TearDown]
-        public void RestorePhysics() => Physics.simulationMode = SimulationMode.FixedUpdate;
+        public void RestorePhysics() => TestArea.RestorePhysics();
 
         [Test]
         public void Is_pushed_away_and_stays_where_it_lands([ValueSource(nameof(Kinds))] string kind)
@@ -42,8 +36,8 @@ namespace Bumpolino.Tests
             var landed = obstacle.position;
             Drive(new VehicleInput { Handbrake = true }, seconds: 5f);
 
-            TestContext.WriteLine($"pushed {Vector3.Distance(landed, OpenGround):F1} m");
-            Assert.That(Vector3.Distance(landed, OpenGround), Is.InRange(3f, 20f), "pushed away");
+            TestContext.WriteLine($"pushed {Vector3.Distance(landed, TestArea.OpenGround):F1} m");
+            Assert.That(Vector3.Distance(landed, TestArea.OpenGround), Is.InRange(3f, 20f), "pushed away");
             Assert.That(Vector3.Distance(obstacle.position, landed), Is.LessThan(0.01f), "stays");
             Assert.That(obstacle.IsSleeping(), Is.True, "costs nothing while it lies there");
         }
@@ -57,7 +51,7 @@ namespace Bumpolino.Tests
             for (var i = 0; i < 60; i++)
             {
                 var before = vehicle.ForwardSpeed;
-                Drive(new VehicleInput { Throttle = 1f }, seconds: DeltaTime);
+                Drive(new VehicleInput { Throttle = 1f }, seconds: TestArea.DeltaTime);
                 slowest = Mathf.Min(slowest, vehicle.ForwardSpeed / before);
             }
 
@@ -68,27 +62,11 @@ namespace Bumpolino.Tests
         Rigidbody PlaceInFrontOfVehicle(string kind)
         {
             var obstacle = Object.FindObjectsByType<LooseObstacle>().First(candidate => candidate.name.StartsWith(kind)).GetComponent<Rigidbody>();
-            Place(obstacle, OpenGround, heading: 0f);
-            Place(vehicle.GetComponent<Rigidbody>(), OpenGround + new Vector3(-9f, 0f, 0f), heading: 90f);
+            TestArea.Place(obstacle, TestArea.OpenGround, heading: 0f);
+            TestArea.Place(vehicle, TestArea.OpenGround + new Vector3(-9f, 0f, 0f), heading: 90f);
             return obstacle;
         }
 
-        void Drive(VehicleInput input, float seconds)
-        {
-            for (var step = 0; step < Mathf.RoundToInt(seconds / DeltaTime); step++)
-            {
-                vehicle.Step(input, DeltaTime);
-                Physics.Simulate(DeltaTime);
-            }
-        }
-
-        static void Place(Rigidbody body, Vector3 position, float heading)
-        {
-            body.position = position;
-            body.rotation = Quaternion.Euler(0f, heading, 0f);
-            body.linearVelocity = Vector3.zero;
-            body.angularVelocity = Vector3.zero;
-            Physics.SyncTransforms();
-        }
+        void Drive(VehicleInput input, float seconds) => TestArea.Simulate(seconds, (vehicle, input));
     }
 }

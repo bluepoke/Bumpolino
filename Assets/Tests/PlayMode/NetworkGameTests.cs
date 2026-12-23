@@ -76,8 +76,8 @@ namespace Bumpolino.Tests
         public IEnumerator Loose_Obstacles_can_be_pushed_and_stay_where_they_land()
         {
             var inScene = Object.FindObjectsByType<LooseObstacle>().Length;
-            var driver = new ScriptedControls();
-            game.Host(Port, driver);
+            var controls = new ScriptedControls();
+            game.Host(Port, controls);
             yield return new WaitForSeconds(0.2f);
 
             var obstacles = Object.FindObjectsByType<LooseObstacle>();
@@ -87,9 +87,9 @@ namespace Bumpolino.Tests
             var pushed = obstacles[0].transform;
             var start = VehiclesInOrder().Single().transform.TransformPoint(0f, 0f, 7f);
             pushed.position = start;
-            driver.Input.Throttle = 1f;
+            controls.Input.Throttle = 1f;
             yield return new WaitForSeconds(1f);
-            driver.Input = new VehicleInput { Handbrake = true };
+            controls.Input = new VehicleInput { Handbrake = true };
             yield return new WaitForSeconds(5f);
             var landed = pushed.position;
             yield return new WaitForSeconds(0.5f);

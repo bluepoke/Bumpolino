@@ -30,7 +30,7 @@ namespace Bumpolino.Networking
         [SerializeField] Vector2 placeSpacing = new Vector2(3.5f, 5.5f);
 
         readonly Dictionary<int, List<NetworkVehicle>> vehiclesByPC = new Dictionary<int, List<NetworkVehicle>>();
-        readonly List<Transform> looseObstacles = new List<Transform>();
+        readonly List<Transform> sharedLooseObstacles = new List<Transform>();
         LooseObstacle[] looseObstaclesForDrivingAlone = new LooseObstacle[0];
         IVehicleControls[] controlsHere = new IVehicleControls[0];
         bool wasAdmitted;
@@ -70,7 +70,7 @@ namespace Bumpolino.Networking
                 return false;
             }
             foreach (var obstacle in looseObstaclesForDrivingAlone)
-                looseObstacles.Add(Instantiate(obstacle.NetworkVersion, obstacle.StartPose.position, obstacle.StartPose.rotation).transform);
+                sharedLooseObstacles.Add(Instantiate(obstacle.NetworkVersion, obstacle.StartPose.position, obstacle.StartPose.rotation).transform);
             GiveVehicles(Netcode.LocalConnection.NetworkId, controls.Length);
             return true;
         }
@@ -91,7 +91,7 @@ namespace Bumpolino.Networking
             IsRunning = false;
             Netcode.Shutdown();
             vehiclesByPC.Clear();
-            looseObstacles.Clear();
+            sharedLooseObstacles.Clear();
             ShowWhatIsForDrivingAlone(true);
         }
 
@@ -186,7 +186,7 @@ namespace Bumpolino.Networking
         {
             var taken = TakenPlaces();
             var inTheWay = vehiclesByPC.Values.SelectMany(vehicles => vehicles).Select(vehicle => vehicle.transform)
-                .Concat(looseObstacles).Select(thing => thing.position).ToArray();
+                .Concat(sharedLooseObstacles).Select(thing => thing.position).ToArray();
             return Enumerable.Range(0, MostVehicles).Where(place => !taken.Contains(place))
                 .OrderByDescending(place => inTheWay.Select(position => Vector3.Distance(position, PositionOf(place)))
                     .Append(RoomForVehicle).Min())

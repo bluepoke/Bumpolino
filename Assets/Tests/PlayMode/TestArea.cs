@@ -1,0 +1,53 @@
+using System.Collections;
+using Bumpolino.Controls;
+using Bumpolino.Simulation;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+namespace Bumpolino.Tests
+{
+    /// <summary>The test area with physics that only move on when a test says so, faster than real time.</summary>
+    static class TestArea
+    {
+        public const float DeltaTime = 1f / 60f;
+
+        /// <summary>Room to drive in every direction.</summary>
+        public static readonly Vector3 OpenGround = new Vector3(-25f, 0.75f, -8f);
+
+        public static IEnumerator Load()
+        {
+            yield return SceneManager.LoadSceneAsync("TestArea");
+            Physics.simulationMode = SimulationMode.Script;
+        }
+
+        public static void RestorePhysics() => Physics.simulationMode = SimulationMode.FixedUpdate;
+
+        /// <summary>The only Vehicle in the test area, ignoring the keyboard and gamepads.</summary>
+        public static Vehicle FindVehicle()
+        {
+            var vehicle = Object.FindAnyObjectByType<Vehicle>();
+            vehicle.GetComponent<PlayerControls>().enabled = false;
+            return vehicle;
+        }
+
+        /// <summary>Puts it there at rest.</summary>
+        public static void Place(Component thing, Vector3 position, float heading)
+        {
+            var body = thing.GetComponent<Rigidbody>();
+            body.position = position;
+            body.rotation = Quaternion.Euler(0f, heading, 0f);
+            body.linearVelocity = Vector3.zero;
+            body.angularVelocity = Vector3.zero;
+            Physics.SyncTransforms();
+        }
+
+        public static void Simulate(float seconds, params (Vehicle vehicle, VehicleInput input)[] driven)
+        {
+            for (var step = 0; step < Mathf.RoundToInt(seconds / DeltaTime); step++)
+            {
+                foreach (var (vehicle, input) in driven) vehicle.Step(input, DeltaTime);
+                Physics.Simulate(DeltaTime);
+            }
+        }
+    }
+}

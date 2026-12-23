@@ -17,24 +17,26 @@ namespace Bumpolino.Networking
     /// <summary>
     /// Plays a network game without anybody at the PC and records it, to compare what the PCs saw.
     /// Usage: Bumpolino.exe -measure result.csv [-join address] [-players 2] [-seconds 30] [-port 7979]
-    /// [-obstacles 25] [-rest 5]. Nobody drives for the last seconds given by "rest", so that everything comes to a stop.
+    /// [-looseobstacles 25] [-rest 5]. Nobody drives for the last seconds given by "rest", so that everything comes to a stop.
     /// Hosts unless it is told to join. x, z and heading are where the Vehicle was at the start of a tick, before
     /// a correction is smoothed. The last tick of each frame is recorded, "corrected" if the
     /// frame simulated several ticks because it started over from what the Host said.
-    /// result.csv.obstacles tells where the Loose Obstacles are shown, result.csv.frames what each frame cost.
+    /// result.csv.looseobstacles tells where the Loose Obstacles are shown, result.csv.frames what each frame cost.
     /// Add --loadNetworkSimulatorJsonFile profile.json on the joining PC to simulate a bad connection. This
     /// needs a development build with the define NETCODE_DEBUG; check the recorded ping.
     /// </summary>
     public sealed class NetworkMeasurement : MonoBehaviour
     {
-        readonly Dictionary<NetworkVehicle, Step> lastSteps = new Dictionary<NetworkVehicle, Step>();
-        const uint TicksBetweenObstacleRecords = 6;
+        const uint TicksBetweenLooseObstacleRecords = 6;
 
-        readonly Stopwatch busy = new Stopwatch();
-        StreamWriter file;
-        StreamWriter obstacleFile;
+        readonly Dictionary<NetworkVehicle, Step> lastSteps = new Dictionary<NetworkVehicle, Step>();
+        readonly Stopwatch frameClock = new Stopwatch();
+        StreamWriter vehicleFile;
+        StreamWriter looseObstacleFile;
         StreamWriter frameFile;
-        Entity metrics;
+        Entity metricsEntity;
+        float busyMilliseconds;
+        int ticksInFrame;
         Chaser[] chasers;
         float endsAt;
 
@@ -48,18 +50,18 @@ namespace Bumpolino.Networking
         void Begin(string path)
         {
             Application.targetFrameRate = 60;
-            file = new StreamWriter(path);
-            obstacleFile = new StreamWriter(path + ".obstacles");
-            obstacleFile.WriteLine("tick,obstacle,x,y,z");
+            vehicleFile = new StreamWriter(path);
+            looseObstacleFile = new StreamWriter(path + ".looseobstacles");
+            looseObstacleFile.WriteLine("tick,looseObstacle,x,y,z,turnX,turnY,turnZ,turnW");
             frameFile = new StreamWriter(path + ".frames");
             frameFile.WriteLine("time,busyMs,ticks,snapshotTick,snapshotBits,snapshotGhosts");
-            file.WriteLine("time,tick,corrected,place,here,x,z,heading,shownX,shownZ,throttle,speed,ping");
+            vehicleFile.WriteLine("time,tick,corrected,place,here,x,z,heading,shownX,shownZ,throttle,speed,ping");
             chasers = Enumerable.Range(0, int.Parse(Argument("-players") ?? "1")).Select(player => new Chaser(player)).ToArray();
             endsAt = Time.realtimeSinceStartup + Seconds("-seconds", 30f);
             foreach (var chaser in chasers) chaser.StopsAt = endsAt - Seconds("-rest", 0f);
 
             var address = Argument("-join");
-            if (address == null && Argument("-obstacles") is { } obstacleCount) ArrangeObstacles(int.Parse(obstacleCount));
+            if (address == null && Argument("-looseobstacles") is { } obstacleCount) ArrangeLooseObstacles(int.Parse(obstacleCount));
             var port = ushort.Parse(Argument("-port") ?? NetworkGame.DefaultPort.ToString());
             var started = address == null
                 ? NetworkGame.Current.Host(port, chasers)
@@ -68,7 +70,7 @@ namespace Bumpolino.Networking
             MeasureFrames();
         }
 
-        static void ArrangeObstacles(int count)
+        static void ArrangeLooseObstacles(int count)
         {
             var inScene = FindObjectsByType<LooseObstacle>();
             for (var i = 0; i < count; i++)
@@ -80,27 +82,40 @@ namespace Bumpolino.Networking
             foreach (var obstacle in inScene) DestroyImmediate(obstacle.gameObject);
         }
 
-        /// <summary>Times everything between waiting for the next frame and recording it.</summary>
+        /// <summary>Times the scripts and systems of each frame, but neither rendering nor this recording.</summary>
         void MeasureFrames()
         {
             var loop = PlayerLoop.GetCurrentPlayerLoop();
             for (var i = 0; i < loop.subSystemList.Length; i++)
-                if (loop.subSystemList[i].type == typeof(Initialization))
-                    loop.subSystemList[i].subSystemList = loop.subSystemList[i].subSystemList
-                        .Prepend(new PlayerLoopSystem { type = typeof(NetworkMeasurement), updateDelegate = busy.Restart }).ToArray();
+            {
+                if (loop.subSystemList[i].type == typeof(Initialization)) RunFirst(ref loop.subSystemList[i], frameClock.Restart);
+                if (loop.subSystemList[i].type == typeof(PostLateUpdate)) RunFirst(ref loop.subSystemList[i], FinishFrame);
+            }
             PlayerLoop.SetPlayerLoop(loop);
+
+            static void RunFirst(ref PlayerLoopSystem phase, PlayerLoopSystem.UpdateFunction action) =>
+                phase.subSystemList = phase.subSystemList
+                    .Prepend(new PlayerLoopSystem { type = typeof(NetworkMeasurement), updateDelegate = action }).ToArray();
+        }
+
+        void FinishFrame()
+        {
+            frameClock.Stop();
+            busyMilliseconds = (float)frameClock.Elapsed.TotalMilliseconds;
         }
 
         void LateUpdate()
         {
+            frameClock.Stop();
             RecordFrame();
-            RecordObstacles();
+            RecordLooseObstacles();
             foreach (var vehicle in FindObjectsByType<NetworkVehicle>())
             {
                 if (lastSteps.TryGetValue(vehicle, out var step)) Record(vehicle, step);
                 else vehicle.StepStarted += RememberStep;
                 lastSteps[vehicle] = default;
             }
+            frameClock.Start();
             if (Time.realtimeSinceStartup < endsAt) return;
             NetworkGame.Current.Leave();
             enabled = false;
@@ -109,17 +124,18 @@ namespace Bumpolino.Networking
 
         void OnDestroy()
         {
-            file?.Dispose();
-            obstacleFile?.Dispose();
+            vehicleFile?.Dispose();
+            looseObstacleFile?.Dispose();
             frameFile?.Dispose();
         }
 
+        /// <summary>Records the frame before this one, because this one is not over yet.</summary>
         void RecordFrame()
         {
-            var ticks = lastSteps.Values.Select(step => step.CountInFrame).DefaultIfEmpty().Max();
             var size = ReadSnapshotSize();
-            WriteLine(frameFile, Time.realtimeSinceStartup, (float)busy.Elapsed.TotalMilliseconds, ticks,
+            WriteLine(frameFile, Time.realtimeSinceStartup, busyMilliseconds, ticksInFrame,
                 size.SnapshotTick, size.TotalSizeInBits, size.TotalGhostCount);
+            ticksInFrame = lastSteps.Values.Select(step => step.CountInFrame).DefaultIfEmpty().Max();
         }
 
         /// <summary>What the last snapshot from the Host took. Only known on a joining PC.</summary>
@@ -127,20 +143,21 @@ namespace Bumpolino.Networking
         {
             var world = ClientServerBootstrap.ClientWorld;
             if (Netcode.IsServerRole || world == null) return default;
-            if (metrics == Entity.Null)
-                metrics = world.EntityManager.CreateEntity(typeof(GhostMetricsMonitor), typeof(SnapshotMetrics), typeof(GhostMetrics));
-            return world.EntityManager.GetComponentData<SnapshotMetrics>(metrics);
+            if (metricsEntity == Entity.Null)
+                metricsEntity = world.EntityManager.CreateEntity(typeof(GhostMetricsMonitor), typeof(SnapshotMetrics), typeof(GhostMetrics));
+            return world.EntityManager.GetComponentData<SnapshotMetrics>(metricsEntity);
         }
 
-        void RecordObstacles()
+        void RecordLooseObstacles()
         {
             if (!NetworkGame.Current.IsConnected || !Netcode.Tick.IsValid) return;
             var tick = Netcode.Tick.TickIndexForValidTick;
-            if (tick % TicksBetweenObstacleRecords != 0) return;
+            if (tick % TicksBetweenLooseObstacleRecords != 0) return;
             foreach (var obstacle in FindObjectsByType<LooseObstacle>())
             {
-                var position = obstacle.transform.position;
-                WriteLine(obstacleFile, tick, obstacle.GetComponent<GhostObject>().GhostId, position.x, position.y, position.z);
+                obstacle.transform.GetPositionAndRotation(out var position, out var turn);
+                WriteLine(looseObstacleFile, tick, obstacle.GetComponent<GhostObject>().GhostId, position.x, position.y, position.z,
+                    turn.x, turn.y, turn.z, turn.w);
             }
         }
 
@@ -164,7 +181,7 @@ namespace Bumpolino.Networking
             if (step.CountInFrame == 0) return;
             var shown = vehicle.transform.position;
             var throttle = vehicle.IsDrivenHere ? chasers[vehicle.LocalPlayer].LastInput.Throttle : 0f;
-            WriteLine(file, Time.realtimeSinceStartup, step.Tick, step.CountInFrame > 1 ? 1f : 0f, vehicle.Place,
+            WriteLine(vehicleFile, Time.realtimeSinceStartup, step.Tick, step.CountInFrame > 1 ? 1f : 0f, vehicle.Place,
                 vehicle.IsDrivenHere ? 1f : 0f, step.Position.x, step.Position.z, step.Rotation.eulerAngles.y, shown.x, shown.z,
                 throttle, vehicle.GetComponent<Vehicle>().ForwardSpeed, Netcode.IsServerRole ? 0f : Netcode.LocalConnection.RTT);
         }
@@ -185,7 +202,7 @@ namespace Bumpolino.Networking
         }
 
         /// <summary>
-        /// Waits, then rams whatever is closest over and over, backing up in between. Every other Player
+        /// Waits, then rams whatever is closest over and over, backing up in between. Every other one
         /// goes for Loose Obstacles, the rest for Vehicles.
         /// </summary>
         sealed class Chaser : IVehicleControls
@@ -223,7 +240,7 @@ namespace Bumpolino.Networking
                 var here = own.transform.position;
                 var targets = vehicles.Where(vehicle => vehicle != own).Select(vehicle => vehicle.transform).ToArray();
                 var obstacles = FindObjectsByType<LooseObstacle>().Select(obstacle => obstacle.transform).ToArray();
-                if (player % 2 == 1 && obstacles.Length > 0) targets = obstacles;
+                if (own.Place % 2 == 1 && obstacles.Length > 0) targets = obstacles;
                 var target = targets.OrderBy(candidate => Vector3.Distance(here, candidate.position)).FirstOrDefault();
                 var towards = own.transform.InverseTransformPoint(target == null ? Vector3.zero : target.position);
                 var steer = Mathf.Clamp(Mathf.Atan2(towards.x, towards.z) * SteeringEagerness, -1f, 1f);
