@@ -91,7 +91,11 @@ namespace Bumpolino.Tests
             controls.Input.Throttle = 1f;
             yield return new WaitForSeconds(1f);
             controls.Input = new VehicleInput { Handbrake = true };
-            yield return new WaitForSeconds(5f);
+            // Barrels roll for a while, and which kind this one is depends on the order in the scene.
+            var body = pushed.GetComponent<Rigidbody>();
+            yield return new WaitForSeconds(1f);
+            for (var waited = 0f; waited < 12f && !body.IsSleeping(); waited += Time.deltaTime) yield return null;
+            Assert.That(body.IsSleeping(), Is.True, "comes to rest");
             var landed = pushed.position;
             yield return new WaitForSeconds(0.5f);
 

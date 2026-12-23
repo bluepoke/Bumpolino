@@ -97,7 +97,7 @@ namespace Bumpolino.Tests
             void MoveTo(Race attempt, Vector3 position)
             {
                 body.position = position;
-                attempt.Step();
+                attempt.Step(TestScene.DeltaTime);
             }
         }
 
@@ -199,7 +199,7 @@ namespace Bumpolino.Tests
                     Throttle = Mathf.Clamp((speed - vehicle.ForwardSpeed) / 2f, -1f, 1f)
                 }, TestScene.DeltaTime);
                 Physics.Simulate(TestScene.DeltaTime);
-                race.Step();
+                race.Step(TestScene.DeltaTime);
                 eachStep?.Invoke(nearest % line.Count);
             }
             return seconds;

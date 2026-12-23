@@ -8,5 +8,8 @@ namespace Bumpolino.Rules
 
         /// <summary>Whether it passed the Checkpoint against the direction of the Race.</summary>
         public bool Backwards;
+
+        /// <summary>Whether it has fallen, lies on its roof or is stuck.</summary>
+        public bool IsHelpless;
     }
 }

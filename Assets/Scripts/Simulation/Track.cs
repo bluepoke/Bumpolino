@@ -15,6 +15,8 @@ namespace Bumpolino.Simulation
         const int PointsToSearch = 15;
         const float RacingLineRoomToEdge = 2f;
         const int RacingLineSmoothing = 300;
+        const float RoomAboveGround = 1f;
+        const float DeepestWayBack = 3f;
 
         [SerializeField, Min(4f), Tooltip("m")] float roadWidth = 10f;
         [SerializeField, Min(3)] int checkpointCount = 20;
@@ -69,6 +71,16 @@ namespace Bumpolino.Simulation
             }
             return nearest;
         }
+
+        /// <summary>Whether a place on the ground does not belong to the road.</summary>
+        public bool IsBesideRoad(Vector3 place)
+        {
+            var offset = place - CentreLine[NearestPoint(place)];
+            return Mathf.Abs(offset.y) > RoomAboveGround || Vector3.ProjectOnPlane(offset, Vector3.up).magnitude > roadWidth / 2f;
+        }
+
+        /// <summary>Whether a place lies so far below the road that nothing leads back up.</summary>
+        public bool IsFarBelowRoad(Vector3 place) => CentreLine[NearestPoint(place)].y - place.y > DeepestWayBack;
 
         /// <summary>Has to be called after the curve was changed.</summary>
         public void Refresh()

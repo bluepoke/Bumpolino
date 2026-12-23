@@ -1159,6 +1159,7 @@ GameObject:
   - component: {fileID: 946080792}
   - component: {fileID: 946080791}
   - component: {fileID: 946080790}
+  - component: {fileID: 946080793}
   m_Layer: 0
   m_Name: Ground
   m_TagString: Untagged
@@ -1259,6 +1260,19 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 946080788}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!114 &946080793
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 946080788}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3d8ab917027af96479a9eb32adfd8d44, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Bumpolino.Simulation::Bumpolino.Simulation.RoughGround
+  track: {fileID: 706475750}
 --- !u!1 &1077388917
 GameObject:
   m_ObjectHideFlags: 0

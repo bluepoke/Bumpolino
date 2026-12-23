@@ -7,6 +7,8 @@ namespace Bumpolino.Tests
     /// <summary>Counts laps on a Track with six Checkpoints, 0 being the start and finish line.</summary>
     public class LapTests
     {
+        const float Second = 1f;
+
         static readonly RaceConfiguration ThreeLaps = new RaceConfiguration(laps: 3, checkpoints: 6);
 
         RaceProgress progress;
@@ -141,8 +143,8 @@ namespace Bumpolino.Tests
             foreach (var facts in new[] { default, Facts(0), Facts(3), Facts(0, backwards: true) })
             {
                 var before = progress;
-                var first = RaceRules.Step(ThreeLaps, progress, facts);
-                var repeated = RaceRules.Step(ThreeLaps, progress, facts);
+                var first = RaceRules.Step(ThreeLaps, progress, facts, Second);
+                var repeated = RaceRules.Step(ThreeLaps, progress, facts, Second);
 
                 Assert.That(repeated, Is.EqualTo(first));
                 Assert.That(progress, Is.EqualTo(before), "the old state can be used again");
@@ -161,7 +163,7 @@ namespace Bumpolino.Tests
 
         void Step(StepFacts[] steps)
         {
-            foreach (var facts in steps) (progress, events) = RaceRules.Step(ThreeLaps, progress, facts);
+            foreach (var facts in steps) (progress, events) = RaceRules.Step(ThreeLaps, progress, facts, Second);
         }
 
         static StepFacts Facts(int checkpoint, bool backwards = false) =>

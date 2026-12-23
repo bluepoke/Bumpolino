@@ -3,7 +3,22 @@ namespace Bumpolino.Rules
     /// <summary>Decides what counts in a Race. The same state and facts always lead to the same result.</summary>
     public static class RaceRules
     {
-        public static (RaceProgress progress, RaceEvents events) Step(RaceConfiguration configuration, RaceProgress progress, StepFacts facts)
+        const float SecondsUntilReset = 2f;
+
+        /// <param name="seconds">How long the step lasted.</param>
+        public static (RaceProgress progress, RaceEvents events) Step(RaceConfiguration configuration, RaceProgress progress, StepFacts facts, float seconds)
+        {
+            var (moved, events) = StepLaps(configuration, progress, facts);
+            moved.SecondsHelpless = facts.IsHelpless ? moved.SecondsHelpless + seconds : 0f;
+            if (moved.SecondsHelpless < SecondsUntilReset) return (moved, events);
+
+            moved.SecondsHelpless = 0f;
+            // The last Checkpoint lies before the missed part.
+            moved.HasMissedCheckpoint = false;
+            return (moved, events | RaceEvents.Reset);
+        }
+
+        static (RaceProgress, RaceEvents) StepLaps(RaceConfiguration configuration, RaceProgress progress, StepFacts facts)
         {
             if (progress.HasFinished || !(facts.PassedCheckpoint is { } passed)) return (progress, RaceEvents.None);
 
@@ -22,12 +37,7 @@ namespace Bumpolino.Rules
             progress.HasMissedCheckpoint = true;
             return (progress, RaceEvents.CheckpointMissed);
 
-            // Which Checkpoint is next, or was passed that many before it.
-            int Counted(int back)
-            {
-                var place = (progress.CheckpointsPassed - back) % configuration.Checkpoints;
-                return place < 0 ? place + configuration.Checkpoints : place;
-            }
+            int Counted(int back) => progress.CheckpointBefore(configuration, back);
         }
 
         static (RaceProgress, RaceEvents) PassNext(RaceConfiguration configuration, RaceProgress progress)
