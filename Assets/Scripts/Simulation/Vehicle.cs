@@ -1,0 +1,155 @@
+using UnityEngine;
+
+namespace Bumpolino.Simulation
+{
+    /// <summary>
+    /// Arcade driving model on four sprung wheels. All state that matters for driving lives in the
+    /// Rigidbody, so that a step can be repeated from an earlier state (see ADR 0001).
+    /// </summary>
+    [RequireComponent(typeof(Rigidbody))]
+    public sealed class Vehicle : MonoBehaviour
+    {
+        const float SuspensionLength = 0.9f;
+        const float RestCompression = 0.25f;
+        const float SuspensionDamping = 13f;
+        const float CoastingDeceleration = 4f;
+        const float BrakingFactor = 2f;
+        const float ReverseSpeedFactor = 0.35f;
+        const float TightestTurnRadius = 4.5f;
+        const float OversteerRate = 1.2f;
+        const float DriftAngleTimesGrip = 420f;
+        const float TurnInRate = 14f;
+        const float ReferenceWeight = 1000f;
+        const float LevellingStrength = 60f;
+        const float LevellingDamping = 9f;
+
+        [SerializeField] VehicleStats stats;
+        [SerializeField, Tooltip("Suspension mounts: front left, front right, rear left, rear right")]
+        Transform[] wheelMounts;
+
+        Rigidbody body;
+        Vector3[] wheelContactPoints;
+
+        public VehicleStats Stats { get => stats; set => stats = value; }
+
+        /// <summary>m/s along the direction the Vehicle is facing, negative when reversing.</summary>
+        public float ForwardSpeed => Vector3.Dot(body.linearVelocity, transform.forward);
+
+        /// <summary>The steering input of the last step.</summary>
+        public float Steer { get; private set; }
+
+        public bool IsGrounded { get; private set; }
+
+        /// <summary>Where a wheel touches the ground, or hangs while in the air, in local space.</summary>
+        public Vector3 WheelContactPoint(int wheel) => wheelContactPoints[wheel];
+
+        void Awake()
+        {
+            body = GetComponent<Rigidbody>();
+            body.centerOfMass = new Vector3(0f, -0.3f, 0f);
+            body.linearDamping = 0f;
+            body.angularDamping = 0f;
+            wheelContactPoints = new Vector3[wheelMounts.Length];
+        }
+
+        /// <summary>Applies one step of driving. Call it once before each physics step.</summary>
+        public void Step(VehicleInput input, float deltaTime)
+        {
+            Steer = Mathf.Clamp(input.Steer, -1f, 1f);
+            body.mass = stats.weight;
+
+            var groundNormal = ApplySuspension(out var contact);
+            IsGrounded = contact > 0f;
+            LevelOut(1f - contact, deltaTime);
+            if (!IsGrounded) return;
+
+            ApplyDrive(Mathf.Clamp(input.Throttle, -1f, 1f), groundNormal, contact, deltaTime);
+            ApplyGrip(groundNormal, contact, deltaTime);
+            ApplySteering(contact, deltaTime);
+        }
+
+        /// <param name="contact">Share of the wheels touching the ground, 0 to 1.</param>
+        Vector3 ApplySuspension(out float contact)
+        {
+            var weightPerWheel = body.mass * Physics.gravity.magnitude / wheelMounts.Length;
+            var normalSum = Vector3.zero;
+            var touching = 0;
+            for (var i = 0; i < wheelMounts.Length; i++)
+            {
+                var mount = wheelMounts[i].localPosition;
+                var origin = body.position + body.rotation * mount;
+                var down = body.rotation * Vector3.down;
+                var length = SuspensionLength;
+                if (Physics.Raycast(origin, down, out var hit, SuspensionLength, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+                {
+                    length = hit.distance;
+                    var spring = weightPerWheel * (SuspensionLength - length) / RestCompression;
+                    var damper = body.mass / wheelMounts.Length * SuspensionDamping * Vector3.Dot(body.GetPointVelocity(hit.point), hit.normal);
+                    body.AddForceAtPosition(hit.normal * Mathf.Max(0f, spring - damper), origin);
+                    normalSum += hit.normal;
+                    touching++;
+                }
+                wheelContactPoints[i] = mount + Vector3.down * length;
+            }
+            contact = touching / (float)wheelMounts.Length;
+            return normalSum.normalized;
+        }
+
+        void ApplyDrive(float throttle, Vector3 groundNormal, float contact, float deltaTime)
+        {
+            var forward = Vector3.ProjectOnPlane(body.rotation * Vector3.forward, groundNormal).normalized;
+            var speed = Vector3.Dot(body.linearVelocity, forward);
+
+            var targetSpeed = throttle * stats.topSpeed * (throttle < 0f ? ReverseSpeedFactor : 1f);
+            var braking = throttle * speed < 0f;
+            var rate = Mathf.Max(CoastingDeceleration, stats.acceleration * Mathf.Abs(throttle) * (braking ? BrakingFactor : 1f));
+            var change = Mathf.MoveTowards(speed, targetSpeed, rate * contact * deltaTime) - speed;
+            body.AddForce(forward * change, ForceMode.VelocityChange);
+        }
+
+        /// <summary>Cancels sideways movement, but only as fast as the tyres can. The rest is drift.</summary>
+        void ApplyGrip(Vector3 groundNormal, float contact, float deltaTime)
+        {
+            var right = Vector3.ProjectOnPlane(body.rotation * Vector3.right, groundNormal).normalized;
+            var sideSpeed = Vector3.Dot(body.linearVelocity, right);
+            var change = Mathf.MoveTowards(sideSpeed, 0f, stats.grip * contact * deltaTime) - sideSpeed;
+            body.AddForce(right * change, ForceMode.VelocityChange);
+        }
+
+        /// <summary>
+        /// Turns as tightly as the grip allows at this speed, plus a little more, so that the tail
+        /// steps out in fast corners. The extra shrinks as the drift grows, so it never spins out.
+        /// </summary>
+        void ApplySteering(float contact, float deltaTime)
+        {
+            var speed = Vector3.Dot(body.linearVelocity, body.rotation * Vector3.forward);
+            var pace = Mathf.Abs(speed);
+            var tightest = pace / TightestTurnRadius;
+            var driftLimit = DriftAngleTimesGrip / stats.grip;
+            var oversteer = OversteerRate * (1f - OutwardDriftAngle(speed) / driftLimit);
+            var holdable = Mathf.Max(0f, stats.grip / Mathf.Max(pace, 0.1f) + oversteer);
+            var targetRate = Steer * Mathf.Sign(speed) * Mathf.Min(tightest, holdable);
+
+            var up = body.rotation * Vector3.up;
+            var rate = Vector3.Dot(body.angularVelocity, up);
+            var agility = TurnInRate * ReferenceWeight / stats.weight;
+            var change = Mathf.MoveTowards(rate, targetRate, agility * contact * deltaTime) - rate;
+            body.AddTorque(up * change, ForceMode.VelocityChange);
+        }
+
+        /// <summary>Turns the wheels back towards the ground when they have lost it, for forgiving landings.</summary>
+        void LevelOut(float strength, float deltaTime)
+        {
+            var up = body.rotation * Vector3.up;
+            var towardsUpright = Vector3.Cross(up, Vector3.up);
+            body.AddTorque((towardsUpright * LevellingStrength - body.angularVelocity * LevellingDamping) * (strength * deltaTime), ForceMode.VelocityChange);
+        }
+
+        /// <summary>Degrees by which the Vehicle slides towards the outside of the corner it is steered into.</summary>
+        float OutwardDriftAngle(float speed)
+        {
+            var sideSpeed = Vector3.Dot(body.linearVelocity, body.rotation * Vector3.right);
+            return Mathf.Atan2(-sideSpeed * Mathf.Sign(Steer), Mathf.Abs(speed) + 1f) * Mathf.Rad2Deg;
+        }
+    }
+}

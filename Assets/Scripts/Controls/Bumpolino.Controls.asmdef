@@ -1,0 +1,5 @@
+{
+    "name": "Bumpolino.Controls",
+    "rootNamespace": "Bumpolino.Controls",
+    "references": ["Bumpolino.Simulation", "Unity.InputSystem"]
+}
