@@ -83,6 +83,34 @@ namespace Bumpolino.Tests
         }
 
         [Test]
+        public void A_shortcut_past_more_than_half_a_lap_is_noticed_too()
+        {
+            Pass(0, 5);
+            Assert.That(progress.HasMissedCheckpoint, Is.True);
+        }
+
+        [Test]
+        public void Turning_around_for_most_of_a_lap_is_no_shortcut()
+        {
+            Pass(0, 1, 2, 3, 4);
+            PassBackwards(4, 3, 2, 1);
+            Pass(1);
+            Assert.That(progress.HasMissedCheckpoint, Is.False);
+
+            Pass(2, 3, 4, 5, 0);
+            Assert.That(progress.HasMissedCheckpoint, Is.False);
+            Assert.That(progress.LapOf(ThreeLaps), Is.EqualTo(2));
+        }
+
+        [Test]
+        public void Rolling_back_before_the_start_is_no_shortcut()
+        {
+            PassBackwards(5);
+            Pass(5);
+            Assert.That(progress.HasMissedCheckpoint, Is.False);
+        }
+
+        [Test]
         public void Driving_backwards_does_not_count_as_a_lap()
         {
             Pass(0);

@@ -16,7 +16,7 @@ namespace Bumpolino.Simulation
         const int RacingLineSmoothing = 300;
 
         [SerializeField, Min(4f), Tooltip("m")] float roadWidth = 10f;
-        [SerializeField, Min(3)] int checkpointCount = 12;
+        [SerializeField, Min(3)] int checkpointCount = 20;
 
         Vector3[] centreLine;
         Vector3[] racingLine;
@@ -35,6 +35,9 @@ namespace Bumpolino.Simulation
 
         /// <summary>The level direction to the right of the road at a point of the centre line.</summary>
         public Vector3 RightAt(int point) => Vector3.Cross(Vector3.up, ForwardAt(point)).normalized;
+
+        /// <summary>A place beside a point of the centre line, metres to the right or negative to the left.</summary>
+        public Vector3 PointBeside(int point, float metres) => CentreLine[point] + RightAt(point) * metres;
 
         /// <summary>Has to be called after the curve was changed.</summary>
         public void Refresh()
@@ -82,13 +85,13 @@ namespace Bumpolino.Simulation
 
         Checkpoint[] DeriveCheckpoints()
         {
-            var gates = new Checkpoint[checkpointCount];
-            for (var i = 0; i < gates.Length; i++)
+            var spread = new Checkpoint[checkpointCount];
+            for (var i = 0; i < spread.Length; i++)
             {
-                var point = i * CentreLine.Count / gates.Length;
-                gates[i] = new Checkpoint(CentreLine[point], ForwardAt(point), roadWidth);
+                var point = i * CentreLine.Count / spread.Length;
+                spread[i] = new Checkpoint(CentreLine[point], ForwardAt(point), roadWidth);
             }
-            return gates;
+            return spread;
         }
     }
 }

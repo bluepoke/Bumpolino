@@ -12,8 +12,10 @@
     padding: 6px 28px;
 }
 
+/* In a corner, where even on a wide screen no road is. */
 .lap {
-    margin-top: 18px;
+    align-self: flex-start;
+    margin: 18px 0 0 24px;
     font-size: 40px;
 }
 

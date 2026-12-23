@@ -8,13 +8,16 @@ namespace Bumpolino.Rules
         /// <summary>Counts only those passed in the right order, over all laps.</summary>
         public int CheckpointsPassed;
 
+        /// <summary>How many of the last passed Checkpoints lie ahead again, because the Vehicle has turned around.</summary>
+        public int CheckpointsGoneBack;
+
         /// <summary>The Vehicle has skipped a part of the Track and has to go back.</summary>
         public bool HasMissedCheckpoint;
 
         public bool HasFinished;
 
         /// <summary>The lap being driven, from 1 to the number of laps. Also 1 before the start line.</summary>
-        public int LapOf(RaceConfiguration race) =>
-            Math.Clamp((CheckpointsPassed - 1) / race.Checkpoints + 1, 1, race.Laps);
+        public int LapOf(RaceConfiguration configuration) =>
+            Math.Clamp((CheckpointsPassed - 1) / configuration.Checkpoints + 1, 1, configuration.Laps);
     }
 }

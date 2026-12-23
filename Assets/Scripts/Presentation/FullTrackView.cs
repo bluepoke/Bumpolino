@@ -33,7 +33,7 @@ namespace Bumpolino.Presentation
             for (var i = 0; i < track.CentreLine.Count; i++)
                 for (var side = -1; side <= 1; side += 2)
                 {
-                    var point = toView * (track.CentreLine[i] + track.RightAt(i) * (side * track.RoadWidth / 2f));
+                    var point = toView * track.PointBeside(i, side * track.RoadWidth / 2f);
                     left = Mathf.Max(left, -point.x - slopeX * point.z);
                     right = Mathf.Max(right, point.x - slopeX * point.z);
                     bottom = Mathf.Max(bottom, -point.y - slopeY * point.z);

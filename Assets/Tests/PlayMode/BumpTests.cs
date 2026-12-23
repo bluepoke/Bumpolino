@@ -15,13 +15,13 @@ namespace Bumpolino.Tests
         [UnitySetUp]
         public IEnumerator LoadTestAreaWithTwoVehicles()
         {
-            yield return TestArea.Load();
-            bumping = TestArea.FindVehicle();
+            yield return TestScene.Load();
+            bumping = TestScene.FindVehicle();
             bumped = Object.Instantiate(bumping);
         }
 
         [TearDown]
-        public void RestorePhysics() => TestArea.RestorePhysics();
+        public void RestorePhysics() => TestScene.RestorePhysics();
 
         [Test]
         public void A_Bump_from_the_side_pushes_the_other_Vehicle_off_its_line()
@@ -49,10 +49,10 @@ namespace Bumpolino.Tests
 
         float MetresPushed()
         {
-            TestArea.Place(bumped, TestArea.OpenGround, heading: 90f);
-            TestArea.Place(bumping, TestArea.OpenGround + new Vector3(0f, 0f, -9f), heading: 0f);
-            TestArea.Simulate(1.2f, (bumping, new VehicleInput { Throttle = 1f }), (bumped, default));
-            return bumped.GetComponent<Rigidbody>().position.z - TestArea.OpenGround.z;
+            TestScene.Place(bumped, TestScene.OpenGround, heading: 90f);
+            TestScene.Place(bumping, TestScene.OpenGround + new Vector3(0f, 0f, -9f), heading: 0f);
+            TestScene.Simulate(1.2f, (bumping, new VehicleInput { Throttle = 1f }), (bumped, default));
+            return bumped.GetComponent<Rigidbody>().position.z - TestScene.OpenGround.z;
         }
     }
 }

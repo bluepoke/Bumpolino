@@ -12,6 +12,10 @@ namespace Bumpolino.Presentation
     [ExecuteAlways, RequireComponent(typeof(Track), typeof(MeshFilter), typeof(MeshRenderer))]
     public sealed class RoadSurface : MonoBehaviour
     {
+        const int Asphalt = 0;
+        const int White = 1;
+        const int Black = 2;
+
         const float HeightAboveGround = 0.04f;
         const float PaintHeight = 0.02f;
         const float EdgeWidth = 0.5f;
@@ -52,9 +56,9 @@ namespace Bumpolino.Presentation
             foreach (var list in triangles) list.Clear();
 
             var half = track.RoadWidth / 2f;
-            AddBand(triangles[0], -half, half, 0f);
-            AddBand(triangles[1], -half, EdgeWidth - half, PaintHeight);
-            AddBand(triangles[1], half - EdgeWidth, half, PaintHeight);
+            AddBand(triangles[Asphalt], -half, half, 0f);
+            AddBand(triangles[White], -half, EdgeWidth - half, PaintHeight);
+            AddBand(triangles[White], half - EdgeWidth, half, PaintHeight);
             AddStartLine(half - EdgeWidth);
 
             mesh.Clear();
@@ -76,7 +80,7 @@ namespace Bumpolino.Presentation
             var size = 2f * half / ChequersAcross;
             for (var row = 0; row < ChequerRows; row++)
                 for (var i = 0; i < ChequersAcross; i++)
-                    AddQuad(triangles[1 + (row + i) % 2], row, row + 1, i * size - half, (i + 1) * size - half, PaintHeight);
+                    AddQuad(triangles[(row + i) % 2 == 0 ? White : Black], row, row + 1, i * size - half, (i + 1) * size - half, PaintHeight);
         }
 
         void AddQuad(List<int> target, int from, int to, float left, float right, float height)
@@ -85,7 +89,7 @@ namespace Bumpolino.Presentation
             foreach (var point in new[] { from, to })
                 foreach (var side in new[] { left, right })
                     vertices.Add(transform.InverseTransformPoint(
-                        track.CentreLine[point] + track.RightAt(point) * side + Vector3.up * (HeightAboveGround + height)));
+                        track.PointBeside(point, side) + Vector3.up * (HeightAboveGround + height)));
             target.AddRange(new[] { first, first + 2, first + 1, first + 1, first + 2, first + 3 });
         }
     }

@@ -6,23 +6,23 @@ using UnityEngine.SceneManagement;
 
 namespace Bumpolino.Tests
 {
-    /// <summary>The test area with physics that only move on when a test says so, faster than real time.</summary>
-    static class TestArea
+    /// <summary>A scene with physics that only move on when a test says so, faster than real time.</summary>
+    static class TestScene
     {
         public const float DeltaTime = 1f / 60f;
 
-        /// <summary>Room to drive in every direction.</summary>
+        /// <summary>Room in the test area to drive in every direction.</summary>
         public static readonly Vector3 OpenGround = new Vector3(-25f, 0.75f, -8f);
 
-        public static IEnumerator Load()
+        public static IEnumerator Load(string scene = "TestArea")
         {
-            yield return SceneManager.LoadSceneAsync("TestArea");
+            yield return SceneManager.LoadSceneAsync(scene);
             Physics.simulationMode = SimulationMode.Script;
         }
 
         public static void RestorePhysics() => Physics.simulationMode = SimulationMode.FixedUpdate;
 
-        /// <summary>The only Vehicle in the test area, ignoring the keyboard and gamepads.</summary>
+        /// <summary>The only Vehicle in the scene, ignoring the keyboard and gamepads.</summary>
         public static Vehicle FindVehicle()
         {
             var vehicle = Object.FindAnyObjectByType<Vehicle>();

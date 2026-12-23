@@ -5,7 +5,6 @@ using Bumpolino.Presentation;
 using Bumpolino.Simulation;
 using NUnit.Framework;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 using UnityEngine.UIElements;
 
@@ -23,15 +22,14 @@ namespace Bumpolino.Tests
         [UnitySetUp]
         public IEnumerator LoadRaceCircuit()
         {
-            yield return SceneManager.LoadSceneAsync("RaceCircuit");
-            Physics.simulationMode = SimulationMode.Script;
+            yield return TestScene.Load("RaceCircuit");
             track = Object.FindAnyObjectByType<Track>();
             race = Object.FindAnyObjectByType<Race>();
-            vehicle = TestArea.FindVehicle();
+            vehicle = TestScene.FindVehicle();
         }
 
         [TearDown]
-        public void RestorePhysics() => TestArea.RestorePhysics();
+        public void RestorePhysics() => TestScene.RestorePhysics();
 
         [UnityTest]
         public IEnumerator A_Player_finishes_a_Race_over_five_laps_and_sees_that_it_is_over()
@@ -70,9 +68,43 @@ namespace Bumpolino.Tests
         }
 
         [Test]
+        public void Cutting_across_the_grass_between_any_two_places_misses_a_part()
+        {
+            var road = track.CentreLine;
+            var body = vehicle.GetComponent<Rigidbody>();
+            var counted = new List<string>();
+            for (var leave = 5; leave < road.Count; leave += 5)
+                for (var skipped = 20; skipped <= road.Count / 2; skipped += 5)
+                {
+                    var back = leave + skipped;
+                    var saved = skipped - Vector3.Distance(road[leave], road[back % road.Count]);
+                    if (saved < 8f || back >= road.Count) continue;
+
+                    var attempt = Object.Instantiate(race);
+                    Move(attempt, 0, leave);
+                    for (var share = 0f; share < 1f; share += 0.02f) MoveTo(attempt, Vector3.Lerp(road[leave], road[back], share));
+                    Move(attempt, back, road.Count + 2);
+                    if (attempt.Progress.LapOf(attempt.Configuration) == 2) counted.Add($"{leave} to {back} saves {saved:F0} m");
+                    Object.Destroy(attempt.gameObject);
+                }
+            Assert.That(counted, Is.Empty);
+
+            void Move(Race attempt, int from, int to)
+            {
+                for (var i = from; i < to; i++) MoveTo(attempt, road[i % road.Count]);
+            }
+
+            void MoveTo(Race attempt, Vector3 position)
+            {
+                body.position = position;
+                attempt.Step();
+            }
+        }
+
+        [Test]
         public void Driving_the_wrong_way_round_does_not_count()
         {
-            TestArea.Place(vehicle, vehicle.transform.position, heading: vehicle.transform.eulerAngles.y + 180f);
+            TestScene.Place(vehicle, vehicle.transform.position, heading: vehicle.transform.eulerAngles.y + 180f);
 
             Drive(track.RacingLine.Reverse().ToList(), metres: track.RacingLine.Count * 2.2f);
 
@@ -95,7 +127,7 @@ namespace Bumpolino.Tests
             camera.GetComponent<FullTrackView>().Frame();
 
             var seen = track.CentreLine.SelectMany((point, i) => new[] { -1f, 1f }.Select(
-                side => camera.WorldToViewportPoint(point + track.RightAt(i) * (side * track.RoadWidth / 2f)))).ToList();
+                side => camera.WorldToViewportPoint(track.PointBeside(i, side * track.RoadWidth / 2f)))).ToList();
 
             Assert.That(seen.All(point => point.z > camera.nearClipPlane && point.z < camera.farClipPlane));
             Assert.That(seen.Min(point => Mathf.Min(point.x, point.y)), Is.GreaterThan(0f));
@@ -115,7 +147,7 @@ namespace Bumpolino.Tests
             var nearest = Enumerable.Range(0, line.Count).OrderBy(i => (line[i] - body.position).sqrMagnitude).First();
             var end = nearest + metres;
             var seconds = 0f;
-            for (; nearest < end; seconds += TestArea.DeltaTime)
+            for (; nearest < end; seconds += TestScene.DeltaTime)
             {
                 Assert.That(seconds, Is.LessThan(metres / 5f), $"stuck at {body.position}");
                 while ((At(nearest + 1) - body.position).sqrMagnitude < (At(nearest) - body.position).sqrMagnitude) nearest++;
@@ -127,8 +159,8 @@ namespace Bumpolino.Tests
                 {
                     Steer = Mathf.Clamp(angle / 20f, -1f, 1f),
                     Throttle = Mathf.Clamp((speed - vehicle.ForwardSpeed) / 2f, -1f, 1f)
-                }, TestArea.DeltaTime);
-                Physics.Simulate(TestArea.DeltaTime);
+                }, TestScene.DeltaTime);
+                Physics.Simulate(TestScene.DeltaTime);
                 race.Step();
             }
             return seconds;

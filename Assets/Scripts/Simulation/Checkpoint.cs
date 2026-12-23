@@ -2,10 +2,10 @@ using UnityEngine;
 
 namespace Bumpolino.Simulation
 {
-    /// <summary>A gate across the road. It is a little wider than the road, but ends before the next road begins.</summary>
+    /// <summary>Reaches across the road. It is a little wider than the road, but ends before the next road begins.</summary>
     public readonly struct Checkpoint
     {
-        const float RoomBesideRoad = 3f;
+        const float RoomBesideRoad = 2f;
         const float Height = 4f;
 
         public readonly Vector3 Position;
@@ -22,7 +22,7 @@ namespace Bumpolino.Simulation
             halfWidth = roadWidth / 2f + RoomBesideRoad;
         }
 
-        /// <summary>Whether a movement leads through the gate, in either direction.</summary>
+        /// <summary>Whether a movement leads through it, in either direction.</summary>
         public bool IsPassed(Vector3 from, Vector3 to, out bool backwards)
         {
             var before = Vector3.Dot(from - Position, Forward);

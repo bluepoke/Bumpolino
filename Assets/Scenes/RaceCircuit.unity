@@ -153,7 +153,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Bumpolino.Simulation::Bumpolino.Simulation.Track
   roadWidth: 10
-  checkpointCount: 12
+  checkpointCount: 20
 --- !u!114 &706475751
 MonoBehaviour:
   m_ObjectHideFlags: 0
