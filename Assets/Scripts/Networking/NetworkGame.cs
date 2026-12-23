@@ -10,7 +10,8 @@ namespace Bumpolino.Networking
 {
     /// <summary>
     /// Opens or joins a network game in this scene. The Host gives every Player their own Vehicle, no
-    /// matter how many of them share a PC. Outside of a network game one Vehicle can be driven alone.
+    /// matter how many of them share a PC, and puts the Loose Obstacles of the scene in their places.
+    /// Outside of a network game one Vehicle can be driven alone.
     /// </summary>
     public sealed class NetworkGame : MonoBehaviour
     {
@@ -29,6 +30,8 @@ namespace Bumpolino.Networking
         [SerializeField] Vector2 placeSpacing = new Vector2(3.5f, 5.5f);
 
         readonly Dictionary<int, List<NetworkVehicle>> vehiclesByPC = new Dictionary<int, List<NetworkVehicle>>();
+        readonly List<Transform> looseObstacles = new List<Transform>();
+        LooseObstacle[] looseObstaclesForDrivingAlone = new LooseObstacle[0];
         IVehicleControls[] controlsHere = new IVehicleControls[0];
         bool wasAdmitted;
         NetworkGameEnd? endOnNextUpdate;
@@ -66,6 +69,8 @@ namespace Bumpolino.Networking
                 Leave();
                 return false;
             }
+            foreach (var obstacle in looseObstaclesForDrivingAlone)
+                looseObstacles.Add(Instantiate(obstacle.NetworkVersion, obstacle.StartPose.position, obstacle.StartPose.rotation).transform);
             GiveVehicles(Netcode.LocalConnection.NetworkId, controls.Length);
             return true;
         }
@@ -86,7 +91,8 @@ namespace Bumpolino.Networking
             IsRunning = false;
             Netcode.Shutdown();
             vehiclesByPC.Clear();
-            if (vehicleForDrivingAlone) vehicleForDrivingAlone.SetActive(true);
+            looseObstacles.Clear();
+            ShowWhatIsForDrivingAlone(true);
         }
 
         public VehicleInput ReadInput(int player) => player < controlsHere.Length ? controlsHere[player].ReadInput() : default;
@@ -97,8 +103,17 @@ namespace Bumpolino.Networking
             controlsHere = controls;
             wasAdmitted = false;
             endOnNextUpdate = null;
-            vehicleForDrivingAlone.SetActive(false);
+            looseObstaclesForDrivingAlone = FindObjectsByType<LooseObstacle>();
+            ShowWhatIsForDrivingAlone(false);
             IsRunning = true;
+        }
+
+        void ShowWhatIsForDrivingAlone(bool visible)
+        {
+            // They are gone already if the scene is being closed.
+            if (vehicleForDrivingAlone) vehicleForDrivingAlone.SetActive(visible);
+            foreach (var obstacle in looseObstaclesForDrivingAlone)
+                if (obstacle) obstacle.gameObject.SetActive(visible);
         }
 
         void Update()
@@ -166,13 +181,14 @@ namespace Bumpolino.Networking
             }
         }
 
-        /// <summary>The first one that nobody has parked on, or else the one with the most room.</summary>
+        /// <summary>The first one that nothing stands on, or else the one with the most room.</summary>
         int FreePlace()
         {
             var taken = TakenPlaces();
-            var parked = vehiclesByPC.Values.SelectMany(vehicles => vehicles).Select(vehicle => vehicle.transform.position).ToArray();
+            var inTheWay = vehiclesByPC.Values.SelectMany(vehicles => vehicles).Select(vehicle => vehicle.transform)
+                .Concat(looseObstacles).Select(thing => thing.position).ToArray();
             return Enumerable.Range(0, MostVehicles).Where(place => !taken.Contains(place))
-                .OrderByDescending(place => parked.Select(position => Vector3.Distance(position, PositionOf(place)))
+                .OrderByDescending(place => inTheWay.Select(position => Vector3.Distance(position, PositionOf(place)))
                     .Append(RoomForVehicle).Min())
                 .First();
         }

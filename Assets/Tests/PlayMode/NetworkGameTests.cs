@@ -3,6 +3,7 @@ using System.Linq;
 using Bumpolino.Networking;
 using Bumpolino.Simulation;
 using NUnit.Framework;
+using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
@@ -69,6 +70,67 @@ namespace Bumpolino.Tests
             Assert.That(Object.FindObjectsByType<NetworkVehicle>(), Is.Empty);
             Assert.That(Object.FindObjectsByType<Vehicle>().Length, Is.EqualTo(1));
             Assert.That(Physics.simulationMode, Is.EqualTo(SimulationMode.FixedUpdate));
+        }
+
+        [UnityTest]
+        public IEnumerator Loose_Obstacles_can_be_pushed_and_stay_where_they_land()
+        {
+            var inScene = Object.FindObjectsByType<LooseObstacle>().Length;
+            var driver = new ScriptedControls();
+            game.Host(Port, driver);
+            yield return new WaitForSeconds(0.2f);
+
+            var obstacles = Object.FindObjectsByType<LooseObstacle>();
+            Assert.That(obstacles.Length, Is.EqualTo(inScene), "each one takes part exactly once");
+            Assert.That(obstacles.All(obstacle => obstacle.GetComponent<GhostObject>()), Is.True, "all of them are shared");
+
+            var pushed = obstacles[0].transform;
+            var start = VehiclesInOrder().Single().transform.TransformPoint(0f, 0f, 7f);
+            pushed.position = start;
+            driver.Input.Throttle = 1f;
+            yield return new WaitForSeconds(1f);
+            driver.Input = new VehicleInput { Handbrake = true };
+            yield return new WaitForSeconds(5f);
+            var landed = pushed.position;
+            yield return new WaitForSeconds(0.5f);
+
+            Assert.That(Vector3.Distance(landed, start), Is.GreaterThan(3f), "pushed away");
+            Assert.That(Vector3.Distance(pushed.position, landed), Is.LessThan(0.01f), "stays");
+        }
+
+        [UnityTest]
+        public IEnumerator A_network_game_starts_with_Loose_Obstacles_in_their_places()
+        {
+            var alone = Object.FindObjectsByType<LooseObstacle>();
+            var places = alone.Select(obstacle => obstacle.transform.position).ToArray();
+            alone[0].GetComponent<Rigidbody>().position += Vector3.right * 2f;
+            yield return new WaitForSeconds(0.1f);
+            game.Host(Port, new ScriptedControls());
+            yield return new WaitForSeconds(0.2f);
+
+            foreach (var obstacle in Object.FindObjectsByType<LooseObstacle>())
+                Assert.That(places.Min(place => Vector3.Distance(place, obstacle.transform.position)), Is.LessThan(0.1f));
+
+            game.Leave();
+            yield return new WaitForSeconds(0.2f);
+            Assert.That(Object.FindObjectsByType<LooseObstacle>(), Is.EquivalentTo(alone));
+        }
+
+        [UnityTest]
+        public IEnumerator Nobody_starts_inside_a_Loose_Obstacle()
+        {
+            game.Host(Port, new ScriptedControls(), new ScriptedControls());
+            yield return new WaitForSeconds(0.2f);
+            var secondPlace = VehiclesInOrder()[1].transform.position;
+            game.Leave();
+            yield return null;
+
+            Object.Instantiate(Object.FindAnyObjectByType<LooseObstacle>(), secondPlace, Quaternion.identity);
+            game.Host(Port, new ScriptedControls(), new ScriptedControls());
+            yield return new WaitForSeconds(0.2f);
+
+            foreach (var vehicle in VehiclesInOrder())
+                Assert.That(Vector3.Distance(vehicle.transform.position, secondPlace), Is.GreaterThan(3f));
         }
 
         static NetworkVehicle[] VehiclesInOrder() =>

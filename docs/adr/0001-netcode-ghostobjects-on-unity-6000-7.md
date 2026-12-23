@@ -9,6 +9,13 @@ Vehicles should respond to input immediately and still bump each other consisten
 
 ## Consequences
 
-- The entire default physics scene is simulated again several times during corrections. The number of loose obstacles must stay limited, and purely visual physics belongs in a separate physics scene.
+- The entire default physics scene is simulated again several times during corrections. A Track may therefore have at most 25 Loose Obstacles, and purely visual physics belongs in a separate physics scene.
 - If the host leaves the game, the race ends.
-- An early prototype must show that bumping feels good over the network. If it fails, this decision will be replaced.
+
+## Confirmation
+
+An early prototype had to show that this works, or the decision would have been replaced. It holds:
+
+- Bumping was tested by hand on two PCs and approved (#2).
+- With 8 Vehicles and 25 Loose Obstacles at 150 ms latency and 5 % packet loss, all Loose Obstacles came to rest within 1 mm of each other on both PCs. A joined PC needed 5.5 ms per frame (99 % of frames below 8 ms) and received 18 kB/s, up to 34 kB/s in the busiest second (#10).
+- 50 Loose Obstacles worked too (99 % of frames below 9.5 ms). The limit stays at 25 because this was measured without rendering on a fast PC, and slower ones need the headroom.
