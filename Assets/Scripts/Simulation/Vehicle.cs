@@ -36,14 +36,20 @@ namespace Bumpolino.Simulation
         Rigidbody body;
         BumpCounter bumps;
         Vector3[] wheelContactPoints;
+        Vector3 velocityBeforeStep;
+        Vector3 turningBeforeStep;
 
         public VehicleStats Stats { get => stats; set => stats = value; }
 
         /// <summary>m/s along the direction the Vehicle is facing, negative when reversing.</summary>
         public float ForwardSpeed => Vector3.Dot(body.linearVelocity, body.rotation * Vector3.forward);
 
-        /// <summary>How the Vehicle moved before the last physics step, so also before an impact in it.</summary>
-        public Vector3 VelocityBeforeStep { get; private set; }
+        /// <summary>
+        /// How a place on the Vehicle moved before the last physics step, so also before an impact in it. Includes
+        /// turning, because a tail that swings around can hit hard too.
+        /// </summary>
+        public Vector3 VelocityBeforeStep(Vector3 place) =>
+            velocityBeforeStep + Vector3.Cross(turningBeforeStep, place - body.worldCenterOfMass);
 
         /// <summary>The steering input of the last step.</summary>
         public float Steer { get; private set; }
@@ -67,7 +73,8 @@ namespace Bumpolino.Simulation
         public void Step(VehicleInput input, float deltaTime)
         {
             bumps.Step(deltaTime);
-            VelocityBeforeStep = body.linearVelocity;
+            velocityBeforeStep = body.linearVelocity;
+            turningBeforeStep = body.angularVelocity;
             Steer = Mathf.Clamp(input.Steer, -1f, 1f);
             body.mass = stats.weight;
 

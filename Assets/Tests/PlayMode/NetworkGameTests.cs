@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Linq;
 using Bumpolino.Networking;
+using Bumpolino.Presentation;
 using Bumpolino.Simulation;
 using NUnit.Framework;
 using Unity.Netcode;
@@ -145,7 +146,7 @@ namespace Bumpolino.Tests
             yield return new WaitForSeconds(1.2f);
 
             Assert.That(vehicles.Select(vehicle => vehicle.GetComponent<BumpCounter>().BumpsTaken), Is.EqualTo(new[] { 1, 0 }));
-            Assert.That(vehicles.Select(vehicle => vehicle.GetComponentInChildren<TextMesh>() != null), Is.EqualTo(new[] { true, false }));
+            Assert.That(vehicles.Select(vehicle => vehicle.GetComponent<SwearingDriver>().IsSwearing), Is.EqualTo(new[] { true, false }));
         }
 
         static NetworkVehicle[] VehiclesInOrder() =>

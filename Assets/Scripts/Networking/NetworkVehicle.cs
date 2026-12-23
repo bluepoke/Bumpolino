@@ -51,10 +51,12 @@ namespace Bumpolino.Networking
         void Start()
         {
             GetComponent<VehiclePaint>().Paint(Place);
-            Update();
+            AcceptBumps();
         }
 
-        void Update()
+        void Update() => AcceptBumps();
+
+        void AcceptBumps()
         {
             if (!IsServer) bumps.Accept(bumpsTaken.Value);
         }

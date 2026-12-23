@@ -5,6 +5,7 @@ using System.Diagnostics;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using Bumpolino.Presentation;
 using Bumpolino.Simulation;
 using Unity.Entities;
 using Unity.Netcode;
@@ -55,7 +56,7 @@ namespace Bumpolino.Networking
             looseObstacleFile.WriteLine("tick,looseObstacle,x,y,z,turnX,turnY,turnZ,turnW");
             frameFile = new StreamWriter(path + ".frames");
             frameFile.WriteLine("time,busyMs,ticks,snapshotTick,snapshotBits,snapshotGhosts");
-            vehicleFile.WriteLine("time,tick,corrected,place,here,x,z,heading,shownX,shownZ,throttle,speed,ping,bumps");
+            vehicleFile.WriteLine("time,tick,corrected,place,here,x,z,heading,shownX,shownZ,throttle,speed,ping,bumps,swearing");
             chasers = Enumerable.Range(0, int.Parse(Argument("-players") ?? "1")).Select(player => new Chaser(player)).ToArray();
             endsAt = Time.realtimeSinceStartup + Seconds("-seconds", 30f);
             foreach (var chaser in chasers) chaser.StopsAt = endsAt - Seconds("-rest", 0f);
@@ -184,7 +185,7 @@ namespace Bumpolino.Networking
             WriteLine(vehicleFile, Time.realtimeSinceStartup, step.Tick, step.CountInFrame > 1 ? 1f : 0f, vehicle.Place,
                 vehicle.IsDrivenHere ? 1f : 0f, step.Position.x, step.Position.z, step.Rotation.eulerAngles.y, shown.x, shown.z,
                 throttle, vehicle.GetComponent<Vehicle>().ForwardSpeed, Netcode.IsServerRole ? 0f : Netcode.LocalConnection.RTT,
-                vehicle.GetComponent<BumpCounter>().BumpsTaken);
+                vehicle.GetComponent<BumpCounter>().BumpsTaken, vehicle.GetComponent<SwearingDriver>().IsSwearing ? 1f : 0f);
         }
 
         static string Argument(string name)

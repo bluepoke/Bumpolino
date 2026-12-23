@@ -1,4 +1,5 @@
 using System.Collections;
+using Bumpolino.Presentation;
 using Bumpolino.Simulation;
 using NUnit.Framework;
 using UnityEngine;
@@ -57,16 +58,44 @@ namespace Bumpolino.Tests
         [UnityTest]
         public IEnumerator Nobody_swears_at_a_light_touch()
         {
-            TestScene.Place(bumped, TestScene.OpenGround, heading: 90f);
-            TestScene.Place(bumping, TestScene.OpenGround + new Vector3(0f, 0f, -4f), heading: 0f);
-            TestScene.Simulate(1.5f, (bumping, new VehicleInput { Throttle = 0.08f }), (bumped, default));
+            Assert.That(MetresPushed(distance: 4f, throttle: 0.08f, seconds: 1.5f), Is.GreaterThan(0.05f), "was touched");
             yield return null;
 
-            Assert.That(bumped.GetComponent<Rigidbody>().position.z, Is.GreaterThan(TestScene.OpenGround.z + 0.05f), "was touched");
             Assert.That(IsSwearing(bumped) || IsSwearing(bumping), Is.False);
         }
 
-        static bool IsSwearing(Vehicle vehicle) => vehicle.GetComponentInChildren<TextMesh>() is { text: "#@%!" };
+        [UnityTest]
+        public IEnumerator A_tail_that_swings_around_can_Bump_too()
+        {
+            yield return null;
+            TestScene.Place(bumped, TestScene.OpenGround, heading: 0f);
+            TestScene.Place(bumping, TestScene.OpenGround + new Vector3(-2.9f, 0f, 0f), heading: 0f);
+            bumping.GetComponent<Rigidbody>().angularVelocity = new Vector3(0f, 7f, 0f);
+            TestScene.Simulate(0.4f, (bumping, default), (bumped, default));
+            yield return null;
+
+            Assert.That(IsSwearing(bumped), Is.True);
+            Assert.That(IsSwearing(bumping), Is.False);
+        }
+
+        [UnityTest]
+        public IEnumerator Bumps_from_before_a_PC_joined_are_not_replayed()
+        {
+            var justSeen = Object.Instantiate(bumped, TestScene.OpenGround + Vector3.right * 8f, Quaternion.identity);
+            var counter = justSeen.GetComponent<BumpCounter>();
+            // The Vehicle can be shown before the Host's count is handed over.
+            yield return null;
+            counter.Accept(5);
+            yield return null;
+            Assert.That(IsSwearing(justSeen), Is.False);
+
+            counter.Accept(6);
+            yield return null;
+            Assert.That(IsSwearing(justSeen), Is.True);
+            Assert.That(justSeen.GetComponentInChildren<TextMesh>().text, Is.EqualTo("#@%!"));
+        }
+
+        static bool IsSwearing(Vehicle vehicle) => vehicle.GetComponent<SwearingDriver>().IsSwearing;
 
         float MetresPushedBy(float weight)
         {
@@ -76,11 +105,11 @@ namespace Bumpolino.Tests
             return MetresPushed();
         }
 
-        float MetresPushed()
+        float MetresPushed(float distance = 9f, float throttle = 1f, float seconds = 1.2f)
         {
             TestScene.Place(bumped, TestScene.OpenGround, heading: 90f);
-            TestScene.Place(bumping, TestScene.OpenGround + new Vector3(0f, 0f, -9f), heading: 0f);
-            TestScene.Simulate(1.2f, (bumping, new VehicleInput { Throttle = 1f }), (bumped, default));
+            TestScene.Place(bumping, TestScene.OpenGround + new Vector3(0f, 0f, -distance), heading: 0f);
+            TestScene.Simulate(seconds, (bumping, new VehicleInput { Throttle = throttle }), (bumped, default));
             return bumped.GetComponent<Rigidbody>().position.z - TestScene.OpenGround.z;
         }
     }

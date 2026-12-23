@@ -95,7 +95,7 @@ _Avoid_: Turbo start, turbo
 ### Collisions
 
 **Bump**:
-A light collision between two **Vehicles**, after which the **Driver** who was hit swears.
+A collision between two **Vehicles**, stronger than a mere touch and weaker than a **Crash**, after which the **Driver** who was hit swears. Whoever drove into the other was not hit. When both drove into each other equally hard, both were.
 _Avoid_: Collision, accident
 
 **Crash**:

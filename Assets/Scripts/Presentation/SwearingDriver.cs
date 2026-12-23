@@ -20,22 +20,20 @@ namespace Bumpolino.Presentation
         [SerializeField] Transform bubble;
 
         BumpCounter bumps;
-        int bumpsSeen;
+        int bumpsShown;
         float secondsLeft;
 
-        // Bumps from before this Vehicle was seen for the first time are old news.
-        void Start()
-        {
-            bumps = GetComponent<BumpCounter>();
-            bumpsSeen = bumps.BumpsTaken;
-            Show();
-        }
+        public bool IsSwearing => secondsLeft > 0f;
+
+        void Awake() => bumps = GetComponent<BumpCounter>();
 
         void LateUpdate()
         {
             secondsLeft = Mathf.Max(0f, secondsLeft - Time.deltaTime);
-            if (bumps.BumpsTaken != bumpsSeen) secondsLeft = SecondsOfSwearing;
-            bumpsSeen = bumps.BumpsTaken;
+            if (bumps.BumpsSeenHere != bumpsShown)
+                // An arm that is raised already stays up.
+                secondsLeft = IsSwearing ? SecondsOfSwearing - SecondsToRaiseArm : SecondsOfSwearing;
+            bumpsShown = bumps.BumpsSeenHere;
             Show();
         }
 
@@ -48,8 +46,8 @@ namespace Bumpolino.Presentation
             // A full-size arm would stick out through the floor while it hangs down.
             arm.localScale = Vector3.one * Mathf.Lerp(RestingArmSize, 1f, raised);
 
-            bubble.gameObject.SetActive(secondsLeft > 0f);
-            if (secondsLeft == 0f || !Camera.main) return;
+            bubble.gameObject.SetActive(IsSwearing);
+            if (!IsSwearing || !Camera.main) return;
             var view = Camera.main.transform;
             bubble.SetPositionAndRotation(transform.position + Vector3.up * BubbleHeight + view.up * BubbleAbove, view.rotation);
             bubble.localScale = Vector3.one * raised;
