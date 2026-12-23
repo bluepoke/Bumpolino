@@ -12,14 +12,15 @@ namespace Bumpolino.Networking
     [RequireComponent(typeof(Vehicle))]
     public sealed partial class NetworkVehicle : GhostBehaviour
     {
+        // Longer than a hiccup in the connection, shorter than it takes to notice a PC that is gone.
+        const int LongestWithoutInput = 30;
+
         GhostField<int> place;
         GhostField<int> localPlayer;
 
         // The other PCs don't get the commands of this Vehicle. They assume that it keeps doing what
         // it did last.
-        GhostField<float> lastThrottle;
-        GhostField<float> lastSteer;
-        GhostField<bool> lastHandbrake;
+        GhostField<VehicleCommand> lastCommand;
 
         GhostInput<VehicleCommand> command;
         Vehicle vehicle;
@@ -32,6 +33,9 @@ namespace Bumpolino.Networking
 
         /// <summary>Whether a Player on this PC drives this Vehicle.</summary>
         public bool IsDrivenHere => Ghost.OwnerNetworkId.Value == Netcode.LocalConnection.NetworkId.Value;
+
+        /// <summary>Raised before each simulated step, also when one is repeated to correct a prediction.</summary>
+        public event System.Action<NetworkVehicle> StepStarted;
 
         public override void Awake()
         {
@@ -50,23 +54,20 @@ namespace Bumpolino.Networking
         }
 
         public override void PredictionGatherInput(PredictionGatherInputContext context) =>
-            command.Capture(VehicleCommand.From(NetworkGame.Current.ReadInput(localPlayer.Value)));
+            command.Capture(VehicleCommand.From(NetworkGame.Current.ReadInput(localPlayer.Value), Netcode.Tick));
 
         public override void PredictionPhysicsUpdate(PredictionPhysicsUpdateContext context)
         {
+            StepStarted?.Invoke(this);
             if (IsServer || IsDrivenHere)
             {
-                var input = command.GetForCurrentTick();
-                lastThrottle.Value = input.Throttle;
-                lastSteer.Value = input.Steer;
-                lastHandbrake.Value = input.Handbrake;
+                var given = command.GetForCurrentTick();
+                lastCommand.Value = IsOutdated(given) ? default : given;
             }
-            vehicle.Step(new VehicleInput
-            {
-                Throttle = lastThrottle.Value,
-                Steer = lastSteer.Value,
-                Handbrake = lastHandbrake.Value
-            }, context.TickedDeltaTime);
+            vehicle.Step(lastCommand.Value.ToInput(), context.TickedDeltaTime);
         }
+
+        static bool IsOutdated(VehicleCommand given) =>
+            !given.GivenAt.IsValid || Netcode.Tick.TicksSince(given.GivenAt) > LongestWithoutInput;
     }
 }

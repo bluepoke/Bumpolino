@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using Bumpolino.Simulation;
@@ -18,6 +19,7 @@ namespace Bumpolino.Networking
         public const int MostPlayersPerPC = 4;
 
         const int VehiclesPerRow = 4;
+        const float RoomForVehicle = 3.4f;
 
         [SerializeField] NetworkVehicle vehiclePrefab;
         [SerializeField, Tooltip("Driven while there is no network game")]
@@ -27,8 +29,9 @@ namespace Bumpolino.Networking
         [SerializeField] Vector2 placeSpacing = new Vector2(3.5f, 5.5f);
 
         readonly Dictionary<int, List<NetworkVehicle>> vehiclesByPC = new Dictionary<int, List<NetworkVehicle>>();
-        IVehicleControls[] players = new IVehicleControls[0];
-        bool connectionLost;
+        IVehicleControls[] controlsHere = new IVehicleControls[0];
+        bool wasAdmitted;
+        NetworkGameEnd? endOnNextUpdate;
 
         public static NetworkGame Current { get; private set; }
 
@@ -37,8 +40,8 @@ namespace Bumpolino.Networking
         /// <summary>True once this PC takes part, false while it is still connecting.</summary>
         public bool IsConnected => IsRunning && (Netcode.IsServerRole || Netcode.LocalConnection.NetworkId.Value > 0);
 
-        /// <summary>Set when the network game has ended without this PC leaving it.</summary>
-        public bool WasConnectionLost { get; private set; }
+        /// <summary>The network game has ended, or never began, without this PC leaving it.</summary>
+        public event Action<NetworkGameEnd> Ended;
 
         void Awake()
         {
@@ -52,28 +55,28 @@ namespace Bumpolino.Networking
             Leave();
         }
 
-        /// <param name="playersHere">One entry for each Player on this PC.</param>
+        /// <param name="controls">One entry for each Player on this PC.</param>
         /// <returns>False if the port is taken.</returns>
-        public bool Host(ushort port, params IVehicleControls[] playersHere)
+        public bool Host(ushort port, params IVehicleControls[] controls)
         {
-            Prepare(playersHere);
+            Prepare(controls);
             Netcode.StartAsHost(NetworkEndpoint.AnyIpv4.WithPort(port));
             if (!Netcode.Listening())
             {
                 Leave();
                 return false;
             }
-            GiveVehicles(Netcode.LocalConnection.NetworkId, playersHere.Length);
+            GiveVehicles(Netcode.LocalConnection.NetworkId, controls.Length);
             return true;
         }
 
-        /// <param name="playersHere">One entry for each Player on this PC.</param>
+        /// <param name="controls">One entry for each Player on this PC.</param>
         /// <returns>False if the address is not an IP address.</returns>
-        public bool Join(string address, ushort port, params IVehicleControls[] playersHere)
+        public bool Join(string address, ushort port, params IVehicleControls[] controls)
         {
-            if (!NetworkEndpoint.TryParse(address, port, out var host)) return false;
-            Prepare(playersHere);
-            Netcode.Connect(host);
+            if (!NetworkEndpoint.TryParse(address, port, out var hostEndpoint)) return false;
+            Prepare(controls);
+            Netcode.Connect(hostEndpoint);
             return true;
         }
 
@@ -86,26 +89,32 @@ namespace Bumpolino.Networking
             if (vehicleForDrivingAlone) vehicleForDrivingAlone.SetActive(true);
         }
 
-        public VehicleInput ReadInput(int player) => player < players.Length ? players[player].ReadInput() : default;
+        public VehicleInput ReadInput(int player) => player < controlsHere.Length ? controlsHere[player].ReadInput() : default;
 
-        void Prepare(IVehicleControls[] playersHere)
+        void Prepare(IVehicleControls[] controls)
         {
             Leave();
-            players = playersHere;
-            connectionLost = WasConnectionLost = false;
+            controlsHere = controls;
+            wasAdmitted = false;
+            endOnNextUpdate = null;
             vehicleForDrivingAlone.SetActive(false);
             IsRunning = true;
         }
 
         void Update()
         {
-            if (connectionLost)
+            if (!IsRunning) return;
+            if (endOnNextUpdate is { } end)
             {
-                connectionLost = false;
-                WasConnectionLost = true;
                 Leave();
+                Ended?.Invoke(end);
+                return;
             }
-            if (!IsRunning || !Netcode.IsServerRole) return;
+            if (!Netcode.IsServerRole)
+            {
+                wasAdmitted = wasAdmitted || FindObjectsByType<NetworkVehicle>().Any(vehicle => vehicle.IsDrivenHere);
+                return;
+            }
 
             foreach (var connection in Netcode.AllConnections)
                 foreach (var request in Netcode.RPC.Query<JoinRequest>(connection))
@@ -117,14 +126,23 @@ namespace Bumpolino.Networking
             if (!IsRunning) return;
             if (Netcode.IsServerRole)
             {
-                if (change.State == ConnectionState.State.Disconnected) TakeVehicles(change.Id.Value);
+                if (change.State == ConnectionState.State.Disconnected) RemoveVehicles(change.Id.Value);
             }
             else if (change.State == ConnectionState.State.Connected)
-                Netcode.RPC.Invoke(new JoinRequest { PlayerCount = players.Length }, connection);
+                Netcode.RPC.Invoke(new JoinRequest { PlayerCount = controlsHere.Length }, connection);
             // The worlds can't be shut down from within their own event.
             else if (change.State == ConnectionState.State.Disconnected)
-                connectionLost = true;
+                endOnNextUpdate = EndAfter(change.DisconnectReason);
         }
+
+        NetworkGameEnd EndAfter(NetworkStreamDisconnectReason reason) => reason switch
+        {
+            NetworkStreamDisconnectReason.MaxConnectionAttempts => NetworkGameEnd.HostNotFound,
+            NetworkStreamDisconnectReason.BadProtocolVersion => NetworkGameEnd.DifferentVersion,
+            // The Host only turns away a PC whose Players don't fit in.
+            NetworkStreamDisconnectReason.ClosedByRemote when !wasAdmitted => NetworkGameEnd.NoRoom,
+            _ => NetworkGameEnd.ConnectionLost
+        };
 
         void Admit(Connection connection, int playerCount)
         {
@@ -141,15 +159,25 @@ namespace Bumpolino.Networking
             var vehicles = vehiclesByPC[pc.Value] = new List<NetworkVehicle>();
             for (var player = 0; player < playerCount; player++)
             {
-                var taken = TakenPlaces();
-                var place = Enumerable.Range(0, MostVehicles).First(free => !taken.Contains(free));
+                var place = FreePlace();
                 var vehicle = Instantiate(vehiclePrefab, PositionOf(place), firstPlace.rotation);
                 vehicle.Assign(place, pc, player);
                 vehicles.Add(vehicle);
             }
         }
 
-        void TakeVehicles(int pc)
+        /// <summary>The first one that nobody has parked on, or else the one with the most room.</summary>
+        int FreePlace()
+        {
+            var taken = TakenPlaces();
+            var parked = vehiclesByPC.Values.SelectMany(vehicles => vehicles).Select(vehicle => vehicle.transform.position).ToArray();
+            return Enumerable.Range(0, MostVehicles).Where(place => !taken.Contains(place))
+                .OrderByDescending(place => parked.Select(position => Vector3.Distance(position, PositionOf(place)))
+                    .Append(RoomForVehicle).Min())
+                .First();
+        }
+
+        void RemoveVehicles(int pc)
         {
             if (!vehiclesByPC.Remove(pc, out var vehicles)) return;
             foreach (var vehicle in vehicles) Destroy(vehicle.gameObject);

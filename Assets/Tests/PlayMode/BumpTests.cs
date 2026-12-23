@@ -33,12 +33,8 @@ namespace Bumpolino.Tests
         [Test]
         public void A_Bump_from_the_side_pushes_the_other_Vehicle_off_its_line()
         {
-            Place(bumped, OpenGround, heading: 90f);
-            Place(bumping, OpenGround + new Vector3(0f, 0f, -9f), heading: 0f);
+            var pushed = MetresPushed();
 
-            Drive(new VehicleInput { Throttle = 1f }, default, seconds: 1.2f);
-
-            var pushed = bumped.GetComponent<Rigidbody>().position.z - OpenGround.z;
             TestContext.WriteLine($"pushed {pushed:F1} m");
             Assert.That(pushed, Is.InRange(1.5f, 15f));
             Assert.That((bumped.GetComponent<Rigidbody>().rotation * Vector3.up).y, Is.GreaterThan(0.8f), "stays on its wheels");
@@ -55,6 +51,11 @@ namespace Bumpolino.Tests
             var stats = Object.Instantiate(bumped.Stats);
             stats.weight = weight;
             bumping.Stats = stats;
+            return MetresPushed();
+        }
+
+        float MetresPushed()
+        {
             Place(bumped, OpenGround, heading: 90f);
             Place(bumping, OpenGround + new Vector3(0f, 0f, -9f), heading: 0f);
             Drive(new VehicleInput { Throttle = 1f }, default, seconds: 1.2f);

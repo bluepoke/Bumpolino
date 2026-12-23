@@ -72,7 +72,7 @@ MonoBehaviour:
     m_UseCustomSerializer: 0
   ConnectTimeoutMS: 1000
   MaxConnectAttempts: 10
-  DisconnectTimeoutMS: 30000
+  DisconnectTimeoutMS: 5000
   HeartbeatTimeoutMS: 500
   ReconnectionTimeoutMS: 2000
   GhostPrefabLoadingTimeout: -1

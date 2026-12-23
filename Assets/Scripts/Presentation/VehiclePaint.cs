@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Bumpolino.Presentation
 {
-    /// <summary>Paints the bodywork so that Vehicles can be told apart.</summary>
+    /// <summary>Paints the bodywork so that Vehicles can be told apart. Stands in for the colour of the Player Marker.</summary>
     public sealed class VehiclePaint : MonoBehaviour
     {
         static readonly string[] Colours =
@@ -17,6 +17,12 @@ namespace Bumpolino.Presentation
         {
             ColorUtility.TryParseHtmlString(Colours[place % Colours.Length], out var colour);
             foreach (var part in bodywork) part.material.color = colour;
+        }
+
+        // Asking for its material gave each part a copy of its own.
+        void OnDestroy()
+        {
+            foreach (var part in bodywork) Destroy(part.material);
         }
     }
 }

@@ -37,25 +37,25 @@ namespace Bumpolino.Controls
 
         /// <summary>
         /// Gives each Player on this PC their own device: gamepads first, then the keyboard, which two
-        /// Players can share. Returns fewer Players when there are not enough devices.
+        /// Players can share. Returns fewer when there are not enough devices.
         /// </summary>
         public static PlayerDevices[] ShareOut(InputActionAsset actions, int playerCount)
         {
             if (playerCount == 1) return new[] { new PlayerDevices(actions) };
 
-            var players = new List<PlayerDevices>();
+            var shares = new List<PlayerDevices>();
             foreach (var gamepad in Gamepad.all)
-                if (players.Count < playerCount) players.Add(new PlayerDevices(actions, gamepad, null));
+                if (shares.Count < playerCount) shares.Add(new PlayerDevices(actions, gamepad, null));
 
             var keyboard = Keyboard.current;
-            var withoutDevice = playerCount - players.Count;
-            if (keyboard != null && withoutDevice == 1) players.Add(new PlayerDevices(actions, keyboard, null));
+            var withoutDevice = playerCount - shares.Count;
+            if (keyboard != null && withoutDevice == 1) shares.Add(new PlayerDevices(actions, keyboard, null));
             if (keyboard != null && withoutDevice > 1)
             {
-                players.Add(new PlayerDevices(actions, keyboard, KeyboardLeft));
-                players.Add(new PlayerDevices(actions, keyboard, KeyboardRight));
+                shares.Add(new PlayerDevices(actions, keyboard, KeyboardLeft));
+                shares.Add(new PlayerDevices(actions, keyboard, KeyboardRight));
             }
-            return players.ToArray();
+            return shares.ToArray();
         }
 
         public VehicleInput ReadInput()

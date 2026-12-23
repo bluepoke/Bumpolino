@@ -10,11 +10,15 @@ namespace Bumpolino.Networking
         public float Steer;
         public bool Handbrake;
 
-        public static VehicleCommand From(VehicleInput input) => new VehicleCommand
+        /// <summary>When the Player gave this input. The Host keeps using the last one that arrived.</summary>
+        public NetworkTick GivenAt;
+
+        public static VehicleCommand From(VehicleInput input, NetworkTick givenAt) => new VehicleCommand
         {
             Throttle = input.Throttle,
             Steer = input.Steer,
-            Handbrake = input.Handbrake
+            Handbrake = input.Handbrake,
+            GivenAt = givenAt
         };
 
         public VehicleInput ToInput() => new VehicleInput

@@ -12,14 +12,30 @@ namespace Bumpolino.Networking
         [SerializeField] InputActionAsset actions;
 
         NetworkGame game;
-        PlayerDevices[] players = new PlayerDevices[0];
+        PlayerDevices[] devices = new PlayerDevices[0];
         int playerCount = 1;
         string address = "127.0.0.1";
         string message = "";
 
-        void Awake() => game = GetComponent<NetworkGame>();
+        void Awake()
+        {
+            game = GetComponent<NetworkGame>();
+            game.Ended += Explain;
+        }
 
-        void OnDestroy() => ReleaseDevices();
+        void OnDestroy()
+        {
+            game.Ended -= Explain;
+            ReleaseDevices();
+        }
+
+        void Explain(NetworkGameEnd end) => message = end switch
+        {
+            NetworkGameEnd.HostNotFound => $"No Host answers at {address}.",
+            NetworkGameEnd.NoRoom => "There is no room for all Players of this PC.",
+            NetworkGameEnd.DifferentVersion => "The Host has a different version of the game.",
+            _ => "The connection to the Host is gone."
+        };
 
         void OnGUI()
         {
@@ -40,19 +56,19 @@ namespace Bumpolino.Networking
 
         void ShowChoices()
         {
-            GUILayout.Label(game.WasConnectionLost ? "The connection to the Host is gone." : message);
+            GUILayout.Label(message);
             GUILayout.BeginHorizontal();
             GUILayout.Label("Players on this PC");
             for (var count = 1; count <= NetworkGame.MostPlayersPerPC; count++)
                 if (GUILayout.Toggle(playerCount == count, count.ToString()) && playerCount != count) playerCount = count;
             GUILayout.EndHorizontal();
 
-            if (GUILayout.Button("Host") && ShareOutDevices() && !game.Host(NetworkGame.DefaultPort, players))
+            if (GUILayout.Button("Host") && ShareOutDevices() && !game.Host(NetworkGame.DefaultPort, devices))
                 message = $"Port {NetworkGame.DefaultPort} is taken.";
 
             GUILayout.BeginHorizontal();
             address = GUILayout.TextField(address);
-            if (GUILayout.Button("Join", GUILayout.Width(80f)) && ShareOutDevices() && !game.Join(address, NetworkGame.DefaultPort, players))
+            if (GUILayout.Button("Join", GUILayout.Width(80f)) && ShareOutDevices() && !game.Join(address, NetworkGame.DefaultPort, devices))
                 message = "Enter the IP address of the Host.";
             GUILayout.EndHorizontal();
         }
@@ -61,16 +77,16 @@ namespace Bumpolino.Networking
         {
             ReleaseDevices();
             message = "";
-            players = PlayerDevices.ShareOut(actions, playerCount);
-            if (players.Length == playerCount) return true;
-            message = $"There are only enough devices for {players.Length} Players.";
+            devices = PlayerDevices.ShareOut(actions, playerCount);
+            if (devices.Length == playerCount) return true;
+            message = $"There are only enough devices for {devices.Length} Players.";
             return false;
         }
 
         void ReleaseDevices()
         {
-            foreach (var player in players) player.Dispose();
-            players = new PlayerDevices[0];
+            foreach (var device in devices) device.Dispose();
+            devices = new PlayerDevices[0];
         }
     }
 }
