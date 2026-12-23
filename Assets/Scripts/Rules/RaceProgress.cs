@@ -16,16 +16,16 @@ namespace Bumpolino.Rules
 
         public bool HasFinished;
 
-        /// <summary>For how long the Vehicle has been unable to drive on.</summary>
+        /// <summary>For how long the Vehicle has been unable to drive on. Pauses between its attempts do not count.</summary>
         public float SecondsHelpless;
 
-        /// <summary>The Checkpoint that a Reset leads to. It never lies ahead of a Vehicle that has turned around.</summary>
-        public int LastCheckpoint(RaceConfiguration configuration) => CheckpointBefore(configuration, CheckpointsGoneBack + 1);
+        /// <summary>The Checkpoint that a Reset leads to. Leaves out those that lie ahead again.</summary>
+        public int LastCheckpoint(RaceConfiguration configuration) => NextCheckpoint(configuration, CheckpointsGoneBack + 1);
 
-        /// <summary>Which Checkpoint is next, or was passed that many before it.</summary>
-        internal int CheckpointBefore(RaceConfiguration configuration, int back)
+        /// <summary>The Checkpoint that counts next, or did so that many Checkpoints ago.</summary>
+        internal int NextCheckpoint(RaceConfiguration configuration, int ago = 0)
         {
-            var place = (CheckpointsPassed - back) % configuration.Checkpoints;
+            var place = (CheckpointsPassed - ago) % configuration.Checkpoints;
             return place < 0 ? place + configuration.Checkpoints : place;
         }
 

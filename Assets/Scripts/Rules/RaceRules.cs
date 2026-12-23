@@ -9,7 +9,8 @@ namespace Bumpolino.Rules
         public static (RaceProgress progress, RaceEvents events) Step(RaceConfiguration configuration, RaceProgress progress, StepFacts facts, float seconds)
         {
             var (moved, events) = StepLaps(configuration, progress, facts);
-            moved.SecondsHelpless = facts.IsHelpless ? moved.SecondsHelpless + seconds : 0f;
+            if (facts.Mobility == Mobility.Free) moved.SecondsHelpless = 0f;
+            if (facts.Mobility == Mobility.Helpless) moved.SecondsHelpless += seconds;
             if (moved.SecondsHelpless < SecondsUntilReset) return (moved, events);
 
             moved.SecondsHelpless = 0f;
@@ -24,11 +25,11 @@ namespace Bumpolino.Rules
 
             if (facts.Backwards)
             {
-                if (passed == Counted(progress.CheckpointsGoneBack + 1)) progress.CheckpointsGoneBack++;
+                if (passed == progress.LastCheckpoint(configuration)) progress.CheckpointsGoneBack++;
                 return (progress, RaceEvents.None);
             }
-            if (passed == Counted(0)) return PassNext(configuration, progress);
-            if (progress.CheckpointsGoneBack > 0 && passed == Counted(progress.CheckpointsGoneBack))
+            if (passed == progress.NextCheckpoint(configuration)) return PassNext(configuration, progress);
+            if (progress.CheckpointsGoneBack > 0 && passed == progress.NextCheckpoint(configuration, progress.CheckpointsGoneBack))
             {
                 progress.CheckpointsGoneBack--;
                 return (progress, RaceEvents.None);
@@ -36,8 +37,6 @@ namespace Bumpolino.Rules
             if (progress.HasMissedCheckpoint) return (progress, RaceEvents.None);
             progress.HasMissedCheckpoint = true;
             return (progress, RaceEvents.CheckpointMissed);
-
-            int Counted(int back) => progress.CheckpointBefore(configuration, back);
         }
 
         static (RaceProgress, RaceEvents) PassNext(RaceConfiguration configuration, RaceProgress progress)

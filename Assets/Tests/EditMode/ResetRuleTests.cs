@@ -3,19 +3,9 @@ using NUnit.Framework;
 
 namespace Bumpolino.Tests
 {
-    /// <summary>Resets Vehicles on a Track with six Checkpoints, 0 being the start and finish line.</summary>
-    public class ResetRuleTests
+    /// <summary>Decides when a Vehicle is Reset and where to.</summary>
+    public class ResetRuleTests : RaceRuleTests
     {
-        const float Second = 1f;
-
-        static readonly RaceConfiguration ThreeLaps = new RaceConfiguration(laps: 3, checkpoints: 6);
-
-        RaceProgress progress;
-        RaceEvents events;
-
-        [SetUp]
-        public void LineUp() => progress = default;
-
         [Test]
         public void A_helpless_Vehicle_is_Reset_after_two_seconds()
         {
@@ -44,6 +34,17 @@ namespace Bumpolino.Tests
             Step(default, 0.1f);
             BeHelpless(1.9f);
             Assert.That(events, Is.EqualTo(RaceEvents.None));
+        }
+
+        [Test]
+        public void Pausing_between_attempts_to_get_free_does_not_start_again()
+        {
+            BeHelpless(1.5f);
+            Step(new StepFacts { Mobility = Mobility.Waiting }, 10f);
+            Assert.That(events, Is.EqualTo(RaceEvents.None), "waiting alone leads nowhere");
+
+            BeHelpless(0.5f);
+            Assert.That(events, Is.EqualTo(RaceEvents.Reset));
         }
 
         [Test]
@@ -93,7 +94,7 @@ namespace Bumpolino.Tests
         [Test]
         public void A_Vehicle_is_Reset_after_the_finish_too()
         {
-            for (var lap = 0; lap < 3; lap++) Pass(0, 1, 2, 3, 4, 5);
+            DriveLaps(3);
             Pass(0);
             Assert.That(progress.HasFinished, Is.True);
 
@@ -108,7 +109,7 @@ namespace Bumpolino.Tests
             Pass(0, 1);
             BeHelpless(1.9f);
             var before = progress;
-            var facts = new StepFacts { IsHelpless = true };
+            var facts = new StepFacts { Mobility = Mobility.Helpless };
             var first = RaceRules.Step(ThreeLaps, progress, facts, 0.2f);
 
             Assert.That(first.events, Is.EqualTo(RaceEvents.Reset));
@@ -116,18 +117,6 @@ namespace Bumpolino.Tests
             Assert.That(progress, Is.EqualTo(before), "the old state can be used again");
         }
 
-        void BeHelpless(float seconds) => Step(new StepFacts { IsHelpless = true }, seconds);
-
-        void Pass(params int[] checkpoints)
-        {
-            foreach (var checkpoint in checkpoints) Step(new StepFacts { PassedCheckpoint = checkpoint }, Second);
-        }
-
-        void PassBackwards(params int[] checkpoints)
-        {
-            foreach (var checkpoint in checkpoints) Step(new StepFacts { PassedCheckpoint = checkpoint, Backwards = true }, Second);
-        }
-
-        void Step(StepFacts facts, float seconds) => (progress, events) = RaceRules.Step(ThreeLaps, progress, facts, seconds);
+        void BeHelpless(float seconds) => Step(new StepFacts { Mobility = Mobility.Helpless }, seconds);
     }
 }

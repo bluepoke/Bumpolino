@@ -15,7 +15,7 @@ namespace Bumpolino.Simulation
         const int PointsToSearch = 15;
         const float RacingLineRoomToEdge = 2f;
         const int RacingLineSmoothing = 300;
-        const float RoomAboveGround = 1f;
+        const float HeightTolerance = 1f;
         const float DeepestWayBack = 3f;
 
         [SerializeField, Min(4f), Tooltip("m")] float roadWidth = 10f;
@@ -76,7 +76,7 @@ namespace Bumpolino.Simulation
         public bool IsBesideRoad(Vector3 place)
         {
             var offset = place - CentreLine[NearestPoint(place)];
-            return Mathf.Abs(offset.y) > RoomAboveGround || Vector3.ProjectOnPlane(offset, Vector3.up).magnitude > roadWidth / 2f;
+            return Mathf.Abs(offset.y) > HeightTolerance || Vector3.ProjectOnPlane(offset, Vector3.up).magnitude > roadWidth / 2f;
         }
 
         /// <summary>Whether a place lies so far below the road that nothing leads back up.</summary>

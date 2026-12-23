@@ -26,8 +26,8 @@ namespace Bumpolino.Simulation
         const float HandbrakeDriftAngle = 15f;
         const float RoughGroundSpeedFactor = 0.5f;
         const float RoughGroundDeceleration = 15f;
-        const float OverturnedAngle = 60f;
-        const float StuckSpeed = 1f;
+        const float OverturnedAngle = 45f;
+        const float LeastThrottleToDrive = 0.25f;
         const float TurnInRate = 12f;
         const float ReferenceWeight = 1000f;
         const float LevellingStrength = 60f;
@@ -42,8 +42,6 @@ namespace Bumpolino.Simulation
         Vector3[] wheelContactPoints;
         Vector3 velocityBeforeStep;
         Vector3 turningBeforeStep;
-        float topSpeedHere;
-        bool wantsToDrive;
 
         public VehicleStats Stats { get => stats; set => stats = value; }
 
@@ -65,8 +63,8 @@ namespace Bumpolino.Simulation
         /// <summary>Lies on its side or roof.</summary>
         public bool IsOverturned => Vector3.Angle(body.rotation * Vector3.up, Vector3.up) > OverturnedAngle;
 
-        /// <summary>Hardly moves although it is meant to.</summary>
-        public bool IsStuck => wantsToDrive && body.linearVelocity.magnitude < StuckSpeed;
+        /// <summary>Whether the last input was meant to move it, forwards or backwards.</summary>
+        public bool WantsToDrive { get; private set; }
 
         /// <summary>Where a wheel touches the ground, or hangs while in the air, in local space.</summary>
         public Vector3 WheelContactPoint(int wheel) => wheelContactPoints[wheel];
@@ -97,7 +95,7 @@ namespace Bumpolino.Simulation
             velocityBeforeStep = body.linearVelocity;
             turningBeforeStep = body.angularVelocity;
             Steer = Mathf.Clamp(input.Steer, -1f, 1f);
-            wantsToDrive = !input.Handbrake && input.Throttle != 0f;
+            WantsToDrive = !input.Handbrake && Mathf.Abs(input.Throttle) >= LeastThrottleToDrive;
             body.mass = stats.weight;
 
             var groundNormal = ApplySuspension(out var groundedShare, out var roughShare);
@@ -105,10 +103,10 @@ namespace Bumpolino.Simulation
             LevelOut(1f - groundedShare, deltaTime);
             if (!IsGrounded) return;
 
-            topSpeedHere = stats.topSpeed * Mathf.Lerp(1f, RoughGroundSpeedFactor, roughShare);
-            ApplyRoughGround(groundNormal, roughShare, deltaTime);
+            var topSpeed = stats.topSpeed * Mathf.Lerp(1f, RoughGroundSpeedFactor, roughShare);
+            ApplyRoughGround(topSpeed, groundNormal, roughShare, deltaTime);
             if (input.Handbrake) ApplyHandbrake(groundNormal, groundedShare, deltaTime);
-            else ApplyDrive(Mathf.Clamp(input.Throttle, -1f, 1f), groundNormal, groundedShare, deltaTime);
+            else ApplyDrive(Mathf.Clamp(input.Throttle, -1f, 1f), topSpeed, groundNormal, groundedShare, deltaTime);
             ApplyGrip(groundNormal, input.Handbrake, groundedShare, deltaTime);
             ApplySteering(input.Handbrake, groundedShare, deltaTime);
         }
@@ -145,14 +143,15 @@ namespace Bumpolino.Simulation
         }
 
         /// <summary>Slows down whatever is too fast for the ground, also when gliding or drifting across it.</summary>
-        void ApplyRoughGround(Vector3 groundNormal, float roughShare, float deltaTime)
+        void ApplyRoughGround(float topSpeed, Vector3 groundNormal, float roughShare, float deltaTime)
         {
             var velocity = Vector3.ProjectOnPlane(body.linearVelocity, groundNormal);
-            var excess = Mathf.Max(0f, velocity.magnitude - topSpeedHere);
+            var excess = Mathf.Max(0f, velocity.magnitude - topSpeed);
             body.AddForce(-velocity.normalized * Mathf.Min(excess, RoughGroundDeceleration * roughShare * deltaTime), ForceMode.VelocityChange);
         }
 
-        void ApplyDrive(float throttle, Vector3 groundNormal, float groundedShare, float deltaTime)
+        /// <param name="topSpeed">On the ground it is driving on.</param>
+        void ApplyDrive(float throttle, float topSpeed, Vector3 groundNormal, float groundedShare, float deltaTime)
         {
             var forward = Vector3.ProjectOnPlane(body.rotation * Vector3.forward, groundNormal).normalized;
             var speed = Vector3.Dot(body.linearVelocity, forward);
@@ -164,7 +163,7 @@ namespace Bumpolino.Simulation
 
             // Sideways speed counts too, otherwise drifting would be faster than driving straight.
             var gainingSpeed = change * speed > 0f;
-            if (gainingSpeed) change = Mathf.Clamp(change, -SpeedReserve(groundNormal), SpeedReserve(groundNormal));
+            if (gainingSpeed) change = Mathf.Clamp(change, -SpeedReserve(topSpeed, groundNormal), SpeedReserve(topSpeed, groundNormal));
             body.AddForce(forward * change, ForceMode.VelocityChange);
         }
 
@@ -176,8 +175,8 @@ namespace Bumpolino.Simulation
             body.AddForce(forward * change, ForceMode.VelocityChange);
         }
 
-        float SpeedReserve(Vector3 groundNormal) =>
-            Mathf.Max(0f, topSpeedHere - Vector3.ProjectOnPlane(body.linearVelocity, groundNormal).magnitude);
+        float SpeedReserve(float topSpeed, Vector3 groundNormal) =>
+            Mathf.Max(0f, topSpeed - Vector3.ProjectOnPlane(body.linearVelocity, groundNormal).magnitude);
 
         /// <summary>Cancels sideways movement, but only as fast as the tyres can. The rest is drift.</summary>
         void ApplyGrip(Vector3 groundNormal, bool handbrake, float groundedShare, float deltaTime)

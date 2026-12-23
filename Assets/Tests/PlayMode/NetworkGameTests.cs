@@ -91,11 +91,16 @@ namespace Bumpolino.Tests
             controls.Input.Throttle = 1f;
             yield return new WaitForSeconds(1f);
             controls.Input = new VehicleInput { Handbrake = true };
-            // Barrels roll for a while, and which kind this one is depends on the order in the scene.
+            // Which kind this one is depends on the order in the scene. Barrels can topple over, rock and roll for a while.
             var body = pushed.GetComponent<Rigidbody>();
-            yield return new WaitForSeconds(1f);
-            for (var waited = 0f; waited < 12f && !body.IsSleeping(); waited += Time.deltaTime) yield return null;
-            Assert.That(body.IsSleeping(), Is.True, "comes to rest");
+            var atRest = 0f;
+            for (var waited = 0f; waited < 15f && atRest < 0.5f; waited += Time.deltaTime)
+            {
+                yield return null;
+                var isMoving = body.linearVelocity.magnitude > 0.01f || body.angularVelocity.magnitude > 0.01f;
+                atRest = isMoving ? 0f : atRest + Time.deltaTime;
+            }
+            Assert.That(atRest, Is.GreaterThanOrEqualTo(0.5f), "comes to rest");
             var landed = pushed.position;
             yield return new WaitForSeconds(0.5f);
 

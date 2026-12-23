@@ -1,4 +1,5 @@
 using System.Collections;
+using Bumpolino.Controls;
 using Bumpolino.Simulation;
 using NUnit.Framework;
 using UnityEngine;
@@ -67,6 +68,20 @@ namespace Bumpolino.Tests
             AssertIsResetAfterTwoSeconds(default);
         }
 
+        [UnityTest]
+        public IEnumerator A_Reset_happens_by_itself_while_the_game_is_running()
+        {
+            PassCheckpointsAndGetTo(new Vector3(0f, -6f, 0f));
+            vehicle.GetComponent<PlayerControls>().enabled = true;
+            TestScene.RestorePhysics();
+            yield return new WaitForSeconds(1.5f);
+            Assert.That(IsAtLastCheckpoint(), Is.False, "not yet");
+
+            yield return new WaitForSeconds(1f);
+            Assert.That(IsAtLastCheckpoint(), Is.True);
+            Assert.That(body.linearVelocity.magnitude, Is.LessThan(0.5f), "stands still");
+        }
+
         [Test]
         public void An_overturned_Vehicle_is_Reset()
         {
@@ -82,6 +97,39 @@ namespace Bumpolino.Tests
         {
             PassCheckpointsAndGetTo(InFrontOfTheFence);
             AssertIsResetAfterTwoSeconds(FullThrottle);
+        }
+
+        [Test]
+        public void Rocking_back_and_forth_in_a_tight_spot_does_not_prevent_the_Reset([Values(-1f, 0f)] float everyOtherThrottle)
+        {
+            PassCheckpointsAndGetTo(OnTheGrass);
+            BlockTheWay(Vector3.right, room: 0.2f);
+            BlockTheWay(Vector3.left, room: 0.2f);
+
+            var seconds = 0f;
+            for (; seconds < 6f && !IsAtLastCheckpoint(); seconds += 0.6f)
+            {
+                Simulate(0.3f, FullThrottle);
+                if (!IsAtLastCheckpoint()) Simulate(0.3f, new VehicleInput { Throttle = everyOtherThrottle });
+            }
+            Assert.That(seconds, Is.LessThan(5f));
+        }
+
+        [Test]
+        public void A_worn_trigger_does_not_Reset_a_parked_Vehicle()
+        {
+            PassCheckpointsAndGetTo(OnTheGrass);
+            Simulate(5f, new VehicleInput { Throttle = 0.02f });
+            Assert.That(Vector3.Distance(body.position, OnTheGrass), Is.LessThan(5f));
+        }
+
+        [Test]
+        public void A_Vehicle_that_lands_on_its_roof_is_soon_back_on_its_wheels()
+        {
+            PassCheckpointsAndGetTo(OnTheGrass);
+            body.rotation = Quaternion.Euler(0f, East, 180f);
+            Simulate(3f, default);
+            Assert.That(Vector3.Angle(body.rotation * Vector3.up, Vector3.up), Is.LessThan(5f));
         }
 
         [Test]
@@ -114,7 +162,7 @@ namespace Bumpolino.Tests
             var before = race.Progress;
 
             var seconds = 0f;
-            for (; seconds < 3f && Vector3.Distance(body.position, checkpoint.Position) > 2f; seconds += TestScene.DeltaTime) Simulate(TestScene.DeltaTime, input);
+            for (; seconds < 3f && !IsAtLastCheckpoint(); seconds += TestScene.DeltaTime) Simulate(TestScene.DeltaTime, input);
 
             // Getting stuck takes a moment, because the Vehicle has to come to rest first.
             Assert.That(seconds, Is.InRange(1.95f, 2.4f));
@@ -124,6 +172,19 @@ namespace Bumpolino.Tests
             Assert.That(race.Progress.CheckpointsPassed, Is.EqualTo(before.CheckpointsPassed));
             Assert.That(race.Progress.CheckpointsGoneBack, Is.EqualTo(before.CheckpointsGoneBack));
             Assert.That(race.Progress.HasMissedCheckpoint, Is.False);
+        }
+
+        bool IsAtLastCheckpoint() => Vector3.Distance(body.position, track.Checkpoints[LastPassed].Position) < 2f;
+
+        void BlockTheWay(Vector3 side, float room)
+        {
+            var wall = GameObject.CreatePrimitive(PrimitiveType.Cube).transform;
+            wall.localScale = new Vector3(1f, 3f, 6f);
+            wall.position = body.position + side * 20f;
+            Physics.SyncTransforms();
+            Assert.That(body.SweepTest(side, out var hit, 30f), Is.True);
+            wall.position -= side * (hit.distance - room);
+            Physics.SyncTransforms();
         }
 
         /// <summary>

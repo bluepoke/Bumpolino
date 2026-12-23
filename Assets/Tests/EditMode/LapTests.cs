@@ -1,22 +1,11 @@
-using System.Linq;
 using Bumpolino.Rules;
 using NUnit.Framework;
 
 namespace Bumpolino.Tests
 {
-    /// <summary>Counts laps on a Track with six Checkpoints, 0 being the start and finish line.</summary>
-    public class LapTests
+    /// <summary>Counts laps and notices shortcuts.</summary>
+    public class LapTests : RaceRuleTests
     {
-        const float Second = 1f;
-
-        static readonly RaceConfiguration ThreeLaps = new RaceConfiguration(laps: 3, checkpoints: 6);
-
-        RaceProgress progress;
-        RaceEvents events;
-
-        [SetUp]
-        public void LineUp() => progress = default;
-
         [Test]
         public void The_first_lap_begins_before_the_start_line()
         {
@@ -150,23 +139,5 @@ namespace Bumpolino.Tests
                 Assert.That(progress, Is.EqualTo(before), "the old state can be used again");
             }
         }
-
-        void DriveLaps(int laps)
-        {
-            for (var lap = 0; lap < laps; lap++) Pass(0, 1, 2, 3, 4, 5);
-        }
-
-        void Pass(params int[] checkpoints) => Step(checkpoints.Select(checkpoint => Facts(checkpoint)).ToArray());
-
-        void PassBackwards(params int[] checkpoints) =>
-            Step(checkpoints.Select(checkpoint => Facts(checkpoint, backwards: true)).ToArray());
-
-        void Step(StepFacts[] steps)
-        {
-            foreach (var facts in steps) (progress, events) = RaceRules.Step(ThreeLaps, progress, facts, Second);
-        }
-
-        static StepFacts Facts(int checkpoint, bool backwards = false) =>
-            new StepFacts { PassedCheckpoint = checkpoint, Backwards = backwards };
     }
 }

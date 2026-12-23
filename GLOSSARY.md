@@ -73,7 +73,7 @@ An invisible mark on the **Track** that must be passed in the right order for a 
 _Avoid_: Waypoint, gate
 
 **Reset**:
-Placing a fallen, overturned or stuck **Vehicle** back at the last **Checkpoint** it passed.
+Placing a fallen, overturned or stuck **Vehicle** back at the last **Checkpoint** it passed, facing the right way. **Checkpoints** that lie ahead again because the **Vehicle** has turned around are left out.
 _Avoid_: Respawn
 
 **Pit Lane**:
