@@ -18,7 +18,7 @@ namespace Bumpolino.Simulation
         const float TightestTurnRadius = 4.5f;
         const float OversteerRate = 1.2f;
         const float DriftAngleTimesGrip = 420f;
-        const float TurnInRate = 14f;
+        const float TurnInRate = 9f;
         const float ReferenceWeight = 1000f;
         const float LevellingStrength = 60f;
         const float LevellingDamping = 9f;
@@ -33,7 +33,7 @@ namespace Bumpolino.Simulation
         public VehicleStats Stats { get => stats; set => stats = value; }
 
         /// <summary>m/s along the direction the Vehicle is facing, negative when reversing.</summary>
-        public float ForwardSpeed => Vector3.Dot(body.linearVelocity, transform.forward);
+        public float ForwardSpeed => Vector3.Dot(body.linearVelocity, body.rotation * Vector3.forward);
 
         /// <summary>The steering input of the last step.</summary>
         public float Steer { get; private set; }
@@ -58,18 +58,18 @@ namespace Bumpolino.Simulation
             Steer = Mathf.Clamp(input.Steer, -1f, 1f);
             body.mass = stats.weight;
 
-            var groundNormal = ApplySuspension(out var contact);
-            IsGrounded = contact > 0f;
-            LevelOut(1f - contact, deltaTime);
+            var groundNormal = ApplySuspension(out var groundedShare);
+            IsGrounded = groundedShare > 0f;
+            LevelOut(1f - groundedShare, deltaTime);
             if (!IsGrounded) return;
 
-            ApplyDrive(Mathf.Clamp(input.Throttle, -1f, 1f), groundNormal, contact, deltaTime);
-            ApplyGrip(groundNormal, contact, deltaTime);
-            ApplySteering(contact, deltaTime);
+            ApplyDrive(Mathf.Clamp(input.Throttle, -1f, 1f), groundNormal, groundedShare, deltaTime);
+            ApplyGrip(groundNormal, groundedShare, deltaTime);
+            ApplySteering(groundedShare, deltaTime);
         }
 
-        /// <param name="contact">Share of the wheels touching the ground, 0 to 1.</param>
-        Vector3 ApplySuspension(out float contact)
+        /// <param name="groundedShare">0 with all wheels in the air, 1 with all of them on the ground.</param>
+        Vector3 ApplySuspension(out float groundedShare)
         {
             var weightPerWheel = body.mass * Physics.gravity.magnitude / wheelMounts.Length;
             var normalSum = Vector3.zero;
@@ -91,11 +91,11 @@ namespace Bumpolino.Simulation
                 }
                 wheelContactPoints[i] = mount + Vector3.down * length;
             }
-            contact = touching / (float)wheelMounts.Length;
+            groundedShare = touching / (float)wheelMounts.Length;
             return normalSum.normalized;
         }
 
-        void ApplyDrive(float throttle, Vector3 groundNormal, float contact, float deltaTime)
+        void ApplyDrive(float throttle, Vector3 groundNormal, float groundedShare, float deltaTime)
         {
             var forward = Vector3.ProjectOnPlane(body.rotation * Vector3.forward, groundNormal).normalized;
             var speed = Vector3.Dot(body.linearVelocity, forward);
@@ -103,16 +103,23 @@ namespace Bumpolino.Simulation
             var targetSpeed = throttle * stats.topSpeed * (throttle < 0f ? ReverseSpeedFactor : 1f);
             var braking = throttle * speed < 0f;
             var rate = Mathf.Max(CoastingDeceleration, stats.acceleration * Mathf.Abs(throttle) * (braking ? BrakingFactor : 1f));
-            var change = Mathf.MoveTowards(speed, targetSpeed, rate * contact * deltaTime) - speed;
+            var change = Mathf.MoveTowards(speed, targetSpeed, rate * groundedShare * deltaTime) - speed;
+
+            // Sideways speed counts too, otherwise drifting would be faster than driving straight.
+            var gainingSpeed = change * speed > 0f;
+            if (gainingSpeed) change = Mathf.Clamp(change, -SpeedReserve(groundNormal), SpeedReserve(groundNormal));
             body.AddForce(forward * change, ForceMode.VelocityChange);
         }
 
+        float SpeedReserve(Vector3 groundNormal) =>
+            Mathf.Max(0f, stats.topSpeed - Vector3.ProjectOnPlane(body.linearVelocity, groundNormal).magnitude);
+
         /// <summary>Cancels sideways movement, but only as fast as the tyres can. The rest is drift.</summary>
-        void ApplyGrip(Vector3 groundNormal, float contact, float deltaTime)
+        void ApplyGrip(Vector3 groundNormal, float groundedShare, float deltaTime)
         {
             var right = Vector3.ProjectOnPlane(body.rotation * Vector3.right, groundNormal).normalized;
             var sideSpeed = Vector3.Dot(body.linearVelocity, right);
-            var change = Mathf.MoveTowards(sideSpeed, 0f, stats.grip * contact * deltaTime) - sideSpeed;
+            var change = Mathf.MoveTowards(sideSpeed, 0f, stats.grip * groundedShare * deltaTime) - sideSpeed;
             body.AddForce(right * change, ForceMode.VelocityChange);
         }
 
@@ -120,9 +127,9 @@ namespace Bumpolino.Simulation
         /// Turns as tightly as the grip allows at this speed, plus a little more, so that the tail
         /// steps out in fast corners. The extra shrinks as the drift grows, so it never spins out.
         /// </summary>
-        void ApplySteering(float contact, float deltaTime)
+        void ApplySteering(float groundedShare, float deltaTime)
         {
-            var speed = Vector3.Dot(body.linearVelocity, body.rotation * Vector3.forward);
+            var speed = ForwardSpeed;
             var pace = Mathf.Abs(speed);
             var tightest = pace / TightestTurnRadius;
             var driftLimit = DriftAngleTimesGrip / stats.grip;
@@ -133,7 +140,7 @@ namespace Bumpolino.Simulation
             var up = body.rotation * Vector3.up;
             var rate = Vector3.Dot(body.angularVelocity, up);
             var agility = TurnInRate * ReferenceWeight / stats.weight;
-            var change = Mathf.MoveTowards(rate, targetRate, agility * contact * deltaTime) - rate;
+            var change = Mathf.MoveTowards(rate, targetRate, agility * groundedShare * deltaTime) - rate;
             body.AddTorque(up * change, ForceMode.VelocityChange);
         }
 

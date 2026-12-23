@@ -130,29 +130,7 @@
                     "isPartOfComposite": true
                 },
                 {
-                    "name": "1DAxis",
-                    "id": "343dab20-fa4d-4667-a3ab-d65a8f45ed7c",
-                    "path": "1DAxis",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": "",
-                    "action": "Throttle",
-                    "isComposite": true,
-                    "isPartOfComposite": false
-                },
-                {
-                    "name": "negative",
-                    "id": "e4ed31dd-6130-4d55-9f03-00e0b5ee056c",
-                    "path": "<Gamepad>/leftTrigger",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": "Gamepad",
-                    "action": "Throttle",
-                    "isComposite": false,
-                    "isPartOfComposite": true
-                },
-                {
-                    "name": "positive",
+                    "name": "",
                     "id": "54b1a800-b860-4854-a443-75edcb72b67d",
                     "path": "<Gamepad>/rightTrigger",
                     "interactions": "",
@@ -160,7 +138,7 @@
                     "groups": "Gamepad",
                     "action": "Throttle",
                     "isComposite": false,
-                    "isPartOfComposite": true
+                    "isPartOfComposite": false
                 },
                 {
                     "name": "1DAxis",
@@ -385,7 +363,7 @@
                 {
                     "name": "",
                     "id": "35eae510-a216-495c-a39c-d6a92ed1f11e",
-                    "path": "<Keyboard>/tab",
+                    "path": "<Keyboard>/t",
                     "interactions": "",
                     "processors": "",
                     "groups": "Keyboard&Mouse",

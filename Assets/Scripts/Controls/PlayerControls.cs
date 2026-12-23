@@ -8,8 +8,14 @@ namespace Bumpolino.Controls
     [RequireComponent(typeof(Vehicle))]
     public sealed class PlayerControls : MonoBehaviour
     {
-        const float DeadZone = 0.2f;
+        const float StickDeadZone = 0.2f;
+        const float TriggerDeadZone = 0.1f;
         const float FullSteerAngle = 30f;
+        const float BehindAngle = 170f;
+        const float BackUpBelowSpeed = 2f;
+        const float BackUpFromAngle = 45f;
+        const float TouchingDistance = 2f;
+        const float RoomToTurn = 5f;
 
         [SerializeField] InputActionAsset actions;
         [SerializeField] SteeringMode steeringMode;
@@ -22,7 +28,7 @@ namespace Bumpolino.Controls
         InputAction reverse;
         InputAction switchSteeringMode;
 
-        public SteeringMode SteeringMode { get => steeringMode; set => steeringMode = value; }
+        public SteeringMode SteeringMode => steeringMode;
 
         void Awake()
         {
@@ -45,40 +51,59 @@ namespace Bumpolino.Controls
 
         void FixedUpdate() => vehicle.Step(ReadInput(), Time.fixedDeltaTime);
 
-        public VehicleInput ReadInput() =>
+        VehicleInput ReadInput() =>
             steeringMode == SteeringMode.ScreenRelative ? ReadScreenRelative() : ReadVehicleRelative();
 
         void SwitchSteeringMode() => steeringMode = steeringMode == SteeringMode.VehicleRelative
             ? SteeringMode.ScreenRelative
             : SteeringMode.VehicleRelative;
 
-        VehicleInput ReadVehicleRelative()
+        VehicleInput ReadVehicleRelative() => new VehicleInput
         {
-            var reversing = reverse.ReadValue<float>();
-            return new VehicleInput
-            {
-                Steer = steer.ReadValue<float>(),
-                Throttle = reversing > 0f ? -reversing : throttle.ReadValue<float>()
-            };
-        }
+            Steer = steer.ReadValue<float>(),
+            Throttle = UnlessReversing(throttle.ReadValue<float>())
+        };
 
         VehicleInput ReadScreenRelative()
         {
             var input = new VehicleInput();
             var stick = direction.ReadValue<Vector2>();
-            if (stick.magnitude > DeadZone)
+            if (stick.magnitude > StickDeadZone)
             {
                 var heading = Vector3.ProjectOnPlane(transform.forward, Vector3.up);
-                input.Steer = Mathf.Clamp(Vector3.SignedAngle(heading, ToWorld(stick), Vector3.up) / FullSteerAngle, -1f, 1f);
-                input.Throttle = Mathf.Min(1f, stick.magnitude);
+                var angle = Vector3.SignedAngle(heading, ToWorld(stick), Vector3.up);
+
+                // Straight behind, both sides are equally near. Settle for one instead of wavering.
+                if (angle < -BehindAngle) angle = BehindAngle;
+                input.Steer = Mathf.Clamp(angle / FullSteerAngle, -1f, 1f);
+                input.Throttle = Mathf.Min(1f, stick.magnitude) * (ShouldBackUp(Mathf.Abs(angle)) ? -1f : 1f);
             }
 
-            var reversing = reverse.ReadValue<float>();
-            if (reversing > 0f) input.Throttle = -reversing;
+            input.Throttle = UnlessReversing(input.Throttle);
 
             // Backwards, the wheels must point the other way for the nose to swing to the wanted side.
             if (vehicle.ForwardSpeed < 0f) input.Steer = -input.Steer;
             return input;
+        }
+
+        /// <summary>
+        /// Backs up when the Player points away from something the Vehicle is standing in front of.
+        /// Pushing against it would keep the Vehicle from turning.
+        /// </summary>
+        bool ShouldBackUp(float angle)
+        {
+            if (angle < BackUpFromAngle || vehicle.ForwardSpeed > BackUpBelowSpeed) return false;
+
+            var alreadyBackingUp = vehicle.ForwardSpeed < -0.5f;
+            var distance = alreadyBackingUp ? RoomToTurn : TouchingDistance;
+            return Physics.SphereCast(transform.position, 0.5f, transform.forward, out _, distance,
+                Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+        }
+
+        float UnlessReversing(float forwardThrottle)
+        {
+            var reversing = reverse.ReadValue<float>();
+            return reversing > TriggerDeadZone ? -reversing : forwardThrottle;
         }
 
         static Vector3 ToWorld(Vector2 onScreen)

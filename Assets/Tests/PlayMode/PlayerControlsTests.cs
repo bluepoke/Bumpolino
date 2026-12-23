@@ -80,7 +80,7 @@ namespace Bumpolino.Tests
         [UnityTest]
         public IEnumerator Keyboard_steers_relative_to_the_screen_and_turns_around()
         {
-            devices.PressAndRelease(keyboard.tabKey);
+            devices.PressAndRelease(keyboard.tKey);
             devices.Press(keyboard.aKey);
             yield return new WaitForSeconds(2f);
 
@@ -98,13 +98,50 @@ namespace Bumpolino.Tests
         }
 
         [UnityTest]
+        public IEnumerator Keyboard_can_reverse_in_both_steering_modes([Values] bool screenRelative)
+        {
+            if (screenRelative) devices.PressAndRelease(keyboard.tKey);
+            devices.Press(screenRelative ? keyboard.spaceKey : keyboard.sKey);
+            yield return new WaitForSeconds(0.8f);
+
+            Assert.That(vehicle.transform.position.x, Is.LessThan(start.x - 1f));
+        }
+
+        [UnityTest]
+        public IEnumerator A_finger_resting_on_the_brake_trigger_does_not_brake()
+        {
+            devices.Set(gamepad.leftTrigger, 0.05f);
+            yield return null;
+            devices.Set(gamepad.rightTrigger, 1f);
+            yield return new WaitForSeconds(0.8f);
+
+            Assert.That(vehicle.transform.position.x, Is.GreaterThan(start.x + 2f));
+        }
+
+        [UnityTest]
+        public IEnumerator Steering_relative_to_the_screen_gets_away_from_a_wall_without_the_brake([Values(180f, 90f)] float stickAngle)
+        {
+            var body = vehicle.GetComponent<Rigidbody>();
+            body.position = GameObject.Find("Fence East").transform.position + Vector3.left * 2.45f;
+            devices.PressAndRelease(gamepad.buttonNorth);
+            yield return new WaitForSeconds(0.3f);
+            var atTheWall = body.position;
+            var wanted = Quaternion.Euler(0f, 0f, stickAngle) * Vector3.right;
+            devices.Set(gamepad.leftStick, (Vector2)wanted);
+            yield return new WaitForSeconds(2.5f);
+
+            var travelled = vehicle.transform.position - atTheWall;
+            Assert.That(Vector3.Dot(travelled, new Vector3(wanted.x, 0f, wanted.y)), Is.GreaterThan(5f));
+        }
+
+        [UnityTest]
         public IEnumerator Switching_twice_returns_to_the_first_steering_mode()
         {
             devices.PressAndRelease(gamepad.buttonNorth);
             yield return null;
             Assert.That(controls.SteeringMode, Is.EqualTo(SteeringMode.ScreenRelative));
 
-            devices.PressAndRelease(keyboard.tabKey);
+            devices.PressAndRelease(keyboard.tKey);
             yield return null;
             Assert.That(controls.SteeringMode, Is.EqualTo(SteeringMode.VehicleRelative));
         }

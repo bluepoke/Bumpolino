@@ -16,6 +16,7 @@ namespace Bumpolino.Tests
         Vehicle vehicle;
         Rigidbody body;
         VehicleStats stats;
+        VehicleStats shippedStats;
         Vector3 startForward;
 
         [UnitySetUp]
@@ -26,6 +27,7 @@ namespace Bumpolino.Tests
             vehicle = Object.FindAnyObjectByType<Vehicle>();
             body = vehicle.GetComponent<Rigidbody>();
             foreach (var controls in vehicle.GetComponents<PlayerControls>()) controls.enabled = false;
+            shippedStats = vehicle.Stats;
             stats = ScriptableObject.CreateInstance<VehicleStats>();
             vehicle.Stats = stats;
         }
@@ -76,7 +78,7 @@ namespace Bumpolino.Tests
             var stoppedAt = body.position;
             Drive(throttle: -1f, steer: 0f, seconds: 2f);
             Assert.That(Vector3.Distance(stoppedAt, body.position), Is.GreaterThan(3f));
-            Assert.That(Vector3.Angle(vehicle.transform.up, Vector3.up), Is.LessThan(5f));
+            Assert.That(Tilt(), Is.LessThan(5f));
         }
 
         [Test]
@@ -117,7 +119,7 @@ namespace Bumpolino.Tests
         }
 
         [Test]
-        public void Swings_its_tail_like_a_real_car_when_reversing()
+        public void Swings_its_nose_to_the_opposite_side_when_reversing()
         {
             PlaceInTheMiddle();
             Drive(throttle: -1f, steer: 1f, seconds: 1.5f);
@@ -149,9 +151,22 @@ namespace Bumpolino.Tests
         }
 
         [Test]
+        public void Drifting_does_not_make_it_faster_than_its_top_speed()
+        {
+            stats.grip = 10f;
+            stats.topSpeed = 12f;
+            PlaceInTheMiddle();
+            var fastest = 0f;
+            Drive(throttle: 1f, steer: 1f, seconds: 4f, eachStep: () => fastest = Mathf.Max(fastest, body.linearVelocity.magnitude));
+
+            Assert.That(fastest, Is.LessThan(12.5f));
+        }
+
+        [Test]
         public void Recovers_from_a_drift_when_the_steering_is_released()
         {
             LargestDriftAngleInACorner();
+            Assume.That(DriftAngle(), Is.GreaterThan(5f));
             Drive(throttle: 1f, steer: 0f, seconds: 0.6f);
 
             Assert.That(DriftAngle(), Is.LessThan(3f));
@@ -171,8 +186,8 @@ namespace Bumpolino.Tests
         [Test]
         public void Jumps_the_ramp_and_lands_stably([Values(0f, 1.5f)] float metresOffCentre)
         {
-            var ramp = GameObject.Find("Ramp").transform;
-            Place(ramp.position - ramp.forward * 22f + ramp.right * metresOffCentre, ramp.rotation);
+            vehicle.Stats = shippedStats;
+            PlaceBeforeRamp(metresOffCentre);
 
             var airborneSeconds = 0f;
             var highest = 0f;
@@ -181,7 +196,7 @@ namespace Bumpolino.Tests
             {
                 if (!vehicle.IsGrounded) airborneSeconds += DeltaTime;
                 highest = Mathf.Max(highest, body.position.y);
-                steepestTilt = Mathf.Max(steepestTilt, Vector3.Angle(vehicle.transform.up, Vector3.up));
+                steepestTilt = Mathf.Max(steepestTilt, Tilt());
             });
 
             TestContext.WriteLine($"airborne {airborneSeconds:F2} s, highest {highest:F2} m, tilt {steepestTilt:F0}, x {body.position.x:F1}");
@@ -189,23 +204,23 @@ namespace Bumpolino.Tests
             Assert.That(highest, Is.GreaterThan(2.5f));
             Assert.That(steepestTilt, Is.LessThan(35f));
             Assert.That(vehicle.IsGrounded, Is.True);
-            Assert.That(Vector3.Angle(vehicle.transform.up, Vector3.up), Is.LessThan(5f));
+            Assert.That(Tilt(), Is.LessThan(5f));
             Assert.That(Mathf.Abs(HeadingChange()), Is.LessThan(10f), "keeps its direction");
-            Assert.That(vehicle.ForwardSpeed, Is.GreaterThan(stats.topSpeed * 0.7f), "keeps its momentum");
+            Assert.That(vehicle.ForwardSpeed, Is.GreaterThan(shippedStats.topSpeed * 0.7f), "keeps its momentum");
         }
 
         [Test]
         public void Lands_on_its_wheels_after_catching_the_ramp_with_one_side_only([Values(-3.6f, 3.6f)] float metresOffCentre)
         {
-            var ramp = GameObject.Find("Ramp").transform;
-            Place(ramp.position - ramp.forward * 22f + ramp.right * metresOffCentre, ramp.rotation);
+            vehicle.Stats = shippedStats;
+            PlaceBeforeRamp(metresOffCentre);
             var steepestTilt = 0f;
             Drive(throttle: 1f, steer: 0f, seconds: 3f, eachStep: () =>
-                steepestTilt = Mathf.Max(steepestTilt, Vector3.Angle(vehicle.transform.up, Vector3.up)));
+                steepestTilt = Mathf.Max(steepestTilt, Tilt()));
 
             TestContext.WriteLine($"tilt {steepestTilt:F0}, heading {HeadingChange():F0}");
             Assert.That(vehicle.IsGrounded, Is.True);
-            Assert.That(Vector3.Angle(vehicle.transform.up, Vector3.up), Is.LessThan(5f));
+            Assert.That(Tilt(), Is.LessThan(5f));
         }
 
         [Test]
@@ -217,7 +232,7 @@ namespace Bumpolino.Tests
             Drive(throttle: 0f, steer: 0f, seconds: 0.6f);
 
             Assert.That(body.position.y, Is.GreaterThan(2f), "still in the air");
-            Assert.That(Vector3.Angle(vehicle.transform.up, Vector3.up), Is.LessThan(20f));
+            Assert.That(Tilt(), Is.LessThan(20f));
         }
 
         float HeadingChangeAfterTurningIn()
@@ -237,6 +252,8 @@ namespace Bumpolino.Tests
             return largest;
         }
 
+        float Tilt() => Vector3.Angle(vehicle.transform.up, Vector3.up);
+
         float DriftAngle() => Vector3.Angle(vehicle.transform.forward, body.linearVelocity);
 
         float HeadingChange() => Vector3.SignedAngle(startForward, vehicle.transform.forward, Vector3.up);
@@ -245,6 +262,12 @@ namespace Bumpolino.Tests
 
         /// <summary>The lane along the edge of the test area is free of Obstacles for its whole length.</summary>
         void PlaceOnOpenGround() => Place(GameObject.Find("Open Lane").transform);
+
+        void PlaceBeforeRamp(float metresOffCentre)
+        {
+            var ramp = GameObject.Find("Ramp").transform;
+            Place(ramp.position - ramp.forward * 22f + ramp.right * metresOffCentre, ramp.rotation);
+        }
 
         void Place(Transform spot) => Place(spot.position, spot.rotation);
 
