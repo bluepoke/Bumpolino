@@ -10,8 +10,6 @@ namespace Bumpolino.Controls
     public sealed class PlayerDevices : IVehicleControls, IDisposable
     {
         const float TriggerDeadZone = 0.1f;
-        const string KeyboardLeft = "Keyboard Left";
-        const string KeyboardRight = "Keyboard Right";
 
         readonly InputActionAsset actions;
         readonly InputAction steer;
@@ -20,13 +18,14 @@ namespace Bumpolino.Controls
         readonly InputAction handbrake;
 
         /// <summary>For a Player who is alone at their PC and can use every device.</summary>
-        public PlayerDevices(InputActionAsset actions) : this(actions, null, null) { }
+        public PlayerDevices(InputActionAsset actions) : this(actions, default) { }
 
-        PlayerDevices(InputActionAsset actions, InputDevice onlyDevice, string onlyBindings)
+        /// <summary>For one of several Players at the same PC.</summary>
+        public PlayerDevices(InputActionAsset actions, DeviceShare share)
         {
             this.actions = Object.Instantiate(actions);
-            if (onlyDevice != null) this.actions.devices = new[] { onlyDevice };
-            if (onlyBindings != null) this.actions.bindingMask = InputBinding.MaskByGroup(onlyBindings);
+            if (share.Device != null) this.actions.devices = new[] { share.Device };
+            if (share.Bindings != null) this.actions.bindingMask = InputBinding.MaskByGroup(share.Bindings);
             var driving = this.actions.FindActionMap("Driving", throwIfNotFound: true);
             steer = driving.FindAction("Steer", throwIfNotFound: true);
             throttle = driving.FindAction("Throttle", throwIfNotFound: true);
@@ -45,16 +44,13 @@ namespace Bumpolino.Controls
 
             var shares = new List<PlayerDevices>();
             foreach (var gamepad in Gamepad.all)
-                if (shares.Count < playerCount) shares.Add(new PlayerDevices(actions, gamepad, null));
+                if (shares.Count < playerCount) shares.Add(new PlayerDevices(actions, new DeviceShare(gamepad)));
 
             var keyboard = Keyboard.current;
             var withoutDevice = playerCount - shares.Count;
-            if (keyboard != null && withoutDevice == 1) shares.Add(new PlayerDevices(actions, keyboard, null));
+            if (keyboard != null && withoutDevice == 1) shares.Add(new PlayerDevices(actions, new DeviceShare(keyboard)));
             if (keyboard != null && withoutDevice > 1)
-            {
-                shares.Add(new PlayerDevices(actions, keyboard, KeyboardLeft));
-                shares.Add(new PlayerDevices(actions, keyboard, KeyboardRight));
-            }
+                foreach (var half in DeviceShare.HalvesOf(keyboard)) shares.Add(new PlayerDevices(actions, half));
             return shares.ToArray();
         }
 

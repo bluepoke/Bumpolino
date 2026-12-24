@@ -82,6 +82,7 @@ namespace Bumpolino.Simulation
         /// <summary>Puts it there at rest.</summary>
         public void PlaceAt(Vector3 position, Quaternion rotation)
         {
+            transform.SetPositionAndRotation(position, rotation);
             body.position = position;
             body.rotation = rotation;
             body.linearVelocity = velocityBeforeStep = Vector3.zero;

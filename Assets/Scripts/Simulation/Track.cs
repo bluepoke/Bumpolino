@@ -89,7 +89,8 @@ namespace Bumpolino.Simulation
             checkpoints = null;
         }
 
-        Vector3 ForwardAt(int point)
+        /// <summary>The direction of the Race at a point of the centre line.</summary>
+        public Vector3 ForwardAt(int point)
         {
             var count = CentreLine.Count;
             return (CentreLine[(point + 1) % count] - CentreLine[(point + count - 1) % count]).normalized;

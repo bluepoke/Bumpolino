@@ -160,11 +160,5 @@ namespace Bumpolino.Tests
 
         static NetworkVehicle[] VehiclesInOrder() =>
             Object.FindObjectsByType<NetworkVehicle>().OrderBy(vehicle => vehicle.Place).ToArray();
-
-        sealed class ScriptedControls : IVehicleControls
-        {
-            public VehicleInput Input;
-            public VehicleInput ReadInput() => Input;
-        }
     }
 }

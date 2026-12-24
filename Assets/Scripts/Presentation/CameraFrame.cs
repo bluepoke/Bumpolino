@@ -1,0 +1,58 @@
+using UnityEngine;
+
+namespace Bumpolino.Presentation
+{
+    /// <summary>Finds positions from which a camera sees a number of places without being turned.</summary>
+    struct CameraFrame
+    {
+        readonly Quaternion rotation;
+        readonly Quaternion toView;
+        readonly Vector2 slope;
+
+        // Each edge of the picture is a plane that has to touch the outermost place. All in the directions of the
+        // camera: x to the right, y upwards, z into the picture.
+        float left, right, bottom, top;
+
+        /// <param name="shareOfScreen">That the places may fill.</param>
+        public CameraFrame(Camera view, float shareOfScreen)
+        {
+            rotation = view.transform.rotation;
+            toView = Quaternion.Inverse(rotation);
+            slope = SlopeOf(view, shareOfScreen);
+            left = right = bottom = top = float.MinValue;
+        }
+
+        /// <summary>From where the places just fit into the middle of the picture.</summary>
+        public Vector3 Position => rotation * new Vector3((right - left) / 2f, (top - bottom) / 2f, FarthestIn);
+
+        /// <summary>How far into the picture the camera can move without losing a place.</summary>
+        float FarthestIn => Mathf.Min(-(left + right) / (2f * slope.x), -(bottom + top) / (2f * slope.y));
+
+        public void Include(Vector3 place)
+        {
+            var point = toView * place;
+            left = Mathf.Max(left, -point.x - slope.x * point.z);
+            right = Mathf.Max(right, point.x - slope.x * point.z);
+            bottom = Mathf.Max(bottom, -point.y - slope.y * point.z);
+            top = Mathf.Max(top, point.y - slope.y * point.z);
+        }
+
+        /// <summary>The camera position closest to the given one that sees all places. Goes back only if moving sideways is not enough.</summary>
+        public Vector3 Adjust(Vector3 position)
+        {
+            var camera = toView * position;
+            var distance = Mathf.Min(camera.z, FarthestIn);
+            return rotation * new Vector3(
+                Mathf.Clamp(camera.x, right + slope.x * distance, -left - slope.x * distance),
+                Mathf.Clamp(camera.y, top + slope.y * distance, -bottom - slope.y * distance),
+                distance);
+        }
+
+        /// <summary>How steeply the edges of the picture lead away from its middle.</summary>
+        static Vector2 SlopeOf(Camera view, float shareOfScreen)
+        {
+            var upwards = Mathf.Tan(view.fieldOfView / 2f * Mathf.Deg2Rad) * shareOfScreen;
+            return new Vector2(upwards * view.aspect, upwards);
+        }
+    }
+}

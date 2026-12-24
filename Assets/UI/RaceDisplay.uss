@@ -1,6 +1,5 @@
 .screen {
     flex-grow: 1;
-    align-items: center;
 }
 
 .plate {
@@ -12,15 +11,51 @@
     padding: 6px 28px;
 }
 
-.lap {
-    align-self: flex-start;
+.laps {
+    flex-direction: row;
     margin: 18px 0 0 24px;
+}
+
+.lap {
+    margin-right: 16px;
+    border-left-width: 14px;
+    border-top-left-radius: 6px;
+    border-bottom-left-radius: 6px;
     font-size: 40px;
 }
 
-.message {
+.messages {
     position: absolute;
-    top: 40%;
+    top: 38%;
+    left: 0;
+    right: 0;
+    align-items: center;
+}
+
+.warning {
+    margin-bottom: 12px;
+    border-left-width: 20px;
+    border-top-left-radius: 6px;
+    border-bottom-left-radius: 6px;
+    font-size: 60px;
+}
+
+.finish {
     font-size: 72px;
+    padding: 16px 48px;
+}
+
+.join {
+    position: absolute;
+    top: 18px;
+    right: 24px;
+    font-size: 32px;
+}
+
+.join-first {
+    top: 42%;
+    right: auto;
+    align-self: center;
+    font-size: 48px;
     padding: 16px 48px;
 }

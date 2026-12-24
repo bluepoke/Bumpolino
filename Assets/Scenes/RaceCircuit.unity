@@ -840,74 +840,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1001 &720428992
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 0}
-    m_Modifications:
-    - target: {fileID: 7074496503779627857, guid: f74b05854b8f1a840b4b17a948001169, type: 3}
-      propertyPath: m_Name
-      value: Vehicle
-      objectReference: {fileID: 0}
-    - target: {fileID: 8674789714544580872, guid: f74b05854b8f1a840b4b17a948001169, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: -15.999938
-      objectReference: {fileID: 0}
-    - target: {fileID: 8674789714544580872, guid: f74b05854b8f1a840b4b17a948001169, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 0.75
-      objectReference: {fileID: 0}
-    - target: {fileID: 8674789714544580872, guid: f74b05854b8f1a840b4b17a948001169, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: -29.027388
-      objectReference: {fileID: 0}
-    - target: {fileID: 8674789714544580872, guid: f74b05854b8f1a840b4b17a948001169, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: 0.70871884
-      objectReference: {fileID: 0}
-    - target: {fileID: 8674789714544580872, guid: f74b05854b8f1a840b4b17a948001169, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 8674789714544580872, guid: f74b05854b8f1a840b4b17a948001169, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: 0.70549107
-      objectReference: {fileID: 0}
-    - target: {fileID: 8674789714544580872, guid: f74b05854b8f1a840b4b17a948001169, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 8674789714544580872, guid: f74b05854b8f1a840b4b17a948001169, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 8674789714544580872, guid: f74b05854b8f1a840b4b17a948001169, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 8674789714544580872, guid: f74b05854b8f1a840b4b17a948001169, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: f74b05854b8f1a840b4b17a948001169, type: 3}
---- !u!114 &720428993 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 7832184715862345550, guid: f74b05854b8f1a840b4b17a948001169, type: 3}
-  m_PrefabInstance: {fileID: 720428992}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 25db74ff0e2e7d7429e43656ab78b058, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Bumpolino.Simulation::Bumpolino.Simulation.Vehicle
 --- !u!1 &738936543
 GameObject:
   m_ObjectHideFlags: 0
@@ -1379,7 +1311,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Bumpolino.Presentation::Bumpolino.Presentation.SharedZoom
   track: {fileID: 706475750}
-  vehicle: {fileID: 720428993}
+  players: {fileID: 2037007818}
   shareAhead: 0.25
   shareOfScreen: 0.88
   nearLimit: 65
@@ -1787,6 +1719,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Bumpolino.Presentation::Bumpolino.Presentation.RaceDisplay
   race: {fileID: 2037007816}
+  players: {fileID: 2037007818}
 --- !u!114 &2004308978
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1836,6 +1769,8 @@ GameObject:
   m_Component:
   - component: {fileID: 2037007817}
   - component: {fileID: 2037007816}
+  - component: {fileID: 2037007818}
+  - component: {fileID: 2037007819}
   m_Layer: 0
   m_Name: Race
   m_TagString: Untagged
@@ -1857,7 +1792,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Bumpolino.Simulation::Bumpolino.Simulation.Race
   track: {fileID: 706475750}
   laps: 5
-  vehicle: {fileID: 720428993}
 --- !u!4 &2037007817
 Transform:
   m_ObjectHideFlags: 0
@@ -1873,12 +1807,38 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2037007818
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2037007815}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e673927c259aad4091ccce53e8278e4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Bumpolino.Controls::Bumpolino.Controls.LocalPlayers
+  race: {fileID: 2037007816}
+  vehiclePrefab: {fileID: 7832184715862345550, guid: f74b05854b8f1a840b4b17a948001169, type: 3}
+  actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
+--- !u!114 &2037007819
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2037007815}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8cd2348659bf6a04f9db78be0d14de2c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Bumpolino.Presentation::Bumpolino.Presentation.VehicleColours
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
   m_Roots:
   - {fileID: 919276008}
-  - {fileID: 720428992}
   - {fileID: 1077388920}
   - {fileID: 706475755}
   - {fileID: 1504421939}

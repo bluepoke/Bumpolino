@@ -1,0 +1,127 @@
+using System.Collections;
+using System.Linq;
+using Bumpolino.Controls;
+using Bumpolino.Presentation;
+using Bumpolino.Simulation;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.Controls;
+using UnityEngine.SceneManagement;
+using UnityEngine.TestTools;
+using UnityEngine.UIElements;
+
+namespace Bumpolino.Tests
+{
+    /// <summary>Joins the Race with virtual gamepads and a keyboard, in real time.</summary>
+    public class JoiningTests
+    {
+        readonly InputTestFixture devices = new InputTestFixture();
+        Gamepad[] gamepads;
+        Keyboard keyboard;
+        LocalPlayers players;
+
+        [UnitySetUp]
+        public IEnumerator LoadRaceCircuit()
+        {
+            devices.Setup();
+            gamepads = Enumerable.Range(0, 3).Select(_ => InputSystem.AddDevice<Gamepad>()).ToArray();
+            keyboard = InputSystem.AddDevice<Keyboard>();
+            yield return SceneManager.LoadSceneAsync("RaceCircuit");
+            players = Object.FindAnyObjectByType<LocalPlayers>();
+        }
+
+        [TearDown]
+        public void RemoveDevices() => devices.TearDown();
+
+        [UnityTest]
+        public IEnumerator Two_gamepads_and_a_shared_keyboard_bring_in_four_Players()
+        {
+            Assert.That(players.Vehicles, Is.Empty, "nobody has joined yet");
+            Assert.That(Object.FindObjectsByType<Vehicle>(), Is.Empty);
+
+            yield return Tap(gamepads[0].buttonSouth);
+            yield return Tap(keyboard.enterKey);
+            yield return Tap(gamepads[1].startButton);
+            yield return Tap(keyboard.spaceKey);
+
+            Assert.That(players.Vehicles.Count, Is.EqualTo(4));
+            Assert.That(players.Vehicles.Select(vehicle => vehicle.GetComponent<VehiclePaint>().Colour).Distinct().Count(), Is.EqualTo(4), "each has its own colour");
+            yield return AssertDrivesAlone(0, gamepads[0].rightTrigger);
+            yield return AssertDrivesAlone(1, keyboard.upArrowKey);
+            yield return AssertDrivesAlone(2, gamepads[1].rightTrigger);
+            yield return AssertDrivesAlone(3, keyboard.wKey);
+        }
+
+        [UnityTest]
+        public IEnumerator Joining_places_everybody_behind_the_start_line_with_room_between_them()
+        {
+            foreach (var button in new ButtonControl[] { gamepads[0].buttonSouth, gamepads[1].buttonSouth, gamepads[2].buttonSouth, keyboard.spaceKey })
+                yield return Tap(button);
+            yield return new WaitForSeconds(0.3f);
+
+            var track = Object.FindAnyObjectByType<Track>();
+            var start = track.Checkpoints[0];
+            var places = players.Vehicles.Select(vehicle => vehicle.transform.position).ToArray();
+            Assert.That(places.Length, Is.EqualTo(4));
+            foreach (var place in places)
+            {
+                Assert.That(Vector3.Dot(place - start.Position, start.Forward), Is.InRange(-20f, -3f), "behind the line, in front of the Checkpoint before it");
+                Assert.That(track.IsBesideRoad(place), Is.False);
+                Assert.That(places.Where(other => other != place).Min(other => Vector3.Distance(other, place)), Is.GreaterThan(4f));
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator Nobody_joins_twice_and_a_fifth_Player_finds_no_room()
+        {
+            yield return Tap(gamepads[0].buttonSouth);
+            yield return Tap(gamepads[0].buttonSouth);
+            yield return Tap(gamepads[0].startButton);
+            Assert.That(players.Vehicles.Count, Is.EqualTo(1));
+
+            foreach (var button in new ButtonControl[] { gamepads[1].buttonSouth, gamepads[2].buttonSouth, keyboard.spaceKey, keyboard.enterKey })
+                yield return Tap(button);
+            Assert.That(players.Vehicles.Count, Is.EqualTo(4));
+        }
+
+        [UnityTest]
+        public IEnumerator The_screen_says_how_to_join_as_long_as_there_is_room()
+        {
+            yield return null;
+            Assert.That(Hint(), Does.Contain("Space").And.Contain("Enter"));
+
+            foreach (var button in new ButtonControl[] { gamepads[0].buttonSouth, gamepads[1].buttonSouth, gamepads[2].buttonSouth })
+                yield return Tap(button);
+            Assert.That(Hint(), Is.Not.Empty);
+
+            yield return Tap(keyboard.spaceKey);
+            Assert.That(Hint(), Is.Empty);
+        }
+
+        IEnumerator AssertDrivesAlone(int player, ButtonControl throttle)
+        {
+            var before = players.Vehicles.Select(vehicle => vehicle.ForwardSpeed).ToArray();
+            devices.Set(throttle, 1f);
+            yield return new WaitForSeconds(0.35f);
+            devices.Set(throttle, 0f);
+
+            for (var i = 0; i < before.Length; i++)
+                Assert.That(players.Vehicles[i].ForwardSpeed - before[i], i == player ? Is.GreaterThan(1f) : Is.LessThan(0.2f), $"Player {i} gets faster while {player} accelerates");
+            yield return new WaitForSeconds(0.8f);
+        }
+
+        /// <summary>Presses a button for a frame, so that the game notices it like a real one.</summary>
+        IEnumerator Tap(ButtonControl button)
+        {
+            devices.Press(button, queueEventOnly: true);
+            yield return null;
+            devices.Release(button, queueEventOnly: true);
+            yield return null;
+            yield return null;
+        }
+
+        static string Hint() =>
+            Object.FindAnyObjectByType<UIDocument>().rootVisualElement.Q<Label>("join") is { resolvedStyle: { display: DisplayStyle.Flex } } shown ? shown.text : "";
+    }
+}

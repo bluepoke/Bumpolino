@@ -1,3 +1,6 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
 using Bumpolino.Rules;
 using UnityEngine;
 
@@ -13,64 +16,68 @@ namespace Bumpolino.Simulation
         // Clearly past it, so that it is not passed a second time.
         const float MetresPastCheckpoint = 0.1f;
 
-        // More than the room in a tight spot, less than a Vehicle that is free covers in a moment.
-        const float MetresToGetFree = 1.5f;
+        const int StartPlaces = 8;
+        const int MetresToStartLine = 6;
+        const int MetresBetweenStartRows = 5;
+        const float MetresBetweenStartColumns = 4.4f;
+
+        // Less than the start places are apart, so that they are filled from the front.
+        const float RoomForVehicle = 4.2f;
+
+        // m to the right of the middle of the road. As many as Players on one PC, who might get into trouble together.
+        static readonly float[] ResetLanes = { -1.3f, 1.3f, -3.9f, 3.9f };
 
         [SerializeField] Track track;
         [SerializeField, Min(1)] int laps = 5;
-        [SerializeField] Vehicle vehicle;
 
-        Vector3? lastPosition;
-        Vector3? placeToGetAwayFrom;
+        readonly List<RaceEntry> entries = new List<RaceEntry>();
 
         public RaceConfiguration Configuration => new RaceConfiguration(laps, track.Checkpoints.Count);
 
-        /// <summary>How far the Vehicle of the Player has got.</summary>
-        public RaceProgress Progress { get; private set; }
+        /// <summary>A Vehicle takes part now. Its place counts up from 0.</summary>
+        public event Action<Vehicle, int> Entered;
+
+        /// <summary>How far a Vehicle has got.</summary>
+        public RaceProgress ProgressOf(Vehicle vehicle) => entries.First(entry => entry.Vehicle == vehicle).Progress;
+
+        /// <summary>Lets a Vehicle take part from the first lap on and places it behind the start line.</summary>
+        public void Enter(Vehicle vehicle)
+        {
+            var entry = new RaceEntry(vehicle);
+            var place = PlaceWithMostRoom(Enumerable.Range(0, StartPlaces).Select(StartPlace), entry);
+            entry.PlaceAt(place, track.ForwardAt(track.NearestPoint(place)));
+            entries.Add(entry);
+            Entered?.Invoke(vehicle, entries.Count - 1);
+        }
 
         /// <summary>Looks at what has happened since the last step. Call it once per physics step.</summary>
         public void Step(float deltaTime)
         {
-            var position = vehicle.GetComponent<Rigidbody>().position;
-            var facts = FactsOfMoving(lastPosition ?? position, position);
-            facts.Mobility = MobilityAt(position);
-            lastPosition = position;
-
-            RaceEvents events;
-            (Progress, events) = RaceRules.Step(Configuration, Progress, facts, deltaTime);
-            if (events.HasFlag(RaceEvents.Reset)) ResetVehicle();
+            foreach (var entry in entries)
+                if (entry.Step(track, Configuration, deltaTime).HasFlag(RaceEvents.Reset)) Reset(entry);
         }
 
         void FixedUpdate() => Step(Time.fixedDeltaTime);
 
-        void ResetVehicle()
+        void Reset(RaceEntry entry)
         {
-            var checkpoint = track.Checkpoints[Progress.LastCheckpoint(Configuration)];
-            var place = checkpoint.Position + checkpoint.Forward * MetresPastCheckpoint + Vector3.up * RideHeight;
-            vehicle.PlaceAt(place, Quaternion.LookRotation(checkpoint.Forward));
-            lastPosition = place;
+            var checkpoint = track.Checkpoints[entry.Progress.LastCheckpoint(Configuration)];
+            var right = Vector3.Cross(Vector3.up, checkpoint.Forward).normalized;
+            var middle = checkpoint.Position + checkpoint.Forward * MetresPastCheckpoint + Vector3.up * RideHeight;
+            entry.PlaceAt(PlaceWithMostRoom(ResetLanes.Select(metres => middle + right * metres), entry), checkpoint.Forward);
         }
 
-        Mobility MobilityAt(Vector3 position)
+        Vector3 StartPlace(int number)
         {
-            if (vehicle.IsOverturned || track.IsFarBelowRoad(position))
-            {
-                placeToGetAwayFrom = null;
-                return Mobility.Helpless;
-            }
-            if (placeToGetAwayFrom is { } place && Vector3.Distance(place, position) < MetresToGetFree)
-                return vehicle.WantsToDrive ? Mobility.Helpless : Mobility.Waiting;
-
-            placeToGetAwayFrom = position;
-            return Mobility.Free;
+            var point = track.CentreLine.Count - MetresToStartLine - number / 2 * MetresBetweenStartRows;
+            return track.PointBeside(point, (number % 2 - 0.5f) * MetresBetweenStartColumns) + Vector3.up * RideHeight;
         }
 
-        StepFacts FactsOfMoving(Vector3 from, Vector3 to)
+        /// <summary>The first one that is free, or else the one that is furthest away from all other Vehicles.</summary>
+        Vector3 PlaceWithMostRoom(IEnumerable<Vector3> places, RaceEntry entry)
         {
-            for (var i = 0; i < track.Checkpoints.Count; i++)
-                if (track.Checkpoints[i].IsPassed(from, to, out var backwards))
-                    return new StepFacts { PassedCheckpoint = i, Backwards = backwards };
-            return default;
+            var others = entries.Where(other => other != entry).Select(other => other.Position).ToArray();
+            return places.OrderByDescending(place => others.Select(other => Vector3.Distance(other, place)).Append(RoomForVehicle).Min()).First();
         }
     }
 }

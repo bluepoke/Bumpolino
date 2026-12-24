@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Bumpolino.Controls;
 using Bumpolino.Simulation;
 using Unity.Netcode;
 using Unity.Networking.Transport;
@@ -17,7 +18,7 @@ namespace Bumpolino.Networking
     {
         public const ushort DefaultPort = 7979;
         public const int MostVehicles = 8;
-        public const int MostPlayersPerPC = 4;
+        public const int MostPlayersPerPC = LocalPlayers.MostPlayers;
 
         const int VehiclesPerRow = 4;
         const float RoomForVehicle = 3.4f;

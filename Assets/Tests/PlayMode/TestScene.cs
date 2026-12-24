@@ -30,10 +30,19 @@ namespace Bumpolino.Tests
             return vehicle;
         }
 
+        /// <summary>A Vehicle in the Race that only moves when a test says so.</summary>
+        public static Vehicle Join()
+        {
+            var vehicle = Object.FindAnyObjectByType<LocalPlayers>().Join(new ScriptedControls());
+            vehicle.GetComponent<PlayerControls>().enabled = false;
+            return vehicle;
+        }
+
         /// <summary>Puts it there at rest.</summary>
         public static void Place(Component thing, Vector3 position, float heading)
         {
             var body = thing.GetComponent<Rigidbody>();
+            body.transform.SetPositionAndRotation(position, Quaternion.Euler(0f, heading, 0f));
             body.position = position;
             body.rotation = Quaternion.Euler(0f, heading, 0f);
             body.linearVelocity = Vector3.zero;

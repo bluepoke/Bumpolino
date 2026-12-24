@@ -12,10 +12,13 @@ namespace Bumpolino.Presentation
 
         [SerializeField] Renderer[] bodywork;
 
+        public Color Colour { get; private set; }
+
         /// <param name="place">Counts up from 0 through all Vehicles in the game.</param>
         public void Paint(int place)
         {
             ColorUtility.TryParseHtmlString(Colours[place % Colours.Length], out var colour);
+            Colour = colour;
             foreach (var part in bodywork) part.material.color = colour;
         }
 

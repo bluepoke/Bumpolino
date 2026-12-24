@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Linq;
 using Bumpolino.Controls;
 using Bumpolino.Simulation;
 using NUnit.Framework;
@@ -34,7 +35,7 @@ namespace Bumpolino.Tests
             yield return TestScene.Load("RaceCircuit");
             track = Object.FindAnyObjectByType<Track>();
             race = Object.FindAnyObjectByType<Race>();
-            vehicle = TestScene.FindVehicle();
+            vehicle = TestScene.Join();
             body = vehicle.GetComponent<Rigidbody>();
         }
 
@@ -133,6 +134,22 @@ namespace Bumpolino.Tests
         }
 
         [Test]
+        public void Vehicles_that_are_Reset_together_get_out_of_each_others_way()
+        {
+            var others = new[] { TestScene.Join(), TestScene.Join(), TestScene.Join() };
+            PassCheckpointsAndGetTo(new Vector3(0f, -6f, 0f), others);
+            for (var i = 0; i < others.Length; i++) TestScene.Place(others[i], new Vector3(6f * i + 6f, -6f, 0f), East);
+            Simulate(2.3f, default);
+
+            var places = others.Append(vehicle).Select(each => each.GetComponent<Rigidbody>().position).ToArray();
+            foreach (var place in places)
+            {
+                Assert.That(Vector3.Distance(place, track.Checkpoints[LastPassed].Position), Is.LessThan(5f));
+                Assert.That(places.Where(other => other != place).Min(other => Vector3.Distance(other, place)), Is.GreaterThan(2.4f));
+            }
+        }
+
+        [Test]
         public void A_Vehicle_that_just_stands_there_is_not_Reset([Values] bool handbrake)
         {
             PassCheckpointsAndGetTo(OnTheGrass);
@@ -146,20 +163,20 @@ namespace Bumpolino.Tests
             PassCheckpointsAndGetTo(InFrontOfTheFence);
             Simulate(2.3f, FullThrottle);
             var next = track.Checkpoints[LastPassed + 1];
-            for (var step = 0; step < 300 && race.Progress.CheckpointsPassed == LastPassed + 1; step++)
+            for (var step = 0; step < 300 && race.ProgressOf(vehicle).CheckpointsPassed == LastPassed + 1; step++)
             {
                 var angle = Vector3.SignedAngle(body.rotation * Vector3.forward, next.Position + next.Forward * 3f - body.position, Vector3.up);
                 Simulate(TestScene.DeltaTime, new VehicleInput { Throttle = 0.4f, Steer = Mathf.Clamp(angle / 20f, -1f, 1f) });
             }
 
-            Assert.That(race.Progress.CheckpointsPassed, Is.EqualTo(LastPassed + 2));
-            Assert.That(race.Progress.HasMissedCheckpoint, Is.False);
+            Assert.That(race.ProgressOf(vehicle).CheckpointsPassed, Is.EqualTo(LastPassed + 2));
+            Assert.That(race.ProgressOf(vehicle).HasMissedCheckpoint, Is.False);
         }
 
         void AssertIsResetAfterTwoSeconds(VehicleInput input)
         {
             var checkpoint = track.Checkpoints[LastPassed];
-            var before = race.Progress;
+            var before = race.ProgressOf(vehicle);
 
             var seconds = 0f;
             for (; seconds < 3f && !IsAtLastCheckpoint(); seconds += TestScene.DeltaTime) Simulate(TestScene.DeltaTime, input);
@@ -169,9 +186,9 @@ namespace Bumpolino.Tests
             Assert.That(Vector3.Angle(body.rotation * Vector3.forward, checkpoint.Forward), Is.LessThan(5f), "faces the right way");
             Assert.That(Vector3.Angle(body.rotation * Vector3.up, Vector3.up), Is.LessThan(5f), "stands on its wheels");
             Assert.That(body.linearVelocity.magnitude, Is.LessThan(1f), "stands still");
-            Assert.That(race.Progress.CheckpointsPassed, Is.EqualTo(before.CheckpointsPassed));
-            Assert.That(race.Progress.CheckpointsGoneBack, Is.EqualTo(before.CheckpointsGoneBack));
-            Assert.That(race.Progress.HasMissedCheckpoint, Is.False);
+            Assert.That(race.ProgressOf(vehicle).CheckpointsPassed, Is.EqualTo(before.CheckpointsPassed));
+            Assert.That(race.ProgressOf(vehicle).CheckpointsGoneBack, Is.EqualTo(before.CheckpointsGoneBack));
+            Assert.That(race.ProgressOf(vehicle).HasMissedCheckpoint, Is.False);
         }
 
         bool IsAtLastCheckpoint() => Vector3.Distance(body.position, track.Checkpoints[LastPassed].Position) < 2f;
@@ -191,7 +208,7 @@ namespace Bumpolino.Tests
         /// Passes them from the start line up to the last one that the tests expect to be Reset to. The way from
         /// there leads high above the Track, so that nothing else is passed.
         /// </summary>
-        void PassCheckpointsAndGetTo(Vector3 place)
+        void PassCheckpointsAndGetTo(Vector3 place, params Vehicle[] others)
         {
             for (var i = 0; i <= LastPassed; i++)
                 foreach (var metres in new[] { -1f, 1f })
@@ -200,12 +217,12 @@ namespace Bumpolino.Tests
             Appear(place + Vector3.up * 50f);
             TestScene.Place(vehicle, place, East);
             race.Step(TestScene.DeltaTime);
-            Assert.That(race.Progress.CheckpointsPassed, Is.EqualTo(LastPassed + 1));
-            Assert.That(race.Progress.CheckpointsGoneBack, Is.Zero);
+            Assert.That(race.ProgressOf(vehicle).CheckpointsPassed, Is.EqualTo(LastPassed + 1));
+            Assert.That(race.ProgressOf(vehicle).CheckpointsGoneBack, Is.Zero);
 
             void Appear(Vector3 position)
             {
-                body.position = position;
+                foreach (var each in others.Append(vehicle)) each.GetComponent<Rigidbody>().position = position;
                 race.Step(TestScene.DeltaTime);
             }
         }
