@@ -69,7 +69,7 @@ A series of **Races** on different **Tracks** in which points decide the overall
 _Avoid_: Tournament, championship, season
 
 **Checkpoint**:
-A mark across the **Track**, shown by a traffic cone at each end, that must be passed in the right order for a lap to count.
+A mark across the **Track**, shown by a stroke at each edge of the road, that must be passed in the right order for a lap to count.
 _Avoid_: Waypoint, gate
 
 **Reset**:

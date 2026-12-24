@@ -133,7 +133,6 @@ GameObject:
   - component: {fileID: 706475753}
   - component: {fileID: 706475752}
   - component: {fileID: 706475751}
-  - component: {fileID: 706475756}
   m_Layer: 0
   m_Name: Track
   m_TagString: Untagged
@@ -154,7 +153,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Bumpolino.Simulation::Bumpolino.Simulation.Track
   roadWidth: 10
-  checkpointCount: 12
+  checkpointCount: 20
 --- !u!114 &706475751
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -841,19 +840,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &706475756
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 706475749}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e0de99f8c04727f41bb97e608891dcfc, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Bumpolino.Simulation::Bumpolino.Simulation.CheckpointCones
-  cone: {fileID: 2840744255466358782, guid: eef2c9f0822dd3b42ae8f7902f7d2b37, type: 3}
 --- !u!1 &738936543
 GameObject:
   m_ObjectHideFlags: 0

@@ -6,7 +6,8 @@ using UnityEngine.Splines;
 namespace Bumpolino.Presentation
 {
     /// <summary>
-    /// Shows the road of a Track with its edges and the chequered start line. Follows the curve while it is
+    /// Shows the road of a Track with its edges, the chequered start line and a stroke at
+    /// both edges for every other Checkpoint. Follows the curve while it is
     /// being drawn in the editor. Needs three materials: asphalt, white and black.
     /// </summary>
     [ExecuteAlways, RequireComponent(typeof(Track), typeof(MeshFilter), typeof(MeshRenderer))]
@@ -19,6 +20,7 @@ namespace Bumpolino.Presentation
         const float HeightAboveGround = 0.04f;
         const float PaintHeight = 0.02f;
         const float EdgeWidth = 0.5f;
+        const float StrokeLength = 1f;
         const int ChequersAcross = 10;
         const int ChequerRows = 2;
 
@@ -60,6 +62,7 @@ namespace Bumpolino.Presentation
             AddBand(triangles[White], -half, EdgeWidth - half, PaintHeight);
             AddBand(triangles[White], half - EdgeWidth, half, PaintHeight);
             AddStartLine(half - EdgeWidth);
+            for (var i = 1; i < track.Checkpoints.Count; i++) AddStrokes(track.Checkpoints[i], half - EdgeWidth);
 
             mesh.Clear();
             mesh.SetVertices(vertices);
@@ -83,13 +86,23 @@ namespace Bumpolino.Presentation
                     AddQuad(triangles[(row + i) % 2 == 0 ? White : Black], row, row + 1, i * size - half, (i + 1) * size - half, PaintHeight);
         }
 
-        void AddQuad(List<int> target, int from, int to, float left, float right, float height)
+        /// <summary>As wide as the line along the edge, from there towards the middle.</summary>
+        void AddStrokes(Checkpoint checkpoint, float half)
+        {
+            var right = Vector3.Cross(Vector3.up, checkpoint.Forward).normalized;
+            var back = checkpoint.Position - checkpoint.Forward * (EdgeWidth / 2f);
+            var front = checkpoint.Position + checkpoint.Forward * (EdgeWidth / 2f);
+            foreach (var left in new[] { -half, half - StrokeLength })
+                AddQuad(triangles[White], PaintHeight, back + right * left, back + right * (left + StrokeLength), front + right * left, front + right * (left + StrokeLength));
+        }
+
+        void AddQuad(List<int> target, int from, int to, float left, float right, float height) =>
+            AddQuad(target, height, track.PointBeside(from, left), track.PointBeside(from, right), track.PointBeside(to, left), track.PointBeside(to, right));
+
+        void AddQuad(List<int> target, float height, params Vector3[] corners)
         {
             var first = vertices.Count;
-            foreach (var point in new[] { from, to })
-                foreach (var side in new[] { left, right })
-                    vertices.Add(transform.InverseTransformPoint(
-                        track.PointBeside(point, side) + Vector3.up * (HeightAboveGround + height)));
+            foreach (var corner in corners) vertices.Add(transform.InverseTransformPoint(corner + Vector3.up * (HeightAboveGround + height)));
             target.AddRange(new[] { first, first + 2, first + 1, first + 1, first + 2, first + 3 });
         }
     }
