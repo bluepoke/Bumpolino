@@ -57,6 +57,25 @@ namespace Bumpolino.Tests
         }
 
         [Test]
+        public void Nobody_can_look_through_one_from_any_side()
+        {
+            // Like the camera, a ray only notices the outside of a surface.
+            var shape = new GameObject("Shape").AddComponent<MeshCollider>();
+            shape.sharedMesh = cones[0].GetComponent<MeshFilter>().sharedMesh;
+            shape.transform.position = Vector3.up * 50f;
+            Physics.SyncTransforms();
+            var middle = shape.bounds.center;
+
+            // Odd angles, because a ray that runs exactly along an edge between two faces can slip through.
+            for (var turn = 2; turn < 360; turn += 5)
+                for (var tilt = -88; tilt <= 88; tilt += 4)
+                {
+                    var direction = Quaternion.Euler(tilt, turn, 0f) * Vector3.forward;
+                    Assert.That(shape.Raycast(new Ray(middle - direction * 5f, direction), out _, 10f), $"open when looking along {direction}");
+                }
+        }
+
+        [Test]
         public void One_that_is_hit_is_pushed_away_hardly_slows_the_Vehicle_down_and_stays_where_it_lands()
         {
             var vehicle = TestScene.Join();
