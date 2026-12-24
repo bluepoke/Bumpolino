@@ -17,9 +17,12 @@ namespace Bumpolino.Simulation
         const float MetresPastCheckpoint = 0.1f;
 
         const int StartPlaces = 8;
-        const int MetresToStartLine = 6;
+        const int MetresToStartLine = 5;
         const int MetresBetweenStartRows = 5;
         const float MetresBetweenStartColumns = 4.4f;
+
+        // Enough for a Driver who comes along to notice a Vehicle that appears.
+        const float SecondsToReact = 1.5f;
 
         // Less than the start places are apart, so that they are filled from the front.
         const float RoomForVehicle = 4.2f;
@@ -73,11 +76,11 @@ namespace Bumpolino.Simulation
             return track.PointBeside(point, (number % 2 - 0.5f) * MetresBetweenStartColumns) + Vector3.up * RideHeight;
         }
 
-        /// <summary>The first one that is free, or else the one that is furthest away from all other Vehicles.</summary>
+        /// <summary>The first one that is free, or else the one that all other Vehicles stay furthest away from.</summary>
         Vector3 PlaceWithMostRoom(IEnumerable<Vector3> places, RaceEntry entry)
         {
-            var others = entries.Where(other => other != entry).Select(other => other.Position).ToArray();
-            return places.OrderByDescending(place => others.Select(other => Vector3.Distance(other, place)).Append(RoomForVehicle).Min()).First();
+            var others = entries.Where(other => other != entry).ToArray();
+            return places.OrderByDescending(place => others.Select(other => other.NearestApproachTo(place, SecondsToReact)).Append(RoomForVehicle).Min()).First();
         }
     }
 }

@@ -55,7 +55,7 @@ The view zoomed out the furthest, in which the whole **Track** fits on the scree
 _Avoid_: Overview, wide shot
 
 **Shared Zoom**:
-The view of one **PC** that follows its own **Players**, always shows all of them with about a quarter of the **Track** ahead, and zooms out no further than the **Full Track View**.
+The view of one **PC** that follows its own **Players**, always shows all of them with about a quarter of the **Track** ahead, and zooms out no further than the **Full Track View**, unless a **Player** beside the road would leave the screen.
 _Avoid_: Follow camera, auto zoom
 
 ### Racing

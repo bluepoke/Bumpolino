@@ -28,13 +28,16 @@ namespace Bumpolino.Presentation
         /// <summary>How far into the picture the camera can move without losing a place.</summary>
         float FarthestIn => Mathf.Min(-(left + right) / (2f * slope.x), -(bottom + top) / (2f * slope.y));
 
-        public void Include(Vector3 place)
+        /// <param name="radius">Of something around the place that has to be visible as well.</param>
+        public void Include(Vector3 place, float radius = 0f)
         {
             var point = toView * place;
-            left = Mathf.Max(left, -point.x - slope.x * point.z);
-            right = Mathf.Max(right, point.x - slope.x * point.z);
-            bottom = Mathf.Max(bottom, -point.y - slope.y * point.z);
-            top = Mathf.Max(top, point.y - slope.y * point.z);
+            var roomX = radius * Mathf.Sqrt(1f + slope.x * slope.x);
+            var roomY = radius * Mathf.Sqrt(1f + slope.y * slope.y);
+            left = Mathf.Max(left, -point.x - slope.x * point.z + roomX);
+            right = Mathf.Max(right, point.x - slope.x * point.z + roomX);
+            bottom = Mathf.Max(bottom, -point.y - slope.y * point.z + roomY);
+            top = Mathf.Max(top, point.y - slope.y * point.z + roomY);
         }
 
         /// <summary>The camera position closest to the given one that sees all places. Goes back only if moving sideways is not enough.</summary>

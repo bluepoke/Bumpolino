@@ -20,7 +20,7 @@ namespace Bumpolino.Controls
         /// <summary>For a Player who is alone at their PC and can use every device.</summary>
         public PlayerDevices(InputActionAsset actions) : this(actions, default) { }
 
-        /// <summary>For one of several Players at the same PC.</summary>
+        /// <summary>For a Player who has joined with one device, or with a part of it.</summary>
         public PlayerDevices(InputActionAsset actions, DeviceShare share)
         {
             this.actions = Object.Instantiate(actions);

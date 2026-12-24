@@ -63,7 +63,7 @@ namespace Bumpolino.Tests
         public void Follows_all_Players_and_shows_the_next_quarter_of_the_Track_to_each([Values(1, 2, 4)] int count)
         {
             // The fastest starts in front, so that nobody has to overtake.
-            var pilots = Enumerable.Range(0, count).Select(i => new Autopilot(TestScene.Join(), track.RacingLine, pace: 1f - 0.2f * i)).ToList();
+            var autopilots = Enumerable.Range(0, count).Select(i => new Autopilot(TestScene.Join(), track.RacingLine, pace: 1f - 0.2f * i)).ToList();
             var vehicles = Object.FindAnyObjectByType<Controls.LocalPlayers>().Vehicles;
             var quarter = track.CentreLine.Count / 4;
             var ahead = new List<float>();
@@ -71,11 +71,11 @@ namespace Bumpolino.Tests
             var speed = new List<float>();
             zoom.Follow(TestScene.DeltaTime);
 
-            var end = pilots[0].Nearest + track.CentreLine.Count * 1.2f;
-            for (var step = 0; pilots[0].Nearest < end; step++)
+            var end = autopilots[0].Nearest + track.CentreLine.Count * 1.2f;
+            for (var step = 0; autopilots[0].Nearest < end; step++)
             {
                 Assert.That(step, Is.LessThan(60 * 60), "stuck");
-                TestScene.Simulate(TestScene.DeltaTime, pilots.Select((pilot, i) => (vehicles[i], pilot.Input())).ToArray());
+                TestScene.Simulate(TestScene.DeltaTime, autopilots.Select((autopilot, i) => (vehicles[i], autopilot.Input())).ToArray());
                 race.Step(TestScene.DeltaTime);
 
                 var before = view.transform.position;
@@ -84,8 +84,8 @@ namespace Bumpolino.Tests
                 closeness.Add(ShareOfFullTrackView);
                 for (var i = 0; i < count; i++)
                 {
-                    Assert.That(IsSeen(vehicles[i].transform.position, margin: 0.015f), $"loses sight of Player {i} at {vehicles[i].transform.position}");
-                    ahead.Add(Enumerable.Range(pilots[i].Nearest, quarter).Count(point => IsSeen(track.CentreLine[point % track.CentreLine.Count])) / (float)quarter);
+                    Assert.That(IsSeen(vehicles[i]), $"loses sight of Player {i} at {vehicles[i].transform.position}");
+                    ahead.Add(Enumerable.Range(autopilots[i].Nearest, quarter).Count(point => IsSeen(track.CentreLine[point % track.CentreLine.Count])) / (float)quarter);
                 }
             }
 
@@ -140,15 +140,19 @@ namespace Bumpolino.Tests
                 for (var frame = 0; frame < 120; frame++)
                 {
                     zoom.Follow(TestScene.DeltaTime);
-                    foreach (var vehicle in vehicles) Assert.That(IsSeen(vehicle.transform.position), $"{vehicle.transform.position} in frame {frame}");
+                    foreach (var vehicle in vehicles) Assert.That(IsSeen(vehicle), $"{vehicle.transform.position} in frame {frame}");
                 }
             }
         }
 
-        bool IsSeen(Vector3 place, float margin = 0f)
+        /// <summary>All of its bodywork, not only its middle.</summary>
+        bool IsSeen(Vehicle vehicle) => vehicle.GetComponents<BoxCollider>().All(box => Enumerable.Range(0, 8).All(corner => IsSeen(
+            vehicle.transform.TransformPoint(box.center + Vector3.Scale(box.size / 2f, new Vector3((corner & 1) * 2 - 1, (corner & 2) - 1, (corner & 4) / 2 - 1))))));
+
+        bool IsSeen(Vector3 place)
         {
             var point = view.WorldToViewportPoint(place);
-            return Mathf.Min(point.x, point.y) > margin && Mathf.Max(point.x, point.y) < 1f - margin;
+            return Mathf.Min(point.x, point.y) > 0f && Mathf.Max(point.x, point.y) < 1f;
         }
     }
 }

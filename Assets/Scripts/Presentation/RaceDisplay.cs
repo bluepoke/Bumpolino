@@ -11,8 +11,6 @@ namespace Bumpolino.Presentation
     [RequireComponent(typeof(UIDocument))]
     public sealed class RaceDisplay : MonoBehaviour
     {
-        const string HowToJoin = "Join: Space (WASD), Enter (arrows) or gamepad A";
-
         [SerializeField] Race race;
         [SerializeField] LocalPlayers players;
 
@@ -48,7 +46,7 @@ namespace Bumpolino.Presentation
 
             // Out of the way once the Race is well under way. Joining still works.
             var isEarly = progresses.All(progress => progress.LapOf(race.Configuration) == 1);
-            Show(join, players.HaveRoom && isEarly ? HowToJoin : "");
+            Show(join, players.HaveRoom && isEarly ? DeviceShare.HowToJoin : "");
             join.EnableInClassList("join-first", progresses.Length == 0);
         }
 

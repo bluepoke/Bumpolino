@@ -19,6 +19,14 @@ namespace Bumpolino.Simulation
 
         public Vector3 Position => body.position;
 
+        /// <summary>How close the Vehicle gets to a place if it goes straight on for a while.</summary>
+        public float NearestApproachTo(Vector3 place, float seconds)
+        {
+            var way = body.linearVelocity * seconds;
+            var share = way == Vector3.zero ? 0f : Mathf.Clamp01(Vector3.Dot(place - Position, way) / way.sqrMagnitude);
+            return Vector3.Distance(Position + way * share, place);
+        }
+
         public RaceEntry(Vehicle vehicle)
         {
             Vehicle = vehicle;

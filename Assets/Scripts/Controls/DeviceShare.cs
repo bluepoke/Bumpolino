@@ -5,11 +5,14 @@ using UnityEngine.InputSystem.Controls;
 
 namespace Bumpolino.Controls
 {
-    /// <summary>What one Player needs to drive: a gamepad or one half of the keyboard.</summary>
+    /// <summary>What one Player needs to drive: a gamepad, the keyboard or one half of it.</summary>
     public readonly struct DeviceShare
     {
         const string KeyboardLeft = "Keyboard Left";
         const string KeyboardRight = "Keyboard Right";
+
+        /// <summary>Names the join buttons for the screen.</summary>
+        public const string HowToJoin = "Join: Space (WASD), Enter (arrows) or gamepad A";
 
         public readonly InputDevice Device;
 

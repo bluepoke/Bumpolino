@@ -14,8 +14,8 @@ namespace Bumpolino.Presentation
     {
         const int MetresShownBehind = 8;
 
-        // A little less than all of it, because a Vehicle is larger than its position.
-        const float ShareOfScreenToStayIn = 0.95f;
+        // m from the middle of a Vehicle to its corners.
+        const float VehicleRadius = 2.4f;
 
         [SerializeField] Track track;
         [SerializeField] LocalPlayers players;
@@ -65,7 +65,7 @@ namespace Bumpolino.Presentation
                 var nearest = track.NearestPoint(place, nearestPoints.TryGetValue(vehicle, out var last) ? last : (int?)null);
                 nearestPoints[vehicle] = nearest;
                 IncludeRoad(ref frame, nearest - MetresShownBehind, MetresShownBehind + Mathf.RoundToInt(shareAhead * track.CentreLine.Count));
-                frame.Include(place);
+                frame.Include(place, VehicleRadius);
             }
 
             var target = frame.Position;
@@ -84,8 +84,8 @@ namespace Bumpolino.Presentation
         {
             if (players.Vehicles.Count == 0) return position;
 
-            var frame = new CameraFrame(view, ShareOfScreenToStayIn);
-            foreach (var vehicle in players.Vehicles) frame.Include(vehicle.transform.position);
+            var frame = new CameraFrame(view, shareOfScreen: 1f);
+            foreach (var vehicle in players.Vehicles) frame.Include(vehicle.transform.position, VehicleRadius);
             return frame.Adjust(position);
         }
 

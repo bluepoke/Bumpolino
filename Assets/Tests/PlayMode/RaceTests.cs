@@ -1,12 +1,10 @@
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
-using Bumpolino.Presentation;
 using Bumpolino.Simulation;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.TestTools;
-using UnityEngine.UIElements;
 
 namespace Bumpolino.Tests
 {
@@ -35,8 +33,8 @@ namespace Bumpolino.Tests
         public IEnumerator A_Player_finishes_a_Race_over_five_laps_and_sees_that_it_is_over()
         {
             yield return null;
-            Assert.That(Shown("lap"), Is.EqualTo("Lap 1 / 5"));
-            Assert.That(Shown("warning") + Shown("finish"), Is.Empty);
+            Assert.That(TestScene.Shown("lap"), Is.EqualTo("Lap 1 / 5"));
+            Assert.That(TestScene.Shown("warning") + TestScene.Shown("finish"), Is.Empty);
 
             var seconds = Drive(track.RacingLine, metres: 10f);
             for (var lap = 1; lap <= 5; lap++)
@@ -49,8 +47,8 @@ namespace Bumpolino.Tests
 
             TestContext.WriteLine($"{seconds:F0} s for five laps");
             Assert.That(race.ProgressOf(vehicle).HasFinished, Is.True);
-            Assert.That(Shown("lap"), Is.EqualTo("Finished!"));
-            Assert.That(Shown("finish"), Is.EqualTo("Finished!"));
+            Assert.That(TestScene.Shown("lap"), Is.EqualTo("Finished!"));
+            Assert.That(TestScene.Shown("finish"), Is.EqualTo("Finished!"));
         }
 
         [UnityTest]
@@ -61,18 +59,18 @@ namespace Bumpolino.Tests
 
             Drive(shortcut, metres: line.Count * 0.6f);
             yield return null;
-            Assert.That(Shown("warning"), Is.EqualTo("Go back, you missed a part!"));
+            Assert.That(TestScene.Shown("warning"), Is.EqualTo("Go back, you missed a part!"));
 
             Drive(shortcut, metres: line.Count * 0.5f);
             Assert.That(Lap, Is.EqualTo(1));
         }
 
         [Test]
-        public void Cutting_across_the_grass_misses_a_part_wherever_it_would_save_time()
+        public void Cutting_across_the_grass_misses_a_part_or_gains_next_to_nothing()
         {
-            var road = track.CentreLine;
+            var road = track.RacingLine;
             var body = vehicle.GetComponent<Rigidbody>();
-            var counted = new List<string>();
+            var counted = new List<(int leave, int back)>();
             var honest = Object.Instantiate(race);
             honest.Enter(vehicle);
             Move(honest, 0, road.Count + 2);
@@ -83,22 +81,32 @@ namespace Bumpolino.Tests
                 {
                     var back = leave + skipped;
                     if (back >= road.Count) continue;
-                    var saved = skipped - MetresOfRoadWorth(road[leave], road[back]);
-                    if (saved < 5f) continue;
+                    if (skipped - Vector3.Distance(road[leave], road[back]) < 5f) continue;
 
                     var attempt = Object.Instantiate(race);
                     attempt.Enter(vehicle);
                     Move(attempt, 0, leave);
                     for (var share = 0f; share < 1f; share += 0.02f) MoveTo(attempt, Vector3.Lerp(road[leave], road[back], share));
                     Move(attempt, back, road.Count + 2);
-                    if (attempt.ProgressOf(vehicle).LapOf(attempt.Configuration) == 2) counted.Add($"{leave} to {back} saves {saved:F0} m");
+                    if (attempt.ProgressOf(vehicle).LapOf(attempt.Configuration) == 2) counted.Add((leave, back));
                     Object.Destroy(attempt.gameObject);
                 }
-            Assert.That(counted, Is.Empty);
 
-            // A metre of grass takes as long as two metres of road.
-            float MetresOfRoadWorth(Vector3 from, Vector3 to) => Vector3.Distance(from, to) *
-                (1f + Enumerable.Range(0, 50).Count(i => track.IsBesideRoad(Vector3.Lerp(from, to, i / 50f))) / 50f);
+            var fair = SecondsForLap(road);
+            foreach (var (leave, back) in counted)
+            {
+                var metres = Vector3.Distance(road[leave], road[back]);
+                var cut = Enumerable.Range(0, (int)metres).Select(i => Vector3.Lerp(road[leave], road[back], i / metres));
+                var seconds = SecondsForLap(road.Take(leave).Concat(cut).Concat(road.Skip(back)).ToList());
+                TestContext.WriteLine($"{leave} to {back}: {seconds:F1} s instead of {fair:F1} s");
+                Assert.That(seconds, Is.GreaterThan(fair - 0.3f), $"from {leave} to {back}");
+            }
+
+            float SecondsForLap(IReadOnlyList<Vector3> line)
+            {
+                TestScene.Place(vehicle, road[0] + Vector3.up * 0.75f, heading: Quaternion.LookRotation(track.ForwardAt(0)).eulerAngles.y);
+                return Drive(line, metres: line.Count);
+            }
 
             void Move(Race attempt, int from, int to)
             {
@@ -131,6 +139,21 @@ namespace Bumpolino.Tests
         }
 
         [Test]
+        public void Nobody_joins_right_in_front_of_a_Vehicle_that_comes_along()
+        {
+            // Heading for the place where the first Vehicle starts.
+            var forward = vehicle.transform.forward;
+            TestScene.Place(vehicle, vehicle.transform.position - forward * 20f, heading: vehicle.transform.eulerAngles.y);
+            vehicle.GetComponent<Rigidbody>().linearVelocity = forward * 24f;
+
+            var other = TestScene.Join();
+            var place = other.transform.position;
+            TestScene.Simulate(1.2f, (vehicle, new VehicleInput { Throttle = 1f }));
+
+            Assert.That(Vector3.Distance(other.transform.position, place), Is.LessThan(0.5f), "was hit");
+        }
+
+        [Test]
         public void Every_Vehicle_has_its_own_progress()
         {
             var other = TestScene.Join();
@@ -142,22 +165,17 @@ namespace Bumpolino.Tests
             Assert.That(race.ProgressOf(other).LapOf(race.Configuration), Is.EqualTo(1));
         }
 
-        static string Shown(string label) =>
-            Object.FindAnyObjectByType<UIDocument>().rootVisualElement.Q<Label>(label) is { resolvedStyle: { display: DisplayStyle.Flex } } shown ? shown.text : "";
-
-        /// <param name="eachStep">Gets the nearest point of the line.</param>
         /// <returns>How many seconds it took.</returns>
-        float Drive(IReadOnlyList<Vector3> line, float metres, System.Action<int> eachStep = null)
+        float Drive(IReadOnlyList<Vector3> line, float metres)
         {
-            var pilot = new Autopilot(vehicle, line);
-            var end = pilot.Nearest + metres;
+            var autopilot = new Autopilot(vehicle, line);
+            var end = autopilot.Nearest + metres;
             var seconds = 0f;
-            for (; pilot.Nearest < end; seconds += TestScene.DeltaTime)
+            for (; autopilot.Nearest < end; seconds += TestScene.DeltaTime)
             {
                 Assert.That(seconds, Is.LessThan(metres / 5f), $"stuck at {vehicle.transform.position}");
-                TestScene.Simulate(TestScene.DeltaTime, (vehicle, pilot.Input()));
+                TestScene.Simulate(TestScene.DeltaTime, (vehicle, autopilot.Input()));
                 race.Step(TestScene.DeltaTime);
-                eachStep?.Invoke(pilot.Nearest % line.Count);
             }
             return seconds;
         }

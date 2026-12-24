@@ -9,7 +9,6 @@ using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.Controls;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
-using UnityEngine.UIElements;
 
 namespace Bumpolino.Tests
 {
@@ -121,7 +120,6 @@ namespace Bumpolino.Tests
             yield return null;
         }
 
-        static string Hint() =>
-            Object.FindAnyObjectByType<UIDocument>().rootVisualElement.Q<Label>("join") is { resolvedStyle: { display: DisplayStyle.Flex } } shown ? shown.text : "";
+        static string Hint() => TestScene.Shown("join");
     }
 }

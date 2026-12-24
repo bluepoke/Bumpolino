@@ -11,14 +11,14 @@ namespace Bumpolino.Controls
         [SerializeField] InputActionAsset actions;
 
         Vehicle vehicle;
-        IVehicleControls given;
+        IVehicleControls givenControls;
         PlayerDevices allDevices;
 
         void Awake() => vehicle = GetComponent<Vehicle>();
 
         void OnEnable()
         {
-            if (given == null) allDevices = new PlayerDevices(actions);
+            if (givenControls == null) allDevices = new PlayerDevices(actions);
         }
 
         void OnDisable() => ReleaseAllDevices();
@@ -26,11 +26,11 @@ namespace Bumpolino.Controls
         /// <param name="controls">Still belong to the caller.</param>
         public void DriveWith(IVehicleControls controls)
         {
-            given = controls;
+            givenControls = controls;
             ReleaseAllDevices();
         }
 
-        void FixedUpdate() => vehicle.Step((given ?? allDevices).ReadInput(), Time.fixedDeltaTime);
+        void FixedUpdate() => vehicle.Step((givenControls ?? allDevices).ReadInput(), Time.fixedDeltaTime);
 
         void ReleaseAllDevices()
         {

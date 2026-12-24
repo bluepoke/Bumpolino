@@ -3,6 +3,7 @@ using Bumpolino.Controls;
 using Bumpolino.Simulation;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.UIElements;
 
 namespace Bumpolino.Tests
 {
@@ -49,6 +50,10 @@ namespace Bumpolino.Tests
             body.angularVelocity = Vector3.zero;
             Physics.SyncTransforms();
         }
+
+        /// <summary>The text of a label on the screen, empty if it is hidden.</summary>
+        public static string Shown(string label) =>
+            Object.FindAnyObjectByType<UIDocument>().rootVisualElement.Q<Label>(label) is { resolvedStyle: { display: DisplayStyle.Flex } } shown ? shown.text : "";
 
         public static void Simulate(float seconds, params (Vehicle vehicle, VehicleInput input)[] driven)
         {
