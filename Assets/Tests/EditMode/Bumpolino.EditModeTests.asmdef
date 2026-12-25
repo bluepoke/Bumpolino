@@ -3,6 +3,7 @@
     "rootNamespace": "Bumpolino.Tests",
     "references": [
         "Bumpolino.Rules",
+        "Bumpolino.Presentation",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],

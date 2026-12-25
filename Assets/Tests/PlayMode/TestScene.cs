@@ -65,11 +65,19 @@ namespace Bumpolino.Tests
             Physics.SyncTransforms();
         }
 
-        static VisualElement Screen => Object.FindAnyObjectByType<UIDocument>().rootVisualElement;
+        /// <summary>Neither it nor anything around it is hidden.</summary>
+        static bool IsShown(VisualElement element)
+        {
+            for (; element != null; element = element.parent)
+                if (element.resolvedStyle.display == DisplayStyle.None) return false;
+            return true;
+        }
+
+        public static VisualElement Screen => Object.FindAnyObjectByType<UIDocument>().rootVisualElement;
 
         /// <summary>The texts of all labels of a kind on the screen, from first to last.</summary>
         public static string[] AllShown(string label) =>
-            Screen.Query<Label>(label).Where(shown => shown.resolvedStyle.display == DisplayStyle.Flex).ToList().Select(shown => shown.text).ToArray();
+            Screen.Query<Label>(label).Where(IsShown).ToList().Select(shown => shown.text).ToArray();
 
         /// <summary>The rows of the result list.</summary>
         public static string[] Results() =>
@@ -77,11 +85,11 @@ namespace Bumpolino.Tests
 
         /// <summary>How many elements of a kind on the screen have this style.</summary>
         public static int CountShown(string name, string style) =>
-            Screen.Query(name, style).ToList().Count(shown => shown.parent.resolvedStyle.display == DisplayStyle.Flex);
+            Screen.Query(name, style).ToList().Count(IsShown);
 
         /// <summary>The text of a label on the screen, empty if it is hidden.</summary>
         public static string Shown(string label) =>
-            Screen.Q<Label>(label) is { resolvedStyle: { display: DisplayStyle.Flex } } shown ? shown.text : "";
+            Screen.Q<Label>(label) is { } found && IsShown(found) ? found.text : "";
 
         public static void Simulate(float seconds, params (Vehicle vehicle, VehicleInput input)[] driven)
         {

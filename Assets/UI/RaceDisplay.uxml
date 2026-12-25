@@ -1,7 +1,7 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
     <Style src="RaceDisplay.uss" />
     <ui:VisualElement class="screen" picking-mode="Ignore">
-        <ui:VisualElement name="laps" class="laps" picking-mode="Ignore" />
+        <ui:VisualElement name="displays" class="displays" picking-mode="Ignore" />
         <ui:VisualElement class="start" picking-mode="Ignore">
             <ui:VisualElement name="lights" class="lights" picking-mode="Ignore">
                 <ui:VisualElement name="lamp" class="lamp" picking-mode="Ignore" />

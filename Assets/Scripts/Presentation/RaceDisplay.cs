@@ -20,7 +20,7 @@ namespace Bumpolino.Presentation
         readonly List<Label> positions = new List<Label>();
         readonly List<Label> laps = new List<Label>();
         readonly List<Label> personalMessages = new List<Label>();
-        VisualElement lapRow;
+        VisualElement displays;
         VisualElement messages;
         VisualElement lights;
         List<VisualElement> lamps;
@@ -31,7 +31,7 @@ namespace Bumpolino.Presentation
         void OnEnable()
         {
             var root = GetComponent<UIDocument>().rootVisualElement;
-            lapRow = root.Q("laps");
+            displays = root.Q("displays");
             messages = root.Q("messages");
             lights = root.Q("lights");
             lamps = lights.Query("lamp").ToList();
@@ -53,7 +53,9 @@ namespace Bumpolino.Presentation
             {
                 positions[i].text = Ordinal(race.PositionOf(players.Vehicles[i]));
                 laps[i].text = HowFar(progresses[i]);
-                Show(personalMessages[i], isOver ? "" : MessageFor(progresses[i]));
+                var message = isOver ? "" : MessageFor(progresses[i]);
+                personalMessages[i].text = message;
+                Show(personalMessages[i].parent, message != "");
             }
             ShowLights(race.Clock);
             Show(clock, TextFor(race.Clock));
@@ -67,17 +69,16 @@ namespace Bumpolino.Presentation
 
         void AddPlayer(Vehicle vehicle)
         {
-            var colour = vehicle.GetComponent<VehiclePaint>().Colour;
-            var plate = AddPlate(lapRow, new VisualElement(), "player", colour);
+            var plate = AddPlate(displays, "player", vehicle);
             positions.Add(Add(plate, new Label(), "position"));
             laps.Add(Add(plate, new Label(), "lap"));
-            personalMessages.Add(AddPlate(messages, new Label(), "message", colour));
+            personalMessages.Add(Add(AddPlate(messages, "personal", vehicle), new Label(), "message"));
         }
 
         void ShowLights(RaceClock now)
         {
             var isGreen = IsGreenShown(now);
-            lights.style.display = isGreen || now.Phase == RacePhase.Lights ? DisplayStyle.Flex : DisplayStyle.None;
+            Show(lights, isGreen || now.Phase == RacePhase.Lights);
             for (var i = 0; i < lamps.Count; i++)
             {
                 lamps[i].EnableInClassList("red", i < now.RedLights);
@@ -99,7 +100,7 @@ namespace Bumpolino.Presentation
         {
             foreach (var vehicle in race.Standings)
             {
-                var row = AddPlate(results, new VisualElement(), "result", vehicle.GetComponent<VehiclePaint>().Colour);
+                var row = AddPlate(results, "result", vehicle);
                 Add(row, new Label(Ordinal(race.PositionOf(vehicle))), "position");
                 Add(row, new Label(NameOf(vehicle)), "name");
                 Add(row, new Label(HowFar(race.ProgressOf(vehicle))), "lap");
@@ -112,16 +113,21 @@ namespace Bumpolino.Presentation
             progress.HasMissedCheckpoint ? "Go back, you missed a part!" : progress.SecondsLeftOfStartBoost > 0f ? "Start Boost!" : "";
 
         string HowFar(RaceProgress progress) =>
-            progress.HasFinished ? "Finished!" : $"Lap {progress.LapOf(race.Configuration)} / {race.Configuration.Laps}";
+            progress.HasFinished ? "Finished!" : $"Lap {progress.LapOf(race.Configuration)}/{race.Configuration.Laps}";
 
         // There are never more than eight.
         static string Ordinal(int position) => position switch { 1 => "1st", 2 => "2nd", 3 => "3rd", _ => $"{position}th" };
 
-        static T AddPlate<T>(VisualElement parent, T plate, string kind, Color colour) where T : VisualElement
+        /// <summary>A row that begins with the Player Marker of a Vehicle.</summary>
+        static VisualElement AddPlate(VisualElement parent, string kind, Vehicle vehicle)
         {
+            var plate = Add(parent, new VisualElement(), kind);
             plate.AddToClassList("plate");
-            plate.style.borderLeftColor = colour;
-            return Add(parent, plate, kind);
+            var marker = vehicle.GetComponent<MarkerBearer>().Marker;
+            var symbol = Add(plate, new VisualElement(), "symbol");
+            symbol.style.backgroundColor = marker.Colour;
+            symbol.style.backgroundImage = marker.Symbol;
+            return plate;
         }
 
         static T Add<T>(VisualElement parent, T element, string kind) where T : VisualElement
@@ -136,7 +142,9 @@ namespace Bumpolino.Presentation
         static void Show(Label label, string text)
         {
             label.text = text;
-            label.style.display = text == "" ? DisplayStyle.None : DisplayStyle.Flex;
+            Show(label, text != "");
         }
+
+        static void Show(VisualElement element, bool isShown) => element.style.display = isShown ? DisplayStyle.Flex : DisplayStyle.None;
     }
 }

@@ -50,7 +50,7 @@ namespace Bumpolino.Networking
 
         void Start()
         {
-            GetComponent<VehiclePaint>().Paint(Place);
+            GetComponent<MarkerBearer>().Wear(Place);
             AcceptBumps();
         }
 

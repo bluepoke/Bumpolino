@@ -45,7 +45,7 @@ namespace Bumpolino.Tests
             yield return Tap(keyboard.spaceKey);
 
             Assert.That(players.Vehicles.Count, Is.EqualTo(4));
-            Assert.That(players.Vehicles.Select(vehicle => vehicle.GetComponent<VehiclePaint>().Colour).Distinct().Count(), Is.EqualTo(4), "each has its own colour");
+            Assert.That(players.Vehicles.Select(vehicle => vehicle.GetComponent<MarkerBearer>().Marker).Distinct().Count(), Is.EqualTo(4), "each has its own Player Marker");
             TestScene.StartRace(Object.FindAnyObjectByType<Race>());
             yield return AssertDrivesAlone(0, gamepads[0].rightTrigger);
             yield return AssertDrivesAlone(1, keyboard.upArrowKey);

@@ -162,7 +162,7 @@ namespace Bumpolino.Tests
             for (var seconds = 0f; seconds < 1.2f; seconds += TestScene.DeltaTime) race.Step(TestScene.DeltaTime);
             yield return null;
             Assert.That(race.Clock.Phase, Is.EqualTo(RacePhase.Over));
-            Assert.That(TestScene.Results(), Is.EqualTo(new[] { "1st, Player 2, Finished!", "2nd, Player 1, Lap 1 / 5" }));
+            Assert.That(TestScene.Results(), Is.EqualTo(new[] { "1st, Player 2, Finished!", "2nd, Player 1, Lap 1/5" }));
             Assert.That(TestScene.Shown("clock"), Is.Empty);
         }
 

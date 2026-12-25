@@ -34,7 +34,7 @@ namespace Bumpolino.Tests
         public IEnumerator A_Player_finishes_a_Race_over_five_laps_and_sees_that_it_is_over()
         {
             yield return null;
-            Assert.That(TestScene.Shown("lap"), Is.EqualTo("Lap 1 / 5"));
+            Assert.That(TestScene.Shown("lap"), Is.EqualTo("Lap 1/5"));
             Assert.That(TestScene.Shown("message"), Is.Empty);
             Assert.That(TestScene.Results(), Is.Empty);
 
