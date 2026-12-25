@@ -17,9 +17,8 @@ namespace Bumpolino.Rules
         /// <param name="seconds">How long the step lasted.</param>
         public static (RaceProgress progress, RaceEvents events) Step(RaceConfiguration configuration, RaceClock clock, RaceProgress progress, StepFacts facts, float seconds)
         {
-            if (clock.Phase == RacePhase.Over) return (progress, RaceEvents.None);
-
-            var (moved, events) = StepLaps(configuration, progress, facts);
+            var isOver = clock.Phase == RacePhase.Over;
+            var (moved, events) = isOver ? (progress, RaceEvents.None) : StepLaps(configuration, progress, facts);
             events |= StepStartBoost(clock, ref moved, facts, seconds);
             if (facts.Mobility == Mobility.Free) moved.SecondsHelpless = 0f;
             if (facts.Mobility == Mobility.Helpless) moved.SecondsHelpless += seconds;
@@ -40,7 +39,7 @@ namespace Bumpolino.Rules
                 case RacePhase.Gathering when facts.Vehicles == 0: return clock;
                 case RacePhase.Gathering when facts.SomebodyJoined: return default;
                 case RacePhase.Gathering when clock.SecondsInPhase >= RaceClock.SecondsToJoin: return Begin(RacePhase.Lights);
-                case RacePhase.Lights when clock.SecondsInPhase >= RaceClock.Lights: return Begin(RacePhase.Underway);
+                case RacePhase.Lights when clock.SecondsInPhase >= RaceClock.SecondsOfLights: return Begin(RacePhase.Underway);
                 case RacePhase.Underway when facts.Finished > 0: return Begin(everybodyHasFinished ? RacePhase.Over : RacePhase.LastChance);
                 case RacePhase.LastChance when everybodyHasFinished || clock.SecondsInPhase >= RaceClock.SecondsToFinish: return Begin(RacePhase.Over);
             }
@@ -56,19 +55,18 @@ namespace Bumpolino.Rules
             Enumerable.Range(0, vehicles.Count)
                 .OrderBy(i => vehicles[i].progress.HasFinished ? vehicles[i].progress.FinishPosition : int.MaxValue)
                 .ThenByDescending(i => vehicles[i].progress.CheckpointsPassed - vehicles[i].progress.CheckpointsGoneBack)
-                // Whoever has missed a Checkpoint has to go back there.
-                .ThenByDescending(i => vehicles[i].progress.HasMissedCheckpoint ? 0f : vehicles[i].metresPastCheckpoint)
+                .ThenByDescending(i => vehicles[i].metresPastCheckpoint)
                 .ToArray();
 
         static RaceEvents StepStartBoost(RaceClock clock, ref RaceProgress progress, StepFacts facts, float seconds)
         {
-            if (clock.IsRunning) progress.SecondsOfStartBoost = Math.Max(0f, progress.SecondsOfStartBoost - seconds);
+            if (clock.IsRunning) progress.SecondsLeftOfStartBoost = Math.Max(0f, progress.SecondsLeftOfStartBoost - seconds);
             if (progress.HasTriedStartBoost || !facts.Accelerates || clock.Phase == RacePhase.Gathering) return RaceEvents.None;
 
             progress.HasTriedStartBoost = true;
             var isRightMoment = clock.SecondsAroundGreen <= (clock.IsRunning ? LatestForStartBoost : EarliestForStartBoost);
             if (!isRightMoment) return RaceEvents.None;
-            progress.SecondsOfStartBoost = SecondsOfStartBoost;
+            progress.SecondsLeftOfStartBoost = SecondsOfStartBoost;
             return RaceEvents.StartBoost;
         }
 

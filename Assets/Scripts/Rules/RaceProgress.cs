@@ -23,7 +23,7 @@ namespace Bumpolino.Rules
         public bool HasTriedStartBoost;
 
         /// <summary>How long the Start Boost lasts from now on.</summary>
-        public float SecondsOfStartBoost;
+        public float SecondsLeftOfStartBoost;
 
         /// <summary>For how long the Vehicle has been unable to drive on. Pauses between its attempts do not count.</summary>
         public float SecondsHelpless;

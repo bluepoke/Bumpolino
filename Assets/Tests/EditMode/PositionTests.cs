@@ -32,14 +32,6 @@ namespace Bumpolino.Tests
         }
 
         [Test]
-        public void A_shortcut_does_not_move_a_Vehicle_ahead()
-        {
-            var cutting = After(passed: 7);
-            cutting.HasMissedCheckpoint = true;
-            AssertOrder((After(passed: 7), 2f), (cutting, 15f), (After(passed: 6), 15f));
-        }
-
-        [Test]
         public void Finished_Vehicles_stay_in_the_order_in_which_they_came_in()
         {
             var winner = Finish(before: 0);

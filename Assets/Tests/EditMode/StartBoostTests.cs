@@ -60,7 +60,7 @@ namespace Bumpolino.Tests
                     : new RaceClock { Phase = RacePhase.Underway, SecondsInPhase = time };
                 (progress, events) = RaceRules.Step(ThreeLaps, clock, progress, new StepFacts { Accelerates = accelerates(time) }, Tick);
                 announced |= events.HasFlag(RaceEvents.StartBoost);
-                if (clock.IsRunning && progress.SecondsOfStartBoost > 0f) boosted += Tick;
+                if (clock.IsRunning && progress.SecondsLeftOfStartBoost > 0f) boosted += Tick;
             }
             Assert.That(announced, Is.EqualTo(boosted > 0f));
             return boosted;

@@ -59,7 +59,7 @@ namespace Bumpolino.Presentation
             Show(clock, TextFor(race.Clock));
             if (isOver && results.childCount == 0) ListResults();
 
-            // Out of the way once the Race is well under way. Joining still works.
+            // Out of the way once the Race is well under way. Joining still works until the winner has finished.
             var isEarly = progresses.All(progress => progress.LapOf(race.Configuration) == 1);
             Show(join, players.CanJoin && isEarly ? DeviceShare.HowToJoin : "");
             join.EnableInClassList("join-first", progresses.Length == 0);
@@ -109,7 +109,7 @@ namespace Bumpolino.Presentation
         string NameOf(Vehicle vehicle) => $"Player {players.Vehicles.TakeWhile(other => other != vehicle).Count() + 1}";
 
         static string MessageFor(RaceProgress progress) =>
-            progress.HasMissedCheckpoint ? "Go back, you missed a part!" : progress.SecondsOfStartBoost > 0f ? "Start Boost!" : "";
+            progress.HasMissedCheckpoint ? "Go back, you missed a part!" : progress.SecondsLeftOfStartBoost > 0f ? "Start Boost!" : "";
 
         string HowFar(RaceProgress progress) =>
             progress.HasFinished ? "Finished!" : $"Lap {progress.LapOf(race.Configuration)} / {race.Configuration.Laps}";

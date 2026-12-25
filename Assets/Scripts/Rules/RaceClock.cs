@@ -8,8 +8,11 @@ namespace Bumpolino.Rules
         /// <summary>From the last Player who joins to the first red light.</summary>
         internal const float SecondsToJoin = 5f;
 
-        /// <summary>One comes on every second. The green light follows a second after the last one.</summary>
-        public const int Lights = 3;
+        const int Lights = 3;
+        const float SecondsPerLight = 1f;
+
+        /// <summary>From the first red light to the green one, which follows the last red one as they follow each other.</summary>
+        internal const float SecondsOfLights = Lights * SecondsPerLight;
 
         /// <summary>From the winner to the end of the Race.</summary>
         internal const float SecondsToFinish = 30f;
@@ -23,7 +26,7 @@ namespace Bumpolino.Rules
         public bool IsRunning => Phase == RacePhase.Underway || Phase == RacePhase.LastChance;
 
         /// <summary>How many red lights are on.</summary>
-        public int RedLights => Phase == RacePhase.Lights ? Math.Min((int)SecondsInPhase + 1, Lights) : 0;
+        public int RedLights => Phase == RacePhase.Lights ? Math.Min((int)(SecondsInPhase / SecondsPerLight) + 1, Lights) : 0;
 
         /// <summary>Until the red lights begin or the last chance to finish is over.</summary>
         public float SecondsLeft => Phase switch
@@ -33,10 +36,10 @@ namespace Bumpolino.Rules
             _ => 0f
         };
 
-        /// <summary>To or from the green light. Null if that is long ago or can't be foreseen yet.</summary>
+        /// <summary>To or from the green light. Null before the lights begin and after the winner has finished.</summary>
         internal float? SecondsAroundGreen => Phase switch
         {
-            RacePhase.Lights => Lights - SecondsInPhase,
+            RacePhase.Lights => SecondsOfLights - SecondsInPhase,
             RacePhase.Underway => SecondsInPhase,
             _ => null
         };

@@ -104,6 +104,15 @@ namespace Bumpolino.Tests
         }
 
         [Test]
+        public void A_Vehicle_is_Reset_when_the_Race_is_over_too()
+        {
+            Pass(0, 1);
+            var over = new RaceClock { Phase = RacePhase.Over };
+            (progress, events) = RaceRules.Step(ThreeLaps, over, progress, new StepFacts { Mobility = Mobility.Helpless }, 2f);
+            Assert.That(events, Is.EqualTo(RaceEvents.Reset));
+        }
+
+        [Test]
         public void Repeating_a_step_from_the_same_state_gives_the_same_result()
         {
             Pass(0, 1);

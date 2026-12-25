@@ -64,8 +64,6 @@ namespace Bumpolino.Tests
         public void The_positions_follow_the_Vehicles_along_the_road_and_over_the_laps()
         {
             TestScene.WaitForGreen(race);
-            Assert.That(race.Standings, Is.EqualTo(new[] { first, second }), "the front start place is ahead");
-
             Move(second, from: 0, to: 30);
             AssertPositions(ahead: second, behind: first);
 
@@ -74,6 +72,75 @@ namespace Bumpolino.Tests
 
             // Almost a lap later it is right behind the other one.
             Move(first, from: 32, to: track.CentreLine.Count + 20);
+            AssertPositions(ahead: first, behind: second);
+        }
+
+        [Test]
+        public void On_the_start_places_the_order_of_joining_counts()
+        {
+            var third = TestScene.Join();
+            DriveWhile(() =>
+            {
+                Assert.That(race.Standings, Is.EqualTo(new[] { first, second, third }));
+                return !race.Clock.IsRunning;
+            }, _ => default, _ => default);
+        }
+
+        [Test]
+        public void Whoever_crosses_the_line_first_wins_even_within_the_same_step()
+        {
+            TestScene.StartRace(race);
+            var lap = track.CentreLine.Count;
+            Move(first, from: 0, to: 5 * lap - 1);
+            Move(second, from: 0, to: 5 * lap - 1);
+            var line = track.Checkpoints[0];
+            Put(first, line.Position - line.Forward * 0.4f);
+            Put(second, line.Position - line.Forward * 0.05f);
+            race.Step(TestScene.DeltaTime);
+
+            Put(first, line.Position + line.Forward * 0.03f);
+            Put(second, line.Position + line.Forward * 0.38f);
+            race.Step(TestScene.DeltaTime);
+
+            AssertPositions(ahead: second, behind: first);
+            Assert.That(race.ProgressOf(second).FinishPosition, Is.EqualTo(1));
+            Assert.That(race.ProgressOf(first).FinishPosition, Is.EqualTo(2));
+        }
+
+        [Test]
+        public void A_shortcut_gains_no_position_but_the_way_back_counts_again()
+        {
+            TestScene.StartRace(race);
+            var checkpoint = track.CentreLine.Count / track.Checkpoints.Count;
+            Move(first, from: 0, to: checkpoint + 2);
+            Move(second, from: 0, to: checkpoint + 6);
+
+            // High above, so that it passes nothing on the way.
+            Put(second, track.CentreLine[3 * checkpoint - 2] + Vector3.up * 50f);
+            race.Step(0.0001f);
+            Move(second, from: 3 * checkpoint, to: 3 * checkpoint + 3);
+            Assert.That(race.ProgressOf(second).HasMissedCheckpoint, Is.True);
+            AssertPositions(ahead: first, behind: second);
+
+            Put(second, track.CentreLine[checkpoint + 8] + Vector3.up * 50f);
+            race.Step(0.0001f);
+            Put(second, track.CentreLine[checkpoint + 8] + Vector3.up * 0.75f);
+            race.Step(0.0001f);
+            Assert.That(race.ProgressOf(second).HasMissedCheckpoint, Is.True);
+            AssertPositions(ahead: second, behind: first);
+        }
+
+        [Test]
+        public void Whoever_drives_back_loses_positions()
+        {
+            TestScene.StartRace(race);
+            Move(first, from: 0, to: 30);
+            Move(second, from: 0, to: 70);
+            for (var i = 70; i >= 25; i--)
+            {
+                Put(second, track.CentreLine[i] + Vector3.up * 0.75f);
+                race.Step(0.0001f);
+            }
             AssertPositions(ahead: first, behind: second);
         }
 
@@ -174,10 +241,12 @@ namespace Bumpolino.Tests
         {
             for (var i = from - 1; i <= to; i++)
             {
-                vehicle.GetComponent<Rigidbody>().position = track.CentreLine[(i + track.CentreLine.Count) % track.CentreLine.Count] + Vector3.up * 0.75f;
+                Put(vehicle, track.CentreLine[(i + track.CentreLine.Count) % track.CentreLine.Count] + Vector3.up * 0.75f);
                 race.Step(0.0001f);
             }
         }
+
+        static void Put(Vehicle vehicle, Vector3 position) => vehicle.GetComponent<Rigidbody>().position = position;
 
         void Drive(float seconds, Func<float, VehicleInput> first, Func<float, VehicleInput> second)
         {

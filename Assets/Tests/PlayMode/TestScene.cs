@@ -65,21 +65,23 @@ namespace Bumpolino.Tests
             Physics.SyncTransforms();
         }
 
+        static VisualElement Screen => Object.FindAnyObjectByType<UIDocument>().rootVisualElement;
+
         /// <summary>The texts of all labels of a kind on the screen, from first to last.</summary>
         public static string[] AllShown(string label) =>
-            Object.FindAnyObjectByType<UIDocument>().rootVisualElement.Query<Label>(label).Where(shown => shown.resolvedStyle.display == DisplayStyle.Flex).ToList().Select(shown => shown.text).ToArray();
+            Screen.Query<Label>(label).Where(shown => shown.resolvedStyle.display == DisplayStyle.Flex).ToList().Select(shown => shown.text).ToArray();
 
         /// <summary>The rows of the result list.</summary>
         public static string[] Results() =>
-            Object.FindAnyObjectByType<UIDocument>().rootVisualElement.Query("result").ToList().Select(row => string.Join(", ", row.Query<Label>().ToList().Select(part => part.text))).ToArray();
+            Screen.Query("result").ToList().Select(row => string.Join(", ", row.Query<Label>().ToList().Select(part => part.text))).ToArray();
 
         /// <summary>How many elements of a kind on the screen have this style.</summary>
         public static int CountShown(string name, string style) =>
-            Object.FindAnyObjectByType<UIDocument>().rootVisualElement.Query(name, style).ToList().Count(shown => shown.parent.resolvedStyle.display == DisplayStyle.Flex);
+            Screen.Query(name, style).ToList().Count(shown => shown.parent.resolvedStyle.display == DisplayStyle.Flex);
 
         /// <summary>The text of a label on the screen, empty if it is hidden.</summary>
         public static string Shown(string label) =>
-            Object.FindAnyObjectByType<UIDocument>().rootVisualElement.Q<Label>(label) is { resolvedStyle: { display: DisplayStyle.Flex } } shown ? shown.text : "";
+            Screen.Q<Label>(label) is { resolvedStyle: { display: DisplayStyle.Flex } } shown ? shown.text : "";
 
         public static void Simulate(float seconds, params (Vehicle vehicle, VehicleInput input)[] driven)
         {

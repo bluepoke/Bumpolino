@@ -11,6 +11,7 @@ namespace Bumpolino.Simulation
 
         readonly Rigidbody body;
         Vector3 lastPosition;
+        StepFacts facts;
         Vector3? placeToGetAwayFrom;
 
         public readonly Vehicle Vehicle;
@@ -42,25 +43,35 @@ namespace Bumpolino.Simulation
         }
 
         /// <summary>Looks at what has happened since the last step.</summary>
-        /// <param name="alreadyFinished">How many others have.</param>
-        public RaceEvents Step(Track track, RaceConfiguration configuration, RaceClock clock, int alreadyFinished, float deltaTime)
+        /// <returns>The share of the step after which the Vehicle has passed a Checkpoint, or 1.</returns>
+        public float Observe(Track track)
         {
-            var facts = FactsOfMoving(track, lastPosition, Position);
+            facts = FactsOfMoving(track, lastPosition, Position, out var share);
             facts.Mobility = MobilityOn(track);
             facts.Accelerates = Vehicle.WantsToAccelerate;
-            facts.AlreadyFinished = alreadyFinished;
             lastPosition = Position;
+            return share;
+        }
 
+        /// <summary>Lets the race rules decide what the last observation means.</summary>
+        /// <param name="finished">How many Vehicles have so far.</param>
+        public RaceEvents Step(RaceConfiguration configuration, RaceClock clock, int finished, float deltaTime)
+        {
+            facts.AlreadyFinished = finished;
             RaceEvents events;
             (Progress, events) = RaceRules.Step(configuration, clock, Progress, facts, deltaTime);
             Vehicle.IsHeld = !clock.IsRunning;
-            Vehicle.IsBoosted = Progress.SecondsOfStartBoost > 0f;
+            Vehicle.IsBoosted = Progress.SecondsLeftOfStartBoost > 0f;
             return events;
         }
 
-        /// <summary>How far it has got since the last Checkpoint that counts.</summary>
-        public float MetresPastCheckpoint(Track track, RaceConfiguration configuration) =>
-            track.MetresPast(Progress.LastCheckpoint(configuration), Position);
+        /// <summary>How far it has got since the last Checkpoint that counts. A shortcut gains nothing.</summary>
+        public float MetresGained(Track track, RaceConfiguration configuration)
+        {
+            var checkpoint = Progress.LastCheckpoint(configuration);
+            var isElsewhere = Progress.HasMissedCheckpoint && !track.IsRightAfter(checkpoint, Position);
+            return isElsewhere ? 0f : track.MetresPast(checkpoint, Position);
+        }
 
         Mobility MobilityOn(Track track)
         {
@@ -76,11 +87,12 @@ namespace Bumpolino.Simulation
             return Mobility.Free;
         }
 
-        static StepFacts FactsOfMoving(Track track, Vector3 from, Vector3 to)
+        static StepFacts FactsOfMoving(Track track, Vector3 from, Vector3 to, out float share)
         {
             for (var i = 0; i < track.Checkpoints.Count; i++)
-                if (track.Checkpoints[i].IsPassed(from, to, out var backwards))
+                if (track.Checkpoints[i].IsPassed(from, to, out var backwards, out share))
                     return new StepFacts { PassedCheckpoint = i, Backwards = backwards };
+            share = 1f;
             return default;
         }
     }

@@ -83,6 +83,15 @@ namespace Bumpolino.Simulation
             return Mathf.Clamp(points + Vector3.Dot(place - CentreLine[nearest], ForwardAt(nearest)), 0f, length);
         }
 
+        /// <summary>Whether a place is on or close to the road between a Checkpoint and the next one.</summary>
+        public bool IsRightAfter(int checkpoint, Vector3 place)
+        {
+            var from = CheckpointPoint(checkpoint);
+            var length = CheckpointPoint(checkpoint + 1) - from;
+            var nearest = NearestPoint(place, from, length + 1);
+            return nearest != (from + length) % CentreLine.Count && Vector3.Distance(CentreLine[nearest], place) < roadWidth;
+        }
+
         int CheckpointPoint(int checkpoint) => checkpoint * CentreLine.Count / checkpointCount;
 
         int NearestPoint(Vector3 place, int from, int count)

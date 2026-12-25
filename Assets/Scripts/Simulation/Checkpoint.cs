@@ -29,14 +29,17 @@ namespace Bumpolino.Simulation
         }
 
         /// <summary>Whether a movement leads through it, in either direction.</summary>
-        public bool IsPassed(Vector3 from, Vector3 to, out bool backwards)
+        /// <param name="share">How much of the movement lies before it.</param>
+        public bool IsPassed(Vector3 from, Vector3 to, out bool backwards, out float share)
         {
             var before = Vector3.Dot(from - Position, Forward);
             var after = Vector3.Dot(to - Position, Forward);
             backwards = after < before;
+            share = 1f;
             if (before < 0f == after < 0f) return false;
 
-            var offset = Vector3.Lerp(from, to, before / (before - after)) - Position;
+            share = before / (before - after);
+            var offset = Vector3.Lerp(from, to, share) - Position;
             return Mathf.Abs(offset.y) < Height && Vector3.ProjectOnPlane(offset, Vector3.up).magnitude < halfWidth;
         }
     }

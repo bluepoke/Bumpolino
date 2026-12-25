@@ -14,7 +14,7 @@ namespace Bumpolino.Simulation
         const float RideHeight = 0.75f;
 
         // Clearly past it, so that it is not passed a second time.
-        const float MetresPastCheckpoint = 0.1f;
+        const float ResetMetresPastCheckpoint = 0.1f;
 
         const int StartPlaces = 8;
         const int MetresToStartLine = 5;
@@ -44,7 +44,7 @@ namespace Bumpolino.Simulation
         /// <summary>Whether it still makes sense for a Vehicle to enter.</summary>
         public bool IsOpen => Clock.Phase <= RacePhase.Underway;
 
-        /// <summary>All Vehicles, from the first to the last. No longer changes when the Race is over.</summary>
+        /// <summary>All Vehicles, from the first to the last. In the order of entering until the light is green, and fixed once the Race is over.</summary>
         public IReadOnlyList<Vehicle> Standings { get; private set; } = new Vehicle[0];
 
         /// <summary>A Vehicle takes part now. Its place counts up from 0.</summary>
@@ -65,7 +65,7 @@ namespace Bumpolino.Simulation
             entry.PlaceAt(place, track.ForwardAt(point), track.UpAt(point));
             entries.Add(entry);
             somebodyJoined = true;
-            UpdateStandings();
+            Standings = Standings.Append(vehicle).ToArray();
             Entered?.Invoke(vehicle, entries.Count - 1);
         }
 
@@ -74,15 +74,16 @@ namespace Bumpolino.Simulation
         {
             Clock = RaceRules.StepClock(Clock, new RaceFacts { Vehicles = entries.Count, Finished = Finished, SomebodyJoined = somebodyJoined }, deltaTime);
             somebodyJoined = false;
-            foreach (var entry in entries)
-                if (entry.Step(track, Configuration, Clock, Finished, deltaTime).HasFlag(RaceEvents.Reset)) Reset(entry);
-            if (Clock.Phase != RacePhase.Over) UpdateStandings();
+            // In the order in which they have passed something, so that a close finish is decided fairly.
+            foreach (var entry in entries.OrderBy(entry => entry.Observe(track)).ToArray())
+                if (entry.Step(Configuration, Clock, Finished, deltaTime).HasFlag(RaceEvents.Reset)) Reset(entry);
+            if (Clock.IsRunning) UpdateStandings();
         }
 
         int Finished => entries.Count(entry => entry.Progress.HasFinished);
 
         void UpdateStandings() => Standings = RaceRules
-            .Order(entries.Select(entry => (entry.Progress, entry.MetresPastCheckpoint(track, Configuration))).ToArray())
+            .Order(entries.Select(entry => (entry.Progress, entry.MetresGained(track, Configuration))).ToArray())
             .Select(i => entries[i].Vehicle).ToArray();
 
         void FixedUpdate() => Step(Time.fixedDeltaTime);
@@ -90,7 +91,7 @@ namespace Bumpolino.Simulation
         void Reset(RaceEntry entry)
         {
             var checkpoint = track.Checkpoints[entry.Progress.LastCheckpoint(Configuration)];
-            var middle = checkpoint.Position + checkpoint.Forward * MetresPastCheckpoint + checkpoint.Up * RideHeight;
+            var middle = checkpoint.Position + checkpoint.Forward * ResetMetresPastCheckpoint + checkpoint.Up * RideHeight;
             entry.PlaceAt(PlaceWithMostRoom(ResetLanes.Select(metres => middle + checkpoint.Right * metres), entry), checkpoint.Forward, checkpoint.Up);
         }
 
