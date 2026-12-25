@@ -63,10 +63,8 @@ namespace Bumpolino.Tests
         [Test]
         public void Is_where_it_is_shown()
         {
-            var surface = Object.FindAnyObjectByType<RoadSurface>();
-            var mesh = surface.GetComponent<MeshFilter>().sharedMesh;
-            var vertices = mesh.vertices;
-            var water = mesh.GetTriangles(4).Distinct().Select(i => surface.transform.TransformPoint(vertices[i])).ToArray();
+            var water = track.GetComponentsInChildren<MeshFilter>().Where(part => part.name == "Puddle")
+                .SelectMany(part => part.sharedMesh.vertices.Select(part.transform.TransformPoint)).ToArray();
             Assert.That(track.Puddles.Count, Is.GreaterThan(1));
             foreach (var puddle in track.Puddles)
             {
