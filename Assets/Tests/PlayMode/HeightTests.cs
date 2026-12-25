@@ -92,6 +92,15 @@ namespace Bumpolino.Tests
         }
 
         [Test]
+        public void The_grass_is_uneven_in_small_too()
+        {
+            var unevenness = GrassHeights(beyond: 40f).Where(spot => DistanceToRoad(spot) > 25f)
+                .Average(spot => Mathf.Abs(spot.y - (GroundAt(spot + Vector3.right * 3f).y + GroundAt(spot + Vector3.left * 3f).y) / 2f));
+            TestContext.WriteLine($"{unevenness * 100f:F1} cm");
+            Assert.That(unevenness, Is.GreaterThan(0.06f), "with large rolls alone it is about 4 cm");
+        }
+
+        [Test]
         public void There_is_no_steep_step_anywhere_beside_the_road()
         {
             foreach (var spot in GrassHeights().Where(spot => DistanceToRoad(spot) > 7f))
@@ -127,12 +136,12 @@ namespace Bumpolino.Tests
             Assert.That(Vector3.Distance(body.position, track.Checkpoints[0].Position), Is.GreaterThan(20f));
         }
 
-        System.Collections.Generic.IEnumerable<Vector3> GrassHeights()
+        System.Collections.Generic.IEnumerable<Vector3> GrassHeights(float beyond = 0f)
         {
             vehicle.gameObject.SetActive(false);
             Physics.SyncTransforms();
-            for (var x = -66f; x <= 62f; x += 3f)
-                for (var z = -36f; z <= 38f; z += 3f)
+            for (var x = -66f - beyond; x <= 62f + beyond; x += 3f)
+                for (var z = -36f - beyond; z <= 38f + beyond; z += 3f)
                     yield return GroundAt(new Vector3(x, 0f, z));
         }
 

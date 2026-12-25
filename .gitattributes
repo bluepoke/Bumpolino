@@ -8,5 +8,7 @@
 *.fbx binary
 *.blend binary
 *.png binary
+*.jpg binary
+*.shader text
 *.wav binary
 *.ogg binary

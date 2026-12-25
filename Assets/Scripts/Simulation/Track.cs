@@ -19,6 +19,8 @@ namespace Bumpolino.Simulation
         const float DeepestWayBack = 3f;
         const float MetresToSmoothTheRoadOver = 8f;
         const float MetresBetweenRolls = 28f;
+        const int SizesOfRolls = 3;
+        const float SmallerRollsWeight = 0.5f;
         const float FlatBesideStart = 8f;
         const float MetresToStartRolling = 16f;
 
@@ -97,9 +99,24 @@ namespace Bumpolino.Simulation
             var beside = Mathf.Abs(Vector3.Dot(place - start, across));
             var rolling = Mathf.SmoothStep(0f, 1f, (beside - FlatBesideStart) / MetresToStartRolling);
 
-            var height = rollingHeight * rolling * Mathf.PerlinNoise(100f + place.x / MetresBetweenRolls, 100f + place.z / MetresBetweenRolls);
+            var height = rollingHeight * rolling * FractalNoise(place.x / MetresBetweenRolls, place.z / MetresBetweenRolls);
             foreach (var mound in mounds) height += mound.HeightAt(place.x, place.z);
             return transform.position.y + Mathf.Max(0f, height);
+        }
+
+        /// <summary>Large rolls with ever smaller ones on top, as in nature. About 0 to 1.</summary>
+        static float FractalNoise(float x, float z)
+        {
+            // Away from 0, where the noise mirrors itself.
+            var height = Mathf.PerlinNoise(100f + x, 100f + z);
+            var weight = 1f;
+            for (var i = 1; i < SizesOfRolls; i++)
+            {
+                (x, z) = (x * 2.3f + 7.7f, z * 2.3f + 3.1f);
+                weight *= SmallerRollsWeight;
+                height += weight * (Mathf.PerlinNoise(100f + x, 100f + z) - 0.5f);
+            }
+            return height;
         }
 
         /// <summary>Whether a place on the ground does not belong to the road.</summary>
