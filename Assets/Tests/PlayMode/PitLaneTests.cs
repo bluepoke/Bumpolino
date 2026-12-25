@@ -7,7 +7,6 @@ using Bumpolino.Simulation;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.TestTools;
-using UnityEngine.UIElements;
 
 namespace Bumpolino.Tests
 {
@@ -136,20 +135,6 @@ namespace Bumpolino.Tests
         }
 
         [UnityTest]
-        public IEnumerator The_display_shows_how_full_the_tank_is()
-        {
-            yield return null;
-            Assert.That(ShownFuel, Is.EqualTo(1f).Within(0.02f));
-
-            Drive(track.RacingLine, track.CentreLine.Count);
-            yield return null;
-            yield return null;
-            // Whole pixels of the small window that tests run in.
-            Assert.That(ShownFuel, Is.EqualTo(Progress.Fuel).Within(0.05f));
-            Assert.That(ShownFuel, Is.InRange(0.6f, 0.8f));
-        }
-
-        [UnityTest]
         public IEnumerator A_pump_symbol_blinks_above_a_Vehicle_that_is_low_on_fuel()
         {
             var symbol = vehicle.transform.Find("Fuel Warning").gameObject;
@@ -178,18 +163,13 @@ namespace Bumpolino.Tests
             }
         }
 
-        [UnityTest]
-        public IEnumerator Without_refuelling_no_fuel_is_used_or_displayed()
+        [Test]
+        public void Without_refuelling_no_fuel_is_used()
         {
             race.HasRefuelling = false;
             Drive(track.RacingLine, track.CentreLine.Count);
-            yield return null;
-            yield return null;
             Assert.That(Progress.Fuel, Is.EqualTo(1f));
-            Assert.That(TestScene.Screen.Q("fuel").resolvedStyle.display, Is.EqualTo(DisplayStyle.None));
         }
-
-        static float ShownFuel => TestScene.Screen.Q("fuel-level").resolvedStyle.height / TestScene.Screen.Q("tank").contentRect.height;
 
         void Drive(IReadOnlyList<Vector3> line, float metres, bool slowInPitLane = false, System.Func<bool> until = null)
         {

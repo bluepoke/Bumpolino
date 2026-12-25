@@ -5960,6 +5960,7 @@ GameObject:
   - component: {fileID: 2004308978}
   - component: {fileID: 2004308977}
   - component: {fileID: 2004308980}
+  - component: {fileID: 2004308981}
   m_Layer: 0
   m_Name: Race Display
   m_TagString: Untagged
@@ -6033,6 +6034,21 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Bumpolino.Presentation::Bumpolino.Presentation.WhatNext
   race: {fileID: 2037007816}
+--- !u!114 &2004308981
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2004308976}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 591ba5c3688c4fa5b4b080640f7a7d4e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Bumpolino.Presentation::Bumpolino.Presentation.PlayerRings
+  race: {fileID: 2037007816}
+  players: {fileID: 2037007818}
+  ringPrefab: {fileID: 3878378151039081197, guid: 4894be451108ab945b72e8f64ac37d34, type: 3}
 --- !u!1001 &2013269815
 PrefabInstance:
   m_ObjectHideFlags: 0

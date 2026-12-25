@@ -152,7 +152,7 @@ namespace Bumpolino.Tests
             Move(first, from: 0, to: 40);
             yield return null;
             Assert.That(race.ProgressOf(second).FinishPosition, Is.EqualTo(1));
-            Assert.That(TestScene.AllShown("position"), Is.EqualTo(new[] { "2nd", "1st" }));
+            Assert.That(TestScene.AllShown("place"), Is.EqualTo(new[] { "2", "1" }));
             Assert.That(TestScene.Shown("clock"), Does.Match("^The Race ends in (29|30)$"));
             Assert.That(TestScene.Results(), Is.Empty);
 
@@ -164,6 +164,7 @@ namespace Bumpolino.Tests
             Assert.That(race.Clock.Phase, Is.EqualTo(RacePhase.Over));
             Assert.That(TestScene.Results(), Is.EqualTo(new[] { "1st, Player 2, Finished!", "2nd, Player 1, Lap 1/5" }));
             Assert.That(TestScene.Shown("clock"), Is.Empty);
+            Assert.That(TestScene.AllShown("place"), Is.Empty, "the results say it");
         }
 
         [Test]

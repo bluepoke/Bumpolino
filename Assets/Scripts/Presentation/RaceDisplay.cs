@@ -9,21 +9,16 @@ using static Bumpolino.Presentation.Elements;
 
 namespace Bumpolino.Presentation
 {
-    /// <summary>Tells the Players on this PC when to start, their positions, laps, fuel and Power-Ups, and the result of the Race.</summary>
+    /// <summary>Tells the Players on this PC when to start, their laps and Power-Ups, and the result of the Race.</summary>
     [RequireComponent(typeof(UIDocument))]
     public sealed class RaceDisplay : MonoBehaviour
     {
         const float SecondsGreenIsShown = 1.5f;
 
-        // Of the screen, for each Player.
-        const float LeastWidthPerDisplay = 410f;
-
         [SerializeField] Race race;
         [SerializeField] LocalPlayers players;
 
-        readonly List<Label> positions = new List<Label>();
         readonly List<Label> laps = new List<Label>();
-        readonly List<VisualElement> fuelGauges = new List<VisualElement>();
         readonly List<VisualElement> powerUps = new List<VisualElement>();
         readonly List<Label> personalMessages = new List<Label>();
         VisualElement playerDisplays;
@@ -42,9 +37,7 @@ namespace Bumpolino.Presentation
             lamps = lights.Query("lamp").ToList();
             results = root.Q("results");
             clock = root.Q<Label>("clock");
-            positions.Clear();
             laps.Clear();
-            fuelGauges.Clear();
             powerUps.Clear();
             personalMessages.Clear();
         }
@@ -57,14 +50,10 @@ namespace Bumpolino.Presentation
             var isOver = race.Clock.Phase == RacePhase.Over;
             for (var i = 0; i < progresses.Length; i++)
             {
-                Show(positions[i], Ordinal(race.PositionOf(players.Vehicles[i])));
                 laps[i].text = HowFar(progresses[i]);
-                Show(fuelGauges[i], race.HasRefuelling);
-                ShowFuel(fuelGauges[i], progresses[i]);
                 ShowPowerUp(powerUps[i], players.Vehicles[i].GetComponent<PowerUps>().State.Carried);
                 Show(personalMessages[i], isOver ? "" : MessageFor(progresses[i]), around: personalMessages[i].parent);
             }
-            playerDisplays.EnableInClassList("tight", playerDisplays.layout.width < LeastWidthPerDisplay * progresses.Length);
             ShowLights(race.Clock);
             Show(clock, TextFor(race.Clock));
             if (isOver && results.childCount == 0) ListResults();
@@ -73,25 +62,9 @@ namespace Bumpolino.Presentation
         void AddPlayer(Vehicle vehicle)
         {
             var plate = AddPlate(playerDisplays, "player", vehicle);
-            positions.Add(Add(plate, new Label(), "position"));
             laps.Add(Add(plate, new Label(), "lap"));
-            fuelGauges.Add(AddFuelGauge(plate));
             powerUps.Add(Add(plate, new VisualElement(), "power-up"));
             personalMessages.Add(Add(AddPlate(messages, "personal", vehicle), new Label(), "message"));
-        }
-
-        static VisualElement AddFuelGauge(VisualElement plate)
-        {
-            var gauge = Add(plate, new VisualElement(), "fuel");
-            Add(Add(gauge, new VisualElement(), "tank"), new VisualElement(), "fuel-level");
-            Add(gauge, new VisualElement(), "pump");
-            return gauge;
-        }
-
-        void ShowFuel(VisualElement gauge, RaceProgress progress)
-        {
-            gauge.Q("fuel-level").style.height = Length.Percent(progress.Fuel * 100f);
-            gauge.EnableInClassList("low", progress.IsLowOnFuel);
         }
 
         static void ShowPowerUp(VisualElement slot, PowerUp carried)

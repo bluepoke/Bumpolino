@@ -88,6 +88,10 @@ _Avoid_: Respawn
 The section of a **Track** where **Vehicles** refuel.
 _Avoid_: Petrol station, pit stop
 
+**Fuel Ring**:
+The ring on the ground around the **Vehicle** of a **Player** that shows how full its tank is. The number on it is the position in the **Race**.
+_Avoid_: Fuel gauge, halo
+
 **Limp Mode**:
 The state of a **Vehicle** with an empty tank, in which it can only drive slowly.
 _Avoid_: Breakdown

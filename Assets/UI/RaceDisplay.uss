@@ -11,6 +11,34 @@
     padding: 6px 28px;
 }
 
+/* The numbers beside the Vehicles. */
+.places {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    right: 0;
+}
+
+.place {
+    position: absolute;
+    width: 42px;
+    height: 42px;
+    padding: 0;
+    border-width: 3px;
+    border-color: rgb(20, 24, 36);
+    border-radius: 21px;
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+    font-size: 28px;
+    color: rgb(20, 24, 36);
+    background-color: white;
+}
+
+.first {
+    background-color: rgb(255, 214, 92);
+}
+
 /* Flat enough to stay beside the part of the Track that Shared Zoom keeps in view, which leaves 6 % free. */
 .player-displays {
     flex-direction: row;
@@ -28,11 +56,6 @@
     font-size: 32px;
 }
 
-/* Four of them on a 4:3 screen. */
-.tight .player {
-    font-size: 25px;
-}
-
 .symbol {
     width: 48px;
     height: 48px;
@@ -44,41 +67,6 @@
 .position {
     margin-right: 8px;
     color: rgb(255, 214, 92);
-}
-
-/* In the display of a Player, not in the result list. */
-.fuel {
-    flex-direction: row;
-    align-items: center;
-    margin-left: 8px;
-}
-
-/* On top of the tank, because four displays only just fit next to each other. */
-.pump {
-    position: absolute;
-    top: 9px;
-    left: 2px;
-    width: 26px;
-    height: 26px;
-    background-image: url("project://database/Assets/Textures/Symbols/Fuel%20Pump.png");
-}
-
-.tank {
-    width: 30px;
-    height: 44px;
-    padding: 2px;
-    border-radius: 5px;
-    justify-content: flex-end;
-    background-color: rgb(20, 24, 36);
-}
-
-.fuel-level {
-    border-radius: 3px;
-    background-color: rgb(110, 214, 96);
-}
-
-.low .fuel-level {
-    background-color: rgb(255, 92, 72);
 }
 
 /* Empty as long as the Vehicle carries none, so that the display keeps its size. */
