@@ -47,9 +47,9 @@ namespace Bumpolino.Tests
             TestScene.Join();
             var look = TestScene.Join().transform.Find("Look");
             var marker = MarkerOf(look.GetComponentInParent<Vehicle>());
-            Assert.That(look.Find("Symbol").GetComponent<Renderer>().sharedMaterial.mainTexture, Is.SameAs(marker.Symbol));
-            foreach (var part in new[] { "Body", "Roof Plate" })
-                Assert.That((Color32)look.Find(part).GetComponent<Renderer>().sharedMaterial.color, Is.EqualTo((Color32)marker.Colour));
+            var paint = look.Find("Body").GetComponent<Renderer>().sharedMaterial;
+            Assert.That(paint.GetTexture("_SymbolMap"), Is.SameAs(marker.Symbol));
+            Assert.That((Color32)paint.color, Is.EqualTo((Color32)marker.Colour));
         }
 
         [UnityTest]

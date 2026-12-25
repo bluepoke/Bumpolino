@@ -1,6 +1,6 @@
 // Paint, chrome and glass of the Vehicles. They mirror a simple sky that is painted right here, because the scenes
-// have no reflection probes. Stripes and the gaps around the doors are drawn at places on the Vehicle, so that they
-// stay sharp however coarse the mesh is.
+// have no reflection probes. The symbol on the bonnet and the gaps around the doors are drawn at places on the
+// Vehicle, so that they stay sharp however coarse the mesh is.
 Shader "Bumpolino/Vehicle"
 {
     Properties
@@ -15,10 +15,10 @@ Shader "Bumpolino/Vehicle"
         _HorizonColor("Horizon", Color) = (1, 0.97, 0.9, 1)
         _GroundColor("Below", Color) = (0.2, 0.26, 0.17, 1)
 
-        [Header(Stripes along the Vehicle)]
-        _StripeColor("Colour", Color) = (1, 0.98, 0.94, 0)
-        _StripeInner("Inner Edge (m)", Float) = 0.2
-        _StripeOuter("Outer Edge (m)", Float) = 0.42
+        [Header(Symbol on the Bonnet)]
+        [NoScaleOffset] _SymbolMap("Symbol", 2D) = "white" {}
+        _SymbolSize("Size (m), 0 for none", Float) = 0
+        _SymbolMiddle("Middle (m ahead of the middle of the Vehicle)", Float) = 1.38
 
         [Header(Gaps around the Doors)]
         _DoorFront("Front (m)", Float) = 0.6
@@ -45,12 +45,11 @@ Shader "Bumpolino/Vehicle"
             half4 _SkyColor;
             half4 _HorizonColor;
             half4 _GroundColor;
-            half4 _StripeColor;
             half _Reflectivity;
             half _Metallic;
             half _Gloss;
-            float _StripeInner;
-            float _StripeOuter;
+            float _SymbolSize;
+            float _SymbolMiddle;
             float _DoorFront;
             float _DoorRear;
             float _DoorBottom;
@@ -82,6 +81,8 @@ Shader "Bumpolino/Vehicle"
 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
 
+            TEXTURE2D(_SymbolMap); SAMPLER(sampler_SymbolMap);
+
             struct Varyings
             {
                 float4 positionCS : SV_POSITION;
@@ -108,11 +109,13 @@ Shader "Bumpolino/Vehicle"
                 return saturate(0.5 - distance / max(fwidth(distance), 1e-5));
             }
 
-            half Stripe(float3 place, half3 normal)
+            // Laid on the surface from above, its top towards the front.
+            half4 Symbol(float3 place, half3 normal)
             {
-                float side = abs(place.x);
-                float distance = max(_StripeInner - side, side - _StripeOuter);
-                return Inside(distance) * smoothstep(0.02, 0.06, normal.y) * _StripeColor.a;
+                float2 uv = (place.xz - float2(0, _SymbolMiddle)) / max(_SymbolSize, 0.01) + 0.5;
+                half4 symbol = SAMPLE_TEXTURE2D(_SymbolMap, sampler_SymbolMap, uv);
+                bool isOnIt = _SymbolSize > 0 && all(saturate(uv) == uv) && normal.y > 0.1;
+                return isOnIt ? symbol : 0;
             }
 
             // The outline of the door, on the sides only.
@@ -140,7 +143,8 @@ Shader "Bumpolino/Vehicle"
                 half3 view = GetWorldSpaceNormalizeViewDir(input.positionWS);
                 half3 normalOS = normalize(input.normalOS);
 
-                half3 colour = lerp(_BaseColor.rgb, _StripeColor.rgb, Stripe(input.positionOS, normalOS));
+                half4 symbol = Symbol(input.positionOS, normalOS);
+                half3 colour = lerp(_BaseColor.rgb, symbol.rgb, symbol.a);
                 half gap = Gap(input.positionOS, normalOS);
                 colour *= 1 - 0.8 * gap;
 

@@ -2,12 +2,13 @@ using UnityEngine;
 
 namespace Bumpolino.Presentation
 {
-    /// <summary>Shows a Player Marker on a Vehicle: paints it and puts the symbol on its roof.</summary>
+    /// <summary>Shows a Player Marker on a Vehicle: paints it and puts the symbol on its bonnet.</summary>
     public sealed class MarkerBearer : MonoBehaviour
     {
+        static readonly int SymbolId = Shader.PropertyToID("_SymbolMap");
+
         [SerializeField] PlayerMarkers markers;
-        [SerializeField] Renderer[] painted;
-        [SerializeField, Tooltip("Lies on the roof, or on a roof plate if there is no closed roof")] Renderer symbol;
+        [SerializeField, Tooltip("Needs a material that says where the symbol is")] Renderer bodywork;
 
         public PlayerMarker Marker { get; private set; }
 
@@ -21,15 +22,11 @@ namespace Bumpolino.Presentation
         public void Wear(int place)
         {
             Marker = markers.All[place];
-            foreach (var part in painted) part.material.color = Marker.Colour;
-            symbol.material.mainTexture = Marker.Symbol;
+            bodywork.material.color = Marker.Colour;
+            bodywork.material.SetTexture(SymbolId, Marker.Symbol);
         }
 
-        // Asking for its material gave each part a copy of its own.
-        void OnDestroy()
-        {
-            foreach (var part in painted) Destroy(part.material);
-            Destroy(symbol.material);
-        }
+        // Asking for its material gave it a copy of its own.
+        void OnDestroy() => Destroy(bodywork.material);
     }
 }

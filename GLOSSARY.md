@@ -27,7 +27,7 @@ The **PC** that opens a network game and decides what happens in the **Race**.
 _Avoid_: Server
 
 **Player Marker**:
-The fixed pair of colour and roof symbol that shows which **Player** or **Bot** controls a **Vehicle**.
+The fixed pair of colour and symbol that shows which **Player** or **Bot** controls a **Vehicle**.
 _Avoid_: Skin, number, logo
 
 **Join Code**:

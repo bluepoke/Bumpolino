@@ -34,14 +34,11 @@ Material:
     - _Metallic: 0
     - _Reflectivity: 0.09
     - _SrcBlend: 1
-    - _StripeInner: 0.2
-    - _StripeOuter: 0.42
     - _ZWrite: 1
     m_Colors:
     - _BaseColor: {r: 0.078431375, g: 0.101960786, b: 0.13333334, a: 1}
     - _GroundColor: {r: 0.19999996, g: 0.25999996, b: 0.16999996, a: 1}
     - _HorizonColor: {r: 1, g: 0.96999997, b: 0.9, a: 1}
     - _SkyColor: {r: 0.45, g: 0.68, b: 0.95, a: 1}
-    - _StripeColor: {r: 1, g: 0.97999996, b: 0.94, a: 0}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

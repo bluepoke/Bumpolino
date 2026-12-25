@@ -17,10 +17,9 @@ namespace Bumpolino.Tests
         public void Remove() => Object.DestroyImmediate(vehicle);
 
         [Test]
-        public void The_bodywork_is_shiny_paint_with_stripes()
+        public void The_bodywork_is_shiny_paint()
         {
             var paint = vehicle.transform.Find("Look/Body").GetComponent<Renderer>().sharedMaterial;
-            Assert.That(paint.HasColor("_StripeColor"));
             Assert.That(paint.GetFloat("_Reflectivity"), Is.GreaterThan(0f));
         }
 
@@ -39,6 +38,8 @@ namespace Bumpolino.Tests
         {
             var driver = vehicle.transform.Find("Look/Driver");
             var helmet = driver.Find("Helmet").GetComponent<Renderer>().bounds;
+            // Shapes as detailed as these only work on something that physics does not move.
+            vehicle.GetComponent<Rigidbody>().isKinematic = true;
             foreach (var part in vehicle.transform.Find("Look").GetComponentsInChildren<MeshFilter>())
                 if (!part.transform.IsChildOf(driver)) part.gameObject.AddComponent<MeshCollider>();
             Physics.SyncTransforms();

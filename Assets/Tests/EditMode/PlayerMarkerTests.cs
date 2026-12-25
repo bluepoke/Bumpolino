@@ -12,7 +12,7 @@ namespace Bumpolino.Tests
     public class PlayerMarkerTests
     {
         // About as large as on a screen with 1080 lines in the Full Track View.
-        const int PixelsInFullTrackView = 16;
+        const int PixelsInFullTrackView = 9;
 
         PlayerMarkers markers;
         GameObject vehicle;
@@ -50,31 +50,35 @@ namespace Bumpolino.Tests
                     if (difference < closest) TestContext.WriteLine($"{symbols[a].name} and {symbols[b].name}: {difference:P1}");
                     closest = Mathf.Min(closest, difference);
                 }
-            // Circle and square are the closest. Two that hardly differ would be below 5 %.
+            // Circle, square and cross are the closest. Two that hardly differ would be below 5 %.
             Assert.That(closest, Is.GreaterThan(0.07f));
         }
 
         [Test]
-        public void The_symbol_lies_large_on_top_of_the_Vehicle_with_nothing_above_it()
+        public void The_symbol_fills_the_bonnet_with_nothing_above_it()
         {
-            var symbol = Symbol();
-            Assert.That(Mathf.Min(symbol.bounds.size.x, symbol.bounds.size.z), Is.GreaterThan(1.4f), "m, two thirds of the width of the Vehicle");
+            var look = vehicle.transform.Find("Look");
+            var paint = look.Find("Body").GetComponent<Renderer>().sharedMaterial;
+            var size = paint.GetFloat("_SymbolSize");
+            var middle = new Vector3(0f, 0f, paint.GetFloat("_SymbolMiddle"));
+            Assert.That(size, Is.GreaterThan(0.8f), "m");
 
-            foreach (var part in vehicle.transform.Find("Look").GetComponentsInChildren<MeshFilter>())
-                if (part.gameObject != symbol.gameObject) part.gameObject.AddComponent<MeshCollider>();
+            // Shapes as detailed as these only work on something that physics does not move.
+            vehicle.GetComponent<Rigidbody>().isKinematic = true;
+            foreach (var part in look.GetComponentsInChildren<MeshFilter>()) part.gameObject.AddComponent<MeshCollider>();
             Physics.SyncTransforms();
-            for (var x = -0.95f; x <= 1f; x += 0.19f)
-                for (var z = -0.95f; z <= 1f; z += 0.19f)
+            // A little inside, because the pictures have an empty edge.
+            for (var x = -0.45f; x <= 0.451f; x += 0.09f)
+                for (var z = -0.45f; z <= 0.451f; z += 0.09f)
                 {
-                    var place = symbol.bounds.center + Vector3.Scale(symbol.bounds.extents, new Vector3(x, 0f, z));
-                    var covering = Physics.RaycastAll(place + Vector3.up * 5f, Vector3.down, 5f).Where(hit => hit.collider is MeshCollider).Select(hit => hit.collider.name);
-                    Assert.That(covering, Is.Empty);
+                    var place = middle + new Vector3(x, 0f, z) * size;
+                    var top = Physics.RaycastAll(place + Vector3.up * 5f, Vector3.down, 10f).Where(hit => hit.collider is MeshCollider).OrderBy(hit => hit.distance).FirstOrDefault();
+                    Assert.That(top.collider ? top.collider.name : "nothing", Is.EqualTo("Body"), $"at {place}");
+                    Assert.That(top.normal.y, Is.GreaterThan(0.4f), $"faces upwards at {place}");
                 }
         }
 
-        Renderer Symbol() => vehicle.transform.Find("Look/Symbol").GetComponent<Renderer>();
-
-        /// <summary>On a grey roof, because colours must not matter.</summary>
+        /// <summary>On grey paint, because colours must not matter.</summary>
         static float[,] Brightness(Texture2D symbol)
         {
             var picture = new Texture2D(2, 2);
