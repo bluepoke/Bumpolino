@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using Bumpolino.Controls;
@@ -14,6 +15,9 @@ namespace Bumpolino.Presentation
     {
         static readonly BotLevel?[] BotChoices = { null, BotLevel.Easy, BotLevel.Medium, BotLevel.Hard };
 
+        /// <summary>Closes the game. Tests, which would end with it, put something else here.</summary>
+        public static Action Quit { get; set; } = Close;
+
         [SerializeField] VehicleModels models;
         [SerializeField] PlayerMarkers markers;
         [SerializeField] VehicleShow show;
@@ -26,6 +30,7 @@ namespace Bumpolino.Presentation
         VisualElement playerPage;
         VisualElement racePage;
         Label hint;
+        MenuRow start;
         int selected;
         bool isSettingUpRace;
 
@@ -51,7 +56,7 @@ namespace Bumpolino.Presentation
             // Whoever sets up the Race does it from the next frame on, because they have just pressed something.
             if (choices.AreAllReady && !isSettingUpRace)
             {
-                selected = rows.Count - 1;
+                selected = rows.IndexOf(start);
                 options.Remember(choices.Players);
                 options.Save();
             }
@@ -67,7 +72,8 @@ namespace Bumpolino.Presentation
             rows.Add(new MenuRow(rowsHere, "bots", () => Texts.Get($"bots.{options.Bots?.ToString() ?? "none"}"), steps => options.Bots = Next(BotChoices, options.Bots, steps)));
             rows.Add(new MenuRow(rowsHere, "refuelling", () => Texts.Get(options.HasRefuelling ? "menu.on" : "menu.off"), _ => options.HasRefuelling = !options.HasRefuelling));
             rows.Add(new MenuRow(rowsHere, "language", () => Texts.Get("language"), steps => Texts.Language = options.Language = Next(Texts.Languages, Texts.Language, steps)));
-            rows.Add(new MenuRow(rowsHere, "start"));
+            rows.Add(start = new MenuRow(rowsHere, "start", StartRace));
+            rows.Add(new MenuRow(rowsHere, "quit", () => Quit()));
         }
 
         /// <summary>The one so many further on, over the end to the beginning and the other way round.</summary>
@@ -91,10 +97,10 @@ namespace Bumpolino.Presentation
                 if (share.Pressed(MenuButton.Left)) Change(-1);
                 if (share.Pressed(MenuButton.Right)) Change(1);
                 if (!share.Pressed(MenuButton.Confirm)) continue;
-                if (rows[selected].Change != null) Change(1);
+                if (rows[selected].Do == null) Change(1);
                 else
                 {
-                    StartRace();
+                    rows[selected].Do();
                     return;
                 }
             }
@@ -111,6 +117,15 @@ namespace Bumpolino.Presentation
         {
             new RaceSetup(choices.Players, options).StartRace();
             enabled = false;
+        }
+
+        static void Close()
+        {
+#if UNITY_EDITOR
+            UnityEditor.EditorApplication.ExitPlaymode();
+#else
+            Application.Quit();
+#endif
         }
 
         void Display()

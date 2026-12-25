@@ -216,14 +216,16 @@ namespace Bumpolino.Tests
             yield return Tap(confirm);
 
             var options = TestScene.AllShown("caption");
-            Assert.That(options, Is.EqualTo(new[] { "Track", "Laps", "Bots", "Refuelling", "Language", "Start the Race" }));
+            Assert.That(options, Is.EqualTo(new[] { "Track", "Laps", "Bots", "Refuelling", "Language", "Start the Race", "Quit" }));
             Assert.That(Selected, Is.EqualTo("Start the Race"), "one more press is enough");
+            yield return Push(down);
+            Assert.That(Selected, Is.EqualTo("Quit"));
             foreach (var option in options)
             {
                 yield return Push(down);
                 Assert.That(Selected, Is.EqualTo(option));
             }
-            for (var i = 0; i < 4; i++) yield return Push(up);
+            for (var i = 0; i < 5; i++) yield return Push(up);
             Assert.That(Selected, Is.EqualTo("Laps"));
             yield return Push(right);
             Assert.That(ValueOf("Laps"), Is.EqualTo("< 6 >"));
@@ -251,6 +253,25 @@ namespace Bumpolino.Tests
             yield return null;
             Assert.That(race.Standings.Count, Is.EqualTo(8));
             Assert.That(race.Standings.Select(vehicle => LookOf(vehicle).marker).Distinct().Count(), Is.EqualTo(8), "Bots take the other Player Markers");
+        }
+
+        [UnityTest]
+        public IEnumerator Quitting_closes_the_game_and_starts_no_Race()
+        {
+            var usual = MainMenu.Quit;
+            var closed = 0;
+            MainMenu.Quit = () => closed++;
+            try
+            {
+                yield return JoinAlone();
+                yield return Tap(keyboard.sKey);
+                yield return Tap(keyboard.aKey, keyboard.dKey);
+                Assert.That(closed, Is.Zero, "only when it is confirmed");
+                yield return Tap(keyboard.spaceKey);
+                Assert.That(closed, Is.EqualTo(1));
+                Assert.That(SceneManager.GetActiveScene().name, Is.EqualTo("Menu"));
+            }
+            finally { MainMenu.Quit = usual; }
         }
 
         [UnityTest]
@@ -414,7 +435,7 @@ namespace Bumpolino.Tests
 
         IEnumerator StartRace(ButtonControl confirm)
         {
-            for (var i = 0; i < 10 && TestScene.Screen.Query("row").Last().ClassListContains("selected") == false; i++) yield return Tap(keyboard.sKey);
+            for (var i = 0; i < 10 && Selected != Texts.Get("menu.start"); i++) yield return Tap(keyboard.sKey);
             yield return Tap(confirm);
             yield return null;
             Assert.That(Object.FindAnyObjectByType<Race>(), Is.Not.Null);
