@@ -28,10 +28,14 @@ namespace Bumpolino.Simulation
         const float TooClose = 4.9f;
         const float SlowerToGetClear = 1.5f;
         const float WidthToGetClear = 2.2f;
+        const float MetresToBrake = 18f;
+        const float SlowestToTurnAside = 6f;
 
         const float SecondsUntilBackingOut = 0.8f;
         const float SecondsToBackOut = 1.1f;
         const float SlowerIsStuck = 1f;
+        // Faster than it pushes a standing Vehicle along, which leads nowhere either.
+        const float SlowerIsPushing = 1.8f;
 
         const float SecondsToGoAround = 2.5f;
 
@@ -46,6 +50,7 @@ namespace Bumpolino.Simulation
         const float SpeedOnWayBack = 12f;
         const float CloseEnough = 6f;
         const float MetresToSeeOncoming = 12f;
+        const float MetresToSeeFixed = 20f;
 
         const float ShareOfSpeedBesideLine = 0.88f;
 
@@ -122,11 +127,12 @@ namespace Bumpolino.Simulation
             if (isBumping) return DriveTowards(target, speed);
 
             var wanted = GiveWay(ref speed);
+            GetClear(ref speed);
             if (secondsLeftToGoAround > 0f && !seesImmovable) wanted = sideToGoAround * WidestLane - LaneOf(track.RacingLine[nearest], nearest);
             // The corners are tighter there.
             if (Mathf.Abs(shift) > 1f) speed *= ShareOfSpeedBesideLine;
             shift = Mathf.MoveTowards(shift, wanted, LaneChangeSpeed * seconds);
-            return DriveTowards(PlaceAhead(5 + (int)(Mathf.Max(0f, vehicle.ForwardSpeed) * 0.2f)), speed);
+            return DriveTowards(AroundWhatStands(PlaceAhead(5 + (int)(Mathf.Max(0f, vehicle.ForwardSpeed) * 0.2f))), speed);
         }
 
         VehicleInput DriveTowards(Vector3 place, float speed)
@@ -190,7 +196,29 @@ namespace Bumpolino.Simulation
                 var awayFromIt = offset.x > 0f ? Vector3.left : Vector3.right;
                 return DriveTowards(other.position + body.rotation * awayFromIt * RoomToPass, speed);
             }
-            return DriveTowards(place, speed);
+            return DriveTowards(AroundWhatStands(place), speed);
+        }
+
+        /// <summary>
+        /// The place itself, or one beside a fixed Obstacle that stands between it and the Vehicle. There is one if the
+        /// Vehicle comes from beside the road or has just backed out.
+        /// </summary>
+        Vector3 AroundWhatStands(Vector3 place)
+        {
+            var way = Vector3.ProjectOnPlane(place - body.position, Vector3.up);
+            var ahead = way.normalized;
+            var right = Vector3.Cross(Vector3.up, ahead);
+            LookAround(Mathf.Min(way.magnitude, MetresToSeeFixed));
+            Rigidbody nearestOne = null;
+            foreach (var other in others)
+            {
+                var offset = other.position - body.position;
+                var isBetween = Vector3.Dot(offset, ahead) > 0f && Mathf.Abs(Vector3.Dot(offset, right)) < RoomToPass;
+                if (other.isKinematic && other.linearVelocity.magnitude < SlowerIsStuck && isBetween && (!nearestOne || DistanceTo(other.position) < DistanceTo(nearestOne.position))) nearestOne = other;
+            }
+            if (!nearestOne) return place;
+            var side = Vector3.Dot(nearestOne.position - body.position, right) > 0f ? -1f : 1f;
+            return nearestOne.position + right * side * RoomToPass;
         }
 
         bool IsBackingOut(float seconds)
@@ -198,7 +226,7 @@ namespace Bumpolino.Simulation
             secondsLeftToBackOut -= seconds;
             if (secondsLeftToBackOut > 0f) return true;
 
-            secondsStuck = Mathf.Abs(vehicle.ForwardSpeed) < SlowerIsStuck ? secondsStuck + seconds : 0f;
+            secondsStuck = Mathf.Abs(vehicle.ForwardSpeed) < SlowerIsPushing ? secondsStuck + seconds : 0f;
             if (secondsStuck < SecondsUntilBackingOut) return false;
             secondsStuck = 0f;
             // Never in step with another one that is stuck at the same place.
@@ -236,6 +264,8 @@ namespace Bumpolino.Simulation
             return false;
         }
 
+        bool IsOnRoad(Vector3 place) => Mathf.Abs(LaneOf(place, track.NearestPoint(place, nearest))) < track.RoadWidth / 2f;
+
         float Patience() => Between(0.5f, 1.5f);
 
         /// <summary>Now and then it goes for a Vehicle close in front of it.</summary>
@@ -250,7 +280,7 @@ namespace Bumpolino.Simulation
             foreach (var other in others)
             {
                 var offset = OffsetOf(other);
-                if (offset.z < 0.5f || !other.GetComponent<Vehicle>()) continue;
+                if (offset.z < 0.5f || !other.GetComponent<Vehicle>() || !IsOnRoad(other.position)) continue;
                 target = other.position + other.linearVelocity * 0.2f;
                 return true;
             }
@@ -286,11 +316,6 @@ namespace Bumpolino.Simulation
             if (blocked.Count == 0) return 0f;
 
             var here = LaneOf(body.position, nearest);
-            // Whoever pushes against something that drives on and does not give way cannot turn aside any more.
-            foreach (var other in blocked)
-                if (other.IsImmovable && other.Pace > SlowerToGetClear && other.Metres > 0f && other.Metres < TooClose && Mathf.Abs(other.Lane - here) < WidthToGetClear)
-                    speed = Mathf.Min(speed, other.Pace - SlowerToGetClear);
-
             if (FreeLane(blocked) is { } lane) return lane - line;
             // Better to push something loose away than to wait behind it.
             blocked.RemoveAll(other => other.IsLoose);
@@ -299,6 +324,26 @@ namespace Bumpolino.Simulation
             foreach (var other in blocked)
                 if (other.Metres > 0f && Mathf.Abs(other.Lane - here) < RoomToPass) speed = Mathf.Min(speed, Mathf.Max(2f, other.Pace));
             return shift;
+        }
+
+        /// <summary>
+        /// Brakes in time for what is slower and right in front of it, and then falls back a little. Whoever pushes against
+        /// something that drives on cannot turn aside any more, and several Vehicles in a row push each other straight
+        /// off the road.
+        /// </summary>
+        void GetClear(ref float speed)
+        {
+            LookAround(MetresToBrake);
+            foreach (var other in others)
+            {
+                var offset = OffsetOf(other);
+                if (offset.z < 0f || Mathf.Abs(offset.x) > WidthToGetClear || other.GetComponent<LooseObstacle>()) continue;
+
+                var pace = Mathf.Max(0f, Vector3.Dot(other.linearVelocity, body.rotation * Vector3.forward));
+                var metresLeft = offset.z - TooClose;
+                if (metresLeft < 0f && pace > SlowerToGetClear) speed = Mathf.Min(speed, pace - SlowerToGetClear);
+                else speed = Mathf.Min(speed, Mathf.Max(SlowestToTurnAside, Mathf.Sqrt(pace * pace + 2f * BrakingDeceleration * Mathf.Max(0f, metresLeft))));
+            }
         }
 
         /// <summary>The one that is the shortest detour, or null if all are blocked.</summary>

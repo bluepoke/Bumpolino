@@ -175,6 +175,34 @@ namespace Bumpolino.Tests
         }
 
         [Test]
+        public void A_Bot_on_the_grass_drives_around_an_Obstacle_between_it_and_the_road([Values(-1.5f, 0f, 1.5f)] float beside)
+        {
+            var vehicle = DriveAlone(BotLevel.Hard, out _);
+            // Without Checkpoints that it has to go back for.
+            var bot = new Bot(vehicle, track, BotLevel.Hard, 0);
+            var block = FindFixedObstacleBesideGrass();
+            var point = track.NearestPoint(block.position);
+            var outwards = Vector3.ProjectOnPlane(block.position - track.CentreLine[point], Vector3.up).normalized;
+            // The way that a Bot backs out after it has hit it.
+            var away = Quaternion.LookRotation(track.ForwardAt(point) * 0.4f - outwards);
+            TestScene.Place(vehicle, block.position + away * new Vector3(beside, 1.5f, -13f), away.eulerAngles.y);
+            Drive(vehicle, bot, 1.5f);
+
+            for (var step = 0; step < 6; step++)
+            {
+                Assert.That(vehicle.IsDriverless, Is.False, "crashed into it");
+                Drive(vehicle, bot, 0.5f);
+            }
+            var metresAlong = (track.NearestPoint(vehicle.transform.position) - point + track.CentreLine.Count) % track.CentreLine.Count;
+            Assert.That(metresAlong, Is.InRange(8, 100), "m past it");
+        }
+
+        /// <summary>At the end of the bend behind the hill, where Bots hit it most often.</summary>
+        Rigidbody FindFixedObstacleBesideGrass() => Object.FindObjectsByType<Obstacle>()
+            .Where(obstacle => obstacle.name.StartsWith("Concrete Block")).Select(obstacle => obstacle.GetComponent<Rigidbody>())
+            .OrderBy(body => Mathf.Abs(track.NearestPoint(body.position) - 217)).First();
+
+        [Test]
         public void A_Bot_overtakes_the_moving_Obstacle([Values] BotLevel level)
         {
             var vehicle = DriveAlone(level, out var bot);
