@@ -75,6 +75,7 @@ namespace Bumpolino.Tests
             var road = track.RacingLine;
             var body = vehicle.GetComponent<Rigidbody>();
             var counted = new List<(int leave, int back)>();
+            var walls = GameObject.Find("Pit Lane").GetComponentsInChildren<Collider>();
             var honest = Object.Instantiate(race);
             honest.Enter(vehicle);
             TestScene.StartRace(honest);
@@ -87,6 +88,7 @@ namespace Bumpolino.Tests
                     var back = leave + skipped;
                     if (back >= road.Count) continue;
                     if (skipped - Vector3.Distance(road[leave], road[back]) < 5f) continue;
+                    if (IsWalledOff(road[leave], road[back])) continue;
 
                     var attempt = Object.Instantiate(race);
                     attempt.Enter(vehicle);
@@ -108,6 +110,10 @@ namespace Bumpolino.Tests
                 // A single Checkpoint may be left out, which can be worth a little.
                 Assert.That(seconds, Is.GreaterThan(fair - 0.6f), $"from {leave} to {back}");
             }
+
+            // With room for half a Vehicle.
+            bool IsWalledOff(Vector3 from, Vector3 to) =>
+                walls.Any(wall => Enumerable.Range(0, 51).Any(i => wall.bounds.SqrDistance(Vector3.Lerp(from, to, i / 50f)) < 2f * 2f));
 
             float SecondsForLap(IReadOnlyList<Vector3> line)
             {

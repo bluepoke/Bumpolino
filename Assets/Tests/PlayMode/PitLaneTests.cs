@@ -30,8 +30,17 @@ namespace Bumpolino.Tests
             race = Object.FindAnyObjectByType<Race>();
             vehicle = TestScene.Join();
             TestScene.StartRace(race);
-            throughPitLane = track.RacingLine.Select((place, i) =>
-                track.HasPitLaneAt(i, out var left, out var right) ? track.PointBeside(i, (left + right) / 2f) : place).ToArray();
+            throughPitLane = track.RacingLine.Select(ThroughBays).ToArray();
+        }
+
+        /// <summary>Through the row of bays beside the road.</summary>
+        Vector3 ThroughBays(Vector3 onRoad, int point)
+        {
+            if (!track.HasPitLaneAt(point, out var left, out _)) return onRoad;
+            var bay = track.RefuellingBays[0].position;
+            var beside = Vector3.Dot(bay - track.CentreLine[track.NearestPoint(bay)], track.RightAt(track.NearestPoint(bay)));
+            const float MetresToGetClearOfWall = 7f;
+            return Vector3.Lerp(onRoad, track.PointBeside(point, beside), (-track.RoadWidth / 2f - left) / MetresToGetClearOfWall);
         }
 
         [TearDown]
@@ -110,6 +119,41 @@ namespace Bumpolino.Tests
         }
 
         [Test]
+        public void Each_of_the_eight_bays_refuels_but_not_the_way_between_them()
+        {
+            Assert.That(track.RefuellingBays.Count, Is.EqualTo(8));
+            foreach (var bay in track.RefuellingBays) Assert.That(RefuelsAt(bay.position, bay.rotation), Is.True, $"at {bay.position}");
+
+            for (var i = 0; i < 4; i++)
+            {
+                var (beside, across) = (track.RefuellingBays[i], track.RefuellingBays[i + 4]);
+                Assert.That(RefuelsAt((beside.position + across.position) / 2f, beside.rotation), Is.False);
+            }
+
+            bool RefuelsAt(Vector3 place, Quaternion rotation)
+            {
+                Drive(track.RacingLine, 30f);
+                TestScene.Place(vehicle, place + Vector3.up * 0.75f, rotation.eulerAngles.y);
+                race.Step(TestScene.DeltaTime);
+                var before = Progress.Fuel;
+                for (var i = 0; i < 10; i++) race.Step(TestScene.DeltaTime);
+                return Progress.Fuel > before;
+            }
+        }
+
+        [Test]
+        public void Walls_separate_the_bays_from_the_road_and_from_the_grass([Values(0, 3, 4, 7)] int number)
+        {
+            var bay = track.RefuellingBays[number];
+            // Towards the side where no other bay is.
+            var outwards = bay.rotation * (number < 4 ? Vector3.right : Vector3.left);
+            TestScene.Place(vehicle, bay.position + Vector3.up * 0.75f, Quaternion.LookRotation(outwards).eulerAngles.y);
+            for (var step = 0; step < 120; step++) TestScene.Simulate(TestScene.DeltaTime, (vehicle, new VehicleInput { Throttle = 1f }));
+
+            Assert.That(Vector3.Dot(vehicle.transform.position - bay.position, outwards), Is.LessThan(track.RefuellingBaySize.x / 2f), "m outwards");
+        }
+
+        [Test]
         public void The_Pit_Lane_is_as_smooth_as_the_road_and_nothing_stands_in_it()
         {
             var obstacles = Object.FindObjectsByType<FixedObstacle>(FindObjectsInactive.Include, FindObjectsSortMode.None);
@@ -122,7 +166,7 @@ namespace Bumpolino.Tests
             {
                 if (!track.HasPitLaneAt(i, out var left, out var right) || right - left < 1f) continue;
                 points++;
-                for (var beside = left + 0.3f; beside < right; beside += 0.5f)
+                for (var beside = left + 0.3f; beside < right - 0.1f; beside += 0.5f)
                 {
                     var place = track.PointBeside(i, beside);
                     Assert.That(Physics.Raycast(place + Vector3.up * 5f, Vector3.down, out var hit, 10f), Is.True);

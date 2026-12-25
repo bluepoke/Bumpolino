@@ -8,7 +8,7 @@ namespace Bumpolino.Presentation
 {
     /// <summary>
     /// Shows the road of a Track with its edges, the chequered start line, a stroke at
-    /// both edges for every other Checkpoint, the Pit Lane and the grass around it. Follows the curve while it is
+    /// the edges for every other Checkpoint, the Pit Lane with its Refuelling Bays and the grass around it. Follows the curve while it is
     /// being drawn in the editor. Needs four materials: asphalt, white, black and grass.
     /// </summary>
     [ExecuteAlways, RequireComponent(typeof(Track), typeof(MeshFilter), typeof(MeshRenderer))]
@@ -22,6 +22,7 @@ namespace Bumpolino.Presentation
         const float HeightAboveGround = 0.04f;
         const float PaintHeight = 0.02f;
         const float EdgeWidth = 0.5f;
+        const float BayLineWidth = 0.2f;
         const float StrokeLength = 1f;
         const int ChequersAcross = 10;
         const int ChequerRows = 2;
@@ -64,9 +65,12 @@ namespace Bumpolino.Presentation
             AddBand(triangles[Asphalt], -half, half, 0f);
             AddLeftEdge(half);
             AddPitLane();
+            AddRefuellingBays();
             AddBand(triangles[White], half - EdgeWidth, half, PaintHeight);
-            AddStartLine(half - EdgeWidth);
-            for (var i = 1; i < track.Checkpoints.Count; i++) AddStrokes(track.Checkpoints[i], half - EdgeWidth);
+            AddStartLine(EdgeWidth - half, half - EdgeWidth, PaintHeight);
+            // Above the lines of the bays.
+            if (track.HasPitLaneAt(0, out var left, out var right)) AddStartLine(left + EdgeWidth, right - EdgeWidth, PaintHeight + 0.01f);
+            for (var i = 1; i < track.Checkpoints.Count; i++) AddStrokes(track.Checkpoints[i], half - EdgeWidth, onLeft: !track.HasPitLaneAtCheckpoint(i));
 
             mesh.Clear();
             mesh.indexFormat = IndexFormat.UInt32;
@@ -95,11 +99,25 @@ namespace Bumpolino.Presentation
         {
             var count = track.CentreLine.Count;
             for (var i = 0; i < count; i++)
-                if (!IsPitLaneOpenAt(i) || !IsPitLaneOpenAt((i + 1) % count)) AddQuad(triangles[White], i, (i + 1) % count, -half, EdgeWidth - half, PaintHeight);
+                if (IsLeftEdgeClosedBetween(i, (i + 1) % count)) AddQuad(triangles[White], i, (i + 1) % count, -half, EdgeWidth - half, PaintHeight);
         }
 
-        /// <summary>Whether nothing but paint could separate the Pit Lane from the road there.</summary>
-        bool IsPitLaneOpenAt(int point) => track.HasPitLaneAt(point, out _, out var right) && right >= -track.RoadWidth / 2f;
+        bool IsLeftEdgeClosedBetween(int point, int next)
+        {
+            var isBesideLane = track.HasPitLaneAt(point, out _, out _) || track.HasPitLaneAt(next, out _, out _);
+            return !isBesideLane || IsWalledOffAt(point) || IsWalledOffAt(next);
+        }
+
+        /// <summary>Whether something separates the Pit Lane from the road there.</summary>
+        bool IsWalledOffAt(int point) => track.HasPitLaneAt(point, out _, out var right) && right < -track.RoadWidth / 2f;
+
+        /// <summary>Of the line along the left edge of the Pit Lane, measured across the road. The more it slants, the wider it has to be to look the same.</summary>
+        float LaneEdgeWidthAt(int point)
+        {
+            var count = track.CentreLine.Count;
+            var slant = (track.LeftEdgeAt((point + 1) % count) - track.LeftEdgeAt((point + count - 1) % count)) / 2f;
+            return EdgeWidth * Mathf.Sqrt(1f + slant * slant);
+        }
 
         void AddPitLane()
         {
@@ -112,27 +130,49 @@ namespace Bumpolino.Presentation
                 if (!isHere && !isNext) continue;
 
                 AddQuad(triangles[Asphalt], 0f, i, next, left, right, nextLeft, nextRight);
-                AddQuad(triangles[White], PaintHeight, i, next, left, left + EdgeWidth, nextLeft, nextLeft + EdgeWidth);
-                if (isHere && isNext && !IsPitLaneOpenAt(i) && !IsPitLaneOpenAt(next))
+                AddQuad(triangles[White], PaintHeight, i, next, left, left + LaneEdgeWidthAt(i), nextLeft, nextLeft + LaneEdgeWidthAt(next));
+                if (IsWalledOffAt(i) && IsWalledOffAt(next))
                     AddQuad(triangles[White], PaintHeight, i, next, right - EdgeWidth, right, nextRight - EdgeWidth, nextRight);
             }
         }
 
-        void AddStartLine(float half)
+        void AddRefuellingBays()
         {
-            var size = 2f * half / ChequersAcross;
+            const float Half = BayLineWidth / 2f;
+            var across = track.RefuellingBaySize.x / 2f;
+            var along = track.RefuellingBaySize.y / 2f;
+            Pose? last = null;
+            foreach (var bay in track.RefuellingBays)
+            {
+                foreach (var side in new[] { -across, across }) AddPaint(bay, side - Half, side + Half, -along - Half, along + Half);
+                AddPaint(bay, -across, across, along - Half, along + Half);
+                // Neighbours share the line between them.
+                var isFirstOfRow = !(last is { } before) || Vector3.Distance(before.position, bay.position) > 3f * along;
+                if (isFirstOfRow) AddPaint(bay, -across, across, -along - Half, Half - along);
+                last = bay;
+            }
+        }
+
+        void AddPaint(Pose place, float left, float right, float back, float front) =>
+            AddQuad(triangles[White], PaintHeight, Corner(place, left, back), Corner(place, right, back), Corner(place, left, front), Corner(place, right, front));
+
+        static Vector3 Corner(Pose place, float x, float z) => place.position + place.rotation * new Vector3(x, 0f, z);
+
+        void AddStartLine(float left, float right, float height)
+        {
+            var size = (right - left) / ChequersAcross;
             for (var row = 0; row < ChequerRows; row++)
                 for (var i = 0; i < ChequersAcross; i++)
-                    AddQuad(triangles[(row + i) % 2 == 0 ? White : Black], row, row + 1, i * size - half, (i + 1) * size - half, PaintHeight);
+                    AddQuad(triangles[(row + i) % 2 == 0 ? White : Black], row, row + 1, left + i * size, left + (i + 1) * size, height);
         }
 
         /// <summary>As wide as the line along the edge, from there towards the middle.</summary>
-        void AddStrokes(Checkpoint checkpoint, float half)
+        void AddStrokes(Checkpoint checkpoint, float half, bool onLeft)
         {
             var right = checkpoint.Right;
             var back = checkpoint.Position - checkpoint.Forward * (EdgeWidth / 2f);
             var front = checkpoint.Position + checkpoint.Forward * (EdgeWidth / 2f);
-            foreach (var left in new[] { -half, half - StrokeLength })
+            foreach (var left in onLeft ? new[] { -half, half - StrokeLength } : new[] { half - StrokeLength })
                 AddQuad(triangles[White], PaintHeight, back + right * left, back + right * (left + StrokeLength), front + right * left, front + right * (left + StrokeLength));
         }
 

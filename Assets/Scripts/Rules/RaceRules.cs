@@ -79,7 +79,7 @@ namespace Bumpolino.Rules
 
         static void StepFuel(RaceConfiguration configuration, ref RaceProgress progress, StepFacts facts, float seconds)
         {
-            var refuels = facts.IsInPitLane && facts.MetresDriven <= FastestToRefuel * seconds;
+            var refuels = facts.IsInRefuellingBay && facts.MetresDriven <= FastestToRefuel * seconds;
             progress.FuelUsed = refuels
                 ? Math.Max(0f, progress.FuelUsed - seconds / SecondsToRefuel)
                 : Math.Min(1f, progress.FuelUsed + facts.MetresDriven / configuration.MetresPerTank);

@@ -122,9 +122,9 @@ namespace Bumpolino.Tests
         }
 
         [Test]
-        public void There_is_no_fence()
+        public void There_is_no_fence_but_the_walls_of_the_Pit_Lane()
         {
-            Assert.That(Object.FindObjectsByType<BoxCollider>(FindObjectsSortMode.None).Where(box => box.gameObject != vehicle.gameObject), Is.Empty);
+            Assert.That(Object.FindObjectsByType<BoxCollider>(FindObjectsSortMode.None).Where(box => box.gameObject != vehicle.gameObject && box.name != "Pit Wall"), Is.Empty);
         }
 
         [Test]

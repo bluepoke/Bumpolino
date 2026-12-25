@@ -17,7 +17,7 @@ namespace Bumpolino.Rules
         /// <summary>In any direction.</summary>
         public float MetresDriven;
 
-        public bool IsInPitLane;
+        public bool IsInRefuellingBay;
 
         /// <summary>How many Vehicles have finished so far. Matters when this one does.</summary>
         public int AlreadyFinished;

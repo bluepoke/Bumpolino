@@ -73,7 +73,7 @@ A series of **Races** on different **Tracks** in which points decide the overall
 _Avoid_: Tournament, championship, season
 
 **Checkpoint**:
-A mark across the **Track**, shown by a stroke at each edge of the road, that must be passed in the right order for a lap to count. A single one may be left out, but not two in a row. On the way back to a missed one it counts in either direction.
+A mark across the **Track**, shown by a stroke at the edges of the road, that must be passed in the right order for a lap to count. A single one may be left out, but not two in a row. On the way back to a missed one it counts in either direction.
 _Avoid_: Waypoint, gate
 
 **Checkpoint Guide**:
@@ -85,8 +85,12 @@ Placing a fallen, overturned or stuck **Vehicle** back at the last **Checkpoint*
 _Avoid_: Respawn
 
 **Pit Lane**:
-The section of a **Track** where **Vehicles** refuel.
+The section of a **Track** beside the road where **Vehicles** refuel. Walls separate it from the road and from the grass.
 _Avoid_: Petrol station, pit stop
+
+**Refuelling Bay**:
+One of the places in the **Pit Lane**, marked by a pump symbol painted on the ground, that a **Vehicle** has to be in to refuel, slowly or standing.
+_Avoid_: Pit box, fuel pump, parking space
 
 **Fuel Ring**:
 The ring on the ground around the **Vehicle** of a **Player** that shows how full its tank is. The number on it is the position in the **Race**, and gives way to a blinking pump symbol in **Limp Mode**.

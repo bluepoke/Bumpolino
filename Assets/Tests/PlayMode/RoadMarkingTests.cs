@@ -31,7 +31,7 @@ namespace Bumpolino.Tests
         public void RestorePhysics() => TestScene.RestorePhysics();
 
         [Test]
-        public void A_stroke_reaches_into_the_road_from_both_edges_at_every_Checkpoint()
+        public void A_stroke_reaches_into_the_road_from_the_edges_at_every_Checkpoint()
         {
             // The first one is the chequered start line.
             foreach (var checkpoint in track.Checkpoints.Skip(1))
@@ -39,12 +39,36 @@ namespace Bumpolino.Tests
                 var right = checkpoint.Right;
                 foreach (var side in new[] { -1f, 1f })
                 {
+                    if (side < 0f && track.HasPitLaneAt(track.NearestPoint(checkpoint.Position), out _, out _))
+                    {
+                        Assert.That(PaintAt(checkpoint.Position - right * 4f), Is.EqualTo("Asphalt"), "the road has no edge beside the Pit Lane");
+                        continue;
+                    }
                     Assert.That(PaintAt(checkpoint.Position + right * (side * 4f)), Is.EqualTo("White"), $"at {checkpoint.Position}");
                     Assert.That(PaintAt(checkpoint.Position + right * (side * 3f)), Is.EqualTo("Asphalt"), "only slightly into the road");
                     foreach (var along in new[] { -1f, 1f })
                         Assert.That(PaintAt(checkpoint.Position + right * (side * 4f) + checkpoint.Forward * along), Is.EqualTo("Asphalt"), "a narrow stroke");
                 }
                 Assert.That(PaintAt(checkpoint.Position), Is.EqualTo("Asphalt"), "the middle stays free");
+            }
+        }
+
+        [Test]
+        public void The_finish_line_goes_on_through_the_Pit_Lane()
+        {
+            Assert.That(track.HasPitLaneAt(0, out var left, out var right), Is.True);
+            for (var metres = left + 0.7f; metres < right - 0.6f; metres += 0.2f)
+                Assert.That(PaintAt(track.PointBeside(0, metres) + track.ForwardAt(0) * 0.5f), Is.EqualTo("White").Or.EqualTo("Rubber"), $"{metres} m beside the middle");
+        }
+
+        [Test]
+        public void The_edge_leads_into_the_Pit_Lane_without_a_bend()
+        {
+            var edge = Enumerable.Range(0, track.CentreLine.Count).Select(i => track.PointBeside(i, track.LeftEdgeAt(i))).ToArray();
+            for (var i = 0; i < edge.Length; i++)
+            {
+                var (before, after) = (edge[(i + edge.Length - 1) % edge.Length], edge[(i + 1) % edge.Length]);
+                Assert.That(Vector3.Angle(edge[i] - before, after - edge[i]), Is.LessThan(20f), $"at point {i}");
             }
         }
 

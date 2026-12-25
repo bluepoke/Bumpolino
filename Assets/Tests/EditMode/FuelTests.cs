@@ -170,7 +170,7 @@ namespace Bumpolino.Tests
 
         void Refuel(float seconds, float speed)
         {
-            for (var passed = 0f; passed < seconds; passed += Tick) Step(new StepFacts { MetresDriven = speed * Tick, IsInPitLane = true }, Tick);
+            for (var passed = 0f; passed < seconds; passed += Tick) Step(new StepFacts { MetresDriven = speed * Tick, IsInRefuellingBay = true }, Tick);
         }
 
         void Step(StepFacts facts, float seconds) => (progress, _) = RaceRules.Step(WithRefuelling, Underway, progress, facts, seconds);

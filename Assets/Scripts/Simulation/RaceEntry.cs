@@ -49,7 +49,7 @@ namespace Bumpolino.Simulation
             facts = FactsOfMoving(track, lastPosition, Position, out var share);
             facts.Mobility = MobilityOn(track);
             facts.MetresDriven = Vector3.Distance(lastPosition, Position);
-            facts.IsInPitLane = track.IsInPitLane(Position);
+            facts.IsInRefuellingBay = track.IsInRefuellingBay(Position);
             facts.Accelerates = Vehicle.WantsToAccelerate;
             lastPosition = Position;
             return share;

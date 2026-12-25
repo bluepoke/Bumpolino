@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.Splines;
 
@@ -39,6 +40,7 @@ namespace Bumpolino.Simulation
         (Vector3 middle, Vector3 across)? startLine;
         Vector3[] racingLine;
         Checkpoint[] checkpoints;
+        Pose[] refuellingBays;
 
         public float RoadWidth => roadWidth;
 
@@ -84,15 +86,36 @@ namespace Bumpolino.Simulation
         /// <summary>The left edge of the road at a point of the centre line, or that of the Pit Lane where there is one. In m from the middle of the road, so negative.</summary>
         public float LeftEdgeAt(int point) => HasPitLaneAt(point, out var left, out _) ? left : -roadWidth / 2f;
 
+        /// <summary>Whether the Pit Lane lies beside a Checkpoint, so that the road has no edge on the left there.</summary>
+        public bool HasPitLaneAtCheckpoint(int checkpoint) => HasPitLaneAt(PointOf(checkpoint), out _, out _);
+
         /// <summary>The edges of the Pit Lane beside a point of the centre line, in m from the middle of the road.</summary>
         /// <returns>False where there is none.</returns>
         public bool HasPitLaneAt(int point, out float left, out float right) =>
             pitLane.IsThere(point * MetresBetweenPoints, Length, roadWidth / 2f, out left, out right);
 
+        /// <summary>The middle of each Refuelling Bay, looking along the road. None without a Pit Lane.</summary>
+        public IReadOnlyList<Pose> RefuellingBays => refuellingBays ??= pitLane.Bays(roadWidth / 2f).Select(bay => PoseAt(Mathf.Repeat(bay.metres, Length), bay.beside)).ToArray();
+
+        /// <summary>In m, across and along the road.</summary>
+        public Vector2 RefuellingBaySize => pitLane.BaySize;
+
+        /// <summary>Whether a place is in one of the Refuelling Bays, on the ground or a little above it.</summary>
+        public bool IsInRefuellingBay(Vector3 place)
+        {
+            foreach (var bay in RefuellingBays)
+            {
+                var offset = Quaternion.Inverse(bay.rotation) * (place - bay.position);
+                if (Mathf.Abs(offset.x) <= RefuellingBaySize.x / 2f && Mathf.Abs(offset.z) <= RefuellingBaySize.y / 2f && Mathf.Abs(offset.y) < HeightTolerance) return true;
+            }
+            return false;
+        }
+
         /// <summary>Whether a place is in the Pit Lane, on the ground or a little above it.</summary>
         public bool IsInPitLane(Vector3 place)
         {
-            var point = NearestPoint(place);
+            // Only along the lane, because another part of the road may be nearer than the one that it belongs to.
+            var point = NearestPoint(place, Mathf.FloorToInt(pitLane.from / MetresBetweenPoints), Mathf.CeilToInt(pitLane.length / MetresBetweenPoints) + 1);
             if (!HasPitLaneAt(point, out var left, out var right)) return false;
             var offset = place - CentreLine[point];
             var beside = Vector3.Dot(offset, RightAt(point));
@@ -227,6 +250,7 @@ namespace Bumpolino.Simulation
             land = null;
             startLine = null;
             checkpoints = null;
+            refuellingBays = null;
         }
 
         /// <summary>The direction of the Race at a point of the centre line.</summary>
