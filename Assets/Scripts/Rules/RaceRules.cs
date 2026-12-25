@@ -91,6 +91,13 @@ namespace Bumpolino.Rules
 
             if (facts.Backwards)
             {
+                if (progress.HasMissedCheckpoint && passed == progress.NextCheckpoint(configuration))
+                {
+                    var (back, events) = PassNext(configuration, progress, facts);
+                    // It lies ahead again, so that coming through it once more on the way on is no shortcut.
+                    back.CheckpointsGoneBack = 1;
+                    return (back, events);
+                }
                 if (passed == progress.LastCheckpoint(configuration)) progress.CheckpointsGoneBack++;
                 return (progress, RaceEvents.None);
             }

@@ -23,8 +23,6 @@ namespace Bumpolino.Presentation
         const float ArrowHeight = 4.2f;
         const float ArrowSwing = 0.35f;
         const float SwingsPerSecond = 1.5f;
-        // The Player has to come from there to drive through in the right direction.
-        const float MetresToAimBefore = 7f;
 
         static readonly int ColourId = Shader.PropertyToID("_BaseColor");
         static readonly int SymbolId = Shader.PropertyToID("_BaseMap");
@@ -58,9 +56,7 @@ namespace Bumpolino.Presentation
 
         void PointTo(Checkpoint checkpoint, Vector3 place)
         {
-            var isBefore = Vector3.Dot(place - checkpoint.Position, checkpoint.Forward) < 0f;
-            var goal = isBefore ? checkpoint.Position : checkpoint.Position - checkpoint.Forward * MetresToAimBefore;
-            var way = Vector3.ProjectOnPlane(goal - place, Vector3.up);
+            var way = Vector3.ProjectOnPlane(checkpoint.Position - place, Vector3.up);
             var direction = way == Vector3.zero ? checkpoint.Forward : way.normalized;
             var swing = Mathf.Sin(Time.time * SwingsPerSecond * 2f * Mathf.PI) * ArrowSwing;
             arrow.SetPositionAndRotation(place + Vector3.up * ArrowHeight + direction * swing, Quaternion.LookRotation(direction));

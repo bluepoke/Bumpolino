@@ -54,6 +54,29 @@ namespace Bumpolino.Tests
         }
 
         [UnityTest]
+        public IEnumerator Whoever_drives_back_through_the_missed_Checkpoint_can_turn_around_and_drive_on()
+        {
+            var vehicle = TestScene.Join();
+            TestScene.StartRace(race);
+            PassUpTo(3, vehicle);
+            Miss(3, vehicle);
+
+            var missed = track.Checkpoints[3];
+            Put(vehicle, missed, metresPast: 2f);
+            yield return null;
+            Assert.That(Guides.Length, Is.EqualTo(1));
+            Put(vehicle, missed, metresPast: -2f);
+            yield return null;
+            Assert.That(Guides, Is.Empty);
+
+            Put(vehicle, missed, metresPast: 2f);
+            Pass(4, vehicle);
+            yield return null;
+            Assert.That(Guides, Is.Empty);
+            Assert.That(race.NextCheckpointOf(vehicle), Is.EqualTo(5));
+        }
+
+        [UnityTest]
         public IEnumerator An_arch_stands_over_the_start_and_finish_line_too()
         {
             var vehicle = TestScene.Join();
@@ -69,7 +92,7 @@ namespace Bumpolino.Tests
         }
 
         [UnityTest]
-        public IEnumerator An_arrow_above_the_Vehicle_leads_to_where_it_can_drive_through_in_the_right_direction()
+        public IEnumerator An_arrow_above_the_Vehicle_points_to_the_Checkpoint_from_either_side()
         {
             var vehicle = TestScene.Join();
             TestScene.StartRace(race);
@@ -83,11 +106,9 @@ namespace Bumpolino.Tests
             Assert.That(Vector3.Distance(arrow.position, vehicle.transform.position), Is.LessThan(5f));
             Assert.That(Vector3.Angle(arrow.forward, -missed.Forward), Is.LessThan(5f), "back");
 
-            // Right behind it, where turning around at once would be too early.
-            Put(vehicle, missed, metresPast: 3f);
-            yield return null;
-            Assert.That(Vector3.Angle(arrow.forward, -missed.Forward), Is.LessThan(5f), "still back");
-
+            // Across the grass, so that it doesn't pass through on the way.
+            Put(vehicle, missed, metresPast: 30f, metresAbove: 50f);
+            Put(vehicle, missed, metresPast: -8f, metresAbove: 50f);
             Put(vehicle, missed, metresPast: -8f);
             yield return null;
             Assert.That(Vector3.Angle(arrow.forward, missed.Forward), Is.LessThan(5f), "through it");

@@ -74,6 +74,54 @@ namespace Bumpolino.Tests
         }
 
         [Test]
+        public void On_the_way_back_the_missed_Checkpoint_counts_in_either_direction()
+        {
+            Pass(0, 1, 4);
+            PassBackwards(4, 3);
+            Assert.That(progress.HasMissedCheckpoint, Is.True);
+
+            PassBackwards(2);
+            Assert.That(progress.HasMissedCheckpoint, Is.False);
+            Assert.That(events, Is.EqualTo(RaceEvents.BackOnTrack));
+
+            // Turns around and comes through it once more.
+            Pass(2, 3, 4, 5);
+            Assert.That(progress.HasMissedCheckpoint, Is.False);
+            Pass(0);
+            Assert.That(progress.LapOf(ThreeLaps), Is.EqualTo(2));
+        }
+
+        [Test]
+        public void Whoever_passed_the_missed_Checkpoint_backwards_can_turn_around_beside_it()
+        {
+            Pass(0, 1, 3);
+            PassBackwards(3, 2);
+            Pass(3, 4, 5, 0);
+            Assert.That(progress.HasMissedCheckpoint, Is.False);
+            Assert.That(progress.LapOf(ThreeLaps), Is.EqualTo(2));
+        }
+
+        [Test]
+        public void Whoever_passed_the_missed_Checkpoint_backwards_is_not_ahead_of_it()
+        {
+            Pass(0, 1, 3);
+            PassBackwards(3, 2);
+            Assert.That(progress.LastCheckpoint(ThreeLaps), Is.EqualTo(1));
+            Assert.That(progress.CheckpointsPassed - progress.CheckpointsGoneBack, Is.EqualTo(2));
+        }
+
+        [Test]
+        public void The_missed_finish_line_counts_backwards_too()
+        {
+            DriveLaps(3);
+            Pass(1);
+            Assert.That(progress.HasFinished, Is.False);
+
+            PassBackwards(1, 0);
+            Assert.That(progress.HasFinished, Is.True);
+        }
+
+        [Test]
         public void A_shortcut_past_more_than_half_a_lap_is_noticed_too()
         {
             Pass(0, 5);
