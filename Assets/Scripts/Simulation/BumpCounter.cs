@@ -50,7 +50,7 @@ namespace Bumpolino.Simulation
             {
                 var othersSpeed = Vector3.Dot(other.VelocityBeforeStep(contact.point), contact.normal);
                 var impact = new Impact(ownSpeed, othersSpeed, ShareOfWeight(other));
-                // Nobody is left to swear after a Crash. Who is protected from another one swears, however violent it was.
+                // Nobody is left to swear after a Crash. Who was ejected a moment ago swears instead, however violent it was.
                 if (!ejection.TryBegin(impact) && !ejection.State.IsDriverOut) Judge(impact, 0f);
             }
             // Loose Obstacles give way.
@@ -58,7 +58,7 @@ namespace Bumpolino.Simulation
                 ejection.TryBegin(new Impact(ownSpeed, Vector3.Dot(hit.GetPointVelocity(contact.point), contact.normal), othersShareOfWeight: 1f));
         }
 
-        /// <summary>Without what a shield adds, because it only protects.</summary>
+        /// <summary>Without what a shield adds, so that it ejects nobody else.</summary>
         float ShareOfWeight(Vehicle other) => other.Stats.weight / (other.Stats.weight + vehicle.Stats.weight);
 
         void Judge(Impact? impact, float seconds)

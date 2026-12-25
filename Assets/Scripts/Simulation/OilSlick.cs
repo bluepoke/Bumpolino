@@ -12,12 +12,12 @@ namespace Bumpolino.Simulation
 
         static readonly List<OilSlick> All = new List<OilSlick>();
 
-        float age;
+        bool isDecidedByHost;
 
-        /// <summary>In a network game the Host lets it dry up for everybody.</summary>
-        public bool IsDecidedByHost { get; set; }
+        /// <summary>Seconds since it was dropped.</summary>
+        public float Age { get; private set; }
 
-        public float SecondsLeft => Mathf.Max(0f, PowerUpRules.SecondsOfOilSlick - age);
+        public float SecondsLeft => Mathf.Max(0f, PowerUpRules.SecondsOfOilSlick - Age);
 
         /// <summary>Whether a place on the ground is covered by one.</summary>
         public static bool IsAt(Vector3 place)
@@ -35,13 +35,23 @@ namespace Bumpolino.Simulation
 
         void OnDisable() => All.Remove(this);
 
-        void FixedUpdate() => Step(Time.fixedDeltaTime);
+        /// <summary>Takes over what the Host knows. From then on only the Host lets it dry up.</summary>
+        public void Accept(float age)
+        {
+            isDecidedByHost = true;
+            Age = age;
+        }
+
+        void FixedUpdate()
+        {
+            if (!isDecidedByHost) Step(Time.fixedDeltaTime);
+        }
 
         /// <summary>Lets the time of a step pass.</summary>
         public void Step(float deltaTime)
         {
-            age += deltaTime;
-            if (SecondsLeft == 0f && !IsDecidedByHost) Destroy(gameObject);
+            Age += deltaTime;
+            if (SecondsLeft == 0f) Destroy(gameObject);
         }
     }
 }

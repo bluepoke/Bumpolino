@@ -68,6 +68,14 @@ namespace Bumpolino.Tests
         }
 
         [Test]
+        public void The_turbo_ends_when_the_Driver_is_ejected()
+        {
+            var (state, _) = PowerUpRules.Step(Carrying(PowerUp.Turbo), isButtonDown: true, canUse: true, StepTime);
+            (state, _) = PowerUpRules.Step(state, isButtonDown: false, canUse: false, StepTime);
+            Assert.That(state.HasTurbo, Is.False);
+        }
+
+        [Test]
         public void A_shield_protects_from_oil_slicks()
         {
             var slipping = PowerUpRules.Slip(Carrying(PowerUp.Shield));

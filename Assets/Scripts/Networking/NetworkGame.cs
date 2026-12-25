@@ -11,7 +11,7 @@ namespace Bumpolino.Networking
 {
     /// <summary>
     /// Opens or joins a network game in this scene. The Host gives every Player their own Vehicle, no
-    /// matter how many of them share a PC, and shares the loose and moving Obstacles and the crates of the scene
+    /// matter how many of them share a PC, and shares the loose and moving Obstacles and the Power-Up Crates of the scene
     /// with all PCs.
     /// Outside of a network game one Vehicle can be driven alone.
     /// </summary>
@@ -33,7 +33,7 @@ namespace Bumpolino.Networking
 
         readonly Dictionary<int, List<NetworkVehicle>> vehiclesByPC = new Dictionary<int, List<NetworkVehicle>>();
         readonly List<NetworkVehicle> botVehicles = new List<NetworkVehicle>();
-        readonly List<Transform> sharedThings = new List<Transform>();
+        readonly List<Transform> sharedObstacles = new List<Transform>();
         (GameObject thing, GameObject networkVersion, Pose pose)[] thingsForDrivingAlone = { };
         IVehicleControls[] controlsHere = new IVehicleControls[0];
         bool wasAdmitted;
@@ -75,7 +75,10 @@ namespace Bumpolino.Networking
                 return false;
             }
             foreach (var (_, networkVersion, pose) in thingsForDrivingAlone)
-                sharedThings.Add(Instantiate(networkVersion, pose.position, pose.rotation).transform);
+            {
+                var shared = Instantiate(networkVersion, pose.position, pose.rotation);
+                if (shared.GetComponent<Obstacle>()) sharedObstacles.Add(shared.transform);
+            }
             GiveVehicles(Netcode.LocalConnection.NetworkId, controls.Length);
             return true;
         }
@@ -108,7 +111,7 @@ namespace Bumpolino.Networking
             vehiclesByPC.Clear();
             botVehicles.Clear();
             trackForBots = null;
-            sharedThings.Clear();
+            sharedObstacles.Clear();
             ShowWhatIsForDrivingAlone(true);
         }
 
@@ -241,7 +244,7 @@ namespace Bumpolino.Networking
 
         /// <summary>m to the nearest thing that is in the way, at the most as many as a Vehicle needs.</summary>
         float RoomAt(int place, NetworkVehicle leaving = null) => AllVehicles.Where(vehicle => vehicle != leaving)
-            .Select(vehicle => vehicle.transform).Concat(sharedThings)
+            .Select(vehicle => vehicle.transform).Concat(sharedObstacles)
             .Select(thing => Vector3.Distance(thing.position, PositionOf(place))).Append(RoomForVehicle).Min();
 
         void RemoveVehicles(int pc)

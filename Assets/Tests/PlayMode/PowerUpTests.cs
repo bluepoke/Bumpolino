@@ -63,6 +63,15 @@ namespace Bumpolino.Tests
         }
 
         [Test]
+        public void A_Vehicle_without_a_Driver_leaves_the_crate_to_others()
+        {
+            var crate = Object.FindAnyObjectByType<PowerUpCrate>();
+            vehicle.GetComponent<Ejection>().TryBegin(new Impact(20f, 20f));
+            Meet(crate, vehicle);
+            Assert.That(crate.IsThere, Is.True);
+        }
+
+        [Test]
         public void The_turbo_is_a_burst_of_speed()
         {
             body.linearVelocity = Vector3.forward * vehicle.Stats.topSpeed;

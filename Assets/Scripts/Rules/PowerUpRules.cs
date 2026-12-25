@@ -40,6 +40,9 @@ namespace Bumpolino.Rules
             state.SecondsLeftOfShield = Math.Max(0f, state.SecondsLeftOfShield - seconds);
             state.SecondsLeftOfSlipping = Math.Max(0f, state.SecondsLeftOfSlipping - seconds);
 
+            // The turbo needs somebody who drives.
+            if (!canUse) state.SecondsLeftOfTurbo = 0f;
+
             var used = isButtonDown && !state.IsButtonDown && canUse ? state.Carried : PowerUp.None;
             state.IsButtonDown = isButtonDown;
             if (used == PowerUp.None) return (state, used);

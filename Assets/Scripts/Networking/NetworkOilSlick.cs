@@ -8,6 +8,24 @@ namespace Bumpolino.Networking
     [RequireComponent(typeof(OilSlick))]
     public sealed partial class NetworkOilSlick : GhostBehaviour
     {
-        void Start() => GetComponent<OilSlick>().IsDecidedByHost = !IsServer;
+        // Also for a PC that joins while it dries up.
+        GhostField<float> age;
+        OilSlick slick;
+
+        public override void Awake()
+        {
+            base.Awake();
+            slick = GetComponent<OilSlick>();
+        }
+
+        void Start() => Share();
+
+        void Update() => Share();
+
+        void Share()
+        {
+            if (IsServer) age.Value = slick.Age;
+            else slick.Accept(age.Value);
+        }
     }
 }

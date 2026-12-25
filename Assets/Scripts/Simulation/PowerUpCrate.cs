@@ -34,14 +34,14 @@ namespace Bumpolino.Simulation
 
         /// <summary>Lets the time of a step pass and looks who drives through.</summary>
         public void Step(float deltaTime) =>
-            secondsUntilBack = PowerUpRules.StepCrate(secondsUntilBack, IsThere && IsTaken(), deltaTime);
+            secondsUntilBack = PowerUpRules.StepCrate(secondsUntilBack, IsThere && TryGiveAway(), deltaTime);
 
-        bool IsTaken()
+        bool TryGiveAway()
         {
             var count = Physics.OverlapSphereNonAlloc(transform.position, Radius, Found);
             for (var i = 0; i < count; i++)
-                if (Found[i].attachedRigidbody is { } body && body.TryGetComponent<PowerUps>(out var vehicle)
-                    && vehicle.TryCollect(PowerUpRules.Draw(Random.value))) return true;
+                if (Found[i].attachedRigidbody is { } body && body.TryGetComponent<PowerUps>(out var visitor)
+                    && visitor.TryCollect(PowerUpRules.Draw(Random.value))) return true;
             return false;
         }
     }

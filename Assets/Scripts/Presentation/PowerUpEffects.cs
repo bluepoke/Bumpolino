@@ -12,6 +12,7 @@ namespace Bumpolino.Presentation
         const float SecondsToAppear = 0.2f;
         const float SecondsOfWarning = 1.5f;
         const float BlinksPerSecond = 4f;
+        const float ShareOfBlinkHidden = 0.4f;
 
         [SerializeField, Tooltip("At the tail of the Vehicle")] Transform[] flames;
         [SerializeField] Transform bubble;
@@ -40,7 +41,7 @@ namespace Bumpolino.Presentation
             sizeShown = Mathf.MoveTowards(sizeShown, state.IsShielded ? 1f : 0f, Time.deltaTime / SecondsToAppear);
             // Blinks before it is gone, so that nobody relies on it for too long.
             var isEnding = state.IsShielded && state.SecondsLeftOfShield < SecondsOfWarning;
-            bubble.gameObject.SetActive(sizeShown > 0f && !(isEnding && Mathf.Repeat(state.SecondsLeftOfShield * BlinksPerSecond, 1f) < 0.4f));
+            bubble.gameObject.SetActive(sizeShown > 0f && !(isEnding && Mathf.Repeat(state.SecondsLeftOfShield * BlinksPerSecond, 1f) < ShareOfBlinkHidden));
             bubble.localScale = bubbleSize * sizeShown;
         }
     }

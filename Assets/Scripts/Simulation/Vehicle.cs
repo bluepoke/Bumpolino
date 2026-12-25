@@ -149,7 +149,7 @@ namespace Bumpolino.Simulation
             body.linearVelocity = velocityBeforeStep = Vector3.zero;
             body.angularVelocity = turningBeforeStep = Vector3.zero;
             ejection.CutShort();
-            powerUps.EndAfterReset();
+            powerUps.CalmDown();
         }
 
         /// <summary>Applies one step of driving. Call it once before each physics step.</summary>

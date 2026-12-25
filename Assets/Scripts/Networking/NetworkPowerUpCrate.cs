@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Bumpolino.Networking
 {
-    /// <summary>Tells all PCs whether a crate is there. The Host decides who takes it.</summary>
+    /// <summary>Tells all PCs whether a Power-Up Crate is there. The Host decides who takes it.</summary>
     [RequireComponent(typeof(PowerUpCrate))]
     public sealed partial class NetworkPowerUpCrate : GhostBehaviour
     {
