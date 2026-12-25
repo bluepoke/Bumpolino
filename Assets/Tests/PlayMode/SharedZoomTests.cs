@@ -12,14 +12,14 @@ namespace Bumpolino.Tests
     /// <summary>What the Players on one PC see of the race circuit.</summary>
     public class SharedZoomTests
     {
-        const float NearLimit = 65f;
+        const float NearLimit = 44f;
 
         Track track;
         Race race;
         Camera view;
         SharedZoom zoom;
 
-        float ShareOfFullTrackView => view.transform.position.y / zoom.FullTrackView.y;
+        float ShareOfFullTrackView => view.transform.position.y / zoom.FullTrackView.position.y;
 
         [UnitySetUp]
         public IEnumerator LoadRaceCircuit()
@@ -39,7 +39,8 @@ namespace Bumpolino.Tests
         public void The_whole_Track_fits_into_the_Full_Track_View([Values(16f / 9f, 4f / 3f, 21f / 9f)] float screenShape)
         {
             view.aspect = screenShape;
-            view.transform.position = zoom.FullTrackView;
+            var all = zoom.FullTrackView;
+            view.transform.SetPositionAndRotation(all.position, all.rotation);
 
             var seen = track.CentreLine.SelectMany((point, i) => new[] { -1f, 1f }.Select(
                 side => view.WorldToViewportPoint(track.PointBeside(i, side * track.RoadWidth / 2f)))).ToList();
@@ -56,19 +57,19 @@ namespace Bumpolino.Tests
         {
             view.transform.position = Vector3.zero;
             zoom.Follow(TestScene.DeltaTime);
-            Assert.That(Vector3.Distance(view.transform.position, zoom.FullTrackView), Is.LessThan(0.1f));
+            Assert.That(Vector3.Distance(view.transform.position, zoom.FullTrackView.position), Is.LessThan(0.1f));
         }
 
         [Test]
-        public void Follows_all_Players_and_shows_the_next_quarter_of_the_Track_to_each([Values(1, 2, 4)] int count)
+        public void Follows_all_Players_and_shows_each_the_road_of_the_next_two_seconds([Values(1, 2, 4)] int count)
         {
             // The fastest starts in front, so that nobody has to overtake.
             var autopilots = Enumerable.Range(0, count).Select(i => new Autopilot(TestScene.Join(), track.RacingLine, pace: 1f - 0.2f * i)).ToList();
             var vehicles = Object.FindAnyObjectByType<Controls.LocalPlayers>().Vehicles;
-            var quarter = track.CentreLine.Count / 4;
             var ahead = new List<float>();
             var closeness = new List<float>();
             var speed = new List<float>();
+            var turning = new List<float>();
             zoom.Follow(TestScene.DeltaTime);
             TestScene.StartRace(race);
 
@@ -80,22 +81,26 @@ namespace Bumpolino.Tests
                 race.Step(TestScene.DeltaTime);
 
                 var before = view.transform.position;
+                var facing = view.transform.rotation;
                 zoom.Follow(TestScene.DeltaTime);
                 speed.Add(Vector3.Distance(view.transform.position, before) / TestScene.DeltaTime);
+                turning.Add(Quaternion.Angle(facing, view.transform.rotation) / TestScene.DeltaTime);
                 closeness.Add(ShareOfFullTrackView);
                 for (var i = 0; i < count; i++)
                 {
                     Assert.That(IsSeen(vehicles[i]), $"loses sight of Player {i} at {vehicles[i].transform.position}");
-                    ahead.Add(Enumerable.Range(autopilots[i].Nearest, quarter).Count(point => IsSeen(track.CentreLine[point % track.CentreLine.Count])) / (float)quarter);
+                    var metres = Mathf.Max(20, Mathf.RoundToInt(2f * vehicles[i].ForwardSpeed));
+                    ahead.Add(Enumerable.Range(autopilots[i].Nearest, metres).Count(point => IsSeen(track.CentreLine[point % track.CentreLine.Count])) / (float)metres);
                 }
             }
 
-            TestContext.WriteLine($"sees {ahead.Average():P0} of the next quarter, at worst {ahead.Min():P0}; distance {closeness.Min():P0} to {closeness.Max():P0} of the Full Track View, {closeness.Average():P0} on average; camera up to {speed.Max():F0} m/s");
+            TestContext.WriteLine($"sees {ahead.Average():P0} of the next two seconds, at worst {ahead.Min():P0}; distance {closeness.Min():P0} to {closeness.Max():P0} of the Full Track View, {closeness.Average():P0} on average; camera up to {speed.Max():F0} m/s and {turning.Max():F0} degrees/s");
             Assert.That(ahead.Average(), Is.GreaterThan(0.9f));
-            Assert.That(ahead.Min(), Is.GreaterThan(0.7f));
+            Assert.That(ahead.Min(), Is.GreaterThan(0.9f));
             Assert.That(closeness.Max(), Is.LessThan(1.001f), "no further than the Full Track View");
-            Assert.That(speed.Max(), Is.LessThan(60f), "moves smoothly");
-            if (count == 1) Assert.That(closeness.Average(), Is.LessThan(0.75f), "closer than the Full Track View");
+            Assert.That(speed.Max(), Is.LessThan(75f), "moves smoothly, although it swings around the Players");
+            Assert.That(turning.Max(), Is.LessThan(45f), "turns gently");
+            if (count == 1) Assert.That(closeness.Average(), Is.LessThan(0.4f), "closer than the Full Track View");
         }
 
         [Test]

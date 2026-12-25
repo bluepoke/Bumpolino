@@ -5144,10 +5144,17 @@ MonoBehaviour:
   m_EditorClassIdentifier: Bumpolino.Presentation::Bumpolino.Presentation.SharedZoom
   track: {fileID: 706475750}
   players: {fileID: 2037007818}
-  shareAhead: 0.25
+  secondsAhead: 2.2
+  leastAhead: 46
+  flatAngle: 42
+  steepAngle: 62
+  closeTogether: 20
+  farApart: 60
+  swing: 35
   shareOfScreen: 0.88
-  nearLimit: 65
-  smoothTime: 0.5
+  nearLimit: 44
+  smoothTime: 0.4
+  smoothTimeOfTurning: 0.9
 --- !u!1 &1137247572
 GameObject:
   m_ObjectHideFlags: 0

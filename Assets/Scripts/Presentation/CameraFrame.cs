@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Bumpolino.Presentation
 {
-    /// <summary>Finds positions from which a camera sees a number of places without being turned.</summary>
+    /// <summary>Finds positions from which a camera sees a number of places without being turned any further.</summary>
     struct CameraFrame
     {
         readonly Quaternion rotation;
@@ -13,10 +13,11 @@ namespace Bumpolino.Presentation
         // camera: x to the right, y upwards, z into the picture.
         float left, right, bottom, top;
 
+        /// <param name="rotation">That the camera has or is about to get.</param>
         /// <param name="shareOfScreen">That the places may fill.</param>
-        public CameraFrame(Camera view, float shareOfScreen)
+        public CameraFrame(Camera view, Quaternion rotation, float shareOfScreen)
         {
-            rotation = view.transform.rotation;
+            this.rotation = rotation;
             toView = Quaternion.Inverse(rotation);
             slope = SlopeOf(view, shareOfScreen);
             left = right = bottom = top = float.MinValue;

@@ -142,7 +142,8 @@ namespace Bumpolino.Tests
             foreach (var slot in TestScene.Screen.Query("power-up").ToList())
                 Assert.That(slot.worldBound.width, Is.GreaterThan(35f), "nor is the Power-Up");
 
-            view.transform.position = zoom.FullTrackView;
+            var all = zoom.FullTrackView;
+            view.transform.SetPositionAndRotation(all.position, all.rotation);
             AssertFree(Road(0, track.CentreLine.Count), "in the Full Track View");
 
             for (var point = 0; point < track.CentreLine.Count; point += 30)
@@ -151,7 +152,7 @@ namespace Bumpolino.Tests
                     TestScene.Place(vehicles[i], track.CentreLine[(point + 8 * i) % track.CentreLine.Count] + Vector3.up * 0.75f, heading: 0f);
                 for (var i = 0; i < 240; i++) zoom.Follow(TestScene.DeltaTime);
                 AssertFree(vehicles.Select(vehicle => vehicle.transform.position), $"with Vehicles at {point}");
-                AssertFree(Road(point, track.CentreLine.Count / 4), $"ahead of {point}");
+                AssertFree(Road(point, 25), $"ahead of {point}");
             }
 
             void AssertFree(IEnumerable<Vector3> places, string when)

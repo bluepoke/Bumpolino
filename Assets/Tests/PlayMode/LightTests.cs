@@ -29,7 +29,7 @@ namespace Bumpolino.Tests
             yield return TestScene.Load("RaceCircuit");
             var camera = Camera.main;
             var view = camera.GetComponent<SharedZoom>().FullTrackView;
-            var farthest = Object.FindAnyObjectByType<Track>().CentreLine.Max(point => Vector3.Dot(point - view, camera.transform.forward));
+            var farthest = Object.FindAnyObjectByType<Track>().CentreLine.Max(point => Vector3.Dot(point - view.position, view.forward));
             TestContext.WriteLine($"{farthest:F0} m");
             Assert.That(UniversalRenderPipeline.asset.shadowDistance, Is.GreaterThan(farthest));
 

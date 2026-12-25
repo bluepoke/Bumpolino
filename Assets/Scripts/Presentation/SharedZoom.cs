@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using Bumpolino.Controls;
 using Bumpolino.Simulation;
 using UnityEngine;
@@ -6,37 +7,56 @@ using UnityEngine;
 namespace Bumpolino.Presentation
 {
     /// <summary>
-    /// Follows all Players on this PC and shows the part of the Track that lies ahead of each. Keeps the angle of
-    /// the camera. Moves no further away than the Full Track View, unless a Player would leave the screen.
+    /// Follows all Players on this PC and shows each of them as much of the road ahead as they need to find their way.
+    /// Looks across the Track at a flat angle, swings to the side that the road leads to, and rises towards the Full
+    /// Track View when the Players are far apart.
     /// </summary>
     [RequireComponent(typeof(Camera))]
     public sealed class SharedZoom : MonoBehaviour
     {
-        const int MetresShownBehind = 8;
+        const int MetresShownBehind = 5;
 
         // m from the middle of a Vehicle to its corners.
         const float VehicleRadius = 2.4f;
 
+        // m/s along the road. Whoever drives back sees what lies that way, but not whoever only spins or rolls back a little.
+        const float SpeedToLookBack = 3f;
+        const float SpeedToLookAhead = 1f;
+
         [SerializeField] Track track;
         [SerializeField] LocalPlayers players;
-        [SerializeField, Range(0.05f, 1f), Tooltip("Share of the Track ahead of each Vehicle that stays visible")] float shareAhead = 0.25f;
+        [SerializeField, Min(0f), Tooltip("How far ahead a Player sees, in seconds at the current speed")] float secondsAhead = 2.2f;
+        [SerializeField, Min(0f), Tooltip("m of road ahead that are visible at the least")] float leastAhead = 46f;
+        [SerializeField, Range(20f, 90f), Tooltip("Degrees that the camera looks down as long as the Players are close together")] float flatAngle = 42f;
+        [SerializeField, Range(20f, 90f), Tooltip("Degrees that the camera looks down in the Full Track View")] float steepAngle = 62f;
+        [SerializeField, Min(0f), Tooltip("m from the middle between the Players up to which the camera stays flat")] float closeTogether = 20f;
+        [SerializeField, Min(0f), Tooltip("m from the middle between the Players from which on it is as steep as it gets")] float farApart = 60f;
+        [SerializeField, Range(0f, 90f), Tooltip("Degrees that the camera swings to each side at the most")] float swing = 35f;
         [SerializeField, Range(0.5f, 1f), Tooltip("Share of the screen that the visible part may fill")] float shareOfScreen = 0.88f;
-        [SerializeField, Min(10f), Tooltip("m between camera and Vehicles at the least")] float nearLimit = 65f;
-        [SerializeField, Min(0f), Tooltip("Seconds the camera takes to catch up")] float smoothTime = 0.5f;
+        [SerializeField, Min(10f), Tooltip("m between camera and Vehicles at the least")] float nearLimit = 44f;
+        [SerializeField, Min(0f), Tooltip("Seconds the camera takes to catch up")] float smoothTime = 0.4f;
+        [SerializeField, Min(0f), Tooltip("Seconds the camera takes to turn")] float smoothTimeOfTurning = 0.9f;
 
-        readonly Dictionary<Vehicle, int> nearestPoints = new Dictionary<Vehicle, int>();
+        readonly Dictionary<Vehicle, (int nearest, bool looksBack)> places = new Dictionary<Vehicle, (int, bool)>();
+        readonly List<Vector3> visibleRoad = new List<Vector3>();
         Camera view;
-        Vector3 velocity;
         bool hasStarted;
 
+        // The camera turns around the middle between the Players, and keeps its place as seen from there.
+        Vector3 middle, middleVelocity;
+        Vector3 offset, offsetVelocity;
+        float down, downVelocity;
+        float aside, asideVelocity;
+
         /// <summary>From where the whole Track just fits on the screen in its current shape.</summary>
-        public Vector3 FullTrackView
+        public Pose FullTrackView
         {
             get
             {
-                var frame = new CameraFrame(view, shareOfScreen);
-                IncludeRoad(ref frame, 0, track.CentreLine.Count);
-                return frame.Position;
+                var rotation = Quaternion.Euler(steepAngle, 0f, 0f);
+                visibleRoad.Clear();
+                AddRoad(0, track.CentreLine.Count);
+                return new Pose(FrameOfRoad(rotation).Position, rotation);
             }
         }
 
@@ -47,54 +67,99 @@ namespace Bumpolino.Presentation
         /// <summary>Moves on by one frame.</summary>
         public void Follow(float deltaTime)
         {
-            var target = KeepPlayersInView(Target());
-            var next = hasStarted ? Vector3.SmoothDamp(transform.position, target, ref velocity, smoothTime, Mathf.Infinity, deltaTime) : target;
+            if (players.Vehicles.Count == 0)
+            {
+                var all = FullTrackView;
+                transform.SetPositionAndRotation(all.position, all.rotation);
+                return;
+            }
+
+            var time = hasStarted ? smoothTime : 0f;
+            var timeOfTurning = hasStarted ? smoothTimeOfTurning : 0f;
             hasStarted = true;
-            transform.position = KeepPlayersInView(next);
+
+            var between = players.Vehicles.Aggregate(Vector3.zero, (sum, vehicle) => sum + vehicle.transform.position) / players.Vehicles.Count;
+            // Makes up for what smoothing lags behind.
+            var lead = players.Vehicles.Aggregate(Vector3.zero, (sum, vehicle) => sum + vehicle.GetComponent<Rigidbody>().linearVelocity) / players.Vehicles.Count * time;
+            middle = Vector3.SmoothDamp(middle, between + lead, ref middleVelocity, time, Mathf.Infinity, deltaTime);
+            var direction = LookAhead();
+            var apart = Mathf.InverseLerp(closeTogether, farApart, players.Vehicles.Max(vehicle => Vector3.Distance(vehicle.transform.position, between)));
+            down = Mathf.SmoothDamp(down, Mathf.Lerp(flatAngle, steepAngle, apart), ref downVelocity, timeOfTurning, Mathf.Infinity, deltaTime);
+            // Nothing towards the camera or away from it, the most where the road leads straight to the side.
+            aside = Mathf.SmoothDamp(aside, swing * (1f - apart) * direction.x, ref asideVelocity, timeOfTurning, Mathf.Infinity, deltaTime);
+
+            var rotation = Quaternion.Euler(down, aside, 0f);
+            var target = KeepPlayersInView(KeepAway(PlaceToSeeRoad(rotation), rotation), rotation);
+            offset = Vector3.SmoothDamp(offset, Quaternion.Inverse(rotation) * (target - between), ref offsetVelocity, time, Mathf.Infinity, deltaTime);
+            transform.SetPositionAndRotation(KeepPlayersInView(middle + rotation * offset, rotation), rotation);
         }
 
-        Vector3 Target()
+        /// <summary>Collects the road that each Player has to see.</summary>
+        /// <returns>Where it leads to from the Vehicles on average, shorter than 1 if they drive in different directions.</returns>
+        Vector3 LookAhead()
         {
-            var farthest = FullTrackView;
-            if (players.Vehicles.Count == 0) return farthest;
-
-            var frame = new CameraFrame(view, shareOfScreen);
+            visibleRoad.Clear();
+            var direction = Vector3.zero;
             foreach (var vehicle in players.Vehicles)
             {
                 var place = vehicle.transform.position;
-                var nearest = track.NearestPoint(place, nearestPoints.TryGetValue(vehicle, out var last) ? last : (int?)null);
-                nearestPoints[vehicle] = nearest;
-                IncludeRoad(ref frame, nearest - MetresShownBehind, MetresShownBehind + Mathf.RoundToInt(shareAhead * track.CentreLine.Count));
-                frame.Include(place, VehicleRadius);
+                var (last, looksBack) = LastPlaceOf(vehicle);
+                var nearest = track.NearestPoint(place, last);
+                var velocity = vehicle.GetComponent<Rigidbody>().linearVelocity;
+                var speed = Vector3.Dot(velocity, track.ForwardAt(nearest));
+                looksBack = looksBack ? speed < SpeedToLookAhead : speed < -SpeedToLookBack;
+                places[vehicle] = (nearest, looksBack);
+
+                var ahead = Mathf.RoundToInt(Mathf.Max(leastAhead, velocity.magnitude * secondsAhead));
+                var first = looksBack ? nearest - ahead : nearest - MetresShownBehind;
+                AddRoad(first, ahead + MetresShownBehind);
+                var goal = track.PointBeside(Wrap(looksBack ? nearest - ahead / 2 : nearest + ahead / 2), 0f);
+                direction += Vector3.ProjectOnPlane(goal - place, Vector3.up).normalized;
             }
-
-            var target = frame.Position;
-            var tooClose = 0f;
-            foreach (var vehicle in players.Vehicles)
-                tooClose = Mathf.Max(tooClose, nearLimit - Vector3.Dot(vehicle.transform.position - target, transform.forward));
-            target -= transform.forward * tooClose;
-            return target.y > farthest.y ? farthest : target;
+            return direction / players.Vehicles.Count;
         }
 
-        /// <summary>
-        /// Only changes something when a Vehicle jumps, as in a Reset, or is in a corner of the grass that even the
-        /// Full Track View does not show.
-        /// </summary>
-        Vector3 KeepPlayersInView(Vector3 position)
-        {
-            if (players.Vehicles.Count == 0) return position;
-
-            var frame = new CameraFrame(view, shareOfScreen: 1f);
-            foreach (var vehicle in players.Vehicles) frame.Include(vehicle.transform.position, VehicleRadius);
-            return frame.Adjust(position);
-        }
+        (int? nearest, bool looksBack) LastPlaceOf(Vehicle vehicle) => places.TryGetValue(vehicle, out var known) ? known : ((int?)null, false);
 
         /// <param name="from">The first point of the centre line. May be negative.</param>
-        void IncludeRoad(ref CameraFrame frame, int from, int count)
+        void AddRoad(int from, int count)
         {
             for (var i = from; i < from + count; i++)
                 for (var side = -1; side <= 1; side += 2)
-                    frame.Include(track.PointBeside((i + track.CentreLine.Count) % track.CentreLine.Count, side * track.RoadWidth / 2f));
+                    visibleRoad.Add(track.PointBeside(Wrap(i), side * track.RoadWidth / 2f));
+        }
+
+        int Wrap(int point) => (point + track.CentreLine.Count) % track.CentreLine.Count;
+
+        CameraFrame FrameOfRoad(Quaternion rotation)
+        {
+            var frame = new CameraFrame(view, rotation, shareOfScreen);
+            foreach (var place in visibleRoad) frame.Include(place);
+            return frame;
+        }
+
+        Vector3 PlaceToSeeRoad(Quaternion rotation)
+        {
+            var frame = FrameOfRoad(rotation);
+            foreach (var vehicle in players.Vehicles) frame.Include(vehicle.transform.position, VehicleRadius);
+            return frame.Position;
+        }
+
+        Vector3 KeepAway(Vector3 position, Quaternion rotation)
+        {
+            var forward = rotation * Vector3.forward;
+            var tooClose = Mathf.Max(0f, players.Vehicles.Max(vehicle => nearLimit - Vector3.Dot(vehicle.transform.position - position, forward)));
+            return position - forward * tooClose;
+        }
+
+        /// <summary>
+        /// Only changes something when a Vehicle jumps, as in a Reset, or is much faster than the camera.
+        /// </summary>
+        Vector3 KeepPlayersInView(Vector3 position, Quaternion rotation)
+        {
+            var frame = new CameraFrame(view, rotation, shareOfScreen: 1f);
+            foreach (var vehicle in players.Vehicles) frame.Include(vehicle.transform.position, VehicleRadius);
+            return frame.Adjust(position);
         }
     }
 }
