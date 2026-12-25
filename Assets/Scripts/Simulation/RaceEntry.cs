@@ -9,29 +9,21 @@ namespace Bumpolino.Simulation
         // More than the room in a tight spot, less than a Vehicle that is free covers in a moment.
         const float MetresToGetFree = 1.5f;
 
-        readonly Rigidbody body;
         Vector3 lastPosition;
         StepFacts facts;
         Vector3? placeToGetAwayFrom;
 
         public readonly Vehicle Vehicle;
+        public readonly Rigidbody Body;
 
         public RaceProgress Progress { get; private set; }
 
-        public Vector3 Position => body.position;
-
-        /// <summary>How close the Vehicle gets to a place if it goes straight on for a while.</summary>
-        public float NearestApproachTo(Vector3 place, float seconds)
-        {
-            var way = body.linearVelocity * seconds;
-            var share = way == Vector3.zero ? 0f : Mathf.Clamp01(Vector3.Dot(place - Position, way) / way.sqrMagnitude);
-            return Vector3.Distance(Position + way * share, place);
-        }
+        Vector3 Position => Body.position;
 
         public RaceEntry(Vehicle vehicle)
         {
             Vehicle = vehicle;
-            body = vehicle.GetComponent<Rigidbody>();
+            Body = vehicle.GetComponent<Rigidbody>();
             vehicle.IsHeld = true;
         }
 

@@ -116,6 +116,10 @@ _Avoid_: Object, barrier
 A small **Obstacle** that can be pushed away and stays where it lands for the rest of the **Race**.
 _Avoid_: Decoration, prop
 
+**Puddle**:
+A wet place on the road that is slippery and slows a **Vehicle** down a little. It is not an **Obstacle**, because nothing collides with it.
+_Avoid_: Water, wet patch
+
 **Power-Up**:
 A single-use ability from a crate on the **Track**. A **Vehicle** carries at most one.
 _Avoid_: Item, bonus, extra

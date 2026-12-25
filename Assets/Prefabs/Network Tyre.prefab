@@ -1,0 +1,121 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1001 &3253033125313529741
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 289907129677387502, guid: b218baca2e16b9f41a636bf6f6998769, type: 3}
+      propertyPath: m_Name
+      value: Network Tyre
+      objectReference: {fileID: 0}
+    - target: {fileID: 755330809914437442, guid: b218baca2e16b9f41a636bf6f6998769, type: 3}
+      propertyPath: m_Interpolate
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2128365014398055808, guid: b218baca2e16b9f41a636bf6f6998769, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2128365014398055808, guid: b218baca2e16b9f41a636bf6f6998769, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2128365014398055808, guid: b218baca2e16b9f41a636bf6f6998769, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2128365014398055808, guid: b218baca2e16b9f41a636bf6f6998769, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2128365014398055808, guid: b218baca2e16b9f41a636bf6f6998769, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2128365014398055808, guid: b218baca2e16b9f41a636bf6f6998769, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2128365014398055808, guid: b218baca2e16b9f41a636bf6f6998769, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2128365014398055808, guid: b218baca2e16b9f41a636bf6f6998769, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2128365014398055808, guid: b218baca2e16b9f41a636bf6f6998769, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2128365014398055808, guid: b218baca2e16b9f41a636bf6f6998769, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 289907129677387502, guid: b218baca2e16b9f41a636bf6f6998769, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 7988805119654771215}
+    - targetCorrespondingSourceObject: {fileID: 289907129677387502, guid: b218baca2e16b9f41a636bf6f6998769, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 516510341099036821}
+  m_SourcePrefab: {fileID: 100100000, guid: b218baca2e16b9f41a636bf6f6998769, type: 3}
+--- !u!1 &2963628709545922915 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 289907129677387502, guid: b218baca2e16b9f41a636bf6f6998769, type: 3}
+  m_PrefabInstance: {fileID: 3253033125313529741}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &7988805119654771215
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2963628709545922915}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e8f668e4690f4a86838c7135ee10c69a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.NetCode::Unity.Netcode.GhostObject
+  HasOwner: 0
+  SupportAutoCommandTarget: 0
+  TrackInterpolationDelay: 0
+  GhostGroup: 0
+  UsePreSerialization: 0
+  UseSingleBaseline: 0
+  RollbackPredictedSpawnedGhostState: 0
+  RollbackPredictionOnStructuralChanges: 1
+  DefaultGhostMode: 1
+  SupportedGhostModes: 2
+  OptimizationMode: 0
+  Importance: 10
+  MaxSendRate: 0
+  SnapshotHistorySize: 0
+  FullTickSmoothing: 1
+  prefabId: 
+  prefabReference: {fileID: 0}
+  SkipAutomaticPrefabRegistration: 0
+  UseUniformScale: 1
+  <DelaySpawning>k__BackingField: 0
+  m_AllBehaviours: []
+  <ParentReplication>k__BackingField: 0
+--- !u!114 &516510341099036821
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2963628709545922915}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e50d1b9d7ae9441195dfa2380a414d8c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.NetCode::Unity.Netcode.GhostRigidbody
+  <Ghost>k__BackingField: {fileID: 0}

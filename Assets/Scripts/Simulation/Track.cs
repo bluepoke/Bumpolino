@@ -30,6 +30,7 @@ namespace Bumpolino.Simulation
         [SerializeField] Mound[] mounds = { };
         [SerializeField] Waves[] waves = { };
         [SerializeField] Banking[] bankings = { };
+        [SerializeField] Puddle[] puddles = { };
 
         Vector3[] centreLine;
         Vector3[] rights;
@@ -49,6 +50,8 @@ namespace Bumpolino.Simulation
         /// <summary>Evenly spread along the road. The first one is the start and finish line.</summary>
         public IReadOnlyList<Checkpoint> Checkpoints => checkpoints ??= DeriveCheckpoints();
 
+        public IReadOnlyList<Puddle> Puddles => puddles;
+
         /// <summary>Across the road to the right at a point of the centre line, leaning where the road does.</summary>
         public Vector3 RightAt(int point) => (rights ??= DeriveRights())[point];
 
@@ -57,6 +60,22 @@ namespace Bumpolino.Simulation
 
         /// <summary>A place beside a point of the centre line, metres to the right or negative to the left.</summary>
         public Vector3 PointBeside(int point, float metres) => CentreLine[point] + RightAt(point) * metres;
+
+        /// <summary>Standing on the road and facing along it. Counts on after a whole lap.</summary>
+        /// <param name="metres">Along the road from the start line.</param>
+        /// <param name="beside">m to the right of the middle or negative to the left.</param>
+        public Pose PoseAt(double metres, float beside)
+        {
+            var count = CentreLine.Count;
+            var point = (int)(metres % count);
+            var next = (point + 1) % count;
+            var share = (float)(metres % count - point);
+            return new Pose(
+                Vector3.Lerp(PointBeside(point, beside), PointBeside(next, beside), share),
+                Quaternion.Slerp(DirectionAt(point), DirectionAt(next), share));
+        }
+
+        Quaternion DirectionAt(int point) => Quaternion.LookRotation(ForwardAt(point), UpAt(point));
 
         /// <summary>The point of the centre line that is nearest to a place.</summary>
         /// <param name="last">
@@ -149,6 +168,31 @@ namespace Bumpolino.Simulation
             var height = Vector3.Dot(offset, UpAt(point));
             var across = Vector3.ProjectOnPlane(offset, UpAt(point)).magnitude;
             return Mathf.Abs(height) > HeightTolerance || across > roadWidth / 2f;
+        }
+
+        /// <summary>Whether water stands at a place on the ground.</summary>
+        public bool IsInPuddle(Vector3 place)
+        {
+            foreach (var puddle in puddles)
+            {
+                var middle = PoseAt(puddle.metres, puddle.beside);
+                var offset = Quaternion.Inverse(middle.rotation) * (place - middle.position);
+                if (Mathf.Abs(offset.y) < HeightTolerance && puddle.Has(new Vector2(offset.x, offset.z))) return true;
+            }
+            return false;
+        }
+
+        /// <summary>A place on the road at the edge of a puddle or between that and its middle.</summary>
+        /// <param name="angle">In radians, 0 is to the right.</param>
+        /// <param name="share">0 in the middle, 1 at the edge.</param>
+        public Vector3 PointIn(Puddle puddle, float angle, float share)
+        {
+            var middle = PoseAt(puddle.metres, puddle.beside);
+            var edge = puddle.EdgeAt(angle);
+            var place = middle.position + middle.rotation * new Vector3(edge.x, 0f, edge.y) * share;
+            // The road can bend up or down on the way there.
+            var point = NearestPoint(place);
+            return place - Vector3.Project(place - CentreLine[point], UpAt(point));
         }
 
         /// <summary>Whether a place lies so far below the ground that nothing leads back up.</summary>

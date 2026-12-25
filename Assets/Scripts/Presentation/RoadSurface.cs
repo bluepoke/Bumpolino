@@ -8,8 +8,8 @@ namespace Bumpolino.Presentation
 {
     /// <summary>
     /// Shows the road of a Track with its edges, the chequered start line, a stroke at
-    /// both edges for every other Checkpoint and the grass around it. Follows the curve while it is
-    /// being drawn in the editor. Needs four materials: asphalt, white, black and grass.
+    /// both edges for every other Checkpoint, the puddles and the grass around it. Follows the curve while it is
+    /// being drawn in the editor. Needs five materials: asphalt, white, black, grass and water.
     /// </summary>
     [ExecuteAlways, RequireComponent(typeof(Track), typeof(MeshFilter), typeof(MeshRenderer))]
     public sealed class RoadSurface : MonoBehaviour
@@ -18,18 +18,22 @@ namespace Bumpolino.Presentation
         const int White = 1;
         const int Black = 2;
         const int Grass = 3;
+        const int Water = 4;
 
         const float HeightAboveGround = 0.04f;
         const float PaintHeight = 0.02f;
+        const float WaterHeight = 0.04f;
         const float EdgeWidth = 0.5f;
         const float StrokeLength = 1f;
         const int ChequersAcross = 10;
         const int ChequerRows = 2;
+        const int PuddleCorners = 48;
+        const int PuddleRings = 5;
 
         Track track;
         Mesh mesh;
         readonly List<Vector3> vertices = new List<Vector3>();
-        readonly List<int>[] triangles = { new List<int>(), new List<int>(), new List<int>(), new List<int>() };
+        readonly List<int>[] triangles = { new List<int>(), new List<int>(), new List<int>(), new List<int>(), new List<int>() };
 
         void OnEnable()
         {
@@ -66,6 +70,7 @@ namespace Bumpolino.Presentation
             AddBand(triangles[White], half - EdgeWidth, half, PaintHeight);
             AddStartLine(half - EdgeWidth);
             for (var i = 1; i < track.Checkpoints.Count; i++) AddStrokes(track.Checkpoints[i], half - EdgeWidth);
+            foreach (var puddle in track.Puddles) AddPuddle(puddle);
 
             mesh.Clear();
             mesh.indexFormat = IndexFormat.UInt32;
@@ -105,6 +110,19 @@ namespace Bumpolino.Presentation
             var front = checkpoint.Position + checkpoint.Forward * (EdgeWidth / 2f);
             foreach (var left in new[] { -half, half - StrokeLength })
                 AddQuad(triangles[White], PaintHeight, back + right * left, back + right * (left + StrokeLength), front + right * left, front + right * (left + StrokeLength));
+        }
+
+        /// <summary>Rings around its middle, so that it follows the road up and down.</summary>
+        void AddPuddle(Puddle puddle)
+        {
+            for (var ring = 0; ring < PuddleRings; ring++)
+                for (var corner = 0; corner < PuddleCorners; corner++)
+                {
+                    var (from, to) = (corner * 2f * Mathf.PI / PuddleCorners, (corner + 1) * 2f * Mathf.PI / PuddleCorners);
+                    var (inner, outer) = (ring / (float)PuddleRings, (ring + 1) / (float)PuddleRings);
+                    AddQuad(triangles[Water], WaterHeight, track.PointIn(puddle, from, inner), track.PointIn(puddle, from, outer),
+                        track.PointIn(puddle, to, inner), track.PointIn(puddle, to, outer));
+                }
         }
 
         void AddQuad(List<int> target, int from, int to, float left, float right, float height) =>

@@ -32,9 +32,12 @@ namespace Bumpolino.Simulation
 
         [SerializeField] Track track;
         [SerializeField, Min(1)] int laps = 5;
+        [SerializeField, Tooltip("Sets off when the light turns green")] MovingObstacle movingObstacle;
 
         readonly List<RaceEntry> entries = new List<RaceEntry>();
+        Rigidbody[] obstacles;
         bool somebodyJoined;
+        double secondsSinceGreen;
 
         public RaceConfiguration Configuration => new RaceConfiguration(laps, track.Checkpoints.Count);
 
@@ -54,6 +57,8 @@ namespace Bumpolino.Simulation
 
         /// <summary>A Vehicle takes part now. Its place counts up from 0.</summary>
         public event Action<Vehicle, int> Entered;
+
+        void Awake() => obstacles = FindObjectsByType<Obstacle>().Select(obstacle => obstacle.GetComponent<Rigidbody>()).ToArray();
 
         /// <summary>How far a Vehicle has got.</summary>
         public RaceProgress ProgressOf(Vehicle vehicle) => entries.First(entry => entry.Vehicle == vehicle).Progress;
@@ -83,6 +88,8 @@ namespace Bumpolino.Simulation
         {
             Clock = RaceRules.StepClock(Clock, new RaceFacts { Vehicles = entries.Count, Finished = Finished, SomebodyJoined = somebodyJoined }, deltaTime);
             somebodyJoined = false;
+            if (Clock.IsRunning || secondsSinceGreen > 0d) secondsSinceGreen += deltaTime;
+            if (movingObstacle && movingObstacle.isActiveAndEnabled) movingObstacle.DriveTo(secondsSinceGreen);
             // In the order in which they have passed something, so that a close finish is decided fairly.
             foreach (var entry in entries.OrderBy(entry => entry.Observe(track)).ToArray())
                 if (entry.Step(Configuration, Clock, Finished, deltaTime).HasFlag(RaceEvents.Reset)) Reset(entry);
@@ -110,11 +117,20 @@ namespace Bumpolino.Simulation
             return track.PointBeside(point, (number % 2 - 0.5f) * MetresBetweenStartColumns) + Vector3.up * RideHeight;
         }
 
-        /// <summary>The first one that is free, or else the one that all other Vehicles stay furthest away from.</summary>
+        /// <summary>The first one that is free, or else the one that all other Vehicles and the Obstacles stay furthest away from.</summary>
         Vector3 PlaceWithMostRoom(IEnumerable<Vector3> places, RaceEntry entry)
         {
-            var others = entries.Where(other => other != entry).ToArray();
-            return places.OrderByDescending(place => others.Select(other => other.NearestApproachTo(place, SecondsToReact)).Append(RoomForVehicle).Min()).First();
+            var others = entries.Where(other => other != entry).Select(other => other.Body)
+                .Concat(obstacles.Where(obstacle => obstacle && obstacle.gameObject.activeInHierarchy)).ToArray();
+            return places.OrderByDescending(place => others.Select(other => NearestApproach(other, place)).Append(RoomForVehicle).Min()).First();
+        }
+
+        /// <summary>How close something gets to a place if it goes straight on for a while.</summary>
+        static float NearestApproach(Rigidbody body, Vector3 place)
+        {
+            var way = body.linearVelocity * SecondsToReact;
+            var share = way == Vector3.zero ? 0f : Mathf.Clamp01(Vector3.Dot(place - body.position, way) / way.sqrMagnitude);
+            return Vector3.Distance(body.position + way * share, place);
         }
     }
 }

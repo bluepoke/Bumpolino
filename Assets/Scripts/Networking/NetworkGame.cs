@@ -11,7 +11,7 @@ namespace Bumpolino.Networking
 {
     /// <summary>
     /// Opens or joins a network game in this scene. The Host gives every Player their own Vehicle, no
-    /// matter how many of them share a PC, and puts the Loose Obstacles of the scene in their places.
+    /// matter how many of them share a PC, and shares the loose and moving Obstacles of the scene with all PCs.
     /// Outside of a network game one Vehicle can be driven alone.
     /// </summary>
     public sealed class NetworkGame : MonoBehaviour
@@ -32,8 +32,8 @@ namespace Bumpolino.Networking
 
         readonly Dictionary<int, List<NetworkVehicle>> vehiclesByPC = new Dictionary<int, List<NetworkVehicle>>();
         readonly List<NetworkVehicle> botVehicles = new List<NetworkVehicle>();
-        readonly List<Transform> sharedLooseObstacles = new List<Transform>();
-        LooseObstacle[] looseObstaclesForDrivingAlone = new LooseObstacle[0];
+        readonly List<Transform> sharedObstacles = new List<Transform>();
+        Obstacle[] obstaclesForDrivingAlone = new Obstacle[0];
         IVehicleControls[] controlsHere = new IVehicleControls[0];
         bool wasAdmitted;
         NetworkGameEnd? endOnNextUpdate;
@@ -73,8 +73,8 @@ namespace Bumpolino.Networking
                 Leave();
                 return false;
             }
-            foreach (var obstacle in looseObstaclesForDrivingAlone)
-                sharedLooseObstacles.Add(Instantiate(obstacle.NetworkVersion, obstacle.StartPose.position, obstacle.StartPose.rotation).transform);
+            foreach (var obstacle in obstaclesForDrivingAlone)
+                sharedObstacles.Add(Instantiate(obstacle.NetworkVersion, obstacle.StartPose.position, obstacle.StartPose.rotation).transform);
             GiveVehicles(Netcode.LocalConnection.NetworkId, controls.Length);
             return true;
         }
@@ -107,7 +107,7 @@ namespace Bumpolino.Networking
             vehiclesByPC.Clear();
             botVehicles.Clear();
             trackForBots = null;
-            sharedLooseObstacles.Clear();
+            sharedObstacles.Clear();
             ShowWhatIsForDrivingAlone(true);
         }
 
@@ -119,7 +119,7 @@ namespace Bumpolino.Networking
             controlsHere = controls;
             wasAdmitted = false;
             endOnNextUpdate = null;
-            looseObstaclesForDrivingAlone = FindObjectsByType<LooseObstacle>();
+            obstaclesForDrivingAlone = FindObjectsByType<Obstacle>();
             ShowWhatIsForDrivingAlone(false);
             IsRunning = true;
         }
@@ -128,7 +128,7 @@ namespace Bumpolino.Networking
         {
             // They are gone already if the scene is being closed.
             if (vehicleForDrivingAlone) vehicleForDrivingAlone.SetActive(visible);
-            foreach (var obstacle in looseObstaclesForDrivingAlone)
+            foreach (var obstacle in obstaclesForDrivingAlone)
                 if (obstacle) obstacle.gameObject.SetActive(visible);
         }
 
@@ -236,7 +236,7 @@ namespace Bumpolino.Networking
 
         /// <summary>m to the nearest thing that is in the way, at the most as many as a Vehicle needs.</summary>
         float RoomAt(int place, NetworkVehicle leaving = null) => AllVehicles.Where(vehicle => vehicle != leaving)
-            .Select(vehicle => vehicle.transform).Concat(sharedLooseObstacles)
+            .Select(vehicle => vehicle.transform).Concat(sharedObstacles)
             .Select(thing => Vector3.Distance(thing.position, PositionOf(place))).Append(RoomForVehicle).Min();
 
         void RemoveVehicles(int pc)

@@ -6,7 +6,7 @@ using UnityEngine.TestTools;
 
 namespace Bumpolino.Tests
 {
-    /// <summary>Puts a traffic cone on the race circuit. None stands there by itself yet.</summary>
+    /// <summary>Puts a single traffic cone on the empty race circuit.</summary>
     public class TrafficConeTests
     {
         Rigidbody cone;

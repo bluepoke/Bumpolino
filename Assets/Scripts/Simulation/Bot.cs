@@ -19,9 +19,15 @@ namespace Bumpolino.Simulation
 
         const float RoomToEdge = 1.4f;
         const float RoomToPass = 2.9f;
+        const float RoomToPassLoose = 2f;
         const float LaneChangeSpeed = 6f;
         const float SecondsToLookAhead = 0.9f;
         const float LeastDistanceToKeep = 5f;
+
+        // m from the middle of a Vehicle to that of what it is about to touch, and how much slower it gets then.
+        const float TooClose = 4.9f;
+        const float SlowerToGetClear = 1.5f;
+        const float WidthToGetClear = 2.2f;
 
         const float SecondsUntilBackingOut = 0.8f;
         const float SecondsToBackOut = 1.1f;
@@ -68,6 +74,7 @@ namespace Bumpolino.Simulation
         float secondsLeftToGoAround;
         float secondsUntilLettingGo;
         float sideToGoAround;
+        bool seesFixedObstacle;
 
         /// <param name="seed">Makes Bots of the same level differ a little.</param>
         /// <param name="nextCheckpoint">Tells which one counts next in a Race, if any, so that it doesn't leave out a part of the Track.</param>
@@ -103,7 +110,7 @@ namespace Bumpolino.Simulation
             if (secondsSinceGreen < reaction) return default;
             if (IsBackingOut(seconds)) return new VehicleInput { Throttle = -1f, Steer = -Mathf.Sign(AngleTo(PlaceAhead(4))) };
 
-            var input = WayBack() is { } place ? DriveTowards(PastOncoming(place), SpeedOnWayBack) : FollowRacingLine(seconds);
+            var input = WayBack() is { } place ? DriveBackTo(place) : FollowRacingLine(seconds);
             if (LetsGo(input.Steer, seconds)) input.Throttle = -1f;
             return input;
         }
@@ -115,7 +122,7 @@ namespace Bumpolino.Simulation
             if (isBumping) return DriveTowards(target, speed);
 
             var wanted = GiveWay(ref speed);
-            if (secondsLeftToGoAround > 0f) wanted = sideToGoAround * WidestLane - LaneOf(track.RacingLine[nearest], nearest);
+            if (secondsLeftToGoAround > 0f && !seesFixedObstacle) wanted = sideToGoAround * WidestLane - LaneOf(track.RacingLine[nearest], nearest);
             // The corners are tighter there.
             if (Mathf.Abs(shift) > 1f) speed *= ShareOfSpeedBesideLine;
             shift = Mathf.MoveTowards(shift, wanted, LaneChangeSpeed * seconds);
@@ -125,11 +132,12 @@ namespace Bumpolino.Simulation
         VehicleInput DriveTowards(Vector3 place, float speed)
         {
             var angle = AngleTo(place);
+            var steer = Mathf.Clamp(angle / 20f, -1f, 1f);
             // Turns around on the spot rather than in a wide curve.
             if (Mathf.Abs(angle) > 60f) speed = Mathf.Min(speed, SlowestCorner);
             return new VehicleInput
             {
-                Steer = Mathf.Clamp(angle / 20f, -1f, 1f),
+                Steer = vehicle.ForwardSpeed < -SlowerIsStuck ? -steer : steer,
                 Throttle = Mathf.Clamp((speed - vehicle.ForwardSpeed) / 2f, -1f, 1f)
             };
         }
@@ -164,17 +172,25 @@ namespace Bumpolino.Simulation
         }
 
         /// <summary>Beside whoever comes along on the way there.</summary>
-        Vector3 PastOncoming(Vector3 place)
+        VehicleInput DriveBackTo(Vector3 place)
         {
+            var speed = SpeedOnWayBack;
             LookAround(MetresToSeeOncoming);
             foreach (var other in others)
             {
                 var offset = OffsetOf(other);
                 if (offset.z < 0f || Mathf.Abs(offset.x) > RoomToPass) continue;
+                var paceAway = Vector3.Dot(other.linearVelocity, body.rotation * Vector3.forward);
+                if (paceAway > SlowerToGetClear)
+                {
+                    // Whoever follows it never gets back, and whoever pushes against it cannot turn around.
+                    if (offset.z < TooClose) speed = Mathf.Min(speed, paceAway - SlowerToGetClear);
+                    continue;
+                }
                 var awayFromIt = offset.x > 0f ? Vector3.left : Vector3.right;
-                return other.position + body.rotation * awayFromIt * RoomToPass;
+                return DriveTowards(other.position + body.rotation * awayFromIt * RoomToPass, speed);
             }
-            return place;
+            return DriveTowards(place, speed);
         }
 
         bool IsBackingOut(float seconds)
@@ -248,35 +264,52 @@ namespace Bumpolino.Simulation
             var reach = LeastDistanceToKeep + pace * SecondsToLookAhead;
             LookAround(reach);
             var line = LaneOf(track.RacingLine[nearest], nearest);
-            var edge = WidestLane;
-            var blocked = new List<(float lane, float metres, float pace)>();
+            var blocked = new List<(float lane, float metres, float pace, bool isLoose, bool isFixed)>();
             foreach (var other in others)
             {
                 var point = track.NearestPoint(other.position, nearest);
                 var metres = Vector3.Dot(other.position - body.position, track.ForwardAt(nearest));
                 var othersPace = Vector3.Dot(other.linearVelocity, track.ForwardAt(point));
                 var isInTheWay = metres > -2f && metres < LeastDistanceToKeep + Mathf.Max(0f, pace - othersPace) * SecondsToLookAhead * 1.5f;
-                if (isInTheWay && Vector3.Distance(track.CentreLine[point], other.position) < track.RoadWidth) blocked.Add((LaneOf(other.position, point), metres, othersPace));
+                if (isInTheWay && Vector3.Distance(track.CentreLine[point], other.position) < track.RoadWidth)
+                    blocked.Add((LaneOf(other.position, point), metres, othersPace, other.GetComponent<LooseObstacle>(), other.isKinematic));
             }
+            seesFixedObstacle = blocked.Exists(other => other.isFixed);
 
             if (blocked.Count == 0) return 0f;
 
             var here = LaneOf(body.position, nearest);
-            var best = float.NaN;
-            var cost = float.MaxValue;
-            for (var lane = -edge; lane <= edge; lane += edge / 6f)
-            {
-                var isFree = true;
-                foreach (var other in blocked) isFree &= Mathf.Abs(other.lane - lane) >= RoomToPass;
-                var detour = Mathf.Abs(lane - line) + 0.5f * Mathf.Abs(lane - here);
-                if (!isFree || detour >= cost) continue;
-                (best, cost) = (lane, detour);
-            }
-            if (!float.IsNaN(best)) return best - line;
+            // Whoever pushes against something that drives on and does not give way cannot turn aside any more.
+            foreach (var other in blocked)
+                if (other.isFixed && other.pace > SlowerToGetClear && other.metres > 0f && other.metres < TooClose && Mathf.Abs(other.lane - here) < WidthToGetClear)
+                    speed = Mathf.Min(speed, other.pace - SlowerToGetClear);
+
+            if (FreeLane(blocked) is { } lane) return lane - line;
+            // Better to push something loose away than to wait behind it.
+            blocked.RemoveAll(other => other.isLoose);
+            if (FreeLane(blocked) is { } laneOverLoose) return laneOverLoose - line;
 
             foreach (var other in blocked)
                 if (other.metres > 0f && Mathf.Abs(other.lane - here) < RoomToPass) speed = Mathf.Min(speed, Mathf.Max(2f, other.pace));
             return shift;
+        }
+
+        /// <summary>The one that is the shortest detour, or null if all are blocked.</summary>
+        float? FreeLane(List<(float lane, float metres, float pace, bool isLoose, bool isFixed)> blocked)
+        {
+            var line = LaneOf(track.RacingLine[nearest], nearest);
+            var here = LaneOf(body.position, nearest);
+            float? best = null;
+            var cost = float.MaxValue;
+            for (var lane = -WidestLane; lane <= WidestLane; lane += WidestLane / 6f)
+            {
+                var isFree = true;
+                foreach (var other in blocked) isFree &= Mathf.Abs(other.lane - lane) >= (other.isLoose ? RoomToPassLoose : RoomToPass);
+                var detour = Mathf.Abs(lane - line) + 0.5f * Mathf.Abs(lane - here);
+                if (!isFree || detour >= cost) continue;
+                (best, cost) = (lane, detour);
+            }
+            return best;
         }
 
         /// <summary>Notes the other Vehicles and everything else that can be pushed within some metres.</summary>

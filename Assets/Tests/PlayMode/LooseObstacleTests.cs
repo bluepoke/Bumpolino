@@ -1,5 +1,4 @@
 using System.Collections;
-using System.Linq;
 using Bumpolino.Simulation;
 using NUnit.Framework;
 using UnityEngine;
@@ -7,10 +6,10 @@ using UnityEngine.TestTools;
 
 namespace Bumpolino.Tests
 {
-    /// <summary>Drives a Vehicle into every kind of Loose Obstacle in the test area, faster than real time.</summary>
+    /// <summary>Drives a Vehicle into every kind of Loose Obstacle, faster than real time.</summary>
     public class LooseObstacleTests
     {
-        static readonly string[] Kinds = { "Crate", "Barrel" };
+        static readonly string[] Kinds = { "Crate", "Barrel", "Tyre", "Traffic Cone" };
 
         Vehicle vehicle;
 
@@ -37,7 +36,7 @@ namespace Bumpolino.Tests
             Drive(new VehicleInput { Handbrake = true }, seconds: 5f);
 
             TestContext.WriteLine($"pushed {Vector3.Distance(landed, TestScene.OpenGround):F1} m");
-            Assert.That(Vector3.Distance(landed, TestScene.OpenGround), Is.InRange(3f, 20f), "pushed away");
+            Assert.That(Vector3.Distance(landed, TestScene.OpenGround), Is.InRange(3f, 25f), "pushed away");
             Assert.That(Vector3.Distance(obstacle.position, landed), Is.LessThan(0.01f), "stays");
             Assert.That(obstacle.IsSleeping(), Is.True, "costs nothing while it lies there");
         }
@@ -61,7 +60,7 @@ namespace Bumpolino.Tests
 
         Rigidbody PlaceInFrontOfVehicle(string kind)
         {
-            var obstacle = Object.FindObjectsByType<LooseObstacle>().First(candidate => candidate.name.StartsWith(kind)).GetComponent<Rigidbody>();
+            var obstacle = Object.Instantiate(UnityEditor.AssetDatabase.LoadAssetAtPath<Rigidbody>($"Assets/Prefabs/{kind}.prefab"));
             TestScene.Place(obstacle, TestScene.OpenGround, heading: 0f);
             TestScene.Place(vehicle, TestScene.OpenGround + new Vector3(-9f, 0f, 0f), heading: 90f);
             return obstacle;

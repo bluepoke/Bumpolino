@@ -165,13 +165,45 @@ namespace Bumpolino.Tests
             var body = vehicle.GetComponent<Rigidbody>();
             var wall = GameObject.CreatePrimitive(PrimitiveType.Cube).transform;
             wall.localScale = new Vector3(3.5f, 3f, 1f);
-            var point = track.NearestPoint(body.position);
+            // Before the first puddle.
+            const int point = 16;
             TestScene.Place(vehicle, track.CentreLine[point] + Vector3.up * 0.75f, Quaternion.LookRotation(track.ForwardAt(point)).eulerAngles.y);
             wall.SetPositionAndRotation(vehicle.transform.TransformPoint(0f, 0f, 3.2f), vehicle.transform.rotation);
             Physics.SyncTransforms();
             Drive(vehicle, bot, 15f);
 
             Assert.That(Vector3.Distance(body.position, wall.position), Is.GreaterThan(20f));
+        }
+
+        [Test]
+        public void A_Bot_overtakes_the_moving_Obstacle([Values] BotLevel level)
+        {
+            var vehicle = DriveAlone(level, out var bot);
+            Drive(vehicle, bot, 1f);
+            var body = vehicle.GetComponent<Rigidbody>();
+            var sweeper = Object.FindAnyObjectByType<MovingObstacle>().GetComponent<Rigidbody>();
+            var ahead = track.NearestPoint(sweeper.position);
+            var behind = (ahead - 10 + track.CentreLine.Count) % track.CentreLine.Count;
+            TestScene.Place(vehicle, track.RacingLine[behind] + Vector3.up * 0.75f, Quaternion.LookRotation(track.ForwardAt(behind)).eulerAngles.y);
+            Drive(vehicle, bot, 8f);
+
+            Assert.That(Vector3.Dot(body.position - sweeper.position, track.ForwardAt(track.NearestPoint(sweeper.position))), Is.GreaterThan(5f), "m ahead of it");
+        }
+
+        [Test]
+        public void A_Bot_on_the_way_back_does_not_follow_the_moving_Obstacle([Values(-1f, -0.3f, 0f, 0.3f, 1f)] float beside)
+        {
+            var vehicle = DriveAlone(BotLevel.Medium, out var bot);
+            Drive(vehicle, bot, 5f);
+            var passed = race.ProgressOf(vehicle).CheckpointsPassed;
+            var sweeper = Object.FindAnyObjectByType<MovingObstacle>().GetComponent<Rigidbody>();
+            // At its heels and just as fast.
+            TestScene.Place(vehicle, sweeper.position + sweeper.rotation * new Vector3(beside, 0.75f, -3.8f), sweeper.rotation.eulerAngles.y);
+            vehicle.GetComponent<Rigidbody>().linearVelocity = sweeper.rotation * Vector3.forward * 5f;
+            Drive(vehicle, bot, 5f);
+
+            Assert.That(race.ProgressOf(vehicle).CheckpointsPassed, Is.GreaterThan(passed));
+            Assert.That(Vector3.Distance(vehicle.transform.position, sweeper.position), Is.GreaterThan(20f), "m away from it");
         }
 
         float SecondsForLap(BotLevel level)

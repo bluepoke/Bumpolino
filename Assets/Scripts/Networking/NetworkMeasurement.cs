@@ -25,7 +25,7 @@ namespace Bumpolino.Networking
     /// Hosts unless it is told to join. x, z and heading are where the Vehicle was at the start of a tick, before
     /// a correction is smoothed. The last tick of each frame is recorded, "corrected" if the
     /// frame simulated several ticks because it started over from what the Host said.
-    /// result.csv.looseobstacles tells where the Loose Obstacles are shown, result.csv.frames what each frame cost.
+    /// result.csv.looseobstacles tells where the loose and moving Obstacles are shown, result.csv.frames what each frame cost.
     /// Add --loadNetworkSimulatorJsonFile profile.json on the joining PC to simulate a bad connection. This
     /// needs a development build with the define NETCODE_DEBUG; check the recorded ping.
     /// </summary>
@@ -168,7 +168,7 @@ namespace Bumpolino.Networking
             if (!NetworkGame.Current.IsConnected || !Netcode.Tick.IsValid) return;
             var tick = Netcode.Tick.TickIndexForValidTick;
             if (tick % TicksBetweenLooseObstacleRecords != 0) return;
-            foreach (var obstacle in FindObjectsByType<LooseObstacle>())
+            foreach (var obstacle in FindObjectsByType<Obstacle>())
             {
                 obstacle.transform.GetPositionAndRotation(out var position, out var turn);
                 WriteLine(looseObstacleFile, tick, obstacle.GetComponent<GhostObject>().GhostId, position.x, position.y, position.z,

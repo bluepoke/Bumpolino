@@ -25,7 +25,9 @@ namespace Bumpolino.Simulation
         const float HandbrakeOversteerRate = 3f;
         const float HandbrakeDriftAngle = 15f;
         const float RoughGroundSpeedFactor = 0.5f;
-        const float RoughGroundDeceleration = 15f;
+        const float PuddleSpeedFactor = 0.7f;
+        const float PuddleGripFactor = 0.35f;
+        const float SlowingGroundDeceleration = 15f;
         const float OverturnedAngle = 45f;
         const float LeastThrottleToDrive = 0.25f;
         const float BoostedSpeedFactor = 1.25f;
@@ -116,27 +118,30 @@ namespace Bumpolino.Simulation
             if (IsHeld) input.Handbrake = true;
             body.mass = stats.weight;
 
-            var groundNormal = ApplySuspension(out var groundedShare, out var roughShare);
+            var groundNormal = ApplySuspension(out var groundedShare, out var roughShare, out var wetShare);
             IsGrounded = groundedShare > 0f;
             LevelOut(1f - groundedShare, deltaTime);
             if (!IsGrounded) return;
 
-            var topSpeed = TopSpeedOnRoad * Mathf.Lerp(1f, RoughGroundSpeedFactor, roughShare);
-            ApplyRoughGround(topSpeed, groundNormal, roughShare, deltaTime);
+            var topSpeed = TopSpeedOnRoad * Mathf.Lerp(1f, RoughGroundSpeedFactor, roughShare) * Mathf.Lerp(1f, PuddleSpeedFactor, wetShare);
+            var grip = stats.grip * Mathf.Lerp(1f, PuddleGripFactor, wetShare);
+            ApplySlowingGround(topSpeed, groundNormal, Mathf.Max(roughShare, wetShare), deltaTime);
             if (input.Handbrake) ApplyHandbrake(groundNormal, groundedShare, deltaTime);
             else ApplyDrive(Mathf.Clamp(input.Throttle, -1f, 1f), topSpeed, groundNormal, groundedShare, deltaTime);
-            ApplyGrip(groundNormal, input.Handbrake, groundedShare, deltaTime);
-            ApplySteering(input.Handbrake, groundedShare, deltaTime);
+            ApplyGrip(grip, groundNormal, input.Handbrake, groundedShare, deltaTime);
+            ApplySteering(grip, input.Handbrake, groundedShare, deltaTime);
         }
 
         /// <param name="groundedShare">0 with all wheels in the air, 1 with all of them on the ground.</param>
         /// <param name="roughShare">0 with no wheel on rough ground, 1 with all of them on it.</param>
-        Vector3 ApplySuspension(out float groundedShare, out float roughShare)
+        /// <param name="wetShare">0 with no wheel in a puddle, 1 with all of them in one.</param>
+        Vector3 ApplySuspension(out float groundedShare, out float roughShare, out float wetShare)
         {
             var weightPerWheel = body.mass * Physics.gravity.magnitude / wheelMounts.Length;
             var normalSum = Vector3.zero;
             var touching = 0;
             var onRoughGround = 0;
+            var inPuddle = 0;
             for (var i = 0; i < wheelMounts.Length; i++)
             {
                 var mount = wheelMounts[i].localPosition;
@@ -151,21 +156,26 @@ namespace Bumpolino.Simulation
                     body.AddForceAtPosition(hit.normal * Mathf.Max(0f, spring - damper), origin);
                     normalSum += hit.normal;
                     touching++;
-                    if (hit.collider.TryGetComponent<RoughGround>(out var ground) && ground.IsRoughAt(hit.point)) onRoughGround++;
+                    if (hit.collider.TryGetComponent<TrackSurface>(out var ground))
+                    {
+                        if (ground.IsRoughAt(hit.point)) onRoughGround++;
+                        if (ground.IsWetAt(hit.point)) inPuddle++;
+                    }
                 }
                 wheelContactPoints[i] = mount + Vector3.down * length;
             }
             groundedShare = touching / (float)wheelMounts.Length;
             roughShare = onRoughGround / (float)wheelMounts.Length;
+            wetShare = inPuddle / (float)wheelMounts.Length;
             return normalSum.normalized;
         }
 
         /// <summary>Slows down whatever is too fast for the ground, also when gliding or drifting across it.</summary>
-        void ApplyRoughGround(float topSpeed, Vector3 groundNormal, float roughShare, float deltaTime)
+        void ApplySlowingGround(float topSpeed, Vector3 groundNormal, float share, float deltaTime)
         {
             var velocity = Vector3.ProjectOnPlane(body.linearVelocity, groundNormal);
             var excess = Mathf.Max(0f, velocity.magnitude - topSpeed);
-            body.AddForce(-velocity.normalized * Mathf.Min(excess, RoughGroundDeceleration * roughShare * deltaTime), ForceMode.VelocityChange);
+            body.AddForce(-velocity.normalized * Mathf.Min(excess, SlowingGroundDeceleration * share * deltaTime), ForceMode.VelocityChange);
         }
 
         /// <param name="topSpeed">On the ground it is driving on.</param>
@@ -197,11 +207,11 @@ namespace Bumpolino.Simulation
             Mathf.Max(0f, topSpeed - Vector3.ProjectOnPlane(body.linearVelocity, groundNormal).magnitude);
 
         /// <summary>Cancels sideways movement, but only as fast as the tyres can. The rest is drift.</summary>
-        void ApplyGrip(Vector3 groundNormal, bool handbrake, float groundedShare, float deltaTime)
+        void ApplyGrip(float grip, Vector3 groundNormal, bool handbrake, float groundedShare, float deltaTime)
         {
             var right = Vector3.ProjectOnPlane(body.rotation * Vector3.right, groundNormal).normalized;
             var sideSpeed = Vector3.Dot(body.linearVelocity, right);
-            var grip = stats.grip * (handbrake ? HandbrakeGripFactor : 1f);
+            if (handbrake) grip *= HandbrakeGripFactor;
             var change = Mathf.MoveTowards(sideSpeed, 0f, grip * groundedShare * deltaTime) - sideSpeed;
             body.AddForce(right * change, ForceMode.VelocityChange);
         }
@@ -210,14 +220,14 @@ namespace Bumpolino.Simulation
         /// Turns as tightly as the grip allows at this speed, plus a little more, so that the tail
         /// steps out in fast corners. The extra shrinks as the drift grows, so it never spins out.
         /// </summary>
-        void ApplySteering(bool handbrake, float groundedShare, float deltaTime)
+        void ApplySteering(float grip, bool handbrake, float groundedShare, float deltaTime)
         {
             var speed = ForwardSpeed;
             var pace = Mathf.Abs(speed);
             var tightest = pace / (handbrake ? HandbrakeTurnRadius : TightestTurnRadius);
             var driftLimit = Mathf.Min(WidestDriftAngle, DriftAngleTimesGrip / stats.grip) + (handbrake ? HandbrakeDriftAngle : 0f);
             var oversteer = (handbrake ? HandbrakeOversteerRate : OversteerRate) * (1f - OutwardDriftAngle(speed) / driftLimit);
-            var holdable = Mathf.Max(0f, stats.grip / Mathf.Max(pace, 0.1f) + oversteer);
+            var holdable = Mathf.Max(0f, grip / Mathf.Max(pace, 0.1f) + oversteer);
             var targetRate = Steer * Mathf.Sign(speed) * Mathf.Min(tightest, holdable);
 
             var up = body.rotation * Vector3.up;

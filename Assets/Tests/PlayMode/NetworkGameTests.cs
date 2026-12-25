@@ -190,6 +190,32 @@ namespace Bumpolino.Tests
             Assert.That(moved.Skip(1).Count(metres => metres > 5f), Is.GreaterThanOrEqualTo(6), string.Join(", ", moved));
         }
 
+        [UnityTest]
+        public IEnumerator The_moving_Obstacle_is_where_the_tick_says()
+        {
+            NetworkMeasurement.LayOutOval();
+            Object.Instantiate(UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Road Sweeper.prefab"));
+            game.Host(Port, new ScriptedControls());
+            yield return new WaitForSeconds(0.3f);
+
+            var shared = Object.FindObjectsByType<MovingObstacle>();
+            Assert.That(shared.Length, Is.EqualTo(1), "only the one for all PCs is left");
+            var start = shared[0].transform.position;
+            var startTick = Netcode.Tick.TickIndexForValidTick;
+            yield return new WaitForSeconds(1f);
+
+            var tick = Netcode.Tick.TickIndexForValidTick;
+            // About 5 m/s, a little more on the outside of the bends.
+            Assert.That(Vector3.Distance(shared[0].transform.position, start) / ((tick - startTick) / 60f), Is.InRange(3f, 7f), "m/s");
+            var expected = shared[0].PoseAt(tick / 60d).position;
+            // Shown up to a tick or two late.
+            Assert.That(Vector3.Distance(shared[0].transform.position, expected), Is.LessThan(0.3f));
+
+            game.Leave();
+            yield return null;
+            Assert.That(Object.FindObjectsByType<MovingObstacle>().Length, Is.EqualTo(1), "the one for driving alone is back");
+        }
+
         static NetworkVehicle[] VehiclesInOrder() =>
             Object.FindObjectsByType<NetworkVehicle>().OrderBy(vehicle => vehicle.Place).ToArray();
     }
