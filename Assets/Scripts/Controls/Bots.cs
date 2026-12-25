@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace Bumpolino.Controls
 {
-    /// <summary>Fills the places that are still free when the traffic light begins with Bots.</summary>
+    /// <summary>Lets Bots take the places that are still free when the first red light goes on.</summary>
     public sealed class Bots : MonoBehaviour
     {
         [SerializeField] Race race;

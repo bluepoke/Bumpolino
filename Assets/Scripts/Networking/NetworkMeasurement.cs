@@ -20,7 +20,8 @@ namespace Bumpolino.Networking
     /// <summary>
     /// Plays a network game without anybody at the PC and records it, to compare what the PCs saw.
     /// Usage: Bumpolino.exe -measure result.csv [-join address] [-players 2] [-seconds 30] [-port 7979]
-    /// [-looseobstacles 25] [-rest 5] [-bots medium]. The Bots of the Host drive around the test area. Nobody drives for the last seconds given by "rest", so that everything comes to a stop.
+    /// [-looseobstacles 25] [-rest 5] [-bots medium]. Bots of the Host drive around the test area, also during the "rest".
+    /// Nobody drives for the last seconds given by "rest", so that everything comes to a stop.
     /// Hosts unless it is told to join. x, z and heading are where the Vehicle was at the start of a tick, before
     /// a correction is smoothed. The last tick of each frame is recorded, "corrected" if the
     /// frame simulated several ticks because it started over from what the Host said.
@@ -74,7 +75,7 @@ namespace Bumpolino.Networking
             MeasureFrames();
         }
 
-        /// <summary>A course on the level ground of the test area, which has none of its own.</summary>
+        /// <summary>A Track on the flat ground of the test area, which has none of its own.</summary>
         public static Track LayOutOval()
         {
             var corners = Enumerable.Range(0, 8).Select(i => i * Mathf.PI / 4f)

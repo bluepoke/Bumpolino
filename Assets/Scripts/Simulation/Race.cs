@@ -58,8 +58,9 @@ namespace Bumpolino.Simulation
         /// <summary>How far a Vehicle has got.</summary>
         public RaceProgress ProgressOf(Vehicle vehicle) => entries.First(entry => entry.Vehicle == vehicle).Progress;
 
-        /// <summary>The Checkpoint that a Vehicle has to pass next, also after it has turned around.</summary>
-        public int NextCheckpointOf(Vehicle vehicle) => ProgressOf(vehicle).NextCheckpoint(Configuration);
+        /// <summary>The Checkpoint that a Vehicle has to pass next. Null once it has finished.</summary>
+        public int? NextCheckpointOf(Vehicle vehicle) =>
+            ProgressOf(vehicle) is { HasFinished: false } progress ? progress.NextCheckpoint(Configuration) : (int?)null;
 
         /// <summary>1 for the first one in the standings.</summary>
         public int PositionOf(Vehicle vehicle) => Standings.TakeWhile(other => other != vehicle).Count() + 1;

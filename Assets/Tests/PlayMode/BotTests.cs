@@ -116,6 +116,48 @@ namespace Bumpolino.Tests
         }
 
         [Test]
+        public void A_Bot_that_was_pushed_past_a_Checkpoint_goes_back_for_it([Values(-5f, 0f, 5f)] float metresBeside, [Values(3f, 6f)] float metresPast, [Values(-120f, -60f, 60f, 120f)] float turnedBy)
+        {
+            var vehicle = DriveAlone(BotLevel.Easy, out var bot);
+            Drive(vehicle, bot, 5f);
+            var passed = race.ProgressOf(vehicle).CheckpointsPassed;
+            var missed = track.Checkpoints[race.NextCheckpointOf(vehicle).Value];
+            var right = Vector3.Cross(Vector3.up, missed.Forward);
+            var turned = Quaternion.LookRotation(missed.Forward).eulerAngles.y + turnedBy;
+            // Around the outside, so that being put there doesn't count as passing it.
+            foreach (var (past, beside) in new[] { (-3f, 20f), (metresPast, 20f), (metresPast, metresBeside) })
+            {
+                TestScene.Place(vehicle, missed.Position + missed.Forward * past + right * beside + Vector3.up * 1.5f, turned);
+                race.Step(TestScene.DeltaTime);
+            }
+            Assert.That(race.ProgressOf(vehicle).CheckpointsPassed, Is.EqualTo(passed));
+            vehicle.GetComponent<Rigidbody>().linearVelocity = vehicle.transform.forward * 8f;
+
+            Drive(vehicle, bot, 12f);
+            Assert.That(race.ProgressOf(vehicle).CheckpointsPassed, Is.GreaterThan(passed));
+        }
+
+        [Test]
+        public void A_Bot_that_has_finished_drives_on_and_stays_out_of_the_way()
+        {
+            // Somebody who is still on the way, so that the Race goes on.
+            TestScene.Join();
+            var vehicle = DriveAlone(BotLevel.Hard, out var bot);
+            for (var seconds = 0f; !race.ProgressOf(vehicle).HasFinished; seconds++)
+            {
+                Assert.That(seconds, Is.LessThan(150f));
+                Drive(vehicle, bot, 1f);
+            }
+            var farthest = 0;
+            for (var second = 0; second < 10; second++)
+            {
+                Drive(vehicle, bot, 1f);
+                farthest = Mathf.Max(farthest, track.NearestPoint(vehicle.transform.position));
+            }
+            Assert.That(farthest, Is.GreaterThan(150), "m past the line");
+        }
+
+        [Test]
         public void A_Bot_gets_past_a_wall_that_it_stands_in_front_of()
         {
             var vehicle = DriveAlone(BotLevel.Medium, out var bot);

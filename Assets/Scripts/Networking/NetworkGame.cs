@@ -82,6 +82,8 @@ namespace Bumpolino.Networking
         /// <summary>From now on Bots take all places that no Player needs. Only the Host decides this.</summary>
         public void FillWithBots(Track track, BotLevel level)
         {
+            if (!IsRunning || !Netcode.IsServerRole) throw new InvalidOperationException("Only the Host has Bots");
+            while (botVehicles.Count > 0) RemoveBot();
             trackForBots = track;
             botLevel = level;
             AddBots();
@@ -188,7 +190,7 @@ namespace Bumpolino.Networking
             var takenByPlayers = vehiclesByPC.Values.Sum(vehicles => vehicles.Count);
             if (playerCount < 1 || playerCount > MostPlayersPerPC || playerCount > MostVehicles - takenByPlayers) return false;
 
-            while (playerCount > MostVehicles - TakenPlaces().Count) RemoveLastBot();
+            while (playerCount > MostVehicles - TakenPlaces().Count) RemoveBot();
             GiveVehicles(pc, playerCount);
             return true;
         }
@@ -205,11 +207,12 @@ namespace Bumpolino.Networking
             }
         }
 
-        void RemoveLastBot()
+        /// <summary>The one whose place has the most room for a Player.</summary>
+        void RemoveBot()
         {
-            var last = botVehicles[^1];
-            botVehicles.Remove(last);
-            Destroy(last.gameObject);
+            var leaving = botVehicles.OrderByDescending(bot => RoomAt(bot.Place, bot)).First();
+            botVehicles.Remove(leaving);
+            Destroy(leaving.gameObject);
         }
 
         void GiveVehicles(NetworkId pc, int playerCount)
@@ -228,13 +231,13 @@ namespace Bumpolino.Networking
         int FreePlace()
         {
             var taken = TakenPlaces();
-            var inTheWay = AllVehicles.Select(vehicle => vehicle.transform)
-                .Concat(sharedLooseObstacles).Select(thing => thing.position).ToArray();
-            return Enumerable.Range(0, MostVehicles).Where(place => !taken.Contains(place))
-                .OrderByDescending(place => inTheWay.Select(position => Vector3.Distance(position, PositionOf(place)))
-                    .Append(RoomForVehicle).Min())
-                .First();
+            return Enumerable.Range(0, MostVehicles).Where(place => !taken.Contains(place)).OrderByDescending(place => RoomAt(place)).First();
         }
+
+        /// <summary>m to the nearest thing that is in the way, at the most as many as a Vehicle needs.</summary>
+        float RoomAt(int place, NetworkVehicle leaving = null) => AllVehicles.Where(vehicle => vehicle != leaving)
+            .Select(vehicle => vehicle.transform).Concat(sharedLooseObstacles)
+            .Select(thing => Vector3.Distance(thing.position, PositionOf(place))).Append(RoomForVehicle).Min();
 
         void RemoveVehicles(int pc)
         {

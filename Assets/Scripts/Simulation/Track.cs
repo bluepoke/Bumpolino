@@ -76,8 +76,8 @@ namespace Bumpolino.Simulation
         /// <summary>How far a place is along the road from a Checkpoint, at the most up to the next one.</summary>
         public float MetresPast(int checkpoint, Vector3 place)
         {
-            var from = CheckpointPoint(checkpoint);
-            var length = CheckpointPoint(checkpoint + 1) - from;
+            var from = PointOf(checkpoint);
+            var length = PointOf(checkpoint + 1) - from;
             var nearest = NearestPoint(place, from, length + 1);
             var points = (nearest - from + CentreLine.Count) % CentreLine.Count;
             return Mathf.Clamp(points + Vector3.Dot(place - CentreLine[nearest], ForwardAt(nearest)), 0f, length);
@@ -86,13 +86,14 @@ namespace Bumpolino.Simulation
         /// <summary>Whether a place is on or close to the road between a Checkpoint and the next one.</summary>
         public bool IsRightAfter(int checkpoint, Vector3 place)
         {
-            var from = CheckpointPoint(checkpoint);
-            var length = CheckpointPoint(checkpoint + 1) - from;
+            var from = PointOf(checkpoint);
+            var length = PointOf(checkpoint + 1) - from;
             var nearest = NearestPoint(place, from, length + 1);
             return nearest != (from + length) % CentreLine.Count && Vector3.Distance(CentreLine[nearest], place) < roadWidth;
         }
 
-        int CheckpointPoint(int checkpoint) => checkpoint * CentreLine.Count / checkpointCount;
+        /// <summary>The point of the centre line at which a Checkpoint lies. Counts on after the last one.</summary>
+        public int PointOf(int checkpoint) => checkpoint * CentreLine.Count / checkpointCount;
 
         int NearestPoint(Vector3 place, int from, int count)
         {
@@ -251,7 +252,7 @@ namespace Bumpolino.Simulation
             var spread = new Checkpoint[checkpointCount];
             for (var i = 0; i < spread.Length; i++)
             {
-                var point = CheckpointPoint(i);
+                var point = PointOf(i);
                 spread[i] = new Checkpoint(CentreLine[point], ForwardAt(point), RightAt(point), roadWidth);
             }
             return spread;

@@ -4,7 +4,7 @@ using UnityEngine.InputSystem;
 
 namespace Bumpolino.Controls
 {
-    /// <summary>Lets a Player drive a Vehicle outside of a network game, with every device unless told otherwise.</summary>
+    /// <summary>Lets a Player or Bot drive a Vehicle outside of a network game. A Player uses every device unless told otherwise.</summary>
     [RequireComponent(typeof(Vehicle))]
     public sealed class PlayerControls : MonoBehaviour
     {

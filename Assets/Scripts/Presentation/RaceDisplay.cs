@@ -59,7 +59,7 @@ namespace Bumpolino.Presentation
             Show(clock, TextFor(race.Clock));
             if (isOver && results.childCount == 0) ListResults();
 
-            // Out of the way once the Race is well under way. Joining still works until the winner has finished.
+            // Out of the way once the Race is well under way. Without Bots, joining still works until the winner has finished.
             var isEarly = progresses.All(progress => progress.LapOf(race.Configuration) == 1);
             Show(join, players.CanJoin && isEarly ? DeviceShare.HowToJoin : "");
             join.EnableInClassList("join-first", progresses.Length == 0);

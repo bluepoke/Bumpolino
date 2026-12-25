@@ -35,27 +35,31 @@ namespace Bumpolino.Simulation
         const float SecondsToLetGo = 0.6f;
 
         const int PointsPastCheckpoint = 4;
-        const int PointsBeforeCheckpoint = 8;
+        // Room enough to turn around before it.
+        const int PointsBeforeCheckpoint = 16;
         const float SpeedOnWayBack = 12f;
+        const float CloseEnough = 6f;
+        const float MetresToSeeOncoming = 12f;
 
         const float ShareOfSpeedBesideLine = 0.88f;
 
         const float SecondsOfBumping = 2.5f;
         const float MetresToBump = 9f;
 
-        static readonly Collider[] Around = new Collider[64];
+        static readonly Collider[] Found = new Collider[64];
 
         readonly Vehicle vehicle;
         readonly Rigidbody body;
         readonly Track track;
-        readonly Func<int> nextCheckpoint;
+        readonly Func<int?> nextCheckpoint;
         readonly Random random;
         readonly float reaction;
         readonly float secondsBetweenBumps;
         readonly float[] speeds;
-        readonly HashSet<Rigidbody> obstacles = new HashSet<Rigidbody>();
+        readonly HashSet<Rigidbody> others = new HashSet<Rigidbody>();
 
         int nearest;
+        int? wayBackTo;
         float shift;
         float secondsSinceGreen;
         float secondsStuck;
@@ -66,8 +70,8 @@ namespace Bumpolino.Simulation
         float sideToGoAround;
 
         /// <param name="seed">Makes Bots of the same level differ a little.</param>
-        /// <param name="nextCheckpoint">Tells which one counts next in a Race, so that it doesn't leave out a part of the Track.</param>
-        public Bot(Vehicle vehicle, Track track, BotLevel level, int seed, Func<int> nextCheckpoint = null)
+        /// <param name="nextCheckpoint">Tells which one counts next in a Race, if any, so that it doesn't leave out a part of the Track.</param>
+        public Bot(Vehicle vehicle, Track track, BotLevel level, int seed, Func<int?> nextCheckpoint = null)
         {
             this.vehicle = vehicle;
             this.track = track;
@@ -77,9 +81,9 @@ namespace Bumpolino.Simulation
             random = new Random(seed);
             var (pace, slowestReaction, bumping) = level switch
             {
-                BotLevel.Easy => (0.7f, 1f, 30f),
-                BotLevel.Medium => (0.84f, 0.7f, 20f),
-                _ => (1f, 0.45f, 14f)
+                BotLevel.Easy => (0.7f, 1f, 18f),
+                BotLevel.Medium => (0.84f, 0.7f, 12f),
+                _ => (1f, 0.45f, 8f)
             };
             reaction = slowestReaction * Between(0.5f, 1f);
             secondsBetweenBumps = bumping;
@@ -95,10 +99,11 @@ namespace Bumpolino.Simulation
             nearest = Follow(nearest);
             if (vehicle.IsHeld) return default;
             secondsSinceGreen += seconds;
+            secondsLeftToGoAround -= seconds;
             if (secondsSinceGreen < reaction) return default;
             if (IsBackingOut(seconds)) return new VehicleInput { Throttle = -1f, Steer = -Mathf.Sign(AngleTo(PlaceAhead(4))) };
 
-            var input = WayBack() is { } place ? DriveTowards(place, SpeedOnWayBack) : FollowRacingLine(seconds);
+            var input = WayBack() is { } place ? DriveTowards(PastOncoming(place), SpeedOnWayBack) : FollowRacingLine(seconds);
             if (LetsGo(input.Steer, seconds)) input.Throttle = -1f;
             return input;
         }
@@ -110,8 +115,7 @@ namespace Bumpolino.Simulation
             if (isBumping) return DriveTowards(target, speed);
 
             var wanted = GiveWay(ref speed);
-            secondsLeftToGoAround -= seconds;
-            if (secondsLeftToGoAround > 0f) wanted = sideToGoAround * track.RoadWidth;
+            if (secondsLeftToGoAround > 0f) wanted = sideToGoAround * WidestLane - LaneOf(track.RacingLine[nearest], nearest);
             // The corners are tighter there.
             if (Mathf.Abs(shift) > 1f) speed *= ShareOfSpeedBesideLine;
             shift = Mathf.MoveTowards(shift, wanted, LaneChangeSpeed * seconds);
@@ -142,12 +146,35 @@ namespace Bumpolino.Simulation
         /// <summary>A place in front of the next Checkpoint if it has got past that without passing it.</summary>
         Vector3? WayBack()
         {
-            if (nextCheckpoint == null) return null;
+            if (!(nextCheckpoint?.Invoke() is { } next)) return null;
 
-            var checkpoint = track.NearestPoint(track.Checkpoints[nextCheckpoint()].Position);
+            var checkpoint = track.PointOf(next);
             var pointsPast = Wrap(nearest - checkpoint);
             var isPast = pointsPast >= PointsPastCheckpoint && pointsPast < track.CentreLine.Count / 2;
-            return isPast ? track.CentreLine[Wrap(checkpoint - PointsBeforeCheckpoint)] : (Vector3?)null;
+            // Keeps going back until it is there, instead of turning around again as soon as it comes closer.
+            if (wayBackTo != next) wayBackTo = isPast ? next : (int?)null;
+            if (wayBackTo == null) return null;
+
+            var goal = Wrap(checkpoint - PointsBeforeCheckpoint);
+            if (DistanceTo(track.CentreLine[goal]) > CloseEnough) return track.CentreLine[goal];
+            // Has come across the grass and not along the road, so it has to be told where it is.
+            nearest = goal;
+            wayBackTo = null;
+            return null;
+        }
+
+        /// <summary>Beside whoever comes along on the way there.</summary>
+        Vector3 PastOncoming(Vector3 place)
+        {
+            LookAround(MetresToSeeOncoming);
+            foreach (var other in others)
+            {
+                var offset = OffsetOf(other);
+                if (offset.z < 0f || Mathf.Abs(offset.x) > RoomToPass) continue;
+                var awayFromIt = offset.x > 0f ? Vector3.left : Vector3.right;
+                return other.position + body.rotation * awayFromIt * RoomToPass;
+            }
+            return place;
         }
 
         bool IsBackingOut(float seconds)
@@ -185,9 +212,9 @@ namespace Bumpolino.Simulation
         bool IsPressedAgainst(float side)
         {
             LookAround(LengthSideBySide);
-            foreach (var other in obstacles)
+            foreach (var other in others)
             {
-                var offset = Quaternion.Inverse(body.rotation) * (other.position - body.position);
+                var offset = OffsetOf(other);
                 if (Mathf.Abs(offset.z) < LengthSideBySide && offset.x * side > 0f && offset.x * side < SideBySide) return true;
             }
             return false;
@@ -195,7 +222,7 @@ namespace Bumpolino.Simulation
 
         float Patience() => Between(0.5f, 1.5f);
 
-        /// <summary>Now and then it goes for a Vehicle close in front or beside it.</summary>
+        /// <summary>Now and then it goes for a Vehicle close in front of it.</summary>
         bool Bumps(float seconds, out Vector3 target)
         {
             target = default;
@@ -204,9 +231,9 @@ namespace Bumpolino.Simulation
             if (secondsUntilBumping < -SecondsOfBumping) secondsUntilBumping = secondsBetweenBumps * Between(0.5f, 1.5f);
 
             LookAround(MetresToBump);
-            foreach (var other in obstacles)
+            foreach (var other in others)
             {
-                var offset = Quaternion.Inverse(body.rotation) * (other.position - body.position);
+                var offset = OffsetOf(other);
                 if (offset.z < 0.5f || !other.GetComponent<Vehicle>()) continue;
                 target = other.position + other.linearVelocity * 0.2f;
                 return true;
@@ -221,9 +248,9 @@ namespace Bumpolino.Simulation
             var reach = LeastDistanceToKeep + pace * SecondsToLookAhead;
             LookAround(reach);
             var line = LaneOf(track.RacingLine[nearest], nearest);
-            var edge = track.RoadWidth / 2f - RoomToEdge;
+            var edge = WidestLane;
             var blocked = new List<(float lane, float metres, float pace)>();
-            foreach (var other in obstacles)
+            foreach (var other in others)
             {
                 var point = track.NearestPoint(other.position, nearest);
                 var metres = Vector3.Dot(other.position - body.position, track.ForwardAt(nearest));
@@ -252,14 +279,20 @@ namespace Bumpolino.Simulation
             return shift;
         }
 
-        /// <summary>Notes everything loose within some metres.</summary>
+        /// <summary>Notes the other Vehicles and everything else that can be pushed within some metres.</summary>
         void LookAround(float metres)
         {
-            obstacles.Clear();
-            var count = Physics.OverlapSphereNonAlloc(body.position, metres, Around, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+            others.Clear();
+            var count = Physics.OverlapSphereNonAlloc(body.position, metres, Found, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
             for (var i = 0; i < count; i++)
-                if (Around[i].attachedRigidbody is { } other && other != body) obstacles.Add(other);
+                if (Found[i].attachedRigidbody is { } other && other != body) others.Add(other);
         }
+
+        /// <summary>Where another one is, as seen from this Vehicle.</summary>
+        Vector3 OffsetOf(Rigidbody other) => Quaternion.Inverse(body.rotation) * (other.position - body.position);
+
+        /// <summary>m from the middle of the road, as far out as it drives on purpose.</summary>
+        float WidestLane => track.RoadWidth / 2f - RoomToEdge;
 
         float LaneOf(Vector3 place, int point) => Vector3.Dot(place - track.CentreLine[point], track.RightAt(point));
 
@@ -267,8 +300,7 @@ namespace Bumpolino.Simulation
         Vector3 PlaceAhead(int points)
         {
             var point = Wrap(nearest + points);
-            var edge = track.RoadWidth / 2f - RoomToEdge;
-            return track.PointBeside(point, Mathf.Clamp(LaneOf(track.RacingLine[point], point) + shift, -edge, edge));
+            return track.PointBeside(point, Mathf.Clamp(LaneOf(track.RacingLine[point], point) + shift, -WidestLane, WidestLane));
         }
 
         float SpeedAhead() => speeds[Wrap(nearest + 1)];
