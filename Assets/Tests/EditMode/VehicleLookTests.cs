@@ -1,0 +1,70 @@
+using System.Linq;
+using NUnit.Framework;
+using UnityEditor;
+using UnityEngine;
+
+namespace Bumpolino.Tests
+{
+    /// <summary>The shape and the materials of the Vehicle.</summary>
+    public class VehicleLookTests
+    {
+        GameObject vehicle;
+
+        [SetUp]
+        public void PutUpVehicle() => vehicle = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Vehicle.prefab"));
+
+        [TearDown]
+        public void Remove() => Object.DestroyImmediate(vehicle);
+
+        [Test]
+        public void The_bodywork_is_shiny_paint_with_stripes()
+        {
+            var paint = vehicle.transform.Find("Look/Body").GetComponent<Renderer>().sharedMaterial;
+            Assert.That(paint.HasColor("_StripeColor"));
+            Assert.That(paint.GetFloat("_Reflectivity"), Is.GreaterThan(0f));
+        }
+
+        [Test]
+        public void All_shaders_work()
+        {
+            foreach (var material in vehicle.GetComponentsInChildren<Renderer>(true).SelectMany(part => part.sharedMaterials))
+            {
+                Assert.That(material, Is.Not.Null);
+                Assert.That(ShaderUtil.ShaderHasError(material.shader), Is.False, material.name);
+            }
+        }
+
+        [Test]
+        public void The_roof_is_open_above_the_Driver()
+        {
+            var driver = vehicle.transform.Find("Look/Driver");
+            var helmet = driver.Find("Helmet").GetComponent<Renderer>().bounds;
+            foreach (var part in vehicle.transform.Find("Look").GetComponentsInChildren<MeshFilter>())
+                if (!part.transform.IsChildOf(driver)) part.gameObject.AddComponent<MeshCollider>();
+            Physics.SyncTransforms();
+
+            for (var x = -0.8f; x <= 0.8f; x += 0.4f)
+                for (var z = -0.8f; z <= 0.8f; z += 0.4f)
+                {
+                    var above = helmet.center + new Vector3(helmet.extents.x * x, 5f, helmet.extents.z * z);
+                    var covered = Physics.RaycastAll(above, Vector3.down, 5f).Where(hit => hit.collider is MeshCollider).Select(hit => hit.collider.name);
+                    Assert.That(covered, Is.Empty);
+                }
+        }
+
+        [Test]
+        public void The_look_matches_what_can_be_hit()
+        {
+            var hull = new Bounds(Vector3.zero, new Vector3(2.1f, 0f, 3.8f));
+            foreach (var part in vehicle.transform.Find("Look").GetComponentsInChildren<MeshRenderer>())
+            {
+                var bounds = part.bounds;
+                Assert.That(Mathf.Max(bounds.max.x, -bounds.min.x), Is.LessThan(hull.extents.x + 0.2f), part.name);
+                Assert.That(Mathf.Max(bounds.max.z, -bounds.min.z), Is.LessThan(hull.extents.z + 0.2f), part.name);
+            }
+            var body = vehicle.transform.Find("Look/Body").GetComponent<Renderer>().bounds;
+            Assert.That(body.size.x, Is.EqualTo(hull.size.x).Within(0.25f));
+            Assert.That(body.size.z, Is.EqualTo(hull.size.z).Within(0.25f));
+        }
+    }
+}

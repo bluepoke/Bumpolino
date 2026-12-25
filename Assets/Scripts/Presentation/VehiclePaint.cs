@@ -7,7 +7,7 @@ namespace Bumpolino.Presentation
     {
         static readonly string[] Colours =
         {
-            "#E8504A", "#3E8EDE", "#FFC845", "#5DBB63", "#A66BD4", "#FF8F3F", "#3CC8C8", "#F28AB8"
+            "#D42A2F", "#3E8EDE", "#FFC845", "#5DBB63", "#A66BD4", "#FF8F3F", "#3CC8C8", "#F28AB8"
         };
 
         [SerializeField] Renderer[] bodywork;
