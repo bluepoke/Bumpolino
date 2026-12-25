@@ -35,7 +35,6 @@ race.ends-in = The Race ends in {0}
 race.go = Go!
 race.lap = Lap {0}/{1}
 race.finished = Finished!
-race.empty = Tank empty! Go to the Pit Lane
 race.boost = Start Boost!
 race.again = Race again
 race.menu = Back to the menu

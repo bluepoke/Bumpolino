@@ -10,7 +10,7 @@ namespace Bumpolino.Presentation
 {
     /// <summary>
     /// Shows the Players on this PC their position and their fuel where they look anyway: with a Fuel Ring around
-    /// their Vehicle and a number on it.
+    /// their Vehicle and a number on it, or a blinking pump symbol once the tank is empty.
     /// </summary>
     [RequireComponent(typeof(UIDocument))]
     // After the camera has moved, so that the numbers don't lag behind.
@@ -47,6 +47,9 @@ namespace Bumpolino.Presentation
                 var number = (Label)numbers[i];
                 Show(number, !isOver);
                 ShowPosition(number, i);
+                if (progress.IsLimping) number.text = "";
+                number.EnableInClassList("empty", progress.IsLimping);
+                number.visible = !progress.IsLimping || FuelBlink.IsLit;
                 Put(number, numbers.layout.size, view.WorldToViewportPoint(OnGround(middle + beginning * FuelRing.Radius)));
             }
         }

@@ -69,7 +69,7 @@ namespace Bumpolino.Tests
             Drive(track.RacingLine, 40f);
             yield return null;
             Assert.That(vehicle.ForwardSpeed, Is.InRange(0.2f * vehicle.Stats.topSpeed, 0.32f * vehicle.Stats.topSpeed));
-            Assert.That(TestScene.Shown("message"), Does.Contain("Pit Lane"));
+            Assert.That(TestScene.Shown("place"), Is.Empty, "a pump symbol instead of the position");
 
             for (var driven = 0f; Progress.IsLimping; driven += 10f)
             {
@@ -79,7 +79,7 @@ namespace Bumpolino.Tests
             Drive(throughPitLane, 10f, slowInPitLane: true);
             yield return null;
             Assert.That(Progress.Fuel, Is.GreaterThan(0.1f));
-            Assert.That(TestScene.Shown("message"), Is.Empty);
+            Assert.That(TestScene.Shown("place"), Is.EqualTo("1"));
         }
 
         [Test]

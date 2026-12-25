@@ -73,6 +73,36 @@ namespace Bumpolino.Tests
         }
 
         [UnityTest]
+        public IEnumerator With_an_empty_tank_a_blinking_pump_symbol_takes_the_place_of_the_position()
+        {
+            var vehicle = TestScene.Join();
+            TestScene.StartRace(race);
+            yield return null;
+            var badge = TestScene.Screen.Q<Label>("place");
+            Assert.That(badge.text, Is.EqualTo("1"));
+
+            Carry(vehicle, metres: 3.6f * track.CentreLine.Count);
+            Assert.That(race.ProgressOf(vehicle).IsLimping, Is.True);
+            Time.captureDeltaTime = 0.05f;
+            for (var i = 0; i < 3; i++) yield return null;
+            Assert.That(badge.text, Is.Empty);
+            Assert.That(badge.resolvedStyle.backgroundImage.texture.name, Is.EqualTo("Fuel Pump"));
+            Assert.That(TestScene.Shown("message"), Is.Empty);
+
+            var above = vehicle.transform.Find("Fuel Warning").gameObject;
+            var changes = 0;
+            var wasShown = badge.visible;
+            for (var i = 0; i < 40; i++)
+            {
+                yield return null;
+                if (badge.visible != wasShown) changes++;
+                wasShown = badge.visible;
+                Assert.That(above.activeSelf, Is.False, "one symbol is enough");
+            }
+            Assert.That(changes, Is.InRange(4, 12), "in two seconds");
+        }
+
+        [UnityTest]
         public IEnumerator Without_refuelling_only_the_position_is_shown()
         {
             race.HasRefuelling = false;

@@ -17,7 +17,6 @@ namespace Bumpolino.Presentation
         const int Corners = 48;
         const float Width = 0.75f;
         const float HeightAboveGround = 0.1f;
-        const float BlinksPerSecond = 1.5f;
         const float HalfFull = 0.5f;
 
         static readonly int FuelId = Shader.PropertyToID("_Fuel");
@@ -49,9 +48,8 @@ namespace Bumpolino.Presentation
         public void Show(Vector3 middle, Vector3 beginning, float fuel, bool isLow)
         {
             Lay(middle, beginning);
-            var isLit = Mathf.Repeat(Time.time * BlinksPerSecond, 1f) < 0.6f;
             properties.SetFloat(FuelId, fuel);
-            properties.SetColor(ColourId, isLow ? isLit ? Low : LowUnlit : fuel < HalfFull ? GettingLess : Enough);
+            properties.SetColor(ColourId, isLow ? FuelBlink.IsLit ? Low : LowUnlit : fuel < HalfFull ? GettingLess : Enough);
             renderer.SetPropertyBlock(properties);
         }
 

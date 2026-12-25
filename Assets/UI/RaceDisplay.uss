@@ -39,6 +39,16 @@
     background-color: rgb(255, 214, 92);
 }
 
+/* The tank. */
+.empty {
+    width: 50px;
+    height: 50px;
+    border-width: 0;
+    border-radius: 0;
+    background-color: rgba(0, 0, 0, 0);
+    background-image: url("project://database/Assets/Textures/Symbols/Fuel%20Pump.png");
+}
+
 /* Flat enough to stay beside the part of the Track that Shared Zoom keeps in view, which leaves 6 % free. */
 .player-displays {
     flex-direction: row;

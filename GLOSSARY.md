@@ -89,7 +89,7 @@ The section of a **Track** where **Vehicles** refuel.
 _Avoid_: Petrol station, pit stop
 
 **Fuel Ring**:
-The ring on the ground around the **Vehicle** of a **Player** that shows how full its tank is. The number on it is the position in the **Race**.
+The ring on the ground around the **Vehicle** of a **Player** that shows how full its tank is. The number on it is the position in the **Race**, and gives way to a blinking pump symbol in **Limp Mode**.
 _Avoid_: Fuel gauge, halo
 
 **Limp Mode**:
