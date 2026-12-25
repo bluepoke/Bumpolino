@@ -13,6 +13,9 @@ namespace Bumpolino.Rules
         Finished = 8,
 
         /// <summary>The Vehicle has to be placed at its last Checkpoint.</summary>
-        Reset = 16
+        Reset = 16,
+
+        /// <summary>The Player has accelerated at the right moment.</summary>
+        StartBoost = 32
     }
 }

@@ -24,6 +24,7 @@ namespace Bumpolino.Tests
             track = Object.FindAnyObjectByType<Track>();
             race = Object.FindAnyObjectByType<Race>();
             vehicle = TestScene.Join();
+            TestScene.StartRace(race);
         }
 
         [TearDown]
@@ -34,7 +35,8 @@ namespace Bumpolino.Tests
         {
             yield return null;
             Assert.That(TestScene.Shown("lap"), Is.EqualTo("Lap 1 / 5"));
-            Assert.That(TestScene.Shown("warning") + TestScene.Shown("finish"), Is.Empty);
+            Assert.That(TestScene.Shown("message"), Is.Empty);
+            Assert.That(TestScene.Results(), Is.Empty);
 
             var seconds = Drive(track.RacingLine, metres: 10f);
             for (var lap = 1; lap <= 5; lap++)
@@ -48,7 +50,7 @@ namespace Bumpolino.Tests
             TestContext.WriteLine($"{seconds:F0} s for five laps");
             Assert.That(race.ProgressOf(vehicle).HasFinished, Is.True);
             Assert.That(TestScene.Shown("lap"), Is.EqualTo("Finished!"));
-            Assert.That(TestScene.Shown("finish"), Is.EqualTo("Finished!"));
+            Assert.That(TestScene.Results(), Is.EqualTo(new[] { "1st, Player 1, Finished!" }));
         }
 
         [UnityTest]
@@ -59,7 +61,7 @@ namespace Bumpolino.Tests
 
             Drive(shortcut, metres: line.Count * 0.6f);
             yield return null;
-            Assert.That(TestScene.Shown("warning"), Is.EqualTo("Go back, you missed a part!"));
+            Assert.That(TestScene.Shown("message"), Is.EqualTo("Go back, you missed a part!"));
 
             Drive(shortcut, metres: line.Count * 0.5f);
             Assert.That(Lap, Is.EqualTo(1));
@@ -73,6 +75,7 @@ namespace Bumpolino.Tests
             var counted = new List<(int leave, int back)>();
             var honest = Object.Instantiate(race);
             honest.Enter(vehicle);
+            TestScene.StartRace(honest);
             Move(honest, 0, road.Count + 2);
             Assert.That(honest.ProgressOf(vehicle).LapOf(honest.Configuration), Is.EqualTo(2), "the whole way round counts");
 
@@ -85,6 +88,7 @@ namespace Bumpolino.Tests
 
                     var attempt = Object.Instantiate(race);
                     attempt.Enter(vehicle);
+                    TestScene.StartRace(attempt);
                     Move(attempt, 0, leave);
                     for (var share = 0f; share < 1f; share += 0.02f) MoveTo(attempt, Vector3.Lerp(road[leave], road[back], share));
                     Move(attempt, back, road.Count + 2);
@@ -104,6 +108,10 @@ namespace Bumpolino.Tests
 
             float SecondsForLap(IReadOnlyList<Vector3> line)
             {
+                // One Race would be over after five of these laps.
+                race = Object.Instantiate(race);
+                race.Enter(vehicle);
+                TestScene.StartRace(race);
                 TestScene.Place(vehicle, road[0] + Vector3.up * 0.75f, heading: Quaternion.LookRotation(track.ForwardAt(0)).eulerAngles.y);
                 return Drive(line, metres: line.Count);
             }

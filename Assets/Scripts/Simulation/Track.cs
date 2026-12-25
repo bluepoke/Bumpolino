@@ -73,6 +73,18 @@ namespace Bumpolino.Simulation
             return NearestPoint(place, 0, CentreLine.Count);
         }
 
+        /// <summary>How far a place is along the road from a Checkpoint, at the most up to the next one.</summary>
+        public float MetresPast(int checkpoint, Vector3 place)
+        {
+            var from = CheckpointPoint(checkpoint);
+            var length = CheckpointPoint(checkpoint + 1) - from;
+            var nearest = NearestPoint(place, from, length + 1);
+            var points = (nearest - from + CentreLine.Count) % CentreLine.Count;
+            return Mathf.Clamp(points + Vector3.Dot(place - CentreLine[nearest], ForwardAt(nearest)), 0f, length);
+        }
+
+        int CheckpointPoint(int checkpoint) => checkpoint * CentreLine.Count / checkpointCount;
+
         int NearestPoint(Vector3 place, int from, int count)
         {
             var nearest = 0;
@@ -230,7 +242,7 @@ namespace Bumpolino.Simulation
             var spread = new Checkpoint[checkpointCount];
             for (var i = 0; i < spread.Length; i++)
             {
-                var point = i * CentreLine.Count / spread.Length;
+                var point = CheckpointPoint(i);
                 spread[i] = new Checkpoint(CentreLine[point], ForwardAt(point), RightAt(point), roadWidth);
             }
             return spread;

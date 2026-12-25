@@ -132,8 +132,8 @@ namespace Bumpolino.Tests
             foreach (var facts in new[] { default, Facts(0), Facts(3), Facts(0, backwards: true) })
             {
                 var before = progress;
-                var first = RaceRules.Step(ThreeLaps, progress, facts, Second);
-                var repeated = RaceRules.Step(ThreeLaps, progress, facts, Second);
+                var first = RaceRules.Step(ThreeLaps, Underway, progress, facts, Second);
+                var repeated = RaceRules.Step(ThreeLaps, Underway, progress, facts, Second);
 
                 Assert.That(repeated, Is.EqualTo(first));
                 Assert.That(progress, Is.EqualTo(before), "the old state can be used again");

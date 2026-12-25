@@ -10,5 +10,11 @@ namespace Bumpolino.Rules
         public bool Backwards;
 
         public Mobility Mobility;
+
+        /// <summary>Whether the Player tries to drive forwards, even if the Vehicle is not allowed to yet.</summary>
+        public bool Accelerates;
+
+        /// <summary>How many Vehicles have finished before this one.</summary>
+        public int AlreadyFinished;
     }
 }

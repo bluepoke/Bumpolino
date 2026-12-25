@@ -14,7 +14,16 @@ namespace Bumpolino.Rules
         /// <summary>The Vehicle has skipped a part of the Track and has to go back.</summary>
         public bool HasMissedCheckpoint;
 
-        public bool HasFinished;
+        /// <summary>Counted from 1. 0 as long as the Vehicle has not finished.</summary>
+        public int FinishPosition;
+
+        public bool HasFinished => FinishPosition > 0;
+
+        /// <summary>Whether the moment for a Start Boost is gone. The first attempt counts.</summary>
+        public bool HasTriedStartBoost;
+
+        /// <summary>How long the Start Boost lasts from now on.</summary>
+        public float SecondsOfStartBoost;
 
         /// <summary>For how long the Vehicle has been unable to drive on. Pauses between its attempts do not count.</summary>
         public float SecondsHelpless;

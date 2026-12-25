@@ -16,12 +16,18 @@
     margin: 18px 0 0 24px;
 }
 
-.lap {
+.player {
+    flex-direction: row;
     margin-right: 16px;
     border-left-width: 14px;
     border-top-left-radius: 6px;
     border-bottom-left-radius: 6px;
     font-size: 40px;
+}
+
+.position {
+    margin-right: 20px;
+    color: rgb(255, 214, 92);
 }
 
 .messages {
@@ -32,7 +38,7 @@
     align-items: center;
 }
 
-.warning {
+.message {
     margin-bottom: 12px;
     border-left-width: 20px;
     border-top-left-radius: 6px;
@@ -40,9 +46,63 @@
     font-size: 60px;
 }
 
-.finish {
-    font-size: 72px;
-    padding: 16px 48px;
+/* Below the row of laps, which reaches past the middle with four Players. */
+.start {
+    position: absolute;
+    top: 110px;
+    left: 0;
+    right: 0;
+    align-items: center;
+}
+
+.lights {
+    flex-direction: row;
+    margin-bottom: 14px;
+    padding: 12px;
+    border-radius: 24px;
+    background-color: rgb(24, 28, 38);
+}
+
+.lamp {
+    width: 84px;
+    height: 84px;
+    margin: 0 8px;
+    border-radius: 42px;
+    background-color: rgb(58, 62, 74);
+}
+
+.red {
+    background-color: rgb(240, 52, 48);
+}
+
+.green {
+    background-color: rgb(70, 214, 88);
+}
+
+.clock {
+    font-size: 48px;
+}
+
+.result {
+    margin-bottom: 10px;
+    border-left-width: 20px;
+    border-top-left-radius: 6px;
+    border-bottom-left-radius: 6px;
+    flex-direction: row;
+    font-size: 52px;
+    -unity-text-align: middle-left;
+}
+
+.result > .position {
+    width: 110px;
+}
+
+.name {
+    width: 300px;
+}
+
+.result > .lap {
+    width: 280px;
 }
 
 .join {

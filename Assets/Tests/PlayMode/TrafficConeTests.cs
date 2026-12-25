@@ -56,6 +56,7 @@ namespace Bumpolino.Tests
         public void Is_pushed_away_when_hit_hardly_slows_the_Vehicle_down_and_stays_where_it_lands()
         {
             var vehicle = TestScene.Join();
+            TestScene.StartRace(Object.FindAnyObjectByType<Race>());
             var forward = vehicle.transform.forward;
             var place = vehicle.transform.position + forward * 7f;
             TestScene.Place(cone, new Vector3(place.x, 0.05f, place.z), heading: 0f);

@@ -20,13 +20,13 @@ namespace Bumpolino.Controls
         /// <summary>In the order in which their Players have joined.</summary>
         public IReadOnlyList<Vehicle> Vehicles => vehicles;
 
-        public bool HaveRoom => vehicles.Count < MostPlayers;
+        public bool CanJoin => vehicles.Count < MostPlayers && race.IsOpen;
 
         void Update()
         {
             foreach (var share in DeviceShare.Connected())
             {
-                if (!HaveRoom || taken.ContainsKey(share) || !share.AsksToJoin()) continue;
+                if (!CanJoin || taken.ContainsKey(share) || !share.AsksToJoin()) continue;
                 taken[share] = new PlayerDevices(actions, share);
                 Join(taken[share]);
             }

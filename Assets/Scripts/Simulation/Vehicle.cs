@@ -28,6 +28,8 @@ namespace Bumpolino.Simulation
         const float RoughGroundDeceleration = 15f;
         const float OverturnedAngle = 45f;
         const float LeastThrottleToDrive = 0.25f;
+        const float BoostedSpeedFactor = 1.25f;
+        const float BoostedAccelerationFactor = 1.6f;
         const float TurnInRate = 12f;
         const float ReferenceWeight = 1000f;
         const float LevellingStrength = 60f;
@@ -66,6 +68,15 @@ namespace Bumpolino.Simulation
         /// <summary>Whether the last input was meant to move it, forwards or backwards.</summary>
         public bool WantsToDrive { get; private set; }
 
+        /// <summary>Whether the last input was meant to move it forwards.</summary>
+        public bool WantsToAccelerate { get; private set; }
+
+        /// <summary>The brakes are on, whatever the Player does.</summary>
+        public bool IsHeld { get; set; }
+
+        /// <summary>Is faster than usual for the moment.</summary>
+        public bool IsBoosted { get; set; }
+
         /// <summary>Where a wheel touches the ground, or hangs while in the air, in local space.</summary>
         public Vector3 WheelContactPoint(int wheel) => wheelContactPoints[wheel];
 
@@ -97,6 +108,8 @@ namespace Bumpolino.Simulation
             turningBeforeStep = body.angularVelocity;
             Steer = Mathf.Clamp(input.Steer, -1f, 1f);
             WantsToDrive = !input.Handbrake && Mathf.Abs(input.Throttle) >= LeastThrottleToDrive;
+            WantsToAccelerate = WantsToDrive && input.Throttle > 0f;
+            if (IsHeld) input.Handbrake = true;
             body.mass = stats.weight;
 
             var groundNormal = ApplySuspension(out var groundedShare, out var roughShare);
@@ -104,7 +117,8 @@ namespace Bumpolino.Simulation
             LevelOut(1f - groundedShare, deltaTime);
             if (!IsGrounded) return;
 
-            var topSpeed = stats.topSpeed * Mathf.Lerp(1f, RoughGroundSpeedFactor, roughShare);
+            var boost = IsBoosted ? BoostedSpeedFactor : 1f;
+            var topSpeed = stats.topSpeed * boost * Mathf.Lerp(1f, RoughGroundSpeedFactor, roughShare);
             ApplyRoughGround(topSpeed, groundNormal, roughShare, deltaTime);
             if (input.Handbrake) ApplyHandbrake(groundNormal, groundedShare, deltaTime);
             else ApplyDrive(Mathf.Clamp(input.Throttle, -1f, 1f), topSpeed, groundNormal, groundedShare, deltaTime);
@@ -157,9 +171,10 @@ namespace Bumpolino.Simulation
             var forward = Vector3.ProjectOnPlane(body.rotation * Vector3.forward, groundNormal).normalized;
             var speed = Vector3.Dot(body.linearVelocity, forward);
 
-            var targetSpeed = throttle * stats.topSpeed * (throttle < 0f ? ReverseSpeedFactor : 1f);
+            var boosted = IsBoosted && throttle > 0f;
+            var targetSpeed = throttle * stats.topSpeed * (throttle < 0f ? ReverseSpeedFactor : boosted ? BoostedSpeedFactor : 1f);
             var braking = throttle * speed < 0f;
-            var rate = Mathf.Max(CoastingDeceleration, stats.acceleration * Mathf.Abs(throttle) * (braking ? BrakingFactor : 1f));
+            var rate = Mathf.Max(CoastingDeceleration, stats.acceleration * Mathf.Abs(throttle) * (braking ? BrakingFactor : boosted ? BoostedAccelerationFactor : 1f));
             var change = Mathf.MoveTowards(speed, targetSpeed, rate * groundedShare * deltaTime) - speed;
 
             // Sideways speed counts too, otherwise drifting would be faster than driving straight.

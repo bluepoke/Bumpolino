@@ -10,6 +10,8 @@ namespace Bumpolino.Tests
 
         protected static readonly RaceConfiguration ThreeLaps = new RaceConfiguration(laps: 3, checkpoints: 6);
 
+        protected static readonly RaceClock Underway = new RaceClock { Phase = RacePhase.Underway, SecondsInPhase = 60f };
+
         protected RaceProgress progress;
         protected RaceEvents events;
 
@@ -32,7 +34,7 @@ namespace Bumpolino.Tests
         }
 
         protected void Step(StepFacts facts, float seconds = Second) =>
-            (progress, events) = RaceRules.Step(ThreeLaps, progress, facts, seconds);
+            (progress, events) = RaceRules.Step(ThreeLaps, Underway, progress, facts, seconds);
 
         protected static StepFacts Facts(int checkpoint, bool backwards = false) =>
             new StepFacts { PassedCheckpoint = checkpoint, Backwards = backwards };

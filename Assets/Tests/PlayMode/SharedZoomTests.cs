@@ -70,6 +70,7 @@ namespace Bumpolino.Tests
             var closeness = new List<float>();
             var speed = new List<float>();
             zoom.Follow(TestScene.DeltaTime);
+            TestScene.StartRace(race);
 
             var end = autopilots[0].Nearest + track.CentreLine.Count * 1.2f;
             for (var step = 0; autopilots[0].Nearest < end; step++)

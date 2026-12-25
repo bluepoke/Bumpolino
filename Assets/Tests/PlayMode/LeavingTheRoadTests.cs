@@ -35,6 +35,7 @@ namespace Bumpolino.Tests
             race = Object.FindAnyObjectByType<Race>();
             vehicle = TestScene.Join();
             body = vehicle.GetComponent<Rigidbody>();
+            TestScene.StartRace(race);
         }
 
         [TearDown]

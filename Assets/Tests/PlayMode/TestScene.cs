@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Linq;
 using Bumpolino.Controls;
 using Bumpolino.Simulation;
 using UnityEngine;
@@ -39,6 +40,19 @@ namespace Bumpolino.Tests
             return vehicle;
         }
 
+        /// <summary>Lets the start pass, including the moment for a Start Boost.</summary>
+        public static void StartRace(Race race)
+        {
+            WaitForGreen(race);
+            race.Step(1f);
+        }
+
+        /// <summary>Lets the time until the green light pass.</summary>
+        public static void WaitForGreen(Race race)
+        {
+            while (!race.Clock.IsRunning) race.Step(0.5f);
+        }
+
         /// <summary>Puts it there at rest.</summary>
         public static void Place(Component thing, Vector3 position, float heading)
         {
@@ -50,6 +64,18 @@ namespace Bumpolino.Tests
             body.angularVelocity = Vector3.zero;
             Physics.SyncTransforms();
         }
+
+        /// <summary>The texts of all labels of a kind on the screen, from first to last.</summary>
+        public static string[] AllShown(string label) =>
+            Object.FindAnyObjectByType<UIDocument>().rootVisualElement.Query<Label>(label).Where(shown => shown.resolvedStyle.display == DisplayStyle.Flex).ToList().Select(shown => shown.text).ToArray();
+
+        /// <summary>The rows of the result list.</summary>
+        public static string[] Results() =>
+            Object.FindAnyObjectByType<UIDocument>().rootVisualElement.Query("result").ToList().Select(row => string.Join(", ", row.Query<Label>().ToList().Select(part => part.text))).ToArray();
+
+        /// <summary>How many elements of a kind on the screen have this style.</summary>
+        public static int CountShown(string name, string style) =>
+            Object.FindAnyObjectByType<UIDocument>().rootVisualElement.Query(name, style).ToList().Count(shown => shown.parent.resolvedStyle.display == DisplayStyle.Flex);
 
         /// <summary>The text of a label on the screen, empty if it is hidden.</summary>
         public static string Shown(string label) =>

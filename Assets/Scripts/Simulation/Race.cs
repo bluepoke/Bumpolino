@@ -34,14 +34,27 @@ namespace Bumpolino.Simulation
         [SerializeField, Min(1)] int laps = 5;
 
         readonly List<RaceEntry> entries = new List<RaceEntry>();
+        bool somebodyJoined;
 
         public RaceConfiguration Configuration => new RaceConfiguration(laps, track.Checkpoints.Count);
+
+        /// <summary>From the first Player who joins to the end of the Race.</summary>
+        public RaceClock Clock { get; private set; }
+
+        /// <summary>Whether it still makes sense for a Vehicle to enter.</summary>
+        public bool IsOpen => Clock.Phase <= RacePhase.Underway;
+
+        /// <summary>All Vehicles, from the first to the last. No longer changes when the Race is over.</summary>
+        public IReadOnlyList<Vehicle> Standings { get; private set; } = new Vehicle[0];
 
         /// <summary>A Vehicle takes part now. Its place counts up from 0.</summary>
         public event Action<Vehicle, int> Entered;
 
         /// <summary>How far a Vehicle has got.</summary>
         public RaceProgress ProgressOf(Vehicle vehicle) => entries.First(entry => entry.Vehicle == vehicle).Progress;
+
+        /// <summary>1 for the first one in the standings.</summary>
+        public int PositionOf(Vehicle vehicle) => Standings.TakeWhile(other => other != vehicle).Count() + 1;
 
         /// <summary>Lets a Vehicle take part from the first lap on and places it behind the start line.</summary>
         public void Enter(Vehicle vehicle)
@@ -51,15 +64,26 @@ namespace Bumpolino.Simulation
             var point = track.NearestPoint(place);
             entry.PlaceAt(place, track.ForwardAt(point), track.UpAt(point));
             entries.Add(entry);
+            somebodyJoined = true;
+            UpdateStandings();
             Entered?.Invoke(vehicle, entries.Count - 1);
         }
 
         /// <summary>Looks at what has happened since the last step. Call it once per physics step.</summary>
         public void Step(float deltaTime)
         {
+            Clock = RaceRules.StepClock(Clock, new RaceFacts { Vehicles = entries.Count, Finished = Finished, SomebodyJoined = somebodyJoined }, deltaTime);
+            somebodyJoined = false;
             foreach (var entry in entries)
-                if (entry.Step(track, Configuration, deltaTime).HasFlag(RaceEvents.Reset)) Reset(entry);
+                if (entry.Step(track, Configuration, Clock, Finished, deltaTime).HasFlag(RaceEvents.Reset)) Reset(entry);
+            if (Clock.Phase != RacePhase.Over) UpdateStandings();
         }
+
+        int Finished => entries.Count(entry => entry.Progress.HasFinished);
+
+        void UpdateStandings() => Standings = RaceRules
+            .Order(entries.Select(entry => (entry.Progress, entry.MetresPastCheckpoint(track, Configuration))).ToArray())
+            .Select(i => entries[i].Vehicle).ToArray();
 
         void FixedUpdate() => Step(Time.fixedDeltaTime);
 

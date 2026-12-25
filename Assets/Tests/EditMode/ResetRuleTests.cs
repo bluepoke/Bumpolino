@@ -110,10 +110,10 @@ namespace Bumpolino.Tests
             BeHelpless(1.9f);
             var before = progress;
             var facts = new StepFacts { Mobility = Mobility.Helpless };
-            var first = RaceRules.Step(ThreeLaps, progress, facts, 0.2f);
+            var first = RaceRules.Step(ThreeLaps, Underway, progress, facts, 0.2f);
 
             Assert.That(first.events, Is.EqualTo(RaceEvents.Reset));
-            Assert.That(RaceRules.Step(ThreeLaps, progress, facts, 0.2f), Is.EqualTo(first));
+            Assert.That(RaceRules.Step(ThreeLaps, Underway, progress, facts, 0.2f), Is.EqualTo(first));
             Assert.That(progress, Is.EqualTo(before), "the old state can be used again");
         }
 

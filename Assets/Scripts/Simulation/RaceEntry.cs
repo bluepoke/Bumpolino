@@ -31,6 +31,7 @@ namespace Bumpolino.Simulation
         {
             Vehicle = vehicle;
             body = vehicle.GetComponent<Rigidbody>();
+            vehicle.IsHeld = true;
         }
 
         /// <summary>Puts the Vehicle there without passing anything on the way.</summary>
@@ -41,16 +42,25 @@ namespace Bumpolino.Simulation
         }
 
         /// <summary>Looks at what has happened since the last step.</summary>
-        public RaceEvents Step(Track track, RaceConfiguration configuration, float deltaTime)
+        /// <param name="alreadyFinished">How many others have.</param>
+        public RaceEvents Step(Track track, RaceConfiguration configuration, RaceClock clock, int alreadyFinished, float deltaTime)
         {
             var facts = FactsOfMoving(track, lastPosition, Position);
             facts.Mobility = MobilityOn(track);
+            facts.Accelerates = Vehicle.WantsToAccelerate;
+            facts.AlreadyFinished = alreadyFinished;
             lastPosition = Position;
 
             RaceEvents events;
-            (Progress, events) = RaceRules.Step(configuration, Progress, facts, deltaTime);
+            (Progress, events) = RaceRules.Step(configuration, clock, Progress, facts, deltaTime);
+            Vehicle.IsHeld = !clock.IsRunning;
+            Vehicle.IsBoosted = Progress.SecondsOfStartBoost > 0f;
             return events;
         }
+
+        /// <summary>How far it has got since the last Checkpoint that counts.</summary>
+        public float MetresPastCheckpoint(Track track, RaceConfiguration configuration) =>
+            track.MetresPast(Progress.LastCheckpoint(configuration), Position);
 
         Mobility MobilityOn(Track track)
         {
@@ -60,7 +70,7 @@ namespace Bumpolino.Simulation
                 return Mobility.Helpless;
             }
             if (placeToGetAwayFrom is { } place && Vector3.Distance(place, Position) < MetresToGetFree)
-                return Vehicle.WantsToDrive ? Mobility.Helpless : Mobility.Waiting;
+                return Vehicle.WantsToDrive && !Vehicle.IsHeld ? Mobility.Helpless : Mobility.Waiting;
 
             placeToGetAwayFrom = Position;
             return Mobility.Free;
