@@ -32,6 +32,8 @@ namespace Bumpolino.Simulation
         const float LeastThrottleToDrive = 0.25f;
         const float BoostedSpeedFactor = 1.25f;
         const float BoostedAccelerationFactor = 1.6f;
+        const float LimpingSpeedFactor = 0.3f;
+        const float LimpingAccelerationFactor = 0.4f;
         const float TurnInRate = 12f;
         const float ReferenceWeight = 1000f;
         const float LevellingStrength = 60f;
@@ -52,9 +54,9 @@ namespace Bumpolino.Simulation
         /// <summary>m/s along the direction the Vehicle is facing, negative when reversing.</summary>
         public float ForwardSpeed => Vector3.Dot(body.linearVelocity, body.rotation * Vector3.forward);
 
-        float TopSpeedOnRoad => stats.topSpeed * (IsBoosted ? BoostedSpeedFactor : 1f);
+        float TopSpeedOnRoad => stats.topSpeed * (IsLimping ? LimpingSpeedFactor : IsBoosted ? BoostedSpeedFactor : 1f);
 
-        float Acceleration => stats.acceleration * (IsBoosted ? BoostedAccelerationFactor : 1f);
+        float Acceleration => stats.acceleration * (IsLimping ? LimpingAccelerationFactor : IsBoosted ? BoostedAccelerationFactor : 1f);
 
         /// <summary>
         /// How a place on the Vehicle moved before the last physics step, so also before an impact in it. Includes
@@ -82,6 +84,12 @@ namespace Bumpolino.Simulation
 
         /// <summary>Is faster than usual for the moment.</summary>
         public bool IsBoosted { get; set; }
+
+        /// <summary>Is in Limp Mode.</summary>
+        public bool IsLimping { get; set; }
+
+        /// <summary>Has to refuel soon.</summary>
+        public bool IsLowOnFuel { get; set; }
 
         /// <summary>Where a wheel touches the ground, or hangs while in the air, in local space.</summary>
         public Vector3 WheelContactPoint(int wheel) => wheelContactPoints[wheel];

@@ -40,6 +40,38 @@
     color: rgb(255, 214, 92);
 }
 
+/* In the display of a Player, not in the result list. */
+.fuel {
+    flex-direction: row;
+    align-items: center;
+    margin-left: 12px;
+}
+
+.pump {
+    width: 32px;
+    height: 32px;
+    margin-right: 6px;
+    background-image: url("project://database/Assets/Textures/Symbols/Fuel%20Pump.png");
+}
+
+.tank {
+    width: 16px;
+    height: 44px;
+    padding: 2px;
+    border-radius: 5px;
+    justify-content: flex-end;
+    background-color: rgb(20, 24, 36);
+}
+
+.fuel-level {
+    border-radius: 3px;
+    background-color: rgb(110, 214, 96);
+}
+
+.low .fuel-level {
+    background-color: rgb(255, 92, 72);
+}
+
 .messages {
     position: absolute;
     top: 38%;

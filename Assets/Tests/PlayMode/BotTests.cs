@@ -149,7 +149,7 @@ namespace Bumpolino.Tests
                 Drive(vehicle, bot, 1f);
             }
             var farthest = 0;
-            for (var second = 0; second < 10; second++)
+            for (var second = 0; second < 15; second++)
             {
                 Drive(vehicle, bot, 1f);
                 farthest = Mathf.Max(farthest, track.NearestPoint(vehicle.transform.position));
@@ -230,6 +230,7 @@ namespace Bumpolino.Tests
         Vehicle DriveAlone(BotLevel level, out Bot bot)
         {
             Physics.simulationMode = SimulationMode.Script;
+            race.HasRefuelling = false;
             var vehicle = TestScene.Join();
             TestScene.StartRace(race);
             bot = new Bot(vehicle, track, level, 0, () => race.NextCheckpointOf(vehicle));

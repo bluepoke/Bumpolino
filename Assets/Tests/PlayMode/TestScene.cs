@@ -16,11 +16,12 @@ namespace Bumpolino.Tests
         /// <summary>Room in the test area to drive in every direction.</summary>
         public static readonly Vector3 OpenGround = new Vector3(-25f, 0.75f, -8f);
 
-        public static IEnumerator Load(string scene = "TestArea", bool withObstacles = false)
+        public static IEnumerator Load(string scene = "TestArea", bool withObstacles = false, bool withRefuelling = false)
         {
             yield return SceneManager.LoadSceneAsync(scene);
             Physics.simulationMode = SimulationMode.Script;
             LeaveOutBots();
+            if (Object.FindAnyObjectByType<Race>() is { } race) race.HasRefuelling = withRefuelling;
             // Most tests are about something else that they would get in the way of.
             if (!withObstacles && GameObject.Find("Obstacles") is { } obstacles) obstacles.SetActive(false);
         }

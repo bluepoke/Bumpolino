@@ -32,6 +32,7 @@ namespace Bumpolino.Simulation
 
         [SerializeField] Track track;
         [SerializeField, Min(1)] int laps = 5;
+        [SerializeField, Tooltip("Vehicles use up fuel and have to refuel in the Pit Lane")] bool hasRefuelling = true;
         [SerializeField, Tooltip("Sets off when the light turns green")] MovingObstacle movingObstacle;
 
         readonly List<RaceEntry> entries = new List<RaceEntry>();
@@ -39,7 +40,10 @@ namespace Bumpolino.Simulation
         bool somebodyJoined;
         double secondsSinceGreen;
 
-        public RaceConfiguration Configuration => new RaceConfiguration(laps, track.Checkpoints.Count);
+        public RaceConfiguration Configuration => ConfigurationWith(hasRefuelling);
+
+        /// <summary>Whether Vehicles use up fuel. To be settled before the start.</summary>
+        public bool HasRefuelling { get => hasRefuelling; set => hasRefuelling = value; }
 
         /// <summary>From the first Player who joins to the end of the Race.</summary>
         public RaceClock Clock { get; private set; }
@@ -71,9 +75,10 @@ namespace Bumpolino.Simulation
         public int PositionOf(Vehicle vehicle) => Standings.TakeWhile(other => other != vehicle).Count() + 1;
 
         /// <summary>Lets a Vehicle take part from the first lap on and places it behind the start line.</summary>
-        public void Enter(Vehicle vehicle)
+        /// <param name="usesFuel">False if it never has to refuel, whatever the others have to do.</param>
+        public void Enter(Vehicle vehicle, bool usesFuel = true)
         {
-            var entry = new RaceEntry(vehicle);
+            var entry = new RaceEntry(vehicle, usesFuel);
             var place = PlaceWithMostRoom(Enumerable.Range(0, StartPlaces).Select(StartPlace), entry);
             var point = track.NearestPoint(place);
             entry.PlaceAt(place, track.ForwardAt(point), track.UpAt(point));
@@ -92,9 +97,12 @@ namespace Bumpolino.Simulation
             if (movingObstacle && movingObstacle.isActiveAndEnabled) movingObstacle.DriveTo(secondsSinceGreen);
             // In the order in which they have passed something, so that a close finish is decided fairly.
             foreach (var entry in entries.OrderBy(entry => entry.Observe(track)).ToArray())
-                if (entry.Step(Configuration, Clock, Finished, deltaTime).HasFlag(RaceEvents.Reset)) Reset(entry);
+                if (entry.Step(ConfigurationWith(hasRefuelling && entry.UsesFuel), Clock, Finished, deltaTime).HasFlag(RaceEvents.Reset)) Reset(entry);
             if (Clock.IsRunning) UpdateStandings();
         }
+
+        RaceConfiguration ConfigurationWith(bool refuelling) =>
+            new RaceConfiguration(laps, track.Checkpoints.Count, track.CentreLine.Count * Track.MetresBetweenPoints, refuelling);
 
         int Finished => entries.Count(entry => entry.Progress.HasFinished);
 

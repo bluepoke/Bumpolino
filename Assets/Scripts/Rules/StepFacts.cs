@@ -14,6 +14,11 @@ namespace Bumpolino.Rules
         /// <summary>Whether the Player tries to drive forwards, even if the Vehicle is not allowed to yet.</summary>
         public bool Accelerates;
 
+        /// <summary>In any direction.</summary>
+        public float MetresDriven;
+
+        public bool IsInPitLane;
+
         /// <summary>How many Vehicles have finished so far. Matters when this one does.</summary>
         public int AlreadyFinished;
     }

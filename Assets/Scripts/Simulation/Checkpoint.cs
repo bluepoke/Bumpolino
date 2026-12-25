@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Bumpolino.Simulation
 {
-    /// <summary>Reaches across the road. It is a little wider than the road, but ends before the next road begins.</summary>
+    /// <summary>Reaches across the road. It is a little wider than the road and the Pit Lane beside it, but ends before the next road begins.</summary>
     public readonly struct Checkpoint
     {
         const float RoomBesideRoad = 2f;
@@ -18,14 +18,18 @@ namespace Bumpolino.Simulation
 
         public Vector3 Up => Vector3.Cross(Forward, Right).normalized;
 
-        readonly float halfWidth;
+        readonly float left;
+        readonly float right;
 
-        public Checkpoint(Vector3 position, Vector3 forward, Vector3 right, float roadWidth)
+        /// <param name="leftEdge">m from the middle of the road, negative.</param>
+        /// <param name="rightEdge">m from the middle of the road.</param>
+        public Checkpoint(Vector3 position, Vector3 forward, Vector3 right, float leftEdge, float rightEdge)
         {
             Position = position;
             Forward = forward;
             Right = right;
-            halfWidth = roadWidth / 2f + RoomBesideRoad;
+            left = leftEdge - RoomBesideRoad;
+            this.right = rightEdge + RoomBesideRoad;
         }
 
         /// <summary>Whether a movement leads through it, in either direction.</summary>
@@ -40,7 +44,8 @@ namespace Bumpolino.Simulation
 
             share = before / (before - after);
             var offset = Vector3.Lerp(from, to, share) - Position;
-            return Mathf.Abs(offset.y) < Height && Vector3.ProjectOnPlane(offset, Vector3.up).magnitude < halfWidth;
+            var beside = Vector3.ProjectOnPlane(offset, Vector3.up).magnitude * Mathf.Sign(Vector3.Dot(offset, Right));
+            return Mathf.Abs(offset.y) < Height && beside > left && beside < right;
         }
     }
 }

@@ -16,12 +16,16 @@ namespace Bumpolino.Simulation
         public readonly Vehicle Vehicle;
         public readonly Rigidbody Body;
 
+        /// <summary>Whether it has to refuel like a Player.</summary>
+        public readonly bool UsesFuel;
+
         public RaceProgress Progress { get; private set; }
 
         Vector3 Position => Body.position;
 
-        public RaceEntry(Vehicle vehicle)
+        public RaceEntry(Vehicle vehicle, bool usesFuel)
         {
+            UsesFuel = usesFuel;
             Vehicle = vehicle;
             Body = vehicle.GetComponent<Rigidbody>();
             vehicle.IsHeld = true;
@@ -40,6 +44,8 @@ namespace Bumpolino.Simulation
         {
             facts = FactsOfMoving(track, lastPosition, Position, out var share);
             facts.Mobility = MobilityOn(track);
+            facts.MetresDriven = Vector3.Distance(lastPosition, Position);
+            facts.IsInPitLane = track.IsInPitLane(Position);
             facts.Accelerates = Vehicle.WantsToAccelerate;
             lastPosition = Position;
             return share;
@@ -54,6 +60,8 @@ namespace Bumpolino.Simulation
             (Progress, events) = RaceRules.Step(configuration, clock, Progress, facts, deltaTime);
             Vehicle.IsHeld = !clock.IsRunning;
             Vehicle.IsBoosted = Progress.SecondsLeftOfStartBoost > 0f;
+            Vehicle.IsLimping = Progress.IsLimping;
+            Vehicle.IsLowOnFuel = Progress.IsLowOnFuel;
             return events;
         }
 

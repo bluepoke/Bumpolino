@@ -14,12 +14,19 @@ namespace Bumpolino.Rules
         const float LatestForStartBoost = 0.35f;
         const float SecondsOfStartBoost = 1.2f;
 
+        /// <summary>m/s. Less than half of what a Vehicle can do.</summary>
+        const float FastestToRefuel = 11f;
+
+        /// <summary>For an empty tank.</summary>
+        const float SecondsToRefuel = 4f;
+
         /// <param name="seconds">How long the step lasted.</param>
         public static (RaceProgress progress, RaceEvents events) Step(RaceConfiguration configuration, RaceClock clock, RaceProgress progress, StepFacts facts, float seconds)
         {
             var isOver = clock.Phase == RacePhase.Over;
             var (moved, events) = isOver ? (progress, RaceEvents.None) : StepLaps(configuration, progress, facts);
             events |= StepStartBoost(clock, ref moved, facts, seconds);
+            if (configuration.HasRefuelling && clock.IsRunning && !moved.HasFinished) StepFuel(configuration, ref moved, facts, seconds);
             if (facts.Mobility == Mobility.Free) moved.SecondsHelpless = 0f;
             if (facts.Mobility == Mobility.Helpless) moved.SecondsHelpless += seconds;
             if (moved.SecondsHelpless < SecondsUntilReset) return (moved, events);
@@ -68,6 +75,14 @@ namespace Bumpolino.Rules
             if (!isRightMoment) return RaceEvents.None;
             progress.SecondsLeftOfStartBoost = SecondsOfStartBoost;
             return RaceEvents.StartBoost;
+        }
+
+        static void StepFuel(RaceConfiguration configuration, ref RaceProgress progress, StepFacts facts, float seconds)
+        {
+            var refuels = facts.IsInPitLane && facts.MetresDriven <= FastestToRefuel * seconds;
+            progress.FuelUsed = refuels
+                ? Math.Max(0f, progress.FuelUsed - seconds / SecondsToRefuel)
+                : Math.Min(1f, progress.FuelUsed + facts.MetresDriven / configuration.MetresPerTank);
         }
 
         static (RaceProgress, RaceEvents) StepLaps(RaceConfiguration configuration, RaceProgress progress, StepFacts facts)

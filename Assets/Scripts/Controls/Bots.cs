@@ -27,7 +27,8 @@ namespace Bumpolino.Controls
         void Add()
         {
             var vehicle = Instantiate(vehiclePrefab);
-            race.Enter(vehicle);
+            // They do not know yet how to refuel.
+            race.Enter(vehicle, usesFuel: false);
             vehicle.GetComponent<PlayerControls>().DriveWith(new Bot(vehicle, race.Track, level, Random.Range(0, int.MaxValue), () => race.NextCheckpointOf(vehicle)));
             vehicles.Add(vehicle);
         }

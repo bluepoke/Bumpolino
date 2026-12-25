@@ -11,7 +11,7 @@ namespace Bumpolino.Simulation
     [RequireComponent(typeof(SplineContainer))]
     public sealed class Track : MonoBehaviour
     {
-        const float MetresBetweenPoints = 1f;
+        internal const float MetresBetweenPoints = 1f;
         const int PointsToSearch = 15;
         const float RacingLineRoomToEdge = 2f;
         const int RacingLineSmoothing = 300;
@@ -31,6 +31,7 @@ namespace Bumpolino.Simulation
         [SerializeField] Waves[] waves = { };
         [SerializeField] Banking[] bankings = { };
         [SerializeField] Puddle[] puddles = { };
+        [SerializeField] PitLane pitLane;
 
         Vector3[] centreLine;
         Vector3[] rights;
@@ -76,6 +77,21 @@ namespace Bumpolino.Simulation
         }
 
         Quaternion DirectionAt(int point) => Quaternion.LookRotation(ForwardAt(point), UpAt(point));
+
+        /// <summary>The edges of the Pit Lane beside a point of the centre line, in m from the middle of the road.</summary>
+        /// <returns>False where there is none.</returns>
+        public bool HasPitLaneAt(int point, out float left, out float right) =>
+            pitLane.IsBesideRoad(point * MetresBetweenPoints, CentreLine.Count * MetresBetweenPoints, roadWidth / 2f, out left, out right);
+
+        /// <summary>Whether a place is in the Pit Lane, on the ground or a little above it.</summary>
+        public bool IsInPitLane(Vector3 place)
+        {
+            var point = NearestPoint(place);
+            if (!HasPitLaneAt(point, out var left, out var right)) return false;
+            var offset = place - CentreLine[point];
+            var beside = Vector3.Dot(offset, RightAt(point));
+            return beside > left && beside < right && Mathf.Abs(Vector3.Dot(offset, UpAt(point))) < HeightTolerance;
+        }
 
         /// <summary>The point of the centre line that is nearest to a place.</summary>
         /// <param name="last">
@@ -160,14 +176,14 @@ namespace Bumpolino.Simulation
             return height;
         }
 
-        /// <summary>Whether a place on the ground does not belong to the road.</summary>
+        /// <summary>Whether a place on the ground belongs neither to the road nor to the Pit Lane.</summary>
         public bool IsBesideRoad(Vector3 place)
         {
             var point = NearestPoint(place);
             var offset = place - CentreLine[point];
             var height = Vector3.Dot(offset, UpAt(point));
             var across = Vector3.ProjectOnPlane(offset, UpAt(point)).magnitude;
-            return Mathf.Abs(height) > HeightTolerance || across > roadWidth / 2f;
+            return (Mathf.Abs(height) > HeightTolerance || across > roadWidth / 2f) && !IsInPitLane(place);
         }
 
         /// <summary>Whether a place on the ground is in a puddle.</summary>
@@ -297,7 +313,8 @@ namespace Bumpolino.Simulation
             for (var i = 0; i < spread.Length; i++)
             {
                 var point = PointOf(i);
-                spread[i] = new Checkpoint(CentreLine[point], ForwardAt(point), RightAt(point), roadWidth);
+                HasPitLaneAt(point, out var left, out _);
+                spread[i] = new Checkpoint(CentreLine[point], ForwardAt(point), RightAt(point), left, roadWidth / 2f);
             }
             return spread;
         }

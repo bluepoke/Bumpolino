@@ -8,7 +8,7 @@ using UnityEngine.UIElements;
 
 namespace Bumpolino.Presentation
 {
-    /// <summary>Tells the Players on this PC how to join, when to start, their positions and laps, and the result of the Race.</summary>
+    /// <summary>Tells the Players on this PC how to join, when to start, their positions, laps and fuel, and the result of the Race.</summary>
     [RequireComponent(typeof(UIDocument))]
     public sealed class RaceDisplay : MonoBehaviour
     {
@@ -19,6 +19,7 @@ namespace Bumpolino.Presentation
 
         readonly List<Label> positions = new List<Label>();
         readonly List<Label> laps = new List<Label>();
+        readonly List<VisualElement> fuelGauges = new List<VisualElement>();
         readonly List<Label> personalMessages = new List<Label>();
         VisualElement playerDisplays;
         VisualElement messages;
@@ -40,6 +41,7 @@ namespace Bumpolino.Presentation
             join = root.Q<Label>("join");
             positions.Clear();
             laps.Clear();
+            fuelGauges.Clear();
             personalMessages.Clear();
         }
 
@@ -53,6 +55,7 @@ namespace Bumpolino.Presentation
             {
                 positions[i].text = Ordinal(race.PositionOf(players.Vehicles[i]));
                 laps[i].text = HowFar(progresses[i]);
+                ShowFuel(fuelGauges[i], progresses[i]);
                 Show(personalMessages[i], isOver ? "" : MessageFor(progresses[i]), around: personalMessages[i].parent);
             }
             ShowLights(race.Clock);
@@ -70,7 +73,23 @@ namespace Bumpolino.Presentation
             var plate = AddPlate(playerDisplays, "player", vehicle);
             positions.Add(Add(plate, new Label(), "position"));
             laps.Add(Add(plate, new Label(), "lap"));
+            fuelGauges.Add(AddFuelGauge(plate));
             personalMessages.Add(Add(AddPlate(messages, "personal", vehicle), new Label(), "message"));
+        }
+
+        static VisualElement AddFuelGauge(VisualElement plate)
+        {
+            var gauge = Add(plate, new VisualElement(), "fuel");
+            Add(gauge, new VisualElement(), "pump");
+            Add(Add(gauge, new VisualElement(), "tank"), new VisualElement(), "fuel-level");
+            return gauge;
+        }
+
+        void ShowFuel(VisualElement gauge, RaceProgress progress)
+        {
+            Show(gauge, race.HasRefuelling);
+            gauge.Q("fuel-level").style.height = Length.Percent(progress.Fuel * 100f);
+            gauge.EnableInClassList("low", progress.IsLowOnFuel);
         }
 
         void ShowLights(RaceClock now)
@@ -109,7 +128,9 @@ namespace Bumpolino.Presentation
             players.Vehicles.Contains(vehicle) ? $"Player {players.Vehicles.TakeWhile(other => other != vehicle).Count() + 1}" : "Bot";
 
         static string MessageFor(RaceProgress progress) =>
-            progress.HasMissedCheckpoint ? "Go back, you missed a part!" : progress.SecondsLeftOfStartBoost > 0f ? "Start Boost!" : "";
+            progress.HasMissedCheckpoint ? "Go back, you missed a part!"
+            : progress.IsLimping ? "Tank empty! Go to the Pit Lane"
+            : progress.SecondsLeftOfStartBoost > 0f ? "Start Boost!" : "";
 
         string HowFar(RaceProgress progress) =>
             progress.HasFinished ? "Finished!" : $"Lap {progress.LapOf(race.Configuration)}/{race.Configuration.Laps}";

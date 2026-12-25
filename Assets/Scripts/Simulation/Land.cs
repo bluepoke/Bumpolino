@@ -45,8 +45,7 @@ namespace Bumpolino.Simulation
                 }
 
             // By far the most work, but every place is on its own.
-            var half = track.RoadWidth / 2f;
-            Parallel.For(0, vertices.Length, i => vertices[i].y = LeadOverToRoad(road, half, vertices[i]));
+            Parallel.For(0, vertices.Length, i => vertices[i].y = LeadOverToRoad(road, vertices[i]));
 
             var triangles = new int[Size.x * Size.y * 6];
             var next = 0;
@@ -65,6 +64,9 @@ namespace Bumpolino.Simulation
             public Vector2 From, Way, Right;
             public float WayLength, Height, Climb;
 
+            // m from the middle of the road, negative to the left. The Pit Lane belongs to it.
+            public float LeftEdge, RightEdge;
+
             // m that the road rises for every m to the right, and by how much that changes until the next piece.
             public float Lean, LeanChange;
         }
@@ -78,8 +80,10 @@ namespace Bumpolino.Simulation
                 var way = line[(i + 1) % line.Count] - line[i];
                 var right = track.RightAt(i);
                 var lean = LeanAt(track, i);
+                track.HasPitLaneAt(i, out var leftEdge, out _);
                 pieces[i] = new Piece
                 {
+                    LeftEdge = leftEdge, RightEdge = track.RoadWidth / 2f,
                     From = Level(line[i]), Way = Level(way), WayLength = Level(way).sqrMagnitude,
                     Height = line[i].y, Climb = way.y,
                     Right = Level(right).normalized, Lean = lean, LeanChange = LeanAt(track, (i + 1) % line.Count) - lean
@@ -91,11 +95,11 @@ namespace Bumpolino.Simulation
         static float LeanAt(Track track, int point) => track.RightAt(point).y / Level(track.RightAt(point)).magnitude;
 
         /// <param name="place">On the land as it would be without the road.</param>
-        static float LeadOverToRoad(Piece[] road, float half, Vector3 place)
+        static float LeadOverToRoad(Piece[] road, Vector3 place)
         {
             var land = place.y;
             var spot = Level(place);
-            if (!IsNearRoad(road, spot, half + MetresToLeadOver + PiecesBetweenRoughChecks)) return land;
+            if (!IsNearRoad(road, spot, MetresToLeadOver + PiecesBetweenRoughChecks)) return land;
 
             // Every metre of road pulls, the nearer the harder, so that there is no step halfway between two parts.
             var nearest = float.MaxValue;
@@ -106,26 +110,30 @@ namespace Bumpolino.Simulation
             {
                 var share = Mathf.Clamp01(Vector2.Dot(spot - piece.From, piece.Way) / piece.WayLength);
                 var offset = spot - piece.From - piece.Way * share;
-                var distance = offset.magnitude;
-                var height = piece.Height + piece.Climb * share + Mathf.Clamp(Vector2.Dot(offset, piece.Right), -half, half) * (piece.Lean + piece.LeanChange * share);
+                var beside = Vector2.Dot(offset, piece.Right);
+                var height = piece.Height + piece.Climb * share + Mathf.Clamp(beside, piece.LeftEdge, piece.RightEdge) * (piece.Lean + piece.LeanChange * share);
+                // Negative on the road.
+                var distance = offset.magnitude - (beside < 0f ? -piece.LeftEdge : piece.RightEdge);
                 if (distance < nearest) (nearest, heightOfNearest) = (distance, height);
-                var away = Mathf.Max(0f, distance - half) + 0.1f;
+                var away = Mathf.Max(0f, distance) + 0.1f;
                 var pull = 1f / (away * away * Mathf.Sqrt(away));
                 pulls += pull;
                 pulled += pull * height;
             }
 
-            var fromRoad = Mathf.Max(0f, nearest - half);
+            var fromRoad = Mathf.Max(0f, nearest);
             // Next to the road only its nearest piece counts. Otherwise the grass could rise above the edge.
-            var beside = Mathf.Lerp(heightOfNearest, pulled / pulls, Mathf.SmoothStep(0f, 1f, (fromRoad - LevelWithRoad) / LevelWithRoad));
-            return Mathf.Lerp(beside - BelowRoad, land, Mathf.SmoothStep(0f, 1f, (fromRoad - LevelWithRoad) / MetresToLeadOver));
+            var next = Mathf.Lerp(heightOfNearest, pulled / pulls, Mathf.SmoothStep(0f, 1f, (fromRoad - LevelWithRoad) / LevelWithRoad));
+            return Mathf.Lerp(next - BelowRoad, land, Mathf.SmoothStep(0f, 1f, (fromRoad - LevelWithRoad) / MetresToLeadOver));
         }
 
         static bool IsNearRoad(Piece[] road, Vector2 spot, float metres)
         {
             for (var i = 0; i < road.Length; i += PiecesBetweenRoughChecks)
-                if ((spot - road[i].From).sqrMagnitude < metres * metres)
-                    return true;
+            {
+                var reach = metres + Mathf.Max(-road[i].LeftEdge, road[i].RightEdge);
+                if ((spot - road[i].From).sqrMagnitude < reach * reach) return true;
+            }
             return false;
         }
 

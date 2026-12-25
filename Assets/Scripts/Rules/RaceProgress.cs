@@ -5,6 +5,8 @@ namespace Bumpolino.Rules
     /// <summary>How far a Vehicle has got in a Race. Small enough to be copied and compared every step.</summary>
     public struct RaceProgress
     {
+        const float LowFuel = 0.25f;
+
         /// <summary>Counts only those passed in the right order, over all laps.</summary>
         public int CheckpointsPassed;
 
@@ -27,6 +29,18 @@ namespace Bumpolino.Rules
 
         /// <summary>For how long the Vehicle has been unable to drive on. Pauses between its attempts do not count.</summary>
         public float SecondsHelpless;
+
+        /// <summary>The share of the tank that is empty. 0 at the start.</summary>
+        public float FuelUsed;
+
+        /// <summary>The share of the tank that is full.</summary>
+        public float Fuel => 1f - FuelUsed;
+
+        /// <summary>Whether it is time to refuel. Does not matter any more after the finish.</summary>
+        public bool IsLowOnFuel => !HasFinished && Fuel < LowFuel;
+
+        /// <summary>Whether the tank is empty. Does not matter any more after the finish.</summary>
+        public bool IsLimping => !HasFinished && FuelUsed >= 1f;
 
         /// <summary>The Checkpoint that a Reset leads to. Leaves out those that lie ahead again.</summary>
         public int LastCheckpoint(RaceConfiguration configuration) => NextCheckpoint(configuration, CheckpointsGoneBack + 1);
