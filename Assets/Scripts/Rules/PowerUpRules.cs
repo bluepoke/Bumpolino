@@ -12,8 +12,8 @@ namespace Bumpolino.Rules
         /// <summary>How long an oil slick lies on the Track.</summary>
         public const float SecondsOfOilSlick = 15f;
 
-        /// <summary>How long it takes until there is a crate again where one was taken.</summary>
-        const float SecondsUntilCrateIsBack = 6f;
+        /// <summary>How long it takes until there is a crate again after one was taken.</summary>
+        const float SecondsUntilCrateIsBack = 4f;
 
         const int Kinds = 3;
 

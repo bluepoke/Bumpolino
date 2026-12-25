@@ -141,7 +141,7 @@ A single-use ability from a **Power-Up Crate**. A **Vehicle** carries at most on
 _Avoid_: Item, bonus, extra
 
 **Power-Up Crate**:
-Floats above the road and contains a **Power-Up**. Whoever drives through it takes it, and a short time later there is a new one. It is not an **Obstacle**, because nothing collides with it.
+Floats above the road and contains a **Power-Up**. Whoever drives through it takes it, and a short time later there is a new one at a random place on the road. There is only one at a time. It is not an **Obstacle**, because nothing collides with it.
 _Avoid_: Item box
 
 **Turbo**:
