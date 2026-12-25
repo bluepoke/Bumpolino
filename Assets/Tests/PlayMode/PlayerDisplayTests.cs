@@ -104,7 +104,7 @@ namespace Bumpolino.Tests
             UseScreen(screenShape);
             var vehicles = Enumerable.Range(0, LocalPlayers.MostPlayers).Select(_ => TestScene.Join()).ToArray();
             yield return null;
-            // The widest text there is.
+            // The widest text there is in each language.
             RaceDisplayStops();
             foreach (var lap in TestScene.Screen.Query<Label>("lap").ToList()) lap.text = widest;
             for (var i = 0; i < 3; i++) yield return null;

@@ -9,17 +9,17 @@ namespace Bumpolino.Controls
     {
         readonly VehicleModels models;
         readonly int markers;
-        readonly GameSettings settings;
+        readonly GameOptions options;
         readonly List<PlayerChoice> players = new List<PlayerChoice>();
 
         /// <param name="markers">How many Player Markers there are.</param>
-        /// <param name="settings">Tell what was chosen the last time.</param>
+        /// <param name="options">Tell what was chosen the last time.</param>
         /// <param name="before">Those who have just raced and stay.</param>
-        public PlayerChoices(VehicleModels models, int markers, GameSettings settings, IEnumerable<PlayerChoice> before)
+        public PlayerChoices(VehicleModels models, int markers, GameOptions options, IEnumerable<PlayerChoice> before)
         {
             this.models = models;
             this.markers = markers;
-            this.settings = settings;
+            this.options = options;
             foreach (var player in before) players.Add(new PlayerChoice(player.Share) { Model = player.Model, Marker = player.Marker });
         }
 
@@ -40,12 +40,17 @@ namespace Bumpolino.Controls
         /// <summary>Does what was pressed in this frame.</summary>
         public void Update()
         {
+            // Whoever joins now begins to choose in the next frame.
+            var before = players.ToArray();
+            LetOthersJoin();
+            foreach (var player in before) Continue(player);
+        }
+
+        /// <summary>Whoever does not play yet joins by pressing a button.</summary>
+        public void LetOthersJoin()
+        {
             foreach (var share in DeviceShare.Connected())
-            {
-                var player = players.Find(other => other.Share.Equals(share));
-                if (player != null) Continue(player);
-                else if (HasRoom && share.Pressed(MenuButton.Confirm)) Join(share);
-            }
+                if (HasRoom && share.Pressed(MenuButton.Confirm) && !players.Any(player => player.Share.Equals(share))) Join(share);
         }
 
         public void ThinkAgain()
@@ -55,7 +60,7 @@ namespace Bumpolino.Controls
 
         void Join(DeviceShare share)
         {
-            var (model, marker) = settings.ChoiceOf(players.Count);
+            var (model, marker) = options.ChoiceOf(players.Count);
             players.Add(new PlayerChoice(share)
             {
                 Model = models.All.FirstOrDefault(known => known.name == model) ?? models.All[0],

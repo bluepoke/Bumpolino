@@ -33,10 +33,10 @@ namespace Bumpolino.Tests
         }
 
         [Test]
-        public void Every_text_that_the_game_asks_for_exists()
+        public void Every_text_that_the_code_names_exists()
         {
             var asked = Directory.GetFiles("Assets/Scripts", "*.cs", SearchOption.AllDirectories)
-                .SelectMany(file => Regex.Matches(File.ReadAllText(file), "\"((?:menu|race)\\.[a-z-]+)\"").Select(match => match.Groups[1].Value)).ToArray();
+                .SelectMany(file => Regex.Matches(File.ReadAllText(file), "\"((?:menu|race)\\.[a-z-]+|player|bot|language)\"").Select(match => match.Groups[1].Value)).Distinct().ToArray();
             Assert.That(asked, Is.Not.Empty);
             Assert.That(asked, Is.SubsetOf(TextsIn("English").Keys));
         }

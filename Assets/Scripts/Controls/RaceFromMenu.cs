@@ -1,3 +1,4 @@
+using System.Linq;
 using Bumpolino.Simulation;
 using UnityEngine;
 
@@ -17,13 +18,21 @@ namespace Bumpolino.Controls
             // Only in tests, which let them in themselves.
             if (setup.Players.Count == 0) return;
 
+            // A device can be unplugged by the time they race again.
+            var players = setup.Players.Where(player => DeviceShare.Connected().Contains(player.Share)).ToArray();
+            if (players.Length == 0)
+            {
+                RaceSetup.GoToMenu();
+                return;
+            }
+
             var race = GetComponent<Race>();
-            race.Laps = setup.Settings.Laps;
-            race.HasRefuelling = setup.Settings.HasRefuelling;
+            race.Laps = setup.Options.Laps;
+            race.HasRefuelling = setup.Options.HasRefuelling;
             var bots = GetComponent<Bots>();
-            bots.enabled = setup.Settings.Bots != null;
-            if (setup.Settings.Bots is { } level) bots.Level = level;
-            foreach (var player in setup.Players) GetComponent<LocalPlayers>().Join(player);
+            bots.enabled = setup.Options.Bots != null;
+            if (setup.Options.Bots is { } level) bots.Level = level;
+            foreach (var player in players) GetComponent<LocalPlayers>().Join(player);
         }
     }
 }

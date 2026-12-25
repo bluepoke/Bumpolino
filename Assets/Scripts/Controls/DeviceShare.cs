@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.Controls;
 
@@ -32,7 +33,16 @@ namespace Bumpolino.Controls
         public static DeviceShare[] HalvesOf(Keyboard keyboard) =>
             new[] { new DeviceShare(keyboard, KeyboardLeft), new DeviceShare(keyboard, KeyboardRight) };
 
-        public bool Pressed(MenuButton button) => ButtonsFor(button).Any(control => control.wasPressedThisFrame);
+        public bool Pressed(MenuButton button) => ButtonsFor(button).Any(control => control.wasPressedThisFrame && IsMeant(control));
+
+        /// <summary>A stick that is pushed at an angle only means the direction in which it is pushed further.</summary>
+        static bool IsMeant(ButtonControl control)
+        {
+            if (control.parent is not StickControl stick) return true;
+            var push = stick.ReadValue();
+            var isUpOrDown = control == stick.up || control == stick.down;
+            return isUpOrDown == Mathf.Abs(push.y) > Mathf.Abs(push.x);
+        }
 
         IEnumerable<ButtonControl> ButtonsFor(MenuButton button) => Device switch
         {

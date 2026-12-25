@@ -5,7 +5,7 @@ using UnityEngine.InputSystem;
 
 namespace Bumpolino.Networking
 {
-    /// <summary>Stopgap for opening and joining a network game until there is a menu.</summary>
+    /// <summary>Stopgap for opening and joining a network game until the menu offers it.</summary>
     [RequireComponent(typeof(NetworkGame))]
     public sealed class NetworkGamePanel : MonoBehaviour
     {

@@ -12,7 +12,7 @@ namespace Bumpolino.Presentation
     public sealed class WhatNext : MonoBehaviour
     {
         // The handbrake is the same button as the one to confirm.
-        const float SecondsToLetGo = 2f;
+        const float SecondsToLetGo = 3f;
 
         [SerializeField] Race race;
 

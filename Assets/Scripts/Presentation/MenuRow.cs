@@ -4,7 +4,7 @@ using static Bumpolino.Presentation.Elements;
 
 namespace Bumpolino.Presentation
 {
-    /// <summary>A line of the menu: a setting and its value, or something to do.</summary>
+    /// <summary>A line of the menu: an option and its value, or something to do.</summary>
     sealed class MenuRow
     {
         readonly VisualElement row;
@@ -24,7 +24,7 @@ namespace Bumpolino.Presentation
             Change = change;
             row = Add(page, new VisualElement(), "row");
             row.AddToClassList("plate");
-            name = Add(row, new Label(), "setting");
+            name = Add(row, new Label(), "caption");
             if (value != null) valueLabel = Add(row, new Label(), "value");
         }
 

@@ -48,7 +48,7 @@ namespace Bumpolino.Simulation
         /// <summary>Whether Vehicles use up fuel. To be settled before the start.</summary>
         public bool HasRefuelling { get => hasRefuelling; set => hasRefuelling = value; }
 
-        /// <summary>From the first Player who joins to the end of the Race.</summary>
+        /// <summary>From the first Vehicle that enters to the end of the Race.</summary>
         public RaceClock Clock { get; private set; }
 
         public Track Track => track;

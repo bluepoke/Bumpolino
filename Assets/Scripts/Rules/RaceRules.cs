@@ -37,7 +37,7 @@ namespace Bumpolino.Rules
             return (moved, events | RaceEvents.Reset);
         }
 
-        /// <summary>Leads through the Race from the first Player who joins to its end.</summary>
+        /// <summary>Leads through the Race from the first Vehicle that enters to its end.</summary>
         public static RaceClock StepClock(RaceClock clock, RaceFacts facts, float seconds)
         {
             var everybodyHasFinished = facts.Finished >= facts.Vehicles;

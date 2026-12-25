@@ -23,7 +23,7 @@ namespace Bumpolino.Presentation
         {
             get
             {
-                if (language == null) Language = FirstKnown(GameSettings.Load().Language, Application.systemLanguage.ToString());
+                if (language == null) Language = FirstKnown(GameOptions.Load().Language, Application.systemLanguage.ToString());
                 return language;
             }
             set

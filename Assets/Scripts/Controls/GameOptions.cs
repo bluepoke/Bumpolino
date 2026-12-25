@@ -8,7 +8,7 @@ namespace Bumpolino.Controls
 {
     /// <summary>What was set in the menu. This PC remembers it.</summary>
     [Serializable]
-    public sealed class GameSettings
+    public sealed class GameOptions
     {
         public const int MostLaps = 9;
 
@@ -20,8 +20,8 @@ namespace Bumpolino.Controls
         [SerializeField] string language = "";
         [SerializeField] List<Remembered> choices = new List<Remembered>();
 
-        /// <summary>Under which name they are kept. Tests have a place of their own.</summary>
-        public static string Place { get; set; } = "Settings";
+        /// <summary>Under which name they are kept. Tests have one of their own.</summary>
+        public static string Key { get; set; } = "Options";
 
         /// <summary>The name of its scene. Empty if none was ever chosen.</summary>
         public string Track { get => track; set => track = value; }
@@ -41,11 +41,11 @@ namespace Bumpolino.Controls
         /// <summary>Empty as long as nobody has chosen one.</summary>
         public string Language { get => language; set => language = value; }
 
-        public static GameSettings Load() => JsonUtility.FromJson<GameSettings>(PlayerPrefs.GetString(Place, "{}"));
+        public static GameOptions Load() => JsonUtility.FromJson<GameOptions>(PlayerPrefs.GetString(Key, "{}"));
 
         public void Save()
         {
-            PlayerPrefs.SetString(Place, JsonUtility.ToJson(this));
+            PlayerPrefs.SetString(Key, JsonUtility.ToJson(this));
             PlayerPrefs.Save();
         }
 

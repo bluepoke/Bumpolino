@@ -12,6 +12,8 @@ namespace Bumpolino.Presentation
     [RequireComponent(typeof(UIDocument))]
     public sealed class MainMenu : MonoBehaviour
     {
+        static readonly BotLevel?[] BotChoices = { null, BotLevel.Easy, BotLevel.Medium, BotLevel.Hard };
+
         [SerializeField] VehicleModels models;
         [SerializeField] PlayerMarkers markers;
         [SerializeField] VehicleShow show;
@@ -19,7 +21,7 @@ namespace Bumpolino.Presentation
 
         readonly List<PlayerCard> cards = new List<PlayerCard>();
         readonly List<MenuRow> rows = new List<MenuRow>();
-        GameSettings settings;
+        GameOptions options;
         PlayerChoices choices;
         VisualElement playerPage;
         VisualElement racePage;
@@ -29,9 +31,9 @@ namespace Bumpolino.Presentation
 
         void Start()
         {
-            settings = GameSettings.Load();
-            if (!tracks.Contains(settings.Track)) settings.Track = tracks[0];
-            choices = new PlayerChoices(models, markers.All.Count, settings, RaceSetup.Current?.Players ?? new PlayerChoice[0]);
+            options = GameOptions.Load();
+            if (!tracks.Contains(options.Track)) options.Track = tracks[0];
+            choices = new PlayerChoices(models, markers.All.Count, options, RaceSetup.Current?.Players ?? new PlayerChoice[0]);
 
             var root = GetComponent<UIDocument>().rootVisualElement;
             playerPage = root.Q("player-page");
@@ -47,7 +49,12 @@ namespace Bumpolino.Presentation
             if (isSettingUpRace) SetUpRace();
             else choices.Update();
             // Whoever sets up the Race does it from the next frame on, because they have just pressed something.
-            if (choices.AreAllReady && !isSettingUpRace) selected = rows.Count - 1;
+            if (choices.AreAllReady && !isSettingUpRace)
+            {
+                selected = rows.Count - 1;
+                options.Remember(choices.Players);
+                options.Save();
+            }
             isSettingUpRace = choices.AreAllReady;
             Display();
         }
@@ -55,21 +62,23 @@ namespace Bumpolino.Presentation
         void AddRows()
         {
             var rowsHere = racePage.Q("rows");
-            rows.Add(new MenuRow(rowsHere, "track", () => Texts.Get($"track.{settings.Track}"), steps => settings.Track = Next(tracks, settings.Track, steps)));
-            rows.Add(new MenuRow(rowsHere, "laps", () => settings.Laps.ToString(), steps => settings.Laps += steps));
-            rows.Add(new MenuRow(rowsHere, "bots", () => Texts.Get($"bots.{settings.Bots?.ToString() ?? "none"}"), steps => settings.Bots = Next(BotChoices, settings.Bots, steps)));
-            rows.Add(new MenuRow(rowsHere, "refuelling", () => Texts.Get(settings.HasRefuelling ? "menu.on" : "menu.off"), _ => settings.HasRefuelling = !settings.HasRefuelling));
-            rows.Add(new MenuRow(rowsHere, "language", () => Texts.Get("language"), steps => Texts.Language = settings.Language = Next(Texts.Languages, Texts.Language, steps)));
+            rows.Add(new MenuRow(rowsHere, "track", () => Texts.Get($"track.{options.Track}"), steps => options.Track = Next(tracks, options.Track, steps)));
+            rows.Add(new MenuRow(rowsHere, "laps", () => options.Laps.ToString(), steps => options.Laps += steps));
+            rows.Add(new MenuRow(rowsHere, "bots", () => Texts.Get($"bots.{options.Bots?.ToString() ?? "none"}"), steps => options.Bots = Next(BotChoices, options.Bots, steps)));
+            rows.Add(new MenuRow(rowsHere, "refuelling", () => Texts.Get(options.HasRefuelling ? "menu.on" : "menu.off"), _ => options.HasRefuelling = !options.HasRefuelling));
+            rows.Add(new MenuRow(rowsHere, "language", () => Texts.Get("language"), steps => Texts.Language = options.Language = Next(Texts.Languages, Texts.Language, steps)));
             rows.Add(new MenuRow(rowsHere, "start"));
         }
-
-        static readonly BotLevel?[] BotChoices = { null, BotLevel.Easy, BotLevel.Medium, BotLevel.Hard };
 
         /// <summary>The one so many further on, over the end to the beginning and the other way round.</summary>
         static T Next<T>(IReadOnlyList<T> all, T now, int steps) => all[(all.ToList().IndexOf(now) + steps + all.Count) % all.Count];
 
         void SetUpRace()
         {
+            // Then all go back, because the new Player still has to choose.
+            choices.LetOthersJoin();
+            if (!choices.AreAllReady) return;
+
             foreach (var share in choices.Players.Select(player => player.Share))
             {
                 if (share.Pressed(MenuButton.Back))
@@ -95,14 +104,12 @@ namespace Bumpolino.Presentation
         {
             if (rows[selected].Change == null) return;
             rows[selected].Change(steps);
-            settings.Save();
+            options.Save();
         }
 
         void StartRace()
         {
-            settings.Remember(choices.Players);
-            settings.Save();
-            new RaceSetup(choices.Players, settings).StartRace();
+            new RaceSetup(choices.Players, options).StartRace();
             enabled = false;
         }
 

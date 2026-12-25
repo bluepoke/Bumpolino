@@ -10,12 +10,12 @@ namespace Bumpolino.Controls
         const string Menu = "Menu";
 
         public readonly IReadOnlyList<PlayerChoice> Players;
-        public readonly GameSettings Settings;
+        public readonly GameOptions Options;
 
-        public RaceSetup(IReadOnlyList<PlayerChoice> players, GameSettings settings)
+        public RaceSetup(IReadOnlyList<PlayerChoice> players, GameOptions options)
         {
             Players = players;
-            Settings = settings;
+            Options = options;
         }
 
         /// <summary>Of the Race that runs or has just ended. Null before the first one.</summary>
@@ -28,7 +28,7 @@ namespace Bumpolino.Controls
         public void StartRace()
         {
             Current = this;
-            SceneManager.LoadScene(Settings.Track);
+            SceneManager.LoadScene(Options.Track);
         }
 
         public static void RaceAgain() => SceneManager.LoadScene(SceneManager.GetActiveScene().name);

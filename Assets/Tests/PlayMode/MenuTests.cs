@@ -138,7 +138,7 @@ namespace Bumpolino.Tests
             yield return Tap(keyboard.dKey);
             Assert.That(Vehicles()[1].Model, Is.EqualTo(chosen), "is settled");
             Assert.That(TestScene.AllShown("ready").Length, Is.EqualTo(1));
-            Assert.That(TestScene.Shown("setting"), Is.Empty, "waits for the other one");
+            Assert.That(TestScene.Shown("caption"), Is.Empty, "waits for the other one");
 
             yield return Tap(keyboard.escapeKey);
             Assert.That(TestScene.AllShown("ready"), Is.Empty);
@@ -146,10 +146,51 @@ namespace Bumpolino.Tests
             Assert.That(Joined, Is.EqualTo(1));
 
             yield return Tap(gamepads[0].buttonSouth);
-            Assert.That(TestScene.Shown("setting"), Is.Not.Empty);
+            Assert.That(TestScene.Shown("caption"), Is.Not.Empty);
             yield return Tap(gamepads[0].buttonEast);
-            Assert.That(TestScene.Shown("setting"), Is.Empty);
+            Assert.That(TestScene.Shown("caption"), Is.Empty);
             Assert.That(Joined, Is.EqualTo(1));
+        }
+
+        [UnityTest]
+        public IEnumerator A_late_Player_can_still_join_while_the_others_set_up_the_Race()
+        {
+            yield return JoinAlone();
+            Assert.That(TestScene.Shown("caption"), Is.Not.Empty);
+            yield return Tap(gamepads[0].buttonSouth);
+            Assert.That(Joined, Is.EqualTo(2));
+            Assert.That(TestScene.Shown("caption"), Is.Empty, "the new one has to choose first");
+            yield return Tap(gamepads[0].buttonSouth);
+            Assert.That(TestScene.Shown("caption"), Is.Not.Empty, "the first one is still ready");
+        }
+
+        [UnityTest]
+        public IEnumerator A_stick_pushed_at_an_angle_only_does_one_thing()
+        {
+            yield return Tap(gamepads[0].buttonSouth);
+            var before = LookOf(Vehicles()[0]);
+            devices.Set(gamepads[0].leftStick, new Vector2(0.8f, -0.6f), queueEventOnly: true);
+            yield return null;
+            yield return null;
+            Assert.That(LookOf(Vehicles()[0]).model, Is.Not.EqualTo(before.model));
+            Assert.That(LookOf(Vehicles()[0]).marker, Is.EqualTo(before.marker));
+        }
+
+        [UnityTest]
+        public IEnumerator Whoever_has_no_gamepad_any_more_is_left_out_when_the_others_race_again()
+        {
+            yield return Tap(gamepads[0].buttonSouth, keyboard.spaceKey);
+            yield return Tap(gamepads[0].buttonSouth, keyboard.spaceKey);
+            yield return SetUp("Laps", "1");
+            yield return SetUp("Bots", "None");
+            yield return StartRace(keyboard.spaceKey);
+            yield return FinishRace();
+            InputSystem.RemoveDevice(gamepads[0]);
+            yield return WaitForQuestion();
+            yield return Tap(keyboard.spaceKey);
+            yield return null;
+            Assert.That(Object.FindAnyObjectByType<Race>().Clock.Phase, Is.EqualTo(RacePhase.Gathering));
+            Assert.That(Players.Count, Is.EqualTo(1));
         }
 
         [UnityTest]
@@ -174,13 +215,13 @@ namespace Bumpolino.Tests
             yield return Tap(confirm);
             yield return Tap(confirm);
 
-            var settings = TestScene.AllShown("setting");
-            Assert.That(settings, Is.EqualTo(new[] { "Track", "Laps", "Bots", "Refuelling", "Language", "Start the Race" }));
+            var options = TestScene.AllShown("caption");
+            Assert.That(options, Is.EqualTo(new[] { "Track", "Laps", "Bots", "Refuelling", "Language", "Start the Race" }));
             Assert.That(Selected, Is.EqualTo("Start the Race"), "one more press is enough");
-            foreach (var setting in settings)
+            foreach (var option in options)
             {
                 yield return Push(down);
-                Assert.That(Selected, Is.EqualTo(setting));
+                Assert.That(Selected, Is.EqualTo(option));
             }
             for (var i = 0; i < 4; i++) yield return Push(up);
             Assert.That(Selected, Is.EqualTo("Laps"));
@@ -225,7 +266,7 @@ namespace Bumpolino.Tests
         }
 
         [UnityTest]
-        public IEnumerator Settings_and_choices_are_remembered_after_a_restart()
+        public IEnumerator Options_and_choices_are_remembered_after_a_restart()
         {
             yield return Tap(keyboard.spaceKey);
             yield return Tap(keyboard.dKey);
@@ -243,7 +284,7 @@ namespace Bumpolino.Tests
             Texts.Language = "English";
             yield return SceneManager.LoadSceneAsync("Menu");
             yield return null;
-            Texts.Language = GameSettings.Load().Language;
+            Texts.Language = GameOptions.Load().Language;
             Assert.That(Joined, Is.Zero);
             yield return Tap(keyboard.spaceKey);
             Assert.That(LookOf(Vehicles()[0]), Is.EqualTo(chosen));
@@ -361,11 +402,11 @@ namespace Bumpolino.Tests
             yield return Tap(keyboard.spaceKey);
         }
 
-        /// <summary>Selects a setting and changes it until it has this value.</summary>
-        IEnumerator SetUp(string setting, string value)
+        /// <summary>Selects an option and changes it until it has this value.</summary>
+        IEnumerator SetUp(string option, string value)
         {
-            for (var i = 0; i < 10 && Selected != setting; i++) yield return Tap(keyboard.sKey);
-            Assert.That(Selected, Is.EqualTo(setting));
+            for (var i = 0; i < 10 && Selected != option; i++) yield return Tap(keyboard.sKey);
+            Assert.That(Selected, Is.EqualTo(option));
             var row = TestScene.Screen.Query("row").ToList().First(shown => shown.ClassListContains("selected"));
             for (var i = 0; i < 10 && row.Q<Label>("value").text != $"< {value} >"; i++) yield return Tap(keyboard.dKey);
             Assert.That(row.Q<Label>("value").text, Is.EqualTo($"< {value} >"));
@@ -401,7 +442,7 @@ namespace Bumpolino.Tests
 
         static IEnumerator WaitForQuestion()
         {
-            Object.FindAnyObjectByType<Race>().Step(3f);
+            Object.FindAnyObjectByType<Race>().Step(4f);
             yield return null;
             yield return null;
         }
@@ -450,10 +491,10 @@ namespace Bumpolino.Tests
 
         static (VehicleModel model, PlayerMarker marker) LookOf(Vehicle vehicle) => (vehicle.Model, vehicle.GetComponent<MarkerBearer>().Marker);
 
-        static string Selected => TestScene.Screen.Query("row").Where(row => row.ClassListContains("selected")).First()?.Q<Label>("setting").text;
+        static string Selected => TestScene.Screen.Query("row").Where(row => row.ClassListContains("selected")).First()?.Q<Label>("caption").text;
 
-        static string ValueOf(string setting) =>
-            TestScene.Screen.Query("row").ToList().First(row => row.Q<Label>("setting").text == setting).Q<Label>("value").text;
+        static string ValueOf(string option) =>
+            TestScene.Screen.Query("row").ToList().First(row => row.Q<Label>("caption").text == option).Q<Label>("value").text;
 
         static string[] AllTexts() => TestScene.Screen.Query<Label>().Where(TestScene.IsShown).ToList().Select(label => label.text).ToArray();
     }

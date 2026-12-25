@@ -9,24 +9,30 @@ namespace Bumpolino.Tests
     [SetUpFixture]
     public class TestSetup
     {
-        const string Place = "Settings of Tests";
+        const string Key = "Options of Tests";
+
+        string usual;
 
         [OneTimeSetUp]
-        public void StartAfresh() => Reset();
+        public void StartAfresh()
+        {
+            usual = GameOptions.Key;
+            Reset();
+        }
 
         [OneTimeTearDown]
         public void CleanUp()
         {
-            PlayerPrefs.DeleteKey(Place);
-            GameSettings.Place = "Settings";
+            PlayerPrefs.DeleteKey(Key);
+            GameOptions.Key = usual;
         }
 
         /// <summary>As if somebody had come from the menu to the Track, but without Players. Everything is in English.</summary>
         public static void Reset()
         {
-            GameSettings.Place = Place;
-            PlayerPrefs.DeleteKey(Place);
-            RaceSetup.Current = new RaceSetup(new PlayerChoice[0], new GameSettings());
+            GameOptions.Key = Key;
+            PlayerPrefs.DeleteKey(Key);
+            RaceSetup.Current = new RaceSetup(new PlayerChoice[0], new GameOptions());
             Texts.Language = "English";
         }
     }
