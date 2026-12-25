@@ -65,6 +65,29 @@ namespace Bumpolino.Tests
             Assert.That(vehicle.ForwardSpeed, Is.LessThan(-3f), "drives again");
         }
 
+        [UnityTest]
+        public IEnumerator The_Driver_of_a_Vehicle_that_is_rammed_from_behind_flies_ahead_of_it()
+        {
+            other.Model = AssetDatabase.LoadAssetAtPath<VehicleModel>("Assets/Vehicles/Pickup.asset");
+            vehicle.Model = AssetDatabase.LoadAssetAtPath<VehicleModel>("Assets/Vehicles/Mini.asset");
+            TestScene.Place(vehicle, TestScene.OpenGround, heading: 0f);
+            TestScene.Place(other, TestScene.OpenGround + Vector3.back * 6f, heading: 0f);
+            other.GetComponent<Rigidbody>().linearVelocity = Vector3.forward * 27f;
+            for (var step = 0; step < 60 && !ejection.State.IsDriverOut; step++) TestScene.Simulate(TestScene.DeltaTime, (vehicle, default), (other, default));
+            Assert.That(ejection.State.IsDriverOut, Is.True, "was ejected");
+
+            var driver = vehicle.transform.Find("Look/Driver");
+            var before = body.position.z;
+            while (ejection.State.Phase == EjectionPhase.Flying)
+            {
+                TestScene.Simulate(TestScene.DeltaTime, (vehicle, default), (other, default));
+                yield return null;
+                Assert.That(driver.position.z, Is.GreaterThan(before - 0.01f), "never turns round");
+                before = driver.position.z;
+            }
+            Assert.That(ejection.DriverPlace.z, Is.GreaterThan(body.position.z + 3f), "lands in front of it");
+        }
+
         [Test]
         public void The_Driver_runs_after_a_Vehicle_that_was_pushed_away()
         {
@@ -154,7 +177,7 @@ namespace Bumpolino.Tests
             TestScene.Place(other, body.position, heading: 0f);
             Physics.IgnoreCollision(vehicle.GetComponentInChildren<Collider>(), other.GetComponentInChildren<Collider>());
             var copy = other.GetComponent<Ejection>();
-            copy.Accept(ejection.State, ejection.DriverPlace);
+            copy.Accept(ejection.State, ejection.DriverPlace, ejection.DriverFacing);
             for (var step = 0; step < 300; step++)
             {
                 // Both Vehicles stand still, so that only the Ejection matters.
@@ -162,6 +185,7 @@ namespace Bumpolino.Tests
                 copy.Step(TestScene.DeltaTime);
                 Assert.That(copy.State, Is.EqualTo(ejection.State));
                 Assert.That(Vector3.Distance(copy.DriverPlace, ejection.DriverPlace), Is.LessThan(0.2f));
+                Assert.That(Mathf.DeltaAngle(copy.DriverFacing, ejection.DriverFacing), Is.EqualTo(0f).Within(5f));
             }
             Assert.That(copy.TryBegin(new Impact(20f, 20f)), Is.False, "only the Host starts one");
         }

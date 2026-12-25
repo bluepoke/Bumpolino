@@ -11,13 +11,15 @@ namespace Bumpolino.Networking
         public float SecondsInPhase;
         public float SecondsSinceCrash;
         public Vector3 DriverPlace;
+        public float DriverFacing;
 
         public static EjectionSnapshot Of(Ejection ejection) => new EjectionSnapshot
         {
             Phase = (int)ejection.State.Phase,
             SecondsInPhase = ejection.State.SecondsInPhase,
             SecondsSinceCrash = ejection.State.SecondsSinceCrash,
-            DriverPlace = ejection.DriverPlace
+            DriverPlace = ejection.DriverPlace,
+            DriverFacing = ejection.DriverFacing
         };
 
         public void HandTo(Ejection ejection) => ejection.Accept(new EjectionState
@@ -25,6 +27,6 @@ namespace Bumpolino.Networking
             Phase = (EjectionPhase)Phase,
             SecondsInPhase = SecondsInPhase,
             SecondsSinceCrash = SecondsSinceCrash
-        }, DriverPlace);
+        }, DriverPlace, DriverFacing);
     }
 }

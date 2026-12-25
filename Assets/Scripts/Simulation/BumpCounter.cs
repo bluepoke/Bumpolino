@@ -50,9 +50,10 @@ namespace Bumpolino.Simulation
             {
                 var othersSpeed = Vector3.Dot(other.VelocityBeforeStep(contact.point), contact.normal);
                 var impact = new Impact(ownSpeed, othersSpeed, hit.mass / (hit.mass + body.mass));
-                // Nobody is left to swear after a Crash.
+                // Nobody is left to swear after a Crash. Who is protected from another one swears, however violent it was.
                 if (!ejection.TryBegin(impact) && !ejection.State.IsDriverOut) Judge(impact, 0f);
             }
+            // Loose Obstacles give way.
             else if (hit.TryGetComponent<Obstacle>(out var obstacle) && obstacle is not LooseObstacle)
                 ejection.TryBegin(new Impact(ownSpeed, Vector3.Dot(hit.GetPointVelocity(contact.point), contact.normal), othersShareOfWeight: 1f));
         }

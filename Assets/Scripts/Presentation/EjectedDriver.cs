@@ -5,7 +5,7 @@ using UnityEngine;
 namespace Bumpolino.Presentation
 {
     /// <summary>
-    /// Shows the Driver on the way out of the Vehicle and back after a Crash. Depends on nothing but the state of the
+    /// Shows the Driver on the way out of the Vehicle and back after a Crash. Depends on nothing but the
     /// Ejection, so that all PCs show the same. Only how the Driver jumps aside is up to each PC.
     /// </summary>
     // After the swearing, which moves the same arm.
@@ -29,6 +29,7 @@ namespace Bumpolino.Presentation
         // A little shorter than when it is raised to swear, so that the hands stay off the ground.
         const float ArmSize = 0.8f;
         const float WavingAngle = 60f;
+        const float WavesInFlight = 2.5f;
 
         const float SecondsToJumpAside = 0.5f;
         const float MetresToJumpAside = 1.3f;
@@ -47,8 +48,6 @@ namespace Bumpolino.Presentation
         Vehicle vehicle;
         Ejection ejection;
         bool isShownOut;
-        Vector3 lastPlace;
-        Quaternion heading;
         Vector3 aside;
         float secondsSinceJump;
 
@@ -62,12 +61,7 @@ namespace Bumpolino.Presentation
         void LateUpdate()
         {
             var isOut = ejection.State.IsDriverOut;
-            if (isOut && !isShownOut)
-            {
-                heading = transform.rotation;
-                lastPlace = ejection.DriverPlace;
-                secondsSinceJump = SecondsToJumpAside;
-            }
+            if (isOut && !isShownOut) secondsSinceJump = SecondsToJumpAside;
             isShownOut = isOut;
             ShowLimbs(isOut);
             if (isOut) Show(ejection.State);
@@ -84,6 +78,7 @@ namespace Bumpolino.Presentation
         {
             var seat = driver.parent.TransformPoint(vehicle.Model.DriverPlace);
             var place = ejection.DriverPlace;
+            var heading = Quaternion.Euler(0f, ejection.DriverFacing, 0f);
             head.localRotation = Quaternion.identity;
             leftArm.localScale = rightArm.localScale = Vector3.one * ArmSize;
             var isRunning = state.Phase == EjectionPhase.RunningBack;
@@ -91,14 +86,12 @@ namespace Bumpolino.Presentation
             switch (state.Phase)
             {
                 case EjectionPhase.Flying:
-                    Fly(seat, place + Vector3.up * LyingHeight, state.SecondsInPhase / EjectionRules.SecondsOfFlying);
+                    Fly(seat, place + Vector3.up * LyingHeight, heading, state.SecondsInPhase / EjectionRules.SecondsOfFlying);
                     break;
                 case EjectionPhase.GettingUp:
-                    GetUp(place, state.SecondsInPhase / EjectionRules.SecondsToGetUp);
+                    GetUp(place, heading, state.SecondsInPhase / EjectionRules.SecondsToGetUp);
                     break;
                 case EjectionPhase.RunningBack:
-                    var way = Vector3.ProjectOnPlane(place - lastPlace, Vector3.up);
-                    if (way.sqrMagnitude > 0.0001f) heading = Quaternion.LookRotation(way);
                     StandAt(place, heading);
                     break;
                 case EjectionPhase.ClimbingIn:
@@ -106,21 +99,18 @@ namespace Bumpolino.Presentation
                     driver.SetPositionAndRotation(Arc(place + Vector3.up * StandingHeight, seat, ClimbHeight, share), Quaternion.Slerp(heading, driver.parent.rotation, share));
                     break;
             }
-            lastPlace = place;
         }
 
-        void Fly(Vector3 seat, Vector3 landing, float share)
+        void Fly(Vector3 seat, Vector3 landing, Quaternion heading, float share)
         {
             share = Mathf.Clamp01(share);
-            var way = Vector3.ProjectOnPlane(landing - seat, Vector3.up);
-            if (way != Vector3.zero) heading = Quaternion.LookRotation(way);
             driver.SetPositionAndRotation(Arc(seat, landing, FlightHeight, share), heading * Quaternion.Euler(Tumbling * share, 0f, 0f));
-            var waving = Mathf.Sin(share * 5f * Mathf.PI) * WavingAngle;
+            var waving = Mathf.Sin(share * WavesInFlight * 2f * Mathf.PI) * WavingAngle;
             leftArm.localRotation = Quaternion.Euler(waving, 0f, -100f);
             rightArm.localRotation = Quaternion.Euler(-waving, 0f, 100f);
         }
 
-        void GetUp(Vector3 place, float share)
+        void GetUp(Vector3 place, Quaternion heading, float share)
         {
             var upright = Mathf.SmoothStep(0f, 1f, share / ShareOfGettingUp);
             var shaking = Mathf.Clamp01((share - ShareOfGettingUp) / (1f - ShareOfGettingUp));

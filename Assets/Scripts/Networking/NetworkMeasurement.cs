@@ -196,11 +196,12 @@ namespace Bumpolino.Networking
             if (step.CountInFrame == 0) return;
             var shown = vehicle.transform.position;
             var throttle = vehicle.IsDrivenHere ? chasers[vehicle.LocalPlayer].LastInput.Throttle : 0f;
+            var ejection = vehicle.GetComponent<Ejection>();
             WriteLine(vehicleFile, Time.realtimeSinceStartup, step.Tick, step.CountInFrame > 1 ? 1f : 0f, vehicle.Place,
                 vehicle.IsDrivenHere ? 1f : 0f, step.Position.x, step.Position.z, step.Rotation.eulerAngles.y, shown.x, shown.z,
                 throttle, vehicle.GetComponent<Vehicle>().ForwardSpeed, Netcode.IsServerRole ? 0f : Netcode.LocalConnection.RTT,
                 vehicle.GetComponent<BumpCounter>().BumpsTaken, vehicle.GetComponent<SwearingDriver>().IsSwearing ? 1f : 0f,
-                (float)vehicle.GetComponent<Ejection>().State.Phase, vehicle.GetComponent<Ejection>().DriverPlace.x, vehicle.GetComponent<Ejection>().DriverPlace.z);
+                (float)ejection.State.Phase, ejection.DriverPlace.x, ejection.DriverPlace.z);
         }
 
         static string Argument(string name)

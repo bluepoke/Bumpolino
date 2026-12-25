@@ -4,7 +4,7 @@ using UnityEngine;
 namespace Bumpolino.Presentation
 {
     /// <summary>Lets the Driver shake a fist out of the side window and swear whenever the Vehicle is Bumped.</summary>
-    [RequireComponent(typeof(BumpCounter))]
+    [RequireComponent(typeof(BumpCounter), typeof(Ejection))]
     public sealed class SwearingDriver : MonoBehaviour
     {
         const float SecondsOfSwearing = 1.6f;

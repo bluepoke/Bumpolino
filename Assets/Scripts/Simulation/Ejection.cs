@@ -5,7 +5,7 @@ namespace Bumpolino.Simulation
 {
     /// <summary>
     /// Where the Driver of a Vehicle is after a Crash. The Driver on foot is nothing that others could collide with.
-    /// The state is all there is to know, so that a step can be repeated from an earlier one (see ADR 0001).
+    /// State, place and facing are all there is to know, so that a step can be repeated from an earlier one (see ADR 0001).
     /// </summary>
     public sealed class Ejection : MonoBehaviour
     {
@@ -27,17 +27,21 @@ namespace Bumpolino.Simulation
 
         public EjectionState State { get; private set; }
 
-        /// <summary>On the ground where the Driver has landed or stands. Only matters while they are out.</summary>
+        /// <summary>Where the Driver is going to land, or stands afterwards. Only matters while they are out.</summary>
         public Vector3 DriverPlace { get; private set; }
+
+        /// <summary>Which way the Driver flies or looks, in degrees. Only matters while they are out.</summary>
+        public float DriverFacing { get; private set; }
 
         void Awake() => body = GetComponent<Rigidbody>();
 
         /// <summary>Takes over how far it has got for the Host. From then on this PC starts no Ejection itself.</summary>
-        public void Accept(EjectionState state, Vector3 driverPlace)
+        public void Accept(EjectionState state, Vector3 driverPlace, float driverFacing)
         {
             isDecidedByHost = true;
             State = state;
             DriverPlace = driverPlace;
+            DriverFacing = driverFacing;
         }
 
         /// <summary>Ejects the Driver if the impact is a Crash.</summary>
@@ -47,6 +51,7 @@ namespace Bumpolino.Simulation
             if (isDecidedByHost || !EjectionRules.IsCrash(State, impact)) return false;
             State = EjectionRules.Begin();
             DriverPlace = PlaceToLand();
+            Face(DriverPlace - body.position);
             return true;
         }
 
@@ -67,6 +72,7 @@ namespace Bumpolino.Simulation
             var speed = EjectionRules.SpeedToRun(State, Distance(DriverPlace, door));
             var target = IsInFrontOrBehind(out var corner) ? corner : door;
             var next = Vector3.MoveTowards(DriverPlace, new Vector3(target.x, DriverPlace.y, target.z), speed * deltaTime);
+            Face(next - DriverPlace);
             DriverPlace = GroundAt(next) ?? next;
             return Distance(DriverPlace, door) < CloseEnough;
         }
@@ -81,9 +87,25 @@ namespace Bumpolino.Simulation
 
         Vector3 PlaceToLand()
         {
+            var rolling = WayWhileFlying();
+            foreach (var metres in LandingPlaces)
+                if (GroundAt(InWorld(new Vector2(0f, metres)) + rolling) is { } place) return place;
             foreach (var metres in LandingPlaces)
                 if (GroundAt(InWorld(new Vector2(0f, metres))) is { } place) return place;
             return body.position;
+        }
+
+        /// <summary>How far the impact has the Vehicle roll meanwhile, so that it doesn't overtake its Driver. Bouncing back doesn't count.</summary>
+        Vector3 WayWhileFlying()
+        {
+            var velocity = Quaternion.Inverse(Heading) * Vector3.ProjectOnPlane(body.linearVelocity, Vector3.up);
+            velocity.z = Mathf.Max(0f, velocity.z);
+            return Heading * velocity * EjectionRules.SecondsOfFlying;
+        }
+
+        void Face(Vector3 way)
+        {
+            if (new Vector2(way.x, way.z).sqrMagnitude > 0.0001f) DriverFacing = Mathf.Atan2(way.x, way.z) * Mathf.Rad2Deg;
         }
 
         /// <summary>The way the Vehicle faces, as if it stood on level ground.</summary>
