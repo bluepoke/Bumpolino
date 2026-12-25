@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
+using Bumpolino.Presentation;
 using Bumpolino.Simulation;
 using NUnit.Framework;
 using UnityEngine;
@@ -54,14 +55,15 @@ namespace Bumpolino.Tests
         }
 
         [UnityTest]
-        public IEnumerator A_shortcut_across_the_grass_does_not_count_and_the_Player_is_told()
+        public IEnumerator A_shortcut_across_the_grass_does_not_count_and_the_Player_is_led_back()
         {
             var line = track.RacingLine;
             var shortcut = line.Take(line.Count / 6).Concat(line.Skip(line.Count / 2)).ToList();
 
             Drive(shortcut, metres: line.Count * 0.6f);
             yield return null;
-            Assert.That(TestScene.Shown("message"), Is.EqualTo("Go back, you missed a part!"));
+            Assert.That(Object.FindAnyObjectByType<CheckpointGuide>().Checkpoint, Is.EqualTo(race.NextCheckpointOf(vehicle)));
+            Assert.That(TestScene.Shown("message"), Is.Empty);
 
             Drive(shortcut, metres: line.Count * 0.5f);
             Assert.That(Lap, Is.EqualTo(1));

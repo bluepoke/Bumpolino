@@ -35,7 +35,6 @@ race.ends-in = Das Rennen endet in {0}
 race.go = Los!
 race.lap = Runde {0}/{1}
 race.finished = Im Ziel!
-race.missed = Fahr zurück, du hast ein Stück ausgelassen!
 race.empty = Tank leer! Fahr in die Boxengasse
 race.boost = Turbostart!
 race.again = Noch ein Rennen

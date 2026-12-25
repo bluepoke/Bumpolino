@@ -18,6 +18,12 @@ namespace Bumpolino.Simulation
 
         public Vector3 Up => Vector3.Cross(Forward, Right).normalized;
 
+        /// <summary>The leftmost place that counts, beside the road.</summary>
+        public Vector3 LeftEnd => Position + Right * left;
+
+        /// <summary>The rightmost place that counts, beside the road.</summary>
+        public Vector3 RightEnd => Position + Right * right;
+
         readonly float left;
         readonly float right;
 

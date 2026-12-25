@@ -137,8 +137,7 @@ namespace Bumpolino.Presentation
             players.Vehicles.Contains(vehicle) ? Texts.Get("player", players.Vehicles.TakeWhile(other => other != vehicle).Count() + 1) : Texts.Get("bot");
 
         static string MessageFor(RaceProgress progress) =>
-            progress.HasMissedCheckpoint ? Texts.Get("race.missed")
-            : progress.IsLimping ? Texts.Get("race.empty")
+            progress.IsLimping ? Texts.Get("race.empty")
             : progress.SecondsLeftOfStartBoost > 0f ? Texts.Get("race.boost") : "";
 
         string HowFar(RaceProgress progress) =>

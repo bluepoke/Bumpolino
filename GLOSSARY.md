@@ -76,6 +76,10 @@ _Avoid_: Tournament, championship, season
 A mark across the **Track**, shown by a stroke at each edge of the road, that must be passed in the right order for a lap to count.
 _Avoid_: Waypoint, gate
 
+**Checkpoint Guide**:
+What leads a **Player** back to a **Checkpoint** that they have missed: an arch over it with their **Player Marker** and an arrow above their **Vehicle**.
+_Avoid_: Gate, portal
+
 **Reset**:
 Placing a fallen, overturned or stuck **Vehicle** back at the last **Checkpoint** it passed, facing the right way. **Checkpoints** that lie ahead again because the **Vehicle** has turned around are left out.
 _Avoid_: Respawn
