@@ -14,5 +14,8 @@ namespace Bumpolino.Simulation
 
         /// <summary>Locks the rear wheels: slows down and lets the tail step out.</summary>
         public bool Handbrake;
+
+        /// <summary>Whether the button for the Power-Up is held.</summary>
+        public bool UsePowerUp;
     }
 }

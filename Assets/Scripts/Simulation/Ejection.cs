@@ -17,10 +17,6 @@ namespace Bumpolino.Simulation
         const float HalfLength = 2.3f;
 
         const float CloseEnough = 0.3f;
-        const float HighestStep = 3f;
-        const float DeepestGround = 12f;
-
-        static readonly RaycastHit[] Hits = new RaycastHit[16];
 
         Rigidbody body;
         bool isDecidedByHost;
@@ -121,15 +117,7 @@ namespace Bumpolino.Simulation
         /// <param name="place">m to the right of the middle of the Vehicle and in front of it.</param>
         Vector3 InWorld(Vector2 place) => body.position + Heading * new Vector3(place.x, 0f, place.y);
 
-        /// <summary>The highest ground there. Vehicles and Obstacles don't count.</summary>
-        static Vector3? GroundAt(Vector3 place)
-        {
-            var count = Physics.RaycastNonAlloc(place + Vector3.up * HighestStep, Vector3.down, Hits, HighestStep + DeepestGround, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
-            Vector3? highest = null;
-            for (var i = 0; i < count; i++)
-                if (!Hits[i].rigidbody && !(highest?.y >= Hits[i].point.y)) highest = Hits[i].point;
-            return highest;
-        }
+        static Vector3? GroundAt(Vector3 place) => Ground.At(place)?.point;
 
         static float Distance(Vector3 from, Vector3 to) => Vector2.Distance(new Vector2(from.x, from.z), new Vector2(to.x, to.z));
     }

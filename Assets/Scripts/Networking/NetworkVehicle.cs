@@ -28,10 +28,14 @@ namespace Bumpolino.Networking
         // Only the Host starts one. How it goes on is predicted, because the Vehicle can't be driven meanwhile.
         GhostField<EjectionSnapshot> ejectionSnapshot;
 
+        // Only the Host knows what is in a crate and drops oil slicks. The effect of the button is predicted.
+        GhostField<PowerUpSnapshot> powerUpSnapshot;
+
         GhostInput<VehicleCommand> command;
         Vehicle vehicle;
         BumpCounter bumps;
         Ejection ejection;
+        PowerUps powerUps;
         IVehicleControls bot;
 
         /// <summary>Counts up from 0 through all Vehicles in the game. Assigned by the Host.</summary>
@@ -52,6 +56,7 @@ namespace Bumpolino.Networking
             vehicle = GetComponent<Vehicle>();
             bumps = GetComponent<BumpCounter>();
             ejection = GetComponent<Ejection>();
+            powerUps = GetComponent<PowerUps>();
         }
 
         void Start()
@@ -80,6 +85,8 @@ namespace Bumpolino.Networking
         {
             Assign(newPlace, default, 0);
             bot = newBot;
+            // They do not know yet how to use them.
+            powerUps.CanCollect = false;
         }
 
         public override void PredictionGatherInput(PredictionGatherInputContext context) =>
@@ -94,9 +101,14 @@ namespace Bumpolino.Networking
                 var given = command.GetForCurrentTick();
                 lastCommand.Value = IsOutdated(given) ? default : given;
             }
-            if (!IsServer) ejectionSnapshot.Value.HandTo(ejection);
+            if (!IsServer)
+            {
+                ejectionSnapshot.Value.HandTo(ejection);
+                powerUpSnapshot.Value.HandTo(powerUps);
+            }
             vehicle.Step(lastCommand.Value.ToInput(), context.TickedDeltaTime);
             ejectionSnapshot.Value = EjectionSnapshot.Of(ejection);
+            powerUpSnapshot.Value = PowerUpSnapshot.Of(powerUps);
             if (IsServer) bumpsTaken.Value = bumps.BumpsTaken;
         }
 

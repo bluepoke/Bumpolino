@@ -1,6 +1,7 @@
 using Bumpolino.Controls;
 using NUnit.Framework;
 using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.Controls;
 
 namespace Bumpolino.Tests
 {
@@ -45,6 +46,23 @@ namespace Bumpolino.Tests
             InputSystem.Update();
             Assert.That(players[0].ReadInput().Handbrake, Is.False);
             Assert.That(players[1].ReadInput().Handbrake, Is.True);
+        }
+
+        [Test]
+        public void Every_Player_has_a_button_for_the_Power_Up()
+        {
+            var gamepad = InputSystem.AddDevice<Gamepad>();
+            players = PlayerDevices.ShareOut(Actions(), playerCount: 3);
+            var buttons = new ButtonControl[] { gamepad.buttonSouth, keyboard.eKey, keyboard.enterKey };
+            for (var i = 0; i < buttons.Length; i++)
+            {
+                devices.Press(buttons[i]);
+                InputSystem.Update();
+                for (var player = 0; player < players.Length; player++)
+                    Assert.That(players[player].ReadInput().UsePowerUp, Is.EqualTo(player == i), $"Player {player + 1} with {buttons[i].name}");
+                devices.Release(buttons[i]);
+                InputSystem.Update();
+            }
         }
 
         [Test]

@@ -20,11 +20,17 @@
 .player {
     flex-direction: row;
     align-items: center;
+    flex-shrink: 0;
     height: 56px;
-    margin-right: 8px;
-    padding: 0 16px 0 4px;
+    margin-right: 6px;
+    padding: 0 8px 0 4px;
     border-radius: 14px;
     font-size: 32px;
+}
+
+/* Four of them on a 4:3 screen. */
+.tight .player {
+    font-size: 25px;
 }
 
 .symbol {
@@ -36,7 +42,7 @@
 }
 
 .position {
-    margin-right: 12px;
+    margin-right: 8px;
     color: rgb(255, 214, 92);
 }
 
@@ -44,18 +50,21 @@
 .fuel {
     flex-direction: row;
     align-items: center;
-    margin-left: 12px;
+    margin-left: 8px;
 }
 
+/* On top of the tank, because four displays only just fit next to each other. */
 .pump {
-    width: 32px;
-    height: 32px;
-    margin-right: 6px;
+    position: absolute;
+    top: 9px;
+    left: 2px;
+    width: 26px;
+    height: 26px;
     background-image: url("project://database/Assets/Textures/Symbols/Fuel%20Pump.png");
 }
 
 .tank {
-    width: 16px;
+    width: 30px;
     height: 44px;
     padding: 2px;
     border-radius: 5px;
@@ -70,6 +79,31 @@
 
 .low .fuel-level {
     background-color: rgb(255, 92, 72);
+}
+
+/* Empty as long as the Vehicle carries none, so that the display keeps its size. */
+.power-up {
+    width: 44px;
+    height: 44px;
+    margin-left: 8px;
+    border-radius: 10px;
+    background-color: rgb(20, 24, 36);
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.turbo {
+    background-color: rgb(240, 110, 32);
+    background-image: url("project://database/Assets/Textures/Symbols/Turbo.png");
+}
+
+.oil-slick {
+    background-color: rgb(126, 74, 186);
+    background-image: url("project://database/Assets/Textures/Symbols/Oil%20Slick.png");
+}
+
+.shield {
+    background-color: rgb(32, 142, 214);
+    background-image: url("project://database/Assets/Textures/Symbols/Shield.png");
 }
 
 .messages {

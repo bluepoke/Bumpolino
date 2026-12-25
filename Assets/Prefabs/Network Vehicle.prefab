@@ -12,6 +12,10 @@ PrefabInstance:
       propertyPath: m_Interpolate
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 5668663108179660624, guid: f74b05854b8f1a840b4b17a948001169, type: 3}
+      propertyPath: oilSlick
+      value: 
+      objectReference: {fileID: 7845352747473278360, guid: 9c7e1c499f14b3c4e9aed4f0fb13387d, type: 3}
     - target: {fileID: 7074496503779627857, guid: f74b05854b8f1a840b4b17a948001169, type: 3}
       propertyPath: m_Name
       value: Network Vehicle

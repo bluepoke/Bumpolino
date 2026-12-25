@@ -1,0 +1,117 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1001 &7738517472083329917
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 1864696074680546150, guid: 119325d0ade283b4b85559d9a2dd5717, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1864696074680546150, guid: 119325d0ade283b4b85559d9a2dd5717, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1864696074680546150, guid: 119325d0ade283b4b85559d9a2dd5717, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1864696074680546150, guid: 119325d0ade283b4b85559d9a2dd5717, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1864696074680546150, guid: 119325d0ade283b4b85559d9a2dd5717, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1864696074680546150, guid: 119325d0ade283b4b85559d9a2dd5717, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1864696074680546150, guid: 119325d0ade283b4b85559d9a2dd5717, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1864696074680546150, guid: 119325d0ade283b4b85559d9a2dd5717, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1864696074680546150, guid: 119325d0ade283b4b85559d9a2dd5717, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1864696074680546150, guid: 119325d0ade283b4b85559d9a2dd5717, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2340490128028673884, guid: 119325d0ade283b4b85559d9a2dd5717, type: 3}
+      propertyPath: m_Name
+      value: Network Power-Up Crate
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 2340490128028673884, guid: 119325d0ade283b4b85559d9a2dd5717, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 4634624535057957037}
+    - targetCorrespondingSourceObject: {fileID: 2340490128028673884, guid: 119325d0ade283b4b85559d9a2dd5717, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 3707718075136869554}
+  m_SourcePrefab: {fileID: 100100000, guid: 119325d0ade283b4b85559d9a2dd5717, type: 3}
+--- !u!1 &5413234380419851297 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 2340490128028673884, guid: 119325d0ade283b4b85559d9a2dd5717, type: 3}
+  m_PrefabInstance: {fileID: 7738517472083329917}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &4634624535057957037
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5413234380419851297}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e8f668e4690f4a86838c7135ee10c69a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.NetCode::Unity.Netcode.GhostObject
+  HasOwner: 0
+  SupportAutoCommandTarget: 0
+  TrackInterpolationDelay: 0
+  GhostGroup: 0
+  UsePreSerialization: 0
+  UseSingleBaseline: 0
+  RollbackPredictedSpawnedGhostState: 0
+  RollbackPredictionOnStructuralChanges: 1
+  DefaultGhostMode: 1
+  SupportedGhostModes: 2
+  OptimizationMode: 0
+  Importance: 10
+  MaxSendRate: 0
+  SnapshotHistorySize: 0
+  FullTickSmoothing: 1
+  prefabId: e0092760aceb7b146b7f669598238f4e
+  prefabReference: {fileID: -323883732256556066, guid: e0092760aceb7b146b7f669598238f4e, type: 3}
+  SkipAutomaticPrefabRegistration: 0
+  UseUniformScale: 1
+  <DelaySpawning>k__BackingField: 0
+  m_AllBehaviours: []
+  <ParentReplication>k__BackingField: 0
+--- !u!114 &3707718075136869554
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5413234380419851297}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b80eeeab7bb34104e8141faed0eb9443, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Bumpolino.Networking::Bumpolino.Networking.NetworkPowerUpCrate
+  <Ghost>k__BackingField: {fileID: 0}

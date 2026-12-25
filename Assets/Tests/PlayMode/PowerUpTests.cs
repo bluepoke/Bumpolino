@@ -1,0 +1,190 @@
+using System.Collections;
+using System.Linq;
+using Bumpolino.Rules;
+using Bumpolino.Simulation;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.TestTools;
+
+namespace Bumpolino.Tests
+{
+    /// <summary>Collects and uses Power-Ups in the test area, faster than real time.</summary>
+    public class PowerUpTests
+    {
+        static readonly VehicleInput FullThrottle = new VehicleInput { Throttle = 1f };
+        static readonly VehicleInput UsePowerUp = new VehicleInput { Throttle = 1f, UsePowerUp = true };
+
+        Vehicle vehicle;
+        Vehicle other;
+        Rigidbody body;
+        Rigidbody otherBody;
+        PowerUps powerUps;
+
+        [UnitySetUp]
+        public IEnumerator LoadTestAreaWithTwoVehicles()
+        {
+            yield return TestScene.Load();
+            vehicle = TestScene.FindVehicle();
+            other = Object.Instantiate(vehicle);
+            body = vehicle.GetComponent<Rigidbody>();
+            otherBody = other.GetComponent<Rigidbody>();
+            powerUps = vehicle.GetComponent<PowerUps>();
+            Start(vehicle, Vector3.zero);
+            Start(other, new Vector3(18f, 0f, 10f));
+        }
+
+        [TearDown]
+        public void RestorePhysics() => TestScene.RestorePhysics();
+
+        [Test]
+        public void Driving_through_a_crate_collects_it_until_it_is_back()
+        {
+            var crate = Object.FindAnyObjectByType<PowerUpCrate>();
+            Meet(crate, vehicle);
+            Assert.That(powerUps.State.Carried, Is.Not.EqualTo(PowerUp.None));
+            Assert.That(crate.IsThere, Is.False);
+
+            Meet(crate, other);
+            Assert.That(other.GetComponent<PowerUps>().State.Carried, Is.EqualTo(PowerUp.None), "is empty for the next one");
+            Start(other, new Vector3(18f, 0f, 10f));
+            crate.Step(10f);
+            Meet(crate, other);
+            Assert.That(other.GetComponent<PowerUps>().State.Carried, Is.Not.EqualTo(PowerUp.None), "is back");
+        }
+
+        [Test]
+        public void Who_carries_one_leaves_the_crate_to_others()
+        {
+            var crate = Object.FindAnyObjectByType<PowerUpCrate>();
+            powerUps.TryCollect(PowerUp.Shield);
+            Meet(crate, vehicle);
+            Assert.That(powerUps.State.Carried, Is.EqualTo(PowerUp.Shield));
+            Assert.That(crate.IsThere, Is.True);
+        }
+
+        [Test]
+        public void The_turbo_is_a_burst_of_speed()
+        {
+            body.linearVelocity = Vector3.forward * vehicle.Stats.topSpeed;
+            Use(PowerUp.Turbo);
+            TestScene.Simulate(0.8f, (vehicle, FullThrottle));
+            Assert.That(vehicle.ForwardSpeed, Is.GreaterThan(vehicle.Stats.topSpeed * 1.2f));
+
+            Start(vehicle, Vector3.zero);
+            powerUps.Step(false, true, 5f);
+            body.linearVelocity = Vector3.forward * vehicle.Stats.topSpeed;
+            TestScene.Simulate(0.5f, (vehicle, FullThrottle));
+            Assert.That(vehicle.ForwardSpeed, Is.EqualTo(vehicle.Stats.topSpeed).Within(0.5f), "is over");
+        }
+
+        [Test]
+        public void Whoever_drives_into_an_oil_slick_loses_control_for_a_moment()
+        {
+            var (dry, _) = DriveBehind(leavesOil: false);
+            var (slipped, slick) = DriveBehind(leavesOil: true);
+            Assert.That(dry, Is.LessThan(0.3f), "straight on");
+            Assert.That(slipped, Is.GreaterThan(1f), "swerves");
+            Assert.That(powerUps.State.IsSlipping, Is.False, "not the one who left it");
+
+            slick.Step(20f);
+            Assert.That(slick.SecondsLeft, Is.Zero, "dries up");
+        }
+
+        [UnityTest]
+        public IEnumerator An_oil_slick_is_gone_after_a_while()
+        {
+            Use(PowerUp.OilSlick);
+            Object.FindAnyObjectByType<OilSlick>().Step(20f);
+            yield return null;
+            Assert.That(Object.FindObjectsByType<OilSlick>(), Is.Empty);
+            Assert.That(OilSlick.IsAt(TestScene.OpenGround), Is.False);
+        }
+
+        [Test]
+        public void A_shield_protects_from_oil_Bumps_and_Crashes()
+        {
+            Use(PowerUp.Shield);
+            powerUps.Slip();
+            Assert.That(powerUps.State.IsSlipping, Is.False);
+
+            var pushed = RamFromBehind(speed: 12f, out var bumps);
+            Assert.That(bumps, Is.Zero);
+            Assert.That(pushed, Is.LessThan(2.5f), "hardly pushed");
+
+            powerUps.Step(false, true, 20f);
+            var pushedWithout = RamFromBehind(speed: 12f, out bumps);
+            Assert.That(bumps, Is.EqualTo(1), "without it");
+            Assert.That(pushedWithout, Is.GreaterThan(pushed * 2f), "without it");
+        }
+
+        [Test]
+        public void Only_the_Driver_without_a_shield_is_ejected_in_a_Crash()
+        {
+            Use(PowerUp.Shield);
+            Start(vehicle, Vector3.back * 6f);
+            Start(other, Vector3.forward * 6f, heading: 180f);
+            body.linearVelocity = Vector3.forward * 20f;
+            otherBody.linearVelocity = Vector3.back * 20f;
+            TestScene.Simulate(0.4f, (vehicle, default), (other, default));
+            Assert.That(vehicle.IsDriverless, Is.False);
+            Assert.That(other.IsDriverless, Is.True);
+        }
+
+        [Test]
+        public void Nothing_can_be_used_before_the_start_or_without_a_Driver()
+        {
+            vehicle.IsHeld = true;
+            Use(PowerUp.Turbo);
+            Assert.That(powerUps.State.HasTurbo, Is.False, "before the start");
+
+            vehicle.IsHeld = false;
+            TestScene.Simulate(TestScene.DeltaTime, (vehicle, default));
+            vehicle.GetComponent<Ejection>().TryBegin(new Impact(20f, 20f));
+            TestScene.Simulate(0.1f, (vehicle, UsePowerUp));
+            Assert.That(powerUps.State.Carried, Is.EqualTo(PowerUp.Turbo), "without a Driver");
+        }
+
+        /// <summary>m by which the other one leaves its way behind the Vehicle, and the last oil slick.</summary>
+        (float swerve, OilSlick slick) DriveBehind(bool leavesOil)
+        {
+            Start(vehicle, Vector3.zero);
+            if (leavesOil) Use(PowerUp.OilSlick);
+            Start(vehicle, new Vector3(18f, 0f, 10f));
+            Start(other, Vector3.back * 14f);
+            otherBody.linearVelocity = Vector3.forward * 20f;
+            var swerve = 0f;
+            for (var i = 0; i < 75; i++)
+            {
+                TestScene.Simulate(TestScene.DeltaTime, (vehicle, default), (other, FullThrottle));
+                swerve = Mathf.Max(swerve, Mathf.Abs(otherBody.position.x - TestScene.OpenGround.x));
+            }
+            return (swerve, Object.FindObjectsByType<OilSlick>().LastOrDefault());
+        }
+
+        /// <returns>m by which the Vehicle was pushed.</returns>
+        float RamFromBehind(float speed, out int bumps)
+        {
+            Start(vehicle, Vector3.zero);
+            Start(other, Vector3.back * 6f);
+            var before = vehicle.GetComponent<BumpCounter>().BumpsTaken;
+            otherBody.linearVelocity = Vector3.forward * speed;
+            TestScene.Simulate(1f, (vehicle, default), (other, default));
+            bumps = vehicle.GetComponent<BumpCounter>().BumpsTaken - before;
+            return body.position.z - TestScene.OpenGround.z;
+        }
+
+        void Use(PowerUp kind)
+        {
+            powerUps.TryCollect(kind);
+            TestScene.Simulate(TestScene.DeltaTime, (vehicle, UsePowerUp));
+        }
+
+        static void Meet(PowerUpCrate crate, Vehicle visitor)
+        {
+            TestScene.Place(visitor, crate.transform.position + Vector3.down * 0.3f, heading: 0f);
+            crate.Step(TestScene.DeltaTime);
+        }
+
+        static void Start(Vehicle vehicle, Vector3 beside, float heading = 0f) => TestScene.Place(vehicle, TestScene.OpenGround + beside, heading);
+    }
+}

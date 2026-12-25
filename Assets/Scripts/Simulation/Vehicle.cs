@@ -1,13 +1,15 @@
 using System;
+using Bumpolino.Rules;
 using UnityEngine;
 
 namespace Bumpolino.Simulation
 {
     /// <summary>
     /// Arcade driving model on four sprung wheels. All state that matters for driving lives in the
-    /// Rigidbody and the Ejection, so that a step can be repeated from an earlier state (see ADR 0001).
+    /// Rigidbody, the Ejection and the Power-Ups, so that a step can be repeated from an earlier state (see ADR 0001).
     /// </summary>
     [RequireComponent(typeof(Rigidbody), typeof(BumpCounter), typeof(Ejection))]
+    [RequireComponent(typeof(PowerUps))]
     public sealed class Vehicle : MonoBehaviour
     {
         const float SuspensionLength = 0.9f;
@@ -32,6 +34,13 @@ namespace Bumpolino.Simulation
         const float LeastThrottleToDrive = 0.25f;
         const float BoostedSpeedFactor = 1.25f;
         const float BoostedAccelerationFactor = 1.6f;
+        const float TurboSpeedFactor = 1.35f;
+        const float TurboAccelerationFactor = 2f;
+        const float ShieldedWeightFactor = 8f;
+        const float SlippingGripFactor = 0.3f;
+        const float SlippingAccelerationFactor = 0.5f;
+        const float SlippingSteerFactor = 0.3f;
+        const float SwervesPerSecond = 1.6f;
         const float LimpingSpeedFactor = 0.3f;
         const float LimpingAccelerationFactor = 0.4f;
         const float TurnInRate = 12f;
@@ -46,6 +55,7 @@ namespace Bumpolino.Simulation
         Rigidbody body;
         BumpCounter bumps;
         Ejection ejection;
+        PowerUps powerUps;
         VehicleStats givenStats;
         Vector3[] wheelContactPoints;
         Vector3 velocityBeforeStep;
@@ -71,9 +81,10 @@ namespace Bumpolino.Simulation
         /// <summary>m/s along the direction the Vehicle is facing, negative when reversing.</summary>
         public float ForwardSpeed => Vector3.Dot(body.linearVelocity, body.rotation * Vector3.forward);
 
-        float TopSpeedOnRoad => Stats.topSpeed * (IsLimping ? LimpingSpeedFactor : IsBoosted ? BoostedSpeedFactor : 1f);
+        float TopSpeedOnRoad => Stats.topSpeed * (IsLimping ? LimpingSpeedFactor : IsBoosted ? BoostedSpeedFactor : 1f) * (powerUps.State.HasTurbo ? TurboSpeedFactor : 1f);
 
-        float Acceleration => Stats.acceleration * (IsLimping ? LimpingAccelerationFactor : IsBoosted ? BoostedAccelerationFactor : 1f);
+        float Acceleration => Stats.acceleration * (IsLimping ? LimpingAccelerationFactor : IsBoosted ? BoostedAccelerationFactor : 1f)
+            * (powerUps.State.HasTurbo ? TurboAccelerationFactor : 1f) * (powerUps.State.IsSlipping ? SlippingAccelerationFactor : 1f);
 
         /// <summary>
         /// How a place on the Vehicle moved before the last physics step, so also before an impact in it. Includes
@@ -111,6 +122,9 @@ namespace Bumpolino.Simulation
         /// <summary>Has to refuel soon.</summary>
         public bool IsLowOnFuel { get; set; }
 
+        /// <summary>How an oil slick steers the Vehicle, first to one side and then to the other.</summary>
+        float Swerve => Mathf.Sin((PowerUpRules.SecondsOfSlipping - powerUps.State.SecondsLeftOfSlipping) * SwervesPerSecond * 2f * Mathf.PI);
+
         /// <summary>Where a wheel touches the ground, or hangs while in the air, in local space.</summary>
         public Vector3 WheelContactPoint(int wheel) => wheelContactPoints[wheel];
 
@@ -119,6 +133,7 @@ namespace Bumpolino.Simulation
             body = GetComponent<Rigidbody>();
             bumps = GetComponent<BumpCounter>();
             ejection = GetComponent<Ejection>();
+            powerUps = GetComponent<PowerUps>();
             body.centerOfMass = new Vector3(0f, -0.3f, 0f);
             body.linearDamping = 0f;
             body.angularDamping = 0f;
@@ -134,6 +149,7 @@ namespace Bumpolino.Simulation
             body.linearVelocity = velocityBeforeStep = Vector3.zero;
             body.angularVelocity = turningBeforeStep = Vector3.zero;
             ejection.CutShort();
+            powerUps.EndAfterReset();
         }
 
         /// <summary>Applies one step of driving. Call it once before each physics step.</summary>
@@ -141,14 +157,16 @@ namespace Bumpolino.Simulation
         {
             bumps.Step(deltaTime);
             ejection.Step(deltaTime);
+            powerUps.Step(input.UsePowerUp, canUse: !IsDriverless && !IsHeld, deltaTime);
             if (IsDriverless) input = default;
             velocityBeforeStep = body.linearVelocity;
             turningBeforeStep = body.angularVelocity;
-            Steer = Mathf.Clamp(input.Steer, -1f, 1f);
+            Steer = Mathf.Clamp(powerUps.State.IsSlipping ? input.Steer * SlippingSteerFactor + Swerve : input.Steer, -1f, 1f);
             WantsToDrive = !input.Handbrake && Mathf.Abs(input.Throttle) >= LeastThrottleToDrive;
             WantsToAccelerate = WantsToDrive && input.Throttle > 0f;
             if (IsHeld) input.Handbrake = true;
-            body.mass = Stats.weight;
+            // So heavy that others bounce off.
+            body.mass = Stats.weight * (powerUps.State.IsShielded ? ShieldedWeightFactor : 1f);
 
             var groundNormal = ApplySuspension(out var groundedShare, out var roughShare, out var wetShare);
             IsGrounded = groundedShare > 0f;
@@ -156,7 +174,7 @@ namespace Bumpolino.Simulation
             if (!IsGrounded) return;
 
             var topSpeed = TopSpeedOnRoad * Mathf.Lerp(1f, Stats.roughGround, roughShare) * Mathf.Lerp(1f, PuddleSpeedFactor, wetShare);
-            var grip = Stats.grip * Mathf.Lerp(1f, PuddleGripFactor, wetShare);
+            var grip = Stats.grip * Mathf.Lerp(1f, PuddleGripFactor, wetShare) * (powerUps.State.IsSlipping ? SlippingGripFactor : 1f);
             ApplySlowingGround(topSpeed, groundNormal, Mathf.Max(roughShare, wetShare), deltaTime);
             if (input.Handbrake) ApplyHandbrake(groundNormal, groundedShare, deltaTime);
             else ApplyDrive(Mathf.Clamp(input.Throttle, -1f, 1f), topSpeed, groundNormal, groundedShare, deltaTime);
@@ -174,6 +192,7 @@ namespace Bumpolino.Simulation
             var touching = 0;
             var onRoughGround = 0;
             var inPuddle = 0;
+            var isInOil = false;
             for (var i = 0; i < wheelMounts.Length; i++)
             {
                 var mount = wheelMounts[i].localPosition;
@@ -188,6 +207,7 @@ namespace Bumpolino.Simulation
                     body.AddForceAtPosition(hit.normal * Mathf.Max(0f, spring - damper), origin);
                     normalSum += hit.normal;
                     touching++;
+                    isInOil |= OilSlick.IsAt(hit.point);
                     if (hit.collider.TryGetComponent<TrackSurface>(out var ground))
                     {
                         if (ground.IsRoughAt(hit.point)) onRoughGround++;
@@ -196,6 +216,7 @@ namespace Bumpolino.Simulation
                 }
                 wheelContactPoints[i] = mount + Vector3.down * length;
             }
+            if (isInOil) powerUps.Slip();
             groundedShare = touching / (float)wheelMounts.Length;
             roughShare = onRoughGround / (float)wheelMounts.Length;
             wetShare = inPuddle / (float)wheelMounts.Length;

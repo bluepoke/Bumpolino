@@ -11,7 +11,8 @@ namespace Bumpolino.Networking
 {
     /// <summary>
     /// Opens or joins a network game in this scene. The Host gives every Player their own Vehicle, no
-    /// matter how many of them share a PC, and shares the loose and moving Obstacles of the scene with all PCs.
+    /// matter how many of them share a PC, and shares the loose and moving Obstacles and the crates of the scene
+    /// with all PCs.
     /// Outside of a network game one Vehicle can be driven alone.
     /// </summary>
     public sealed class NetworkGame : MonoBehaviour
@@ -32,8 +33,8 @@ namespace Bumpolino.Networking
 
         readonly Dictionary<int, List<NetworkVehicle>> vehiclesByPC = new Dictionary<int, List<NetworkVehicle>>();
         readonly List<NetworkVehicle> botVehicles = new List<NetworkVehicle>();
-        readonly List<Transform> sharedObstacles = new List<Transform>();
-        Obstacle[] obstaclesForDrivingAlone = new Obstacle[0];
+        readonly List<Transform> sharedThings = new List<Transform>();
+        (GameObject thing, GameObject networkVersion, Pose pose)[] thingsForDrivingAlone = { };
         IVehicleControls[] controlsHere = new IVehicleControls[0];
         bool wasAdmitted;
         NetworkGameEnd? endOnNextUpdate;
@@ -73,8 +74,8 @@ namespace Bumpolino.Networking
                 Leave();
                 return false;
             }
-            foreach (var obstacle in obstaclesForDrivingAlone)
-                sharedObstacles.Add(Instantiate(obstacle.NetworkVersion, obstacle.StartPose.position, obstacle.StartPose.rotation).transform);
+            foreach (var (_, networkVersion, pose) in thingsForDrivingAlone)
+                sharedThings.Add(Instantiate(networkVersion, pose.position, pose.rotation).transform);
             GiveVehicles(Netcode.LocalConnection.NetworkId, controls.Length);
             return true;
         }
@@ -107,7 +108,7 @@ namespace Bumpolino.Networking
             vehiclesByPC.Clear();
             botVehicles.Clear();
             trackForBots = null;
-            sharedObstacles.Clear();
+            sharedThings.Clear();
             ShowWhatIsForDrivingAlone(true);
         }
 
@@ -119,7 +120,11 @@ namespace Bumpolino.Networking
             controlsHere = controls;
             wasAdmitted = false;
             endOnNextUpdate = null;
-            obstaclesForDrivingAlone = FindObjectsByType<Obstacle>().Where(obstacle => obstacle.NetworkVersion).ToArray();
+            thingsForDrivingAlone = FindObjectsByType<Obstacle>()
+                .Select(obstacle => (obstacle.gameObject, obstacle.NetworkVersion, obstacle.StartPose))
+                .Concat(FindObjectsByType<PowerUpCrate>().Select(crate => (crate.gameObject, crate.NetworkVersion, new Pose(crate.transform.position, crate.transform.rotation))))
+                .Where(thing => thing.NetworkVersion).ToArray();
+            foreach (var slick in FindObjectsByType<OilSlick>()) Destroy(slick.gameObject);
             ShowWhatIsForDrivingAlone(false);
             IsRunning = true;
         }
@@ -128,8 +133,8 @@ namespace Bumpolino.Networking
         {
             // They are gone already if the scene is being closed.
             if (vehicleForDrivingAlone) vehicleForDrivingAlone.SetActive(visible);
-            foreach (var obstacle in obstaclesForDrivingAlone)
-                if (obstacle) obstacle.gameObject.SetActive(visible);
+            foreach (var (thing, _, _) in thingsForDrivingAlone)
+                if (thing) thing.SetActive(visible);
         }
 
         void Update()
@@ -236,7 +241,7 @@ namespace Bumpolino.Networking
 
         /// <summary>m to the nearest thing that is in the way, at the most as many as a Vehicle needs.</summary>
         float RoomAt(int place, NetworkVehicle leaving = null) => AllVehicles.Where(vehicle => vehicle != leaving)
-            .Select(vehicle => vehicle.transform).Concat(sharedObstacles)
+            .Select(vehicle => vehicle.transform).Concat(sharedThings)
             .Select(thing => Vector3.Distance(thing.position, PositionOf(place))).Append(RoomForVehicle).Min();
 
         void RemoveVehicles(int pc)

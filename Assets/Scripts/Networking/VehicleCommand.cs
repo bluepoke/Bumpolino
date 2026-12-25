@@ -9,6 +9,7 @@ namespace Bumpolino.Networking
         public float Throttle;
         public float Steer;
         public bool Handbrake;
+        public bool UsePowerUp;
 
         /// <summary>When the Player gave this input. The Host keeps using the last one that arrived.</summary>
         public NetworkTick GivenAt;
@@ -18,6 +19,7 @@ namespace Bumpolino.Networking
             Throttle = input.Throttle,
             Steer = input.Steer,
             Handbrake = input.Handbrake,
+            UsePowerUp = input.UsePowerUp,
             GivenAt = givenAt
         };
 
@@ -25,7 +27,8 @@ namespace Bumpolino.Networking
         {
             Throttle = Throttle,
             Steer = Steer,
-            Handbrake = Handbrake
+            Handbrake = Handbrake,
+            UsePowerUp = UsePowerUp
         };
     }
 }

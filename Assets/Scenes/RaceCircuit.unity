@@ -243,6 +243,46 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 7092341201031002165, guid: 427ddb29d41c02646a69581691fed64f, type: 3}
   m_PrefabInstance: {fileID: 54380709}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &64638568
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 64638569}
+  m_Layer: 0
+  m_Name: Power-Up Crates
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &64638569
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 64638568}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1756351987}
+  - {fileID: 644273821}
+  - {fileID: 474672092}
+  - {fileID: 1020979360}
+  - {fileID: 2093369403}
+  - {fileID: 315951223}
+  - {fileID: 458714348}
+  - {fileID: 1413645263}
+  - {fileID: 1304721194}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &113512184
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -457,6 +497,68 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 226058099}
   m_Mesh: {fileID: 10210, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1001 &315951222
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 64638569}
+    m_Modifications:
+    - target: {fileID: 1864696074680546150, guid: 119325d0ade283b4b85559d9a2dd5717, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 57.07291
+      objectReference: {fileID: 0}
+    - target: {fileID: 1864696074680546150, guid: 119325d0ade283b4b85559d9a2dd5717, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 5.270443
+      objectReference: {fileID: 0}
+    - target: {fileID: 1864696074680546150, guid: 119325d0ade283b4b85559d9a2dd5717, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 21.25812
+      objectReference: {fileID: 0}
+    - target: {fileID: 1864696074680546150, guid: 119325d0ade283b4b85559d9a2dd5717, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.9868795
+      objectReference: {fileID: 0}
+    - target: {fileID: 1864696074680546150, guid: 119325d0ade283b4b85559d9a2dd5717, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0.029324751
+      objectReference: {fileID: 0}
+    - target: {fileID: 1864696074680546150, guid: 119325d0ade283b4b85559d9a2dd5717, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0.02570715
+      objectReference: {fileID: 0}
+    - target: {fileID: 1864696074680546150, guid: 119325d0ade283b4b85559d9a2dd5717, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0.15667824
+      objectReference: {fileID: 0}
+    - target: {fileID: 1864696074680546150, guid: 119325d0ade283b4b85559d9a2dd5717, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1864696074680546150, guid: 119325d0ade283b4b85559d9a2dd5717, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1864696074680546150, guid: 119325d0ade283b4b85559d9a2dd5717, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2340490128028673884, guid: 119325d0ade283b4b85559d9a2dd5717, type: 3}
+      propertyPath: m_Name
+      value: Power-Up Crate 6
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 119325d0ade283b4b85559d9a2dd5717, type: 3}
+--- !u!4 &315951223 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 1864696074680546150, guid: 119325d0ade283b4b85559d9a2dd5717, type: 3}
+  m_PrefabInstance: {fileID: 315951222}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &354201780
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -643,6 +745,68 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 1749185255496448162, guid: eef2c9f0822dd3b42ae8f7902f7d2b37, type: 3}
   m_PrefabInstance: {fileID: 381362256}
   m_PrefabAsset: {fileID: 0}
+--- !u!1001 &458714347
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 64638569}
+    m_Modifications:
+    - target: {fileID: 1864696074680546150, guid: 119325d0ade283b4b85559d9a2dd5717, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -44.14815
+      objectReference: {fileID: 0}
+    - target: {fileID: 1864696074680546150, guid: 119325d0ade283b4b85559d9a2dd5717, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 6.5813336
+      objectReference: {fileID: 0}
+    - target: {fileID: 1864696074680546150, guid: 119325d0ade283b4b85559d9a2dd5717, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 20.08581
+      objectReference: {fileID: 0}
+    - target: {fileID: 1864696074680546150, guid: 119325d0ade283b4b85559d9a2dd5717, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.9338557
+      objectReference: {fileID: 0}
+    - target: {fileID: 1864696074680546150, guid: 119325d0ade283b4b85559d9a2dd5717, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0.017441541
+      objectReference: {fileID: 0}
+    - target: {fileID: 1864696074680546150, guid: 119325d0ade283b4b85559d9a2dd5717, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0.3571622
+      objectReference: {fileID: 0}
+    - target: {fileID: 1864696074680546150, guid: 119325d0ade283b4b85559d9a2dd5717, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0.0066706873
+      objectReference: {fileID: 0}
+    - target: {fileID: 1864696074680546150, guid: 119325d0ade283b4b85559d9a2dd5717, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1864696074680546150, guid: 119325d0ade283b4b85559d9a2dd5717, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1864696074680546150, guid: 119325d0ade283b4b85559d9a2dd5717, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2340490128028673884, guid: 119325d0ade283b4b85559d9a2dd5717, type: 3}
+      propertyPath: m_Name
+      value: Power-Up Crate 7
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 119325d0ade283b4b85559d9a2dd5717, type: 3}
+--- !u!4 &458714348 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 1864696074680546150, guid: 119325d0ade283b4b85559d9a2dd5717, type: 3}
+  m_PrefabInstance: {fileID: 458714347}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &468213366
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -704,6 +868,68 @@ PrefabInstance:
 Transform:
   m_CorrespondingSourceObject: {fileID: 1749185255496448162, guid: eef2c9f0822dd3b42ae8f7902f7d2b37, type: 3}
   m_PrefabInstance: {fileID: 468213366}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1001 &474672091
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 64638569}
+    m_Modifications:
+    - target: {fileID: 1864696074680546150, guid: 119325d0ade283b4b85559d9a2dd5717, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 50.970074
+      objectReference: {fileID: 0}
+    - target: {fileID: 1864696074680546150, guid: 119325d0ade283b4b85559d9a2dd5717, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 1.1081767
+      objectReference: {fileID: 0}
+    - target: {fileID: 1864696074680546150, guid: 119325d0ade283b4b85559d9a2dd5717, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -25.156485
+      objectReference: {fileID: 0}
+    - target: {fileID: 1864696074680546150, guid: 119325d0ade283b4b85559d9a2dd5717, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.90918976
+      objectReference: {fileID: 0}
+    - target: {fileID: 1864696074680546150, guid: 119325d0ade283b4b85559d9a2dd5717, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0.0015677103
+      objectReference: {fileID: 0}
+    - target: {fileID: 1864696074680546150, guid: 119325d0ade283b4b85559d9a2dd5717, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0.41637853
+      objectReference: {fileID: 0}
+    - target: {fileID: 1864696074680546150, guid: 119325d0ade283b4b85559d9a2dd5717, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0.0007179589
+      objectReference: {fileID: 0}
+    - target: {fileID: 1864696074680546150, guid: 119325d0ade283b4b85559d9a2dd5717, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1864696074680546150, guid: 119325d0ade283b4b85559d9a2dd5717, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1864696074680546150, guid: 119325d0ade283b4b85559d9a2dd5717, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2340490128028673884, guid: 119325d0ade283b4b85559d9a2dd5717, type: 3}
+      propertyPath: m_Name
+      value: Power-Up Crate 3
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 119325d0ade283b4b85559d9a2dd5717, type: 3}
+--- !u!4 &474672092 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 1864696074680546150, guid: 119325d0ade283b4b85559d9a2dd5717, type: 3}
+  m_PrefabInstance: {fileID: 474672091}
   m_PrefabAsset: {fileID: 0}
 --- !u!1 &535440263
 GameObject:
@@ -951,6 +1177,68 @@ PrefabInstance:
 Transform:
   m_CorrespondingSourceObject: {fileID: 7092341201031002165, guid: 427ddb29d41c02646a69581691fed64f, type: 3}
   m_PrefabInstance: {fileID: 616259848}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1001 &644273820
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 64638569}
+    m_Modifications:
+    - target: {fileID: 1864696074680546150, guid: 119325d0ade283b4b85559d9a2dd5717, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 49.010303
+      objectReference: {fileID: 0}
+    - target: {fileID: 1864696074680546150, guid: 119325d0ade283b4b85559d9a2dd5717, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 1.1081767
+      objectReference: {fileID: 0}
+    - target: {fileID: 1864696074680546150, guid: 119325d0ade283b4b85559d9a2dd5717, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -22.885075
+      objectReference: {fileID: 0}
+    - target: {fileID: 1864696074680546150, guid: 119325d0ade283b4b85559d9a2dd5717, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.90918976
+      objectReference: {fileID: 0}
+    - target: {fileID: 1864696074680546150, guid: 119325d0ade283b4b85559d9a2dd5717, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0.0015677103
+      objectReference: {fileID: 0}
+    - target: {fileID: 1864696074680546150, guid: 119325d0ade283b4b85559d9a2dd5717, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0.41637853
+      objectReference: {fileID: 0}
+    - target: {fileID: 1864696074680546150, guid: 119325d0ade283b4b85559d9a2dd5717, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0.0007179589
+      objectReference: {fileID: 0}
+    - target: {fileID: 1864696074680546150, guid: 119325d0ade283b4b85559d9a2dd5717, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1864696074680546150, guid: 119325d0ade283b4b85559d9a2dd5717, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1864696074680546150, guid: 119325d0ade283b4b85559d9a2dd5717, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2340490128028673884, guid: 119325d0ade283b4b85559d9a2dd5717, type: 3}
+      propertyPath: m_Name
+      value: Power-Up Crate 2
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 119325d0ade283b4b85559d9a2dd5717, type: 3}
+--- !u!4 &644273821 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 1864696074680546150, guid: 119325d0ade283b4b85559d9a2dd5717, type: 3}
+  m_PrefabInstance: {fileID: 644273820}
   m_PrefabAsset: {fileID: 0}
 --- !u!1001 &666531439
 PrefabInstance:
@@ -4563,6 +4851,68 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 2128365014398055808, guid: b218baca2e16b9f41a636bf6f6998769, type: 3}
   m_PrefabInstance: {fileID: 930180762}
   m_PrefabAsset: {fileID: 0}
+--- !u!1001 &1020979359
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 64638569}
+    m_Modifications:
+    - target: {fileID: 1864696074680546150, guid: 119325d0ade283b4b85559d9a2dd5717, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 51.371517
+      objectReference: {fileID: 0}
+    - target: {fileID: 1864696074680546150, guid: 119325d0ade283b4b85559d9a2dd5717, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 3.4163406
+      objectReference: {fileID: 0}
+    - target: {fileID: 1864696074680546150, guid: 119325d0ade283b4b85559d9a2dd5717, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 21.020502
+      objectReference: {fileID: 0}
+    - target: {fileID: 1864696074680546150, guid: 119325d0ade283b4b85559d9a2dd5717, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.9868795
+      objectReference: {fileID: 0}
+    - target: {fileID: 1864696074680546150, guid: 119325d0ade283b4b85559d9a2dd5717, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0.029324751
+      objectReference: {fileID: 0}
+    - target: {fileID: 1864696074680546150, guid: 119325d0ade283b4b85559d9a2dd5717, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0.02570715
+      objectReference: {fileID: 0}
+    - target: {fileID: 1864696074680546150, guid: 119325d0ade283b4b85559d9a2dd5717, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0.15667824
+      objectReference: {fileID: 0}
+    - target: {fileID: 1864696074680546150, guid: 119325d0ade283b4b85559d9a2dd5717, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1864696074680546150, guid: 119325d0ade283b4b85559d9a2dd5717, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1864696074680546150, guid: 119325d0ade283b4b85559d9a2dd5717, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2340490128028673884, guid: 119325d0ade283b4b85559d9a2dd5717, type: 3}
+      propertyPath: m_Name
+      value: Power-Up Crate 4
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 119325d0ade283b4b85559d9a2dd5717, type: 3}
+--- !u!4 &1020979360 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 1864696074680546150, guid: 119325d0ade283b4b85559d9a2dd5717, type: 3}
+  m_PrefabInstance: {fileID: 1020979359}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &1028055497
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -4922,6 +5272,68 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 7092341201031002165, guid: 427ddb29d41c02646a69581691fed64f, type: 3}
   m_PrefabInstance: {fileID: 1297389575}
   m_PrefabAsset: {fileID: 0}
+--- !u!1001 &1304721193
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 64638569}
+    m_Modifications:
+    - target: {fileID: 1864696074680546150, guid: 119325d0ade283b4b85559d9a2dd5717, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -39.679462
+      objectReference: {fileID: 0}
+    - target: {fileID: 1864696074680546150, guid: 119325d0ade283b4b85559d9a2dd5717, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 6.5813336
+      objectReference: {fileID: 0}
+    - target: {fileID: 1864696074680546150, guid: 119325d0ade283b4b85559d9a2dd5717, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 24.089663
+      objectReference: {fileID: 0}
+    - target: {fileID: 1864696074680546150, guid: 119325d0ade283b4b85559d9a2dd5717, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.9338557
+      objectReference: {fileID: 0}
+    - target: {fileID: 1864696074680546150, guid: 119325d0ade283b4b85559d9a2dd5717, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0.017441541
+      objectReference: {fileID: 0}
+    - target: {fileID: 1864696074680546150, guid: 119325d0ade283b4b85559d9a2dd5717, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0.3571622
+      objectReference: {fileID: 0}
+    - target: {fileID: 1864696074680546150, guid: 119325d0ade283b4b85559d9a2dd5717, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0.0066706873
+      objectReference: {fileID: 0}
+    - target: {fileID: 1864696074680546150, guid: 119325d0ade283b4b85559d9a2dd5717, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1864696074680546150, guid: 119325d0ade283b4b85559d9a2dd5717, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1864696074680546150, guid: 119325d0ade283b4b85559d9a2dd5717, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2340490128028673884, guid: 119325d0ade283b4b85559d9a2dd5717, type: 3}
+      propertyPath: m_Name
+      value: Power-Up Crate 9
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 119325d0ade283b4b85559d9a2dd5717, type: 3}
+--- !u!4 &1304721194 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 1864696074680546150, guid: 119325d0ade283b4b85559d9a2dd5717, type: 3}
+  m_PrefabInstance: {fileID: 1304721193}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &1324678723
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -5056,6 +5468,68 @@ PrefabInstance:
 Transform:
   m_CorrespondingSourceObject: {fileID: 2128365014398055808, guid: b218baca2e16b9f41a636bf6f6998769, type: 3}
   m_PrefabInstance: {fileID: 1412354179}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1001 &1413645262
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 64638569}
+    m_Modifications:
+    - target: {fileID: 1864696074680546150, guid: 119325d0ade283b4b85559d9a2dd5717, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -41.913807
+      objectReference: {fileID: 0}
+    - target: {fileID: 1864696074680546150, guid: 119325d0ade283b4b85559d9a2dd5717, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 6.5813336
+      objectReference: {fileID: 0}
+    - target: {fileID: 1864696074680546150, guid: 119325d0ade283b4b85559d9a2dd5717, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 22.087736
+      objectReference: {fileID: 0}
+    - target: {fileID: 1864696074680546150, guid: 119325d0ade283b4b85559d9a2dd5717, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.9338557
+      objectReference: {fileID: 0}
+    - target: {fileID: 1864696074680546150, guid: 119325d0ade283b4b85559d9a2dd5717, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0.017441541
+      objectReference: {fileID: 0}
+    - target: {fileID: 1864696074680546150, guid: 119325d0ade283b4b85559d9a2dd5717, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0.3571622
+      objectReference: {fileID: 0}
+    - target: {fileID: 1864696074680546150, guid: 119325d0ade283b4b85559d9a2dd5717, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0.0066706873
+      objectReference: {fileID: 0}
+    - target: {fileID: 1864696074680546150, guid: 119325d0ade283b4b85559d9a2dd5717, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1864696074680546150, guid: 119325d0ade283b4b85559d9a2dd5717, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1864696074680546150, guid: 119325d0ade283b4b85559d9a2dd5717, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2340490128028673884, guid: 119325d0ade283b4b85559d9a2dd5717, type: 3}
+      propertyPath: m_Name
+      value: Power-Up Crate 8
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 119325d0ade283b4b85559d9a2dd5717, type: 3}
+--- !u!4 &1413645263 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 1864696074680546150, guid: 119325d0ade283b4b85559d9a2dd5717, type: 3}
+  m_PrefabInstance: {fileID: 1413645262}
   m_PrefabAsset: {fileID: 0}
 --- !u!1001 &1419658491
 PrefabInstance:
@@ -5242,6 +5716,68 @@ PrefabInstance:
 Transform:
   m_CorrespondingSourceObject: {fileID: 1749185255496448162, guid: eef2c9f0822dd3b42ae8f7902f7d2b37, type: 3}
   m_PrefabInstance: {fileID: 1613969170}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1001 &1756351986
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 64638569}
+    m_Modifications:
+    - target: {fileID: 1864696074680546150, guid: 119325d0ade283b4b85559d9a2dd5717, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 47.050533
+      objectReference: {fileID: 0}
+    - target: {fileID: 1864696074680546150, guid: 119325d0ade283b4b85559d9a2dd5717, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 1.1081767
+      objectReference: {fileID: 0}
+    - target: {fileID: 1864696074680546150, guid: 119325d0ade283b4b85559d9a2dd5717, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -20.613665
+      objectReference: {fileID: 0}
+    - target: {fileID: 1864696074680546150, guid: 119325d0ade283b4b85559d9a2dd5717, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.90918976
+      objectReference: {fileID: 0}
+    - target: {fileID: 1864696074680546150, guid: 119325d0ade283b4b85559d9a2dd5717, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0.0015677103
+      objectReference: {fileID: 0}
+    - target: {fileID: 1864696074680546150, guid: 119325d0ade283b4b85559d9a2dd5717, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0.41637853
+      objectReference: {fileID: 0}
+    - target: {fileID: 1864696074680546150, guid: 119325d0ade283b4b85559d9a2dd5717, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0.0007179589
+      objectReference: {fileID: 0}
+    - target: {fileID: 1864696074680546150, guid: 119325d0ade283b4b85559d9a2dd5717, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1864696074680546150, guid: 119325d0ade283b4b85559d9a2dd5717, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1864696074680546150, guid: 119325d0ade283b4b85559d9a2dd5717, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2340490128028673884, guid: 119325d0ade283b4b85559d9a2dd5717, type: 3}
+      propertyPath: m_Name
+      value: Power-Up Crate 1
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 119325d0ade283b4b85559d9a2dd5717, type: 3}
+--- !u!4 &1756351987 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 1864696074680546150, guid: 119325d0ade283b4b85559d9a2dd5717, type: 3}
+  m_PrefabInstance: {fileID: 1756351986}
   m_PrefabAsset: {fileID: 0}
 --- !u!1 &1921721182
 GameObject:
@@ -5680,6 +6216,68 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6fdead0c998cc1f4d840e317486dd1ef, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Bumpolino.Controls::Bumpolino.Controls.RaceFromMenu
+--- !u!1001 &2093369402
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 64638569}
+    m_Modifications:
+    - target: {fileID: 1864696074680546150, guid: 119325d0ade283b4b85559d9a2dd5717, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 54.222214
+      objectReference: {fileID: 0}
+    - target: {fileID: 1864696074680546150, guid: 119325d0ade283b4b85559d9a2dd5717, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 4.3433914
+      objectReference: {fileID: 0}
+    - target: {fileID: 1864696074680546150, guid: 119325d0ade283b4b85559d9a2dd5717, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 21.13931
+      objectReference: {fileID: 0}
+    - target: {fileID: 1864696074680546150, guid: 119325d0ade283b4b85559d9a2dd5717, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.9868795
+      objectReference: {fileID: 0}
+    - target: {fileID: 1864696074680546150, guid: 119325d0ade283b4b85559d9a2dd5717, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0.029324751
+      objectReference: {fileID: 0}
+    - target: {fileID: 1864696074680546150, guid: 119325d0ade283b4b85559d9a2dd5717, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0.02570715
+      objectReference: {fileID: 0}
+    - target: {fileID: 1864696074680546150, guid: 119325d0ade283b4b85559d9a2dd5717, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0.15667824
+      objectReference: {fileID: 0}
+    - target: {fileID: 1864696074680546150, guid: 119325d0ade283b4b85559d9a2dd5717, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1864696074680546150, guid: 119325d0ade283b4b85559d9a2dd5717, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1864696074680546150, guid: 119325d0ade283b4b85559d9a2dd5717, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2340490128028673884, guid: 119325d0ade283b4b85559d9a2dd5717, type: 3}
+      propertyPath: m_Name
+      value: Power-Up Crate 5
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 119325d0ade283b4b85559d9a2dd5717, type: 3}
+--- !u!4 &2093369403 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 1864696074680546150, guid: 119325d0ade283b4b85559d9a2dd5717, type: 3}
+  m_PrefabInstance: {fileID: 2093369402}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &2126893216
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -5753,3 +6351,4 @@ SceneRoots:
   - {fileID: 2004308979}
   - {fileID: 1921721183}
   - {fileID: 578216223}
+  - {fileID: 64638569}

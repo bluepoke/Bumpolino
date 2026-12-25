@@ -6,6 +6,7 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using Bumpolino.Presentation;
+using Bumpolino.Rules;
 using Bumpolino.Simulation;
 using Unity.Entities;
 using Unity.Mathematics;
@@ -59,7 +60,7 @@ namespace Bumpolino.Networking
             obstacleFile.WriteLine("tick,obstacle,x,y,z,turnX,turnY,turnZ,turnW");
             frameFile = new StreamWriter(path + ".frames");
             frameFile.WriteLine("time,busyMs,ticks,snapshotTick,snapshotBits,snapshotGhosts");
-            vehicleFile.WriteLine("time,tick,corrected,place,here,x,z,heading,shownX,shownZ,throttle,speed,ping,bumps,swearing,ejection,driverX,driverZ");
+            vehicleFile.WriteLine("time,tick,corrected,place,here,x,z,heading,shownX,shownZ,throttle,speed,ping,bumps,swearing,ejection,driverX,driverZ,carried,turbo,shield,slipping,crates,slicks");
             chasers = Enumerable.Range(0, int.Parse(Argument("-players") ?? "1")).Select(player => new Chaser(player)).ToArray();
             endsAt = Time.realtimeSinceStartup + Seconds("-seconds", 30f);
             foreach (var chaser in chasers) chaser.StopsAt = endsAt - Seconds("-rest", 0f);
@@ -197,11 +198,14 @@ namespace Bumpolino.Networking
             var shown = vehicle.transform.position;
             var throttle = vehicle.IsDrivenHere ? chasers[vehicle.LocalPlayer].LastInput.Throttle : 0f;
             var ejection = vehicle.GetComponent<Ejection>();
+            var powerUps = vehicle.GetComponent<PowerUps>().State;
             WriteLine(vehicleFile, Time.realtimeSinceStartup, step.Tick, step.CountInFrame > 1 ? 1f : 0f, vehicle.Place,
                 vehicle.IsDrivenHere ? 1f : 0f, step.Position.x, step.Position.z, step.Rotation.eulerAngles.y, shown.x, shown.z,
                 throttle, vehicle.GetComponent<Vehicle>().ForwardSpeed, Netcode.IsServerRole ? 0f : Netcode.LocalConnection.RTT,
                 vehicle.GetComponent<BumpCounter>().BumpsTaken, vehicle.GetComponent<SwearingDriver>().IsSwearing ? 1f : 0f,
-                (float)ejection.State.Phase, ejection.DriverPlace.x, ejection.DriverPlace.z);
+                (float)ejection.State.Phase, ejection.DriverPlace.x, ejection.DriverPlace.z,
+                (float)powerUps.Carried, powerUps.SecondsLeftOfTurbo, powerUps.SecondsLeftOfShield, powerUps.SecondsLeftOfSlipping,
+                FindObjectsByType<PowerUpCrate>().Count(crate => crate.IsThere), FindObjectsByType<OilSlick>().Length);
         }
 
         static string Argument(string name)
@@ -228,6 +232,7 @@ namespace Bumpolino.Networking
             const float Patience = 0.7f;
             const float WaitingTime = 2f;
             const float RammingDistance = 3.5f;
+            const float DistanceToUsePowerUp = 9f;
             const float BackingUpTime = 1.2f;
             const float MovingSpeed = 2f;
             const float SteeringEagerness = 2f;
@@ -259,6 +264,9 @@ namespace Bumpolino.Networking
                 var targets = vehicles.Where(vehicle => vehicle != own).Select(vehicle => vehicle.transform).ToArray();
                 var obstacles = FindObjectsByType<LooseObstacle>().Select(obstacle => obstacle.transform).ToArray();
                 if (own.Place % 2 == 1 && obstacles.Length > 0) targets = obstacles;
+                var crates = FindObjectsByType<PowerUpCrate>().Where(crate => crate.IsThere).Select(crate => crate.transform).ToArray();
+                var carries = own.GetComponent<PowerUps>().State.Carried != PowerUp.None;
+                if (!carries && crates.Length > 0) targets = crates;
                 var target = targets.OrderBy(candidate => Vector3.Distance(here, candidate.position)).FirstOrDefault();
                 var towards = own.transform.InverseTransformPoint(target == null ? Vector3.zero : target.position);
                 var steer = Mathf.Clamp(Mathf.Atan2(towards.x, towards.z) * SteeringEagerness, -1f, 1f);
@@ -269,7 +277,8 @@ namespace Bumpolino.Networking
                 if (now > backingUpUntil && (stuck || hasRammed)) backingUpUntil = now + BackingUpTime;
                 return now < backingUpUntil
                     ? new VehicleInput { Throttle = -1f, Steer = -steer }
-                    : new VehicleInput { Throttle = 1f, Steer = steer };
+                    // Uses what it carries when it gets close.
+                    : new VehicleInput { Throttle = 1f, Steer = steer, UsePowerUp = carries && towards.magnitude < DistanceToUsePowerUp };
             }
         }
     }

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Bumpolino.Controls;
 using Bumpolino.Presentation;
+using Bumpolino.Rules;
 using Bumpolino.Simulation;
 using NUnit.Framework;
 using UnityEngine;
@@ -65,6 +66,22 @@ namespace Bumpolino.Tests
         }
 
         [UnityTest]
+        public IEnumerator A_display_shows_the_Power_Up_that_its_Vehicle_carries()
+        {
+            var vehicle = TestScene.Join();
+            TestScene.Join();
+            yield return null;
+            Assert.That(Slots(), Is.EqualTo(new Texture2D[] { null, null }));
+
+            vehicle.GetComponent<PowerUps>().TryCollect(PowerUp.Shield);
+            yield return null;
+            yield return null;
+            Assert.That(Slots().Select(symbol => symbol ? symbol.name : "").ToArray(), Is.EqualTo(new[] { "Shield", "" }));
+
+            Texture2D[] Slots() => TestScene.Screen.Query("power-up").ToList().Select(slot => slot.resolvedStyle.backgroundImage.texture).ToArray();
+        }
+
+        [UnityTest]
         public IEnumerator The_result_list_shows_the_Player_Markers_in_the_order_of_the_positions()
         {
             var first = TestScene.Join();
@@ -102,8 +119,9 @@ namespace Bumpolino.Tests
         public IEnumerator Four_displays_fit_and_cover_neither_the_Full_Track_View_nor_the_road_ahead([Values(16f / 9f, 4f / 3f, 21f / 9f)] float screenShape, [Values("Finished!", "Runde 9/9")] string widest)
         {
             UseScreen(screenShape);
+            race.HasRefuelling = true;
             var vehicles = Enumerable.Range(0, LocalPlayers.MostPlayers).Select(_ => TestScene.Join()).ToArray();
-            yield return null;
+            for (var i = 0; i < 3; i++) yield return null;
             // The widest text there is in each language.
             RaceDisplayStops();
             foreach (var lap in TestScene.Screen.Query<Label>("lap").ToList()) lap.text = widest;
@@ -118,6 +136,11 @@ namespace Bumpolino.Tests
                 Assert.That(displays[i].xMax, Is.LessThanOrEqualTo(Lines * screenShape));
                 Assert.That(displays.Skip(i + 1).Any(other => other.Overlaps(displays[i])), Is.False);
             }
+
+            foreach (var text in TestScene.Screen.Query("player").Descendents<Label>().ToList())
+                Assert.That(text.contentRect.width, Is.GreaterThanOrEqualTo(text.MeasureTextSize(text.text, 0f, VisualElement.MeasureMode.Undefined, 0f, VisualElement.MeasureMode.Undefined).x - 1f), $"{text.text} is not squeezed");
+            foreach (var slot in TestScene.Screen.Query("power-up").ToList())
+                Assert.That(slot.worldBound.width, Is.GreaterThan(35f), "nor is the Power-Up");
 
             view.transform.position = zoom.FullTrackView;
             AssertFree(Road(0, track.CentreLine.Count), "in the Full Track View");

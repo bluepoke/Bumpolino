@@ -16,6 +16,7 @@ namespace Bumpolino.Controls
         readonly InputAction throttle;
         readonly InputAction brake;
         readonly InputAction handbrake;
+        readonly InputAction usePowerUp;
 
         /// <summary>For a Player who is alone at their PC and can use every device.</summary>
         public PlayerDevices(InputActionAsset actions) : this(actions, default) { }
@@ -31,6 +32,7 @@ namespace Bumpolino.Controls
             throttle = driving.FindAction("Throttle", throwIfNotFound: true);
             brake = driving.FindAction("Brake", throwIfNotFound: true);
             handbrake = driving.FindAction("Handbrake", throwIfNotFound: true);
+            usePowerUp = driving.FindAction("Use Power-Up", throwIfNotFound: true);
             this.actions.Enable();
         }
 
@@ -61,7 +63,8 @@ namespace Bumpolino.Controls
             {
                 Steer = steer.ReadValue<float>(),
                 Throttle = braking > TriggerDeadZone ? -braking : throttle.ReadValue<float>(),
-                Handbrake = handbrake.IsPressed()
+                Handbrake = handbrake.IsPressed(),
+                UsePowerUp = usePowerUp.IsPressed()
             };
         }
 

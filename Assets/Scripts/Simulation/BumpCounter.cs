@@ -4,11 +4,11 @@ using UnityEngine;
 namespace Bumpolino.Simulation
 {
     /// <summary>Notices when the Vehicle hits something and lets the race rules decide whether that was a Bump or a Crash.</summary>
-    [RequireComponent(typeof(Vehicle), typeof(Ejection))]
+    [RequireComponent(typeof(Vehicle), typeof(Ejection), typeof(PowerUps))]
     public sealed class BumpCounter : MonoBehaviour
     {
         Vehicle vehicle;
-        Rigidbody body;
+        PowerUps powerUps;
         Ejection ejection;
         BumpState state;
         bool isDecidedByHost;
@@ -23,7 +23,7 @@ namespace Bumpolino.Simulation
         void Awake()
         {
             vehicle = GetComponent<Vehicle>();
-            body = GetComponent<Rigidbody>();
+            powerUps = GetComponent<PowerUps>();
             ejection = GetComponent<Ejection>();
         }
 
@@ -42,14 +42,14 @@ namespace Bumpolino.Simulation
         void OnCollisionEnter(Collision collision)
         {
             var hit = collision.rigidbody;
-            if (!hit) return;
+            if (!hit || powerUps.State.IsShielded) return;
 
             var contact = collision.GetContact(0);
             var ownSpeed = -Vector3.Dot(vehicle.VelocityBeforeStep(contact.point), contact.normal);
             if (hit.TryGetComponent<Vehicle>(out var other))
             {
                 var othersSpeed = Vector3.Dot(other.VelocityBeforeStep(contact.point), contact.normal);
-                var impact = new Impact(ownSpeed, othersSpeed, hit.mass / (hit.mass + body.mass));
+                var impact = new Impact(ownSpeed, othersSpeed, ShareOfWeight(other));
                 // Nobody is left to swear after a Crash. Who is protected from another one swears, however violent it was.
                 if (!ejection.TryBegin(impact) && !ejection.State.IsDriverOut) Judge(impact, 0f);
             }
@@ -57,6 +57,9 @@ namespace Bumpolino.Simulation
             else if (hit.TryGetComponent<Obstacle>(out var obstacle) && obstacle is not LooseObstacle)
                 ejection.TryBegin(new Impact(ownSpeed, Vector3.Dot(hit.GetPointVelocity(contact.point), contact.normal), othersShareOfWeight: 1f));
         }
+
+        /// <summary>Without what a shield adds, because it only protects.</summary>
+        float ShareOfWeight(Vehicle other) => other.Stats.weight / (other.Stats.weight + vehicle.Stats.weight);
 
         void Judge(Impact? impact, float seconds)
         {

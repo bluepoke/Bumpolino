@@ -2,6 +2,7 @@ using System.Collections;
 using System.Linq;
 using Bumpolino.Networking;
 using Bumpolino.Presentation;
+using Bumpolino.Rules;
 using Bumpolino.Simulation;
 using NUnit.Framework;
 using Unity.Netcode;
@@ -190,6 +191,38 @@ namespace Bumpolino.Tests
             yield return new WaitForSeconds(5f);
             Assert.That(ejections.Select(ejection => ejection.State.IsDriverOut), Is.EqualTo(new[] { false, false }));
             Assert.That(vehicles[0].GetComponent<Vehicle>().ForwardSpeed, Is.LessThan(-2f), "drives again");
+        }
+
+        [UnityTest]
+        public IEnumerator Power_Ups_are_collected_from_shared_crates_and_used()
+        {
+            var inScene = Object.FindObjectsByType<PowerUpCrate>().Length;
+            var controls = new ScriptedControls();
+            game.Host(Port, controls);
+            yield return new WaitForSeconds(0.2f);
+            var crates = Object.FindObjectsByType<PowerUpCrate>();
+            Assert.That(crates.Length, Is.EqualTo(inScene), "each one takes part exactly once");
+            Assert.That(crates.All(crate => crate.GetComponent<GhostObject>()), Is.True, "all of them are shared");
+
+            var vehicle = VehiclesInOrder().Single();
+            var powerUps = vehicle.GetComponent<PowerUps>();
+            vehicle.transform.position = crates[0].transform.position;
+            for (var waited = 0f; waited < 1f && crates[0].IsThere; waited += Time.deltaTime) yield return null;
+            Assert.That(powerUps.State.Carried, Is.Not.EqualTo(PowerUp.None));
+
+            var held = powerUps.State;
+            held.Carried = PowerUp.OilSlick;
+            powerUps.GetType().GetProperty("State").SetValue(powerUps, held);
+            controls.Input.UsePowerUp = true;
+            yield return new WaitForSeconds(0.2f);
+            Assert.That(powerUps.State.Carried, Is.EqualTo(PowerUp.None), "is used");
+            var slick = Object.FindObjectsByType<OilSlick>().Single();
+            Assert.That(slick.GetComponent<GhostObject>(), "is shared");
+
+            game.Leave();
+            yield return new WaitForSeconds(0.2f);
+            Assert.That(Object.FindObjectsByType<OilSlick>(), Is.Empty);
+            Assert.That(Object.FindObjectsByType<PowerUpCrate>().Length, Is.EqualTo(inScene));
         }
 
         [UnityTest]

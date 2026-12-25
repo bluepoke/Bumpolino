@@ -125,5 +125,21 @@ A wet place on the road that is slippery and slows a **Vehicle** down a little. 
 _Avoid_: Water, wet patch
 
 **Power-Up**:
-A single-use ability from a crate on the **Track**. A **Vehicle** carries at most one.
+A single-use ability from a **Power-Up Crate**. A **Vehicle** carries at most one.
 _Avoid_: Item, bonus, extra
+
+**Power-Up Crate**:
+Floats above the road and contains a **Power-Up**. Whoever drives through it takes it, and a short time later there is a new one. It is not an **Obstacle**, because nothing collides with it.
+_Avoid_: Item box
+
+**Turbo**:
+A **Power-Up** that makes the **Vehicle** faster for a moment.
+_Avoid_: Boost, nitro
+
+**Oil Slick**:
+A **Power-Up** that leaves a slippery patch behind the **Vehicle**. Whoever drives into it loses control for a moment, and it dries up after a while.
+_Avoid_: Puddle, oil spill
+
+**Shield**:
+A **Power-Up** that protects the **Vehicle** from **Bumps**, **Crashes** and the **Power-Ups** of others for a short time.
+_Avoid_: Armour, force field
