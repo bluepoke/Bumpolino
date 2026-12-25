@@ -20,10 +20,12 @@ MonoBehaviour:
   - {fileID: 0}
   - {fileID: -4829911679561034277, guid: e5f807c9faba6af4c86f7b5fc6c92a80, type: 2}
   - {fileID: 1314834985392723183, guid: e5f807c9faba6af4c86f7b5fc6c92a80, type: 2}
-  - {fileID: -9155332814317960226, guid: e5f807c9faba6af4c86f7b5fc6c92a80, type: 2}
+  - {fileID: 0}
   - {fileID: -4495591768004616500, guid: e5f807c9faba6af4c86f7b5fc6c92a80, type: 2}
-  - {fileID: 2570181423980526437, guid: e5f807c9faba6af4c86f7b5fc6c92a80, type: 2}
+  - {fileID: 0}
   paint: {fileID: 2100000, guid: 285f25d45ef39584582ef9fdc2062f6d, type: 2}
+  roof: {fileID: 2100000, guid: f964fa289f1091d4b90cea74f5b7fccb, type: 2}
   tyre: {fileID: 3791460372264383764, guid: e5f807c9faba6af4c86f7b5fc6c92a80, type: 2}
   rim: {fileID: 6553864603047683767, guid: e5f807c9faba6af4c86f7b5fc6c92a80, type: 2}
-  wheelRadius: 0.43
+  wheelRadius: 0.45
+  driverPlace: {x: 0, y: 0.14, z: 0.02}

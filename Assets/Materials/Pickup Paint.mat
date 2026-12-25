@@ -30,16 +30,16 @@ Material:
     m_Ints: []
     m_Floats:
     - _DoorBottom: -0.3
-    - _DoorFront: 0.62
-    - _DoorRear: -0.62
+    - _DoorFront: 0.74
+    - _DoorRear: -0.42
     - _DstBlend: 0
     - _GapStrength: 1
     - _Gloss: 450
     - _Metallic: 0
     - _Reflectivity: 0.06
     - _SrcBlend: 1
-    - _SymbolMiddle: 1.32
-    - _SymbolSize: 0.84
+    - _SymbolMiddle: 1.38
+    - _SymbolSize: 0.9
     - _ZWrite: 1
     m_Colors:
     - _BaseColor: {r: 0.9098039, g: 0.3137255, b: 0.2901961, a: 1}

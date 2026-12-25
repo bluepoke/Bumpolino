@@ -17,13 +17,15 @@ MonoBehaviour:
   - {fileID: 4300000, guid: b6b88f16f708c084aa343ad3e7d5ff56, type: 2}
   - {fileID: -7053237738564854036, guid: b6b88f16f708c084aa343ad3e7d5ff56, type: 2}
   - {fileID: 4797228995579199475, guid: b6b88f16f708c084aa343ad3e7d5ff56, type: 2}
-  - {fileID: 0}
+  - {fileID: -2643855496460145048, guid: b6b88f16f708c084aa343ad3e7d5ff56, type: 2}
   - {fileID: 7711448021855233059, guid: b6b88f16f708c084aa343ad3e7d5ff56, type: 2}
   - {fileID: -3064356095465393783, guid: b6b88f16f708c084aa343ad3e7d5ff56, type: 2}
   - {fileID: -2531556413832664815, guid: b6b88f16f708c084aa343ad3e7d5ff56, type: 2}
   - {fileID: -6099154915440057776, guid: b6b88f16f708c084aa343ad3e7d5ff56, type: 2}
   - {fileID: -3539655384880592257, guid: b6b88f16f708c084aa343ad3e7d5ff56, type: 2}
   paint: {fileID: 2100000, guid: 71abdc8f9dcfdc14cb1d984d995832b1, type: 2}
+  roof: {fileID: 2100000, guid: 78167dc00ec36d94a8c96d33197488a0, type: 2}
   tyre: {fileID: -573656083192419622, guid: b6b88f16f708c084aa343ad3e7d5ff56, type: 2}
   rim: {fileID: -7839450276265960212, guid: b6b88f16f708c084aa343ad3e7d5ff56, type: 2}
   wheelRadius: 0.55
+  driverPlace: {x: -0.3, y: 0.3, z: 0.02}

@@ -33,12 +33,12 @@ Material:
     - _DoorFront: 0.5
     - _DoorRear: -0.52
     - _DstBlend: 0
-    - _GapStrength: 1
+    - _GapStrength: 0
     - _Gloss: 450
     - _Metallic: 0
     - _Reflectivity: 0.06
     - _SrcBlend: 1
-    - _SymbolMiddle: 1.25
+    - _SymbolMiddle: 1.02
     - _SymbolSize: 0.82
     - _ZWrite: 1
     m_Colors:

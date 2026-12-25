@@ -24,6 +24,8 @@ MonoBehaviour:
   - {fileID: -2216735034990349190, guid: 35c1ddcf42a8f444bb6b31e3729961ed, type: 2}
   - {fileID: -7387130634564364006, guid: 35c1ddcf42a8f444bb6b31e3729961ed, type: 2}
   paint: {fileID: 2100000, guid: 6d132c78669052547890f3ec49a8cc4e, type: 2}
+  roof: {fileID: 2100000, guid: f964fa289f1091d4b90cea74f5b7fccb, type: 2}
   tyre: {fileID: -4908461940036609927, guid: 35c1ddcf42a8f444bb6b31e3729961ed, type: 2}
   rim: {fileID: -7340229871734554308, guid: 35c1ddcf42a8f444bb6b31e3729961ed, type: 2}
   wheelRadius: 0.45
+  driverPlace: {x: -0.3, y: 0.3, z: 0.02}

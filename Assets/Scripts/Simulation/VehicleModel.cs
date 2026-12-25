@@ -10,9 +10,11 @@ namespace Bumpolino.Simulation
         [SerializeField] VehicleStats stats;
         [SerializeField, Tooltip("In the order of the parts in the Vehicle prefab. None where it lacks a part")] Mesh[] parts;
         [SerializeField, Tooltip("Says where on the bodywork the symbol is")] Material paint;
+        [SerializeField] Material roof;
         [SerializeField] Mesh tyre;
         [SerializeField] Mesh rim;
         [SerializeField, Tooltip("m"), Min(0.1f)] float wheelRadius = 0.45f;
+        [SerializeField, Tooltip("Where the Driver sits (m)")] Vector3 driverPlace = new(-0.3f, 0.3f, 0.02f);
 
         public VehicleStats Stats => stats;
 
@@ -20,10 +22,14 @@ namespace Bumpolino.Simulation
 
         public Material Paint => paint;
 
+        public Material Roof => roof;
+
         public Mesh Tyre => tyre;
 
         public Mesh Rim => rim;
 
         public float WheelRadius => wheelRadius;
+
+        public Vector3 DriverPlace => driverPlace;
     }
 }

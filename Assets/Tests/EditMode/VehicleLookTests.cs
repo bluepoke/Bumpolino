@@ -67,6 +67,25 @@ namespace Bumpolino.Tests
         }
 
         [Test]
+        public void Only_the_sports_car_has_open_wheels_and_the_Driver_in_the_middle()
+        {
+            var isSportsCar = model == "Sports Car";
+            var look = vehicle.transform.Find("Look");
+            Assert.That(Mathf.Abs(look.Find("Driver").localPosition.x) < 0.01f, Is.EqualTo(isSportsCar));
+
+            vehicle.GetComponent<Rigidbody>().isKinematic = true;
+            look.Find("Body").gameObject.AddComponent<MeshCollider>();
+            Physics.SyncTransforms();
+            foreach (var wheel in new[] { "Wheel Front Left", "Wheel Front Right", "Wheel Rear Left", "Wheel Rear Right" })
+            {
+                var wheelPlace = vehicle.transform.Find(wheel).position;
+                var above = new Vector3(wheelPlace.x * 0.85f, 5f, wheelPlace.z);
+                var covered = Physics.RaycastAll(above, Vector3.down, 5f).Any(hit => hit.collider is MeshCollider);
+                Assert.That(covered, Is.EqualTo(!isSportsCar), wheel);
+            }
+        }
+
+        [Test]
         public void The_look_matches_what_can_be_hit()
         {
             var hull = new Bounds(Vector3.zero, new Vector3(2.1f, 0f, 3.8f));

@@ -2281,6 +2281,8 @@ MonoBehaviour:
   - {fileID: 4004815443713573560}
   - {fileID: 2291005634878142365}
   - {fileID: 451892950884310646}
+  roof: {fileID: 4910426517093464878}
+  driver: {fileID: 3622650549165747239}
 --- !u!1 &7198477215768813956
 GameObject:
   m_ObjectHideFlags: 0
