@@ -1,10 +1,14 @@
+using System;
+
 namespace Bumpolino.Rules
 {
     /// <summary>What is settled before a Race starts.</summary>
     public readonly struct RaceConfiguration
     {
-        /// <summary>Less than 1 and more than a half, so that one stop is needed and enough.</summary>
         const float ShareOfRacePerTank = 0.6f;
+
+        /// <summary>Detours that a Vehicle can afford between the start, its only stop and the finish.</summary>
+        const float LapsInReserve = 0.2f;
 
         public readonly int Laps;
 
@@ -17,12 +21,18 @@ namespace Bumpolino.Rules
         /// <summary>How far a full tank lasts.</summary>
         internal readonly float MetresPerTank;
 
-        public RaceConfiguration(int laps, int checkpoints, float metresPerLap = 0f, bool hasRefuelling = false)
+        /// <summary>Without refuelling.</summary>
+        public RaceConfiguration(int laps, int checkpoints) : this(laps, checkpoints, 0f, false)
+        {
+        }
+
+        public RaceConfiguration(int laps, int checkpoints, float metresPerLap, bool hasRefuelling)
         {
             Laps = laps;
             Checkpoints = checkpoints;
             HasRefuelling = hasRefuelling;
-            MetresPerTank = ShareOfRacePerTank * laps * metresPerLap;
+            // Vehicles pass the Pit Lane once per lap, so the longer half of an odd number of laps has to fit.
+            MetresPerTank = Math.Max(ShareOfRacePerTank * laps, (laps + 1) / 2 + LapsInReserve) * metresPerLap;
         }
     }
 }

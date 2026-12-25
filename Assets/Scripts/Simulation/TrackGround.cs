@@ -22,10 +22,8 @@ namespace Bumpolino.Simulation
             {
                 var next = (i + 1) % count;
                 // The Pit Lane is a part of it where there is one, together with the grass in between.
-                track.HasPitLaneAt(i, out var left, out _);
-                track.HasPitLaneAt(next, out var nextLeft, out _);
                 var first = vertices.Count;
-                foreach (var corner in new[] { track.PointBeside(i, left), track.PointBeside(i, half), track.PointBeside(next, nextLeft), track.PointBeside(next, half) })
+                foreach (var corner in new[] { track.PointBeside(i, track.LeftEdgeAt(i)), track.PointBeside(i, half), track.PointBeside(next, track.LeftEdgeAt(next)), track.PointBeside(next, half) })
                     vertices.Add(corner);
                 triangles.AddRange(new[] { first, first + 2, first + 1, first + 1, first + 2, first + 3 });
             }

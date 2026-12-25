@@ -11,7 +11,7 @@ namespace Bumpolino.Simulation
     [RequireComponent(typeof(SplineContainer))]
     public sealed class Track : MonoBehaviour
     {
-        internal const float MetresBetweenPoints = 1f;
+        const float MetresBetweenPoints = 1f;
         const int PointsToSearch = 15;
         const float RacingLineRoomToEdge = 2f;
         const int RacingLineSmoothing = 300;
@@ -78,10 +78,16 @@ namespace Bumpolino.Simulation
 
         Quaternion DirectionAt(int point) => Quaternion.LookRotation(ForwardAt(point), UpAt(point));
 
+        /// <summary>m along the middle of the road, all the way round.</summary>
+        public float Length => CentreLine.Count * MetresBetweenPoints;
+
+        /// <summary>The left edge of the road at a point of the centre line, or that of the Pit Lane where there is one. In m from the middle of the road, so negative.</summary>
+        public float LeftEdgeAt(int point) => HasPitLaneAt(point, out var left, out _) ? left : -roadWidth / 2f;
+
         /// <summary>The edges of the Pit Lane beside a point of the centre line, in m from the middle of the road.</summary>
         /// <returns>False where there is none.</returns>
         public bool HasPitLaneAt(int point, out float left, out float right) =>
-            pitLane.IsBesideRoad(point * MetresBetweenPoints, CentreLine.Count * MetresBetweenPoints, roadWidth / 2f, out left, out right);
+            pitLane.IsThere(point * MetresBetweenPoints, Length, roadWidth / 2f, out left, out right);
 
         /// <summary>Whether a place is in the Pit Lane, on the ground or a little above it.</summary>
         public bool IsInPitLane(Vector3 place)
@@ -313,8 +319,7 @@ namespace Bumpolino.Simulation
             for (var i = 0; i < spread.Length; i++)
             {
                 var point = PointOf(i);
-                HasPitLaneAt(point, out var left, out _);
-                spread[i] = new Checkpoint(CentreLine[point], ForwardAt(point), RightAt(point), left, roadWidth / 2f);
+                spread[i] = new Checkpoint(CentreLine[point], ForwardAt(point), RightAt(point), LeftEdgeAt(point), roadWidth / 2f);
             }
             return spread;
         }

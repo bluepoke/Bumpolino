@@ -80,10 +80,9 @@ namespace Bumpolino.Simulation
                 var way = line[(i + 1) % line.Count] - line[i];
                 var right = track.RightAt(i);
                 var lean = LeanAt(track, i);
-                track.HasPitLaneAt(i, out var leftEdge, out _);
                 pieces[i] = new Piece
                 {
-                    LeftEdge = leftEdge, RightEdge = track.RoadWidth / 2f,
+                    LeftEdge = track.LeftEdgeAt(i), RightEdge = track.RoadWidth / 2f,
                     From = Level(line[i]), Way = Level(way), WayLength = Level(way).sqrMagnitude,
                     Height = line[i].y, Climb = way.y,
                     Right = Level(right).normalized, Lean = lean, LeanChange = LeanAt(track, (i + 1) % line.Count) - lean

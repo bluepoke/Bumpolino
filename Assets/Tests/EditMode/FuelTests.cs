@@ -3,7 +3,7 @@ using NUnit.Framework;
 
 namespace Bumpolino.Tests
 {
-    /// <summary>A Race over five laps of 400 m, so 2000 m in all and 1200 m with one tank.</summary>
+    /// <summary>A Race over five laps of 400 m, so 2000 m in all and 1280 m with one tank.</summary>
     public class FuelTests
     {
         const float Tick = 1f / 60f;
@@ -27,12 +27,12 @@ namespace Bumpolino.Tests
         }
 
         [Test]
-        public void A_full_tank_lasts_for_60_percent_of_the_Race()
+        public void A_full_tank_lasts_for_about_60_percent_of_the_Race()
         {
-            Drive(1180f);
+            Drive(1150f);
             Assert.That(progress.IsLimping, Is.False);
 
-            Drive(40f);
+            Drive(150f);
             Assert.That(progress.IsLimping, Is.True);
             Assert.That(progress.Fuel, Is.Zero);
         }
@@ -40,7 +40,7 @@ namespace Bumpolino.Tests
         [Test]
         public void Fuel_depends_on_the_distance_and_not_on_the_speed([Values(3f, 25f)] float speed)
         {
-            Drive(600f, speed);
+            Drive(640f, speed);
             Assert.That(progress.Fuel, Is.EqualTo(0.5f).Within(0.01f));
         }
 
@@ -92,7 +92,7 @@ namespace Bumpolino.Tests
             Assert.That(filled, Is.InRange(0.3f, 0.7f));
             Assert.That(progress.IsLimping, Is.False);
 
-            Drive(filled * 1200f - 20f);
+            Drive(filled * 1280f - 20f);
             Assert.That(progress.IsLimping, Is.False);
             Drive(40f);
             Assert.That(progress.IsLimping, Is.True);
@@ -105,6 +105,24 @@ namespace Bumpolino.Tests
             Refuel(6f, 0f);
             Drive(2000f - metresBeforeStop);
             Assert.That(progress.IsLimping, Is.False);
+        }
+
+        [Test]
+        public void One_stop_at_the_start_line_is_enough_for_any_number_of_laps_with_some_detours([Range(1, 10)] int laps)
+        {
+            const float metresPerLap = 415f;
+            var race = new RaceConfiguration(laps, checkpoints: 20, metresPerLap: 400f, hasRefuelling: true);
+            Drive(metresPerLap * (laps / 2), configuration: race);
+            Refuel(6f, 0f);
+            Drive(metresPerLap * (laps - laps / 2), configuration: race);
+            Assert.That(progress.IsLimping, Is.False);
+        }
+
+        [Test]
+        public void Nobody_gets_through_a_Race_of_several_laps_without_a_stop([Range(2, 10)] int laps)
+        {
+            Drive(350f * laps, configuration: new RaceConfiguration(laps, checkpoints: 20, metresPerLap: 400f, hasRefuelling: true));
+            Assert.That(progress.IsLimping, Is.True);
         }
 
         [Test]

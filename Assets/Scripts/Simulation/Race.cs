@@ -102,7 +102,7 @@ namespace Bumpolino.Simulation
         }
 
         RaceConfiguration ConfigurationWith(bool refuelling) =>
-            new RaceConfiguration(laps, track.Checkpoints.Count, track.CentreLine.Count * Track.MetresBetweenPoints, refuelling);
+            new RaceConfiguration(laps, track.Checkpoints.Count, track.Length, refuelling);
 
         int Finished => entries.Count(entry => entry.Progress.HasFinished);
 

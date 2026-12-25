@@ -21,7 +21,7 @@ namespace Bumpolino.Simulation
         /// <param name="left">Its left edge in m from the middle of the road, negative like everything on the left.</param>
         /// <param name="right">Its right edge, at the most the edge of the road.</param>
         /// <returns>False where there is none.</returns>
-        public bool IsBesideRoad(float metres, float lap, float edge, out float left, out float right)
+        public bool IsThere(float metres, float lap, float edge, out float left, out float right)
         {
             left = right = -edge;
             var along = Mathf.Repeat(metres - from, lap);
