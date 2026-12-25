@@ -1,17 +1,30 @@
 using System.Linq;
+using Bumpolino.Presentation;
+using Bumpolino.Simulation;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
 
 namespace Bumpolino.Tests
 {
-    /// <summary>The shape and the materials of the Vehicle.</summary>
+    /// <summary>The shapes and the materials of the Vehicles.</summary>
+    [TestFixture("Buggy"), TestFixture("Mini"), TestFixture("Pickup"), TestFixture("Sports Car")]
     public class VehicleLookTests
     {
+        readonly string model;
         GameObject vehicle;
 
+        public VehicleLookTests(string model) => this.model = model;
+
         [SetUp]
-        public void PutUpVehicle() => vehicle = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Vehicle.prefab"));
+        public void PutUpVehicle() => vehicle = PutUp(model);
+
+        internal static GameObject PutUp(string model)
+        {
+            var vehicle = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Vehicle.prefab"));
+            vehicle.GetComponent<VehicleLook>().Show(AssetDatabase.LoadAssetAtPath<VehicleModel>($"Assets/Vehicles/{model}.asset"));
+            return vehicle;
+        }
 
         [TearDown]
         public void Remove() => Object.DestroyImmediate(vehicle);

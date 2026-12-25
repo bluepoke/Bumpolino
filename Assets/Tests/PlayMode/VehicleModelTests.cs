@@ -1,0 +1,163 @@
+using System.Collections;
+using System.Linq;
+using Bumpolino.Simulation;
+using NUnit.Framework;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.TestTools;
+
+namespace Bumpolino.Tests
+{
+    /// <summary>Compares how the Vehicles that can be chosen handle, faster than real time.</summary>
+    public class VehicleModelTests
+    {
+        const string Buggy = "Buggy";
+        const string Mini = "Mini";
+        const string Pickup = "Pickup";
+        const string SportsCar = "Sports Car";
+
+        VehicleModels models;
+
+        [SetUp]
+        public void FindModels() => models = AssetDatabase.LoadAssetAtPath<VehicleModels>("Assets/Vehicles/Vehicle Models.asset");
+
+        [TearDown]
+        public void RestorePhysics() => TestScene.RestorePhysics();
+
+        [Test]
+        public void There_are_a_buggy_a_mini_a_pickup_and_a_sports_car() =>
+            Assert.That(models.All.Select(model => model.name), Is.EquivalentTo(new[] { Buggy, Mini, Pickup, SportsCar }));
+
+        [UnityTest]
+        public IEnumerator The_buggy_is_the_fastest_on_rough_ground()
+        {
+            yield return TestScene.Load("RaceCircuit");
+            var track = Object.FindAnyObjectByType<Track>();
+            var vehicle = TestScene.Join();
+            TestScene.StartRace(Object.FindAnyObjectByType<Race>());
+            var beside = Meadow(track);
+
+            AssertStandsOut(Buggy, by: 1.3f, model =>
+            {
+                Prepare(vehicle, model, beside, heading: 0f);
+                TestScene.Simulate(1.6f, (vehicle, new VehicleInput { Throttle = 1f }));
+                Assert.That(track.IsBesideRoad(vehicle.transform.position), Is.True);
+                return vehicle.ForwardSpeed;
+            });
+        }
+
+        [UnityTest]
+        public IEnumerator The_mini_turns_in_the_fastest()
+        {
+            yield return TestScene.Load();
+            var vehicle = TestScene.FindVehicle();
+
+            AssertStandsOut(Mini, by: 1.1f, model =>
+            {
+                Prepare(vehicle, model, TestScene.OpenGround, heading: 0f);
+                TestScene.Simulate(0.7f, (vehicle, new VehicleInput { Throttle = 1f }));
+                TestScene.Simulate(0.15f, (vehicle, new VehicleInput { Throttle = 1f, Steer = 1f }));
+                return vehicle.transform.eulerAngles.y;
+            });
+        }
+
+        [UnityTest]
+        public IEnumerator The_pickup_Bumps_the_hardest()
+        {
+            yield return TestScene.Load();
+            var vehicle = TestScene.FindVehicle();
+            var bumped = Object.Instantiate(vehicle);
+
+            AssertStandsOut(Pickup, by: 1.15f, model =>
+            {
+                Prepare(vehicle, model, TestScene.OpenGround + Vector3.back * 9f, heading: 0f);
+                TestScene.Place(bumped, TestScene.OpenGround, heading: 90f);
+                TestScene.Simulate(1.2f, (vehicle, new VehicleInput { Throttle = 1f }), (bumped, default));
+                return bumped.transform.position.z - TestScene.OpenGround.z;
+            });
+        }
+
+        [UnityTest]
+        public IEnumerator The_sports_car_is_the_fastest_on_a_straight()
+        {
+            yield return TestScene.Load();
+            var vehicle = TestScene.FindVehicle();
+
+            AssertStandsOut(SportsCar, by: 1.05f, model =>
+            {
+                Prepare(vehicle, model, TestScene.OpenGround, heading: 90f);
+                TestScene.Simulate(1.7f, (vehicle, new VehicleInput { Throttle = 1f }));
+                return vehicle.ForwardSpeed;
+            });
+        }
+
+        [UnityTest]
+        public IEnumerator The_sports_car_slides_the_furthest_in_a_corner()
+        {
+            yield return TestScene.Load();
+            var vehicle = TestScene.FindVehicle();
+
+            AssertStandsOut(SportsCar, by: 1.15f, model =>
+            {
+                Prepare(vehicle, model, TestScene.OpenGround, heading: 90f);
+                TestScene.Simulate(0.9f, (vehicle, new VehicleInput { Throttle = 1f }));
+                TestScene.Simulate(0.8f, (vehicle, new VehicleInput { Throttle = 0.7f, Steer = 1f }));
+                return Vector3.Angle(vehicle.transform.forward, vehicle.GetComponent<Rigidbody>().linearVelocity);
+            });
+        }
+
+        [UnityTest]
+        public IEnumerator None_is_clearly_the_fastest_around_the_Track()
+        {
+            var seconds = new float[models.All.Count];
+            for (var i = 0; i < seconds.Length; i++)
+            {
+                yield return TestScene.Load("RaceCircuit");
+                var race = Object.FindAnyObjectByType<Race>();
+                var vehicle = TestScene.Join();
+                vehicle.Model = models.All[i];
+                TestScene.StartRace(race);
+                var driver = new Bot(vehicle, Object.FindAnyObjectByType<Track>(), BotLevel.Hard, seed: 1);
+                while (race.ProgressOf(vehicle).CheckpointsPassed <= 2 * race.Configuration.Checkpoints && seconds[i] < 120f)
+                {
+                    seconds[i] += TestScene.DeltaTime;
+                    TestScene.Simulate(TestScene.DeltaTime, (vehicle, driver.ReadInput()));
+                    race.Step(TestScene.DeltaTime);
+                }
+                TestContext.WriteLine($"{models.All[i].name}: {seconds[i]:F1} s for two laps");
+            }
+
+            Assert.That(seconds.Max() / seconds.Min(), Is.LessThan(1.04f));
+        }
+
+        /// <summary>One is ahead of all others in something, by at least this factor.</summary>
+        void AssertStandsOut(string name, float by, System.Func<VehicleModel, float> measure)
+        {
+            var measured = models.All.ToDictionary(model => model.name, measure);
+            TestContext.WriteLine(string.Join(", ", measured.Select(entry => $"{entry.Key} {entry.Value:F2}")));
+            foreach (var other in measured.Keys.Where(other => other != name))
+                Assert.That(measured[name], Is.GreaterThan(measured[other] * by), $"{name} against {other}");
+        }
+
+        static void Prepare(Vehicle vehicle, VehicleModel model, Vector3 position, float heading)
+        {
+            vehicle.Model = model;
+            TestScene.Place(vehicle, position, heading);
+            TestScene.Simulate(0.3f, (vehicle, default));
+        }
+
+        /// <summary>A place on rough ground with some of it ahead to the north.</summary>
+        static Vector3 Meadow(Track track)
+        {
+            for (var x = -60f; x <= 60f; x += 4f)
+                for (var z = -60f; z <= 40f; z += 4f)
+                {
+                    var isFree = Enumerable.Range(0, 11).All(i => Physics.Raycast(new Vector3(x, 50f, z + i * 3f), Vector3.down, out var hit, 100f)
+                        && Mathf.Abs(hit.normal.y) > 0.995f && hit.collider.TryGetComponent<TrackSurface>(out var ground) && ground.IsRoughAt(hit.point));
+                    if (isFree && Physics.Raycast(new Vector3(x, 50f, z), Vector3.down, out var start)) return start.point + Vector3.up * 0.75f;
+                }
+            Assert.Fail("no meadow");
+            return default;
+        }
+    }
+}

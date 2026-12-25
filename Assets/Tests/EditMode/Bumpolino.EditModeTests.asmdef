@@ -2,6 +2,7 @@
     "name": "Bumpolino.EditModeTests",
     "rootNamespace": "Bumpolino.Tests",
     "references": [
+        "Bumpolino.Simulation",
         "Bumpolino.Rules",
         "Bumpolino.Presentation",
         "UnityEngine.TestRunner",

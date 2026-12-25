@@ -130,6 +130,11 @@
     font-size: 48px;
 }
 
+.choose {
+    margin-top: 10px;
+    font-size: 32px;
+}
+
 /* Has room for eight. */
 .results {
     position: absolute;

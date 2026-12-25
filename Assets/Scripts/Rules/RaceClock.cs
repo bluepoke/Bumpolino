@@ -5,7 +5,7 @@ namespace Bumpolino.Rules
     /// <summary>What is the same for all Vehicles in a Race. Small enough to be copied and compared every step.</summary>
     public struct RaceClock
     {
-        /// <summary>From the last Player who joins to the first red light.</summary>
+        /// <summary>From the last Player who joins or chooses a Vehicle to the first red light.</summary>
         internal const float SecondsToJoin = 5f;
 
         const int Lights = 3;

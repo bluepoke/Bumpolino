@@ -1,0 +1,29 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Bumpolino.Simulation
+{
+    /// <summary>A kind of Vehicle that can be chosen. Its asset is named as Players know it.</summary>
+    [CreateAssetMenu(menuName = "Bumpolino/Vehicle Model")]
+    public sealed class VehicleModel : ScriptableObject
+    {
+        [SerializeField] VehicleStats stats;
+        [SerializeField, Tooltip("In the order of the parts in the Vehicle prefab. None where it lacks a part")] Mesh[] parts;
+        [SerializeField, Tooltip("Says where on the bodywork the symbol is")] Material paint;
+        [SerializeField] Mesh tyre;
+        [SerializeField] Mesh rim;
+        [SerializeField, Tooltip("m")] float wheelRadius = 0.45f;
+
+        public VehicleStats Stats => stats;
+
+        public IReadOnlyList<Mesh> Parts => parts;
+
+        public Material Paint => paint;
+
+        public Mesh Tyre => tyre;
+
+        public Mesh Rim => rim;
+
+        public float WheelRadius => wheelRadius;
+    }
+}

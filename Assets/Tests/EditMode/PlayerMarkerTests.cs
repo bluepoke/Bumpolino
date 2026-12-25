@@ -21,7 +21,7 @@ namespace Bumpolino.Tests
         public void PutUpVehicle()
         {
             markers = AssetDatabase.LoadAssetAtPath<PlayerMarkers>("Assets/Vehicles/Player Markers.asset");
-            vehicle = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Vehicle.prefab"));
+            vehicle = VehicleLookTests.PutUp("Mini");
         }
 
         [TearDown]
@@ -55,8 +55,10 @@ namespace Bumpolino.Tests
         }
 
         [Test]
-        public void The_symbol_fills_the_bonnet_with_nothing_above_it()
+        public void The_symbol_fills_the_bonnet_with_nothing_above_it([Values("Buggy", "Mini", "Pickup", "Sports Car")] string model)
         {
+            Remove();
+            vehicle = VehicleLookTests.PutUp(model);
             var look = vehicle.transform.Find("Look");
             var paint = look.Find("Body").GetComponent<Renderer>().sharedMaterial;
             var size = paint.GetFloat("_SymbolSize");

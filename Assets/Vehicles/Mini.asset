@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 75de513b8b6b241428a49b02f0fb2ae9, type: 3}
+  m_Name: Mini
+  m_EditorClassIdentifier: Bumpolino.Simulation::Bumpolino.Simulation.VehicleModel
+  stats: {fileID: 11400000, guid: 589f7f3bde2c59d45bc8f02b845d874b, type: 2}
+  parts:
+  - {fileID: 4300000, guid: 35c1ddcf42a8f444bb6b31e3729961ed, type: 2}
+  - {fileID: -2162613199358020828, guid: 35c1ddcf42a8f444bb6b31e3729961ed, type: 2}
+  - {fileID: 6289023341259856929, guid: 35c1ddcf42a8f444bb6b31e3729961ed, type: 2}
+  - {fileID: 6720744480270442836, guid: 35c1ddcf42a8f444bb6b31e3729961ed, type: 2}
+  - {fileID: -287017081964067679, guid: 35c1ddcf42a8f444bb6b31e3729961ed, type: 2}
+  - {fileID: 5173607670312130120, guid: 35c1ddcf42a8f444bb6b31e3729961ed, type: 2}
+  - {fileID: 1134287095971503921, guid: 35c1ddcf42a8f444bb6b31e3729961ed, type: 2}
+  - {fileID: -2216735034990349190, guid: 35c1ddcf42a8f444bb6b31e3729961ed, type: 2}
+  - {fileID: -7387130634564364006, guid: 35c1ddcf42a8f444bb6b31e3729961ed, type: 2}
+  paint: {fileID: 2100000, guid: 6d132c78669052547890f3ec49a8cc4e, type: 2}
+  tyre: {fileID: -4908461940036609927, guid: 35c1ddcf42a8f444bb6b31e3729961ed, type: 2}
+  rim: {fileID: -7340229871734554308, guid: 35c1ddcf42a8f444bb6b31e3729961ed, type: 2}
+  wheelRadius: 0.45

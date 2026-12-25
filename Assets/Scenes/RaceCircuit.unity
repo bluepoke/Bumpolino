@@ -5624,6 +5624,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Bumpolino.Controls::Bumpolino.Controls.LocalPlayers
   race: {fileID: 2037007816}
   vehiclePrefab: {fileID: 7832184715862345550, guid: f74b05854b8f1a840b4b17a948001169, type: 3}
+  models: {fileID: 11400000, guid: 00eeef108d2ff374b90d13c7577220c6, type: 2}
   actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
 --- !u!114 &2037007819
 MonoBehaviour:
@@ -5651,6 +5652,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Bumpolino.Controls::Bumpolino.Controls.Bots
   race: {fileID: 2037007816}
   vehiclePrefab: {fileID: 7832184715862345550, guid: f74b05854b8f1a840b4b17a948001169, type: 3}
+  models: {fileID: 11400000, guid: 00eeef108d2ff374b90d13c7577220c6, type: 2}
   level: 1
 --- !u!1001 &2126893216
 PrefabInstance:

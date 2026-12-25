@@ -10,7 +10,21 @@ namespace Bumpolino.Presentation
         [SerializeField] PlayerMarkers markers;
         [SerializeField, Tooltip("Needs a material that says where the symbol is")] Renderer bodywork;
 
+        bool isPainted;
+
         public PlayerMarker Marker { get; private set; }
+
+        /// <summary>What the bodywork is painted with, except for its colour and the symbol.</summary>
+        public Material Paint
+        {
+            set
+            {
+                if (isPainted) Destroy(bodywork.sharedMaterial);
+                isPainted = false;
+                bodywork.sharedMaterial = value;
+                if (Marker != null) ShowMarker();
+            }
+        }
 
         // A Vehicle that is driven alone gets none from a Race or a network game.
         void Start()
@@ -22,11 +36,20 @@ namespace Bumpolino.Presentation
         public void Wear(int place)
         {
             Marker = markers.All[place];
+            ShowMarker();
+        }
+
+        void ShowMarker()
+        {
+            // Asking for its material gives it a copy of its own.
+            isPainted = true;
             bodywork.material.color = Marker.Colour;
             bodywork.material.SetTexture(SymbolId, Marker.Symbol);
         }
 
-        // Asking for its material gave it a copy of its own.
-        void OnDestroy() => Destroy(bodywork.material);
+        void OnDestroy()
+        {
+            if (isPainted) Destroy(bodywork.sharedMaterial);
+        }
     }
 }

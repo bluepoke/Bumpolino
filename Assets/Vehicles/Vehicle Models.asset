@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe51f21bcd061ea40adcd4cca11e48ac, type: 3}
+  m_Name: Vehicle Models
+  m_EditorClassIdentifier: Bumpolino.Simulation::Bumpolino.Simulation.VehicleModels
+  models:
+  - {fileID: 11400000, guid: 9750d978deac2bf4f9ae9f9c5d9ba7b9, type: 2}
+  - {fileID: 11400000, guid: 8daa0f56d8e5dec4dafc70c5d9501418, type: 2}
+  - {fileID: 11400000, guid: be715b4f2f36fb94dad6ca66cc501cfa, type: 2}
+  - {fileID: 11400000, guid: 4f9e6524dd3055344bddd90ecf495a06, type: 2}

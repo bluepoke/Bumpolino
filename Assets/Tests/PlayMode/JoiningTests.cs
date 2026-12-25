@@ -1,7 +1,9 @@
 using System.Collections;
+using System.Collections.Generic;
 using System.Linq;
 using Bumpolino.Controls;
 using Bumpolino.Presentation;
+using Bumpolino.Rules;
 using Bumpolino.Simulation;
 using NUnit.Framework;
 using UnityEngine;
@@ -98,6 +100,78 @@ namespace Bumpolino.Tests
 
             yield return Tap(keyboard.spaceKey);
             Assert.That(Hint(), Is.Empty);
+        }
+
+        [UnityTest]
+        public IEnumerator Steering_before_the_start_chooses_one_of_the_four_Vehicles()
+        {
+            yield return Tap(gamepads[0].buttonSouth);
+            yield return Tap(keyboard.spaceKey);
+            var first = players.Vehicles[0].Model;
+            Assert.That(TestScene.AllShown("lap"), Has.All.Contains(first.name), "says what they have");
+            Assert.That(TestScene.Shown("choose"), Is.Not.Empty);
+
+            var seen = new List<VehicleModel> { first };
+            for (var i = 0; i < 3; i++)
+            {
+                yield return Tap(keyboard.dKey);
+                seen.Add(players.Vehicles[1].Model);
+                Assert.That(TestScene.AllShown("lap")[1], Does.Contain(seen.Last().name));
+            }
+            Assert.That(seen.Distinct().Count(), Is.EqualTo(4));
+            Assert.That(players.Vehicles[0].Model, Is.EqualTo(first), "only their own");
+
+            yield return Tap(keyboard.dKey);
+            Assert.That(players.Vehicles[1].Model, Is.EqualTo(first), "starts over");
+            yield return Tap(keyboard.aKey);
+            Assert.That(players.Vehicles[1].Model, Is.EqualTo(seen.Last()), "and back again");
+        }
+
+        [UnityTest]
+        public IEnumerator Holding_the_stick_changes_the_Vehicle_only_once()
+        {
+            yield return Tap(gamepads[0].buttonSouth);
+            var first = players.Vehicles[0].Model;
+
+            devices.Set(gamepads[0].leftStick, Vector2.right);
+            yield return null;
+            var second = players.Vehicles[0].Model;
+            for (var i = 0; i < 5; i++) yield return null;
+
+            Assert.That(second, Is.Not.EqualTo(first));
+            Assert.That(players.Vehicles[0].Model, Is.EqualTo(second));
+        }
+
+        [UnityTest]
+        public IEnumerator Nobody_changes_their_Vehicle_once_the_lights_are_on()
+        {
+            yield return Tap(keyboard.spaceKey);
+            var race = Object.FindAnyObjectByType<Race>();
+            while (race.Clock.Phase == RacePhase.Gathering) race.Step(0.5f);
+            yield return null;
+            var chosen = players.Vehicles[0].Model;
+
+            yield return Tap(keyboard.dKey);
+
+            Assert.That(players.Vehicles[0].Model, Is.EqualTo(chosen));
+            Assert.That(TestScene.Shown("choose"), Is.Empty);
+        }
+
+        [UnityTest]
+        public IEnumerator A_chosen_Vehicle_has_its_own_shape_and_keeps_its_Player_Marker()
+        {
+            yield return Tap(keyboard.spaceKey);
+            yield return null;
+            var bodywork = players.Vehicles[0].transform.Find("Look/Body");
+            var shape = bodywork.GetComponent<MeshFilter>().sharedMesh;
+            var colour = bodywork.GetComponent<Renderer>().sharedMaterial.color;
+
+            yield return Tap(keyboard.dKey);
+
+            Assert.That(bodywork.GetComponent<MeshFilter>().sharedMesh, Is.Not.EqualTo(shape));
+            var paint = bodywork.GetComponent<Renderer>().sharedMaterial;
+            Assert.That(paint.color, Is.EqualTo(colour));
+            Assert.That(paint.GetTexture("_SymbolMap"), Is.EqualTo(players.Vehicles[0].GetComponent<MarkerBearer>().Marker.Symbol));
         }
 
         IEnumerator AssertDrivesAlone(int player, ButtonControl throttle)

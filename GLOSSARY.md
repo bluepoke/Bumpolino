@@ -40,6 +40,10 @@ _Avoid_: Lobby ID, password
 What a **Player** or **Bot** drives in a **Race**.
 _Avoid_: Car, kart
 
+**Vehicle Model**:
+One of the kinds of **Vehicle** to choose from: buggy, mini, pickup or sports car. They differ in shape and handling.
+_Avoid_: Class, car type
+
 **Track**:
 A closed circuit that is completely visible in the **Full Track View**.
 _Avoid_: Level, map, course

@@ -9,6 +9,7 @@
                 <ui:VisualElement name="lamp" class="lamp" picking-mode="Ignore" />
             </ui:VisualElement>
             <ui:Label name="clock" class="plate clock" picking-mode="Ignore" />
+            <ui:Label name="choose" class="plate choose" picking-mode="Ignore" />
         </ui:VisualElement>
         <ui:VisualElement name="messages" class="messages" picking-mode="Ignore" />
         <ui:VisualElement name="results" class="results" picking-mode="Ignore" />

@@ -37,7 +37,7 @@ namespace Bumpolino.Simulation
 
         readonly List<RaceEntry> entries = new List<RaceEntry>();
         Rigidbody[] obstacles;
-        bool somebodyJoined;
+        bool somebodyPrepares;
         double secondsSinceGreen;
 
         public RaceConfiguration Configuration => ConfigurationWith(hasRefuelling);
@@ -83,16 +83,26 @@ namespace Bumpolino.Simulation
             var point = track.NearestPoint(place);
             entry.PlaceAt(place, track.ForwardAt(point), track.UpAt(point));
             entries.Add(entry);
-            somebodyJoined = true;
+            somebodyPrepares = true;
             Standings = Standings.Append(vehicle).ToArray();
             Entered?.Invoke(vehicle, entries.Count - 1);
+        }
+
+        /// <summary>Exchanges a Vehicle for one of another model. Gives everybody some more time before the lights begin.</summary>
+        /// <returns>False if it is too late for that.</returns>
+        public bool Choose(Vehicle vehicle, VehicleModel model)
+        {
+            if (Clock.Phase != RacePhase.Gathering) return false;
+            vehicle.Model = model;
+            somebodyPrepares = true;
+            return true;
         }
 
         /// <summary>Looks at what has happened since the last step. Call it once per physics step.</summary>
         public void Step(float deltaTime)
         {
-            Clock = RaceRules.StepClock(Clock, new RaceFacts { Vehicles = entries.Count, Finished = Finished, SomebodyJoined = somebodyJoined }, deltaTime);
-            somebodyJoined = false;
+            Clock = RaceRules.StepClock(Clock, new RaceFacts { Vehicles = entries.Count, Finished = Finished, SomebodyPrepares = somebodyPrepares }, deltaTime);
+            somebodyPrepares = false;
             if (Clock.IsRunning || secondsSinceGreen > 0d) secondsSinceGreen += deltaTime;
             if (movingObstacle && movingObstacle.isActiveAndEnabled) movingObstacle.DriveTo(secondsSinceGreen);
             // In the order in which they have passed something, so that a close finish is decided fairly.

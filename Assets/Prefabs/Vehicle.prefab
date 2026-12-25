@@ -2043,6 +2043,7 @@ GameObject:
   - component: {fileID: 1663717436097635619}
   - component: {fileID: 7077246966600909152}
   - component: {fileID: 8525374379166339198}
+  - component: {fileID: 5963544355070279295}
   m_Layer: 0
   m_Name: Vehicle
   m_TagString: Untagged
@@ -2157,7 +2158,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 25db74ff0e2e7d7429e43656ab78b058, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Bumpolino.Simulation::Bumpolino.Simulation.Vehicle
-  stats: {fileID: 11400000, guid: 589f7f3bde2c59d45bc8f02b845d874b, type: 2}
+  model: {fileID: 11400000, guid: 8daa0f56d8e5dec4dafc70c5d9501418, type: 2}
   wheelMounts:
   - {fileID: 7149077064859523249}
   - {fileID: 5058040138577308453}
@@ -2181,7 +2182,6 @@ MonoBehaviour:
   - {fileID: 8292659297909863605}
   - {fileID: 1581851428822086010}
   - {fileID: 2421573751442747711}
-  wheelRadius: 0.45
 --- !u!114 &4098865599977650862
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2249,6 +2249,38 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Bumpolino.Presentation::Bumpolino.Presentation.FuelWarning
   symbol: {fileID: 329777670748616043}
+--- !u!114 &5963544355070279295
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7074496503779627857}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c28eea5907a2a134fbdfb4f6261c5d6e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Bumpolino.Presentation::Bumpolino.Presentation.VehicleLook
+  parts:
+  - {fileID: 1956770366772880704}
+  - {fileID: 8701332296467534861}
+  - {fileID: 1679539156976016778}
+  - {fileID: 1899618131707496986}
+  - {fileID: 7173682851508299214}
+  - {fileID: 8639132594486178064}
+  - {fileID: 1566894123389719125}
+  - {fileID: 2923717992522552273}
+  - {fileID: 4096831815440163843}
+  tyres:
+  - {fileID: 1201563801326261393}
+  - {fileID: 1405470175067144199}
+  - {fileID: 8684901008058095827}
+  - {fileID: 1856712229072016547}
+  rims:
+  - {fileID: 63481218684208170}
+  - {fileID: 4004815443713573560}
+  - {fileID: 2291005634878142365}
+  - {fileID: 451892950884310646}
 --- !u!1 &7198477215768813956
 GameObject:
   m_ObjectHideFlags: 0

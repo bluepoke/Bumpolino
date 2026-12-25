@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 75de513b8b6b241428a49b02f0fb2ae9, type: 3}
+  m_Name: Sports Car
+  m_EditorClassIdentifier: Bumpolino.Simulation::Bumpolino.Simulation.VehicleModel
+  stats: {fileID: 11400000, guid: 818978d37cfcea146b642418a7571041, type: 2}
+  parts:
+  - {fileID: 4300000, guid: e5f807c9faba6af4c86f7b5fc6c92a80, type: 2}
+  - {fileID: -8495094679445419010, guid: e5f807c9faba6af4c86f7b5fc6c92a80, type: 2}
+  - {fileID: 4119286951351679159, guid: e5f807c9faba6af4c86f7b5fc6c92a80, type: 2}
+  - {fileID: 0}
+  - {fileID: -4829911679561034277, guid: e5f807c9faba6af4c86f7b5fc6c92a80, type: 2}
+  - {fileID: 1314834985392723183, guid: e5f807c9faba6af4c86f7b5fc6c92a80, type: 2}
+  - {fileID: -9155332814317960226, guid: e5f807c9faba6af4c86f7b5fc6c92a80, type: 2}
+  - {fileID: -4495591768004616500, guid: e5f807c9faba6af4c86f7b5fc6c92a80, type: 2}
+  - {fileID: 2570181423980526437, guid: e5f807c9faba6af4c86f7b5fc6c92a80, type: 2}
+  paint: {fileID: 2100000, guid: 285f25d45ef39584582ef9fdc2062f6d, type: 2}
+  tyre: {fileID: 3791460372264383764, guid: e5f807c9faba6af4c86f7b5fc6c92a80, type: 2}
+  rim: {fileID: 6553864603047683767, guid: e5f807c9faba6af4c86f7b5fc6c92a80, type: 2}
+  wheelRadius: 0.43

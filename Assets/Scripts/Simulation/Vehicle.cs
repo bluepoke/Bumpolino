@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 namespace Bumpolino.Simulation
@@ -24,7 +25,6 @@ namespace Bumpolino.Simulation
         const float HandbrakeTurnRadius = 2.2f;
         const float HandbrakeOversteerRate = 3f;
         const float HandbrakeDriftAngle = 15f;
-        const float RoughGroundSpeedFactor = 0.5f;
         const float PuddleSpeedFactor = 0.7f;
         const float PuddleGripFactor = 0.35f;
         const float SlowingGroundDeceleration = 15f;
@@ -39,24 +39,40 @@ namespace Bumpolino.Simulation
         const float LevellingStrength = 60f;
         const float LevellingDamping = 9f;
 
-        [SerializeField] VehicleStats stats;
+        [SerializeField] VehicleModel model;
         [SerializeField, Tooltip("Suspension mounts: front left, front right, rear left, rear right")]
         Transform[] wheelMounts;
 
         Rigidbody body;
         BumpCounter bumps;
+        VehicleStats givenStats;
         Vector3[] wheelContactPoints;
         Vector3 velocityBeforeStep;
         Vector3 turningBeforeStep;
 
-        public VehicleStats Stats { get => stats; set => stats = value; }
+        /// <summary>What kind of Vehicle it is. To be settled before it drives.</summary>
+        public VehicleModel Model
+        {
+            get => model;
+            set
+            {
+                model = value;
+                givenStats = null;
+                ModelChanged?.Invoke();
+            }
+        }
+
+        public event Action ModelChanged;
+
+        /// <summary>Those of its model unless others were given.</summary>
+        public VehicleStats Stats { get => givenStats ? givenStats : model.Stats; set => givenStats = value; }
 
         /// <summary>m/s along the direction the Vehicle is facing, negative when reversing.</summary>
         public float ForwardSpeed => Vector3.Dot(body.linearVelocity, body.rotation * Vector3.forward);
 
-        float TopSpeedOnRoad => stats.topSpeed * (IsLimping ? LimpingSpeedFactor : IsBoosted ? BoostedSpeedFactor : 1f);
+        float TopSpeedOnRoad => Stats.topSpeed * (IsLimping ? LimpingSpeedFactor : IsBoosted ? BoostedSpeedFactor : 1f);
 
-        float Acceleration => stats.acceleration * (IsLimping ? LimpingAccelerationFactor : IsBoosted ? BoostedAccelerationFactor : 1f);
+        float Acceleration => Stats.acceleration * (IsLimping ? LimpingAccelerationFactor : IsBoosted ? BoostedAccelerationFactor : 1f);
 
         /// <summary>
         /// How a place on the Vehicle moved before the last physics step, so also before an impact in it. Includes
@@ -124,15 +140,15 @@ namespace Bumpolino.Simulation
             WantsToDrive = !input.Handbrake && Mathf.Abs(input.Throttle) >= LeastThrottleToDrive;
             WantsToAccelerate = WantsToDrive && input.Throttle > 0f;
             if (IsHeld) input.Handbrake = true;
-            body.mass = stats.weight;
+            body.mass = Stats.weight;
 
             var groundNormal = ApplySuspension(out var groundedShare, out var roughShare, out var wetShare);
             IsGrounded = groundedShare > 0f;
             LevelOut(1f - groundedShare, deltaTime);
             if (!IsGrounded) return;
 
-            var topSpeed = TopSpeedOnRoad * Mathf.Lerp(1f, RoughGroundSpeedFactor, roughShare) * Mathf.Lerp(1f, PuddleSpeedFactor, wetShare);
-            var grip = stats.grip * Mathf.Lerp(1f, PuddleGripFactor, wetShare);
+            var topSpeed = TopSpeedOnRoad * Mathf.Lerp(1f, Stats.roughGround, roughShare) * Mathf.Lerp(1f, PuddleSpeedFactor, wetShare);
+            var grip = Stats.grip * Mathf.Lerp(1f, PuddleGripFactor, wetShare);
             ApplySlowingGround(topSpeed, groundNormal, Mathf.Max(roughShare, wetShare), deltaTime);
             if (input.Handbrake) ApplyHandbrake(groundNormal, groundedShare, deltaTime);
             else ApplyDrive(Mathf.Clamp(input.Throttle, -1f, 1f), topSpeed, groundNormal, groundedShare, deltaTime);
@@ -233,14 +249,15 @@ namespace Bumpolino.Simulation
             var speed = ForwardSpeed;
             var pace = Mathf.Abs(speed);
             var tightest = pace / (handbrake ? HandbrakeTurnRadius : TightestTurnRadius);
-            var driftLimit = Mathf.Min(WidestDriftAngle, DriftAngleTimesGrip / stats.grip) + (handbrake ? HandbrakeDriftAngle : 0f);
+            var driftLimit = Mathf.Min(WidestDriftAngle, DriftAngleTimesGrip / Stats.grip) + (handbrake ? HandbrakeDriftAngle : 0f);
             var oversteer = (handbrake ? HandbrakeOversteerRate : OversteerRate) * (1f - OutwardDriftAngle(speed) / driftLimit);
             var holdable = Mathf.Max(0f, grip / Mathf.Max(pace, 0.1f) + oversteer);
             var targetRate = Steer * Mathf.Sign(speed) * Mathf.Min(tightest, holdable);
 
             var up = body.rotation * Vector3.up;
             var rate = Vector3.Dot(body.angularVelocity, up);
-            var agility = TurnInRate * ReferenceWeight / stats.weight;
+            // Softened, so that a heavy one can still get around the others.
+            var agility = TurnInRate * Mathf.Sqrt(ReferenceWeight / Stats.weight);
             var change = Mathf.MoveTowards(rate, targetRate, agility * groundedShare * deltaTime) - rate;
             body.AddTorque(up * change, ForceMode.VelocityChange);
         }
