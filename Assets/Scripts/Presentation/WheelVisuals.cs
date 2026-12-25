@@ -13,7 +13,7 @@ namespace Bumpolino.Presentation
         [SerializeField, Tooltip("Front left, front right, rear left, rear right")] Transform[] wheels;
 
         /// <summary>In m.</summary>
-        public float WheelRadius { get; set; } = 0.45f;
+        public float WheelRadius { get; set; }
 
         float rollAngle;
         float steerAngle;

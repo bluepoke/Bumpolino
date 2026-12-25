@@ -12,7 +12,7 @@ namespace Bumpolino.Simulation
         [SerializeField, Tooltip("Says where on the bodywork the symbol is")] Material paint;
         [SerializeField] Mesh tyre;
         [SerializeField] Mesh rim;
-        [SerializeField, Tooltip("m")] float wheelRadius = 0.45f;
+        [SerializeField, Tooltip("m"), Min(0.1f)] float wheelRadius = 0.45f;
 
         public VehicleStats Stats => stats;
 

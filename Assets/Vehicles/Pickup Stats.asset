@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 28ee3c6b7b34f5e4bbc05a505f99e7d3, type: 3}
   m_Name: Pickup Stats
   m_EditorClassIdentifier: Bumpolino.Simulation::Bumpolino.Simulation.VehicleStats
-  topSpeed: 26.5
-  acceleration: 19.5
+  topSpeed: 27
+  acceleration: 20.5
   grip: 42
   weight: 1800
   roughGround: 0.6

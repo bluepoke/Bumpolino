@@ -64,7 +64,7 @@ namespace Bumpolino.Simulation
 
         public event Action ModelChanged;
 
-        /// <summary>Those of its model unless others were given.</summary>
+        /// <summary>Those of its Vehicle Model unless others were given.</summary>
         public VehicleStats Stats { get => givenStats ? givenStats : model.Stats; set => givenStats = value; }
 
         /// <summary>m/s along the direction the Vehicle is facing, negative when reversing.</summary>

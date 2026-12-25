@@ -19,8 +19,7 @@ namespace Bumpolino.Controls
         [SerializeField] InputActionAsset actions;
 
         readonly List<Vehicle> vehicles = new List<Vehicle>();
-        readonly List<IVehicleControls> controls = new List<IVehicleControls>();
-        readonly List<bool> isSteering = new List<bool>();
+        readonly List<Choice> choices = new List<Choice>();
         readonly Dictionary<DeviceShare, PlayerDevices> taken = new Dictionary<DeviceShare, PlayerDevices>();
 
         /// <summary>In the order in which their Players have joined.</summary>
@@ -30,22 +29,23 @@ namespace Bumpolino.Controls
 
         void Update()
         {
+            // Before anybody joins, because their devices tell nothing in the first frame.
+            foreach (var choice in choices) Continue(choice);
             foreach (var share in DeviceShare.Connected())
             {
                 if (!CanJoin || taken.ContainsKey(share) || !share.AsksToJoin()) continue;
                 taken[share] = new PlayerDevices(actions, share);
                 Join(taken[share]);
             }
-            for (var i = 0; i < vehicles.Count; i++) LetChoose(i);
         }
 
         /// <summary>Leafs through the Vehicle Models, one for each time that the Player steers.</summary>
-        void LetChoose(int player)
+        void Continue(Choice choice)
         {
-            var steer = controls[player].ReadInput().Steer;
-            var wasSteering = isSteering[player];
-            isSteering[player] = Mathf.Abs(steer) > (wasSteering ? SteerToChooseAgain : SteerToChoose);
-            if (isSteering[player] && !wasSteering) race.Choose(vehicles[player], models.After(vehicles[player].Model, steer > 0f ? 1 : -1));
+            var steer = choice.Controls.ReadInput().Steer;
+            var wasSteering = choice.IsSteering;
+            choice.IsSteering = Mathf.Abs(steer) > (wasSteering ? SteerToChooseAgain : SteerToChoose);
+            if (choice.IsSteering && !wasSteering) race.Choose(choice.Vehicle, models.After(choice.Vehicle.Model, steer > 0f ? 1 : -1));
         }
 
         void OnDestroy()
@@ -53,16 +53,23 @@ namespace Bumpolino.Controls
             foreach (var devices in taken.Values) devices.Dispose();
         }
 
-        public Vehicle Join(IVehicleControls newControls)
+        public Vehicle Join(IVehicleControls controls)
         {
             var vehicle = Instantiate(vehiclePrefab);
-            vehicle.GetComponent<PlayerControls>().DriveWith(newControls);
+            vehicle.GetComponent<PlayerControls>().DriveWith(controls);
             race.Enter(vehicle);
             vehicles.Add(vehicle);
-            controls.Add(newControls);
             // Whoever joins while steering does not mean to choose.
-            isSteering.Add(true);
+            choices.Add(new Choice { Vehicle = vehicle, Controls = controls, IsSteering = true });
             return vehicle;
+        }
+
+        /// <summary>What one Player has chosen so far and how they go on.</summary>
+        sealed class Choice
+        {
+            public Vehicle Vehicle;
+            public IVehicleControls Controls;
+            public bool IsSteering;
         }
     }
 }

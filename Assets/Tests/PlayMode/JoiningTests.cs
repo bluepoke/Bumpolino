@@ -143,6 +143,19 @@ namespace Bumpolino.Tests
         }
 
         [UnityTest]
+        public IEnumerator Joining_while_steering_does_not_change_the_Vehicle()
+        {
+            yield return Tap(gamepads[0].buttonSouth);
+            var usual = players.Vehicles[0].Model;
+
+            devices.Set(gamepads[1].leftStick, Vector2.right);
+            yield return null;
+            yield return Tap(gamepads[1].buttonSouth);
+
+            Assert.That(players.Vehicles[1].Model, Is.EqualTo(usual));
+        }
+
+        [UnityTest]
         public IEnumerator Nobody_changes_their_Vehicle_once_the_lights_are_on()
         {
             yield return Tap(keyboard.spaceKey);

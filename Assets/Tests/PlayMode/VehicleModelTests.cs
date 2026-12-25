@@ -117,11 +117,11 @@ namespace Bumpolino.Tests
                 var vehicle = TestScene.Join();
                 vehicle.Model = models.All[i];
                 TestScene.StartRace(race);
-                var driver = new Bot(vehicle, Object.FindAnyObjectByType<Track>(), BotLevel.Hard, seed: 1);
+                var bot = new Bot(vehicle, Object.FindAnyObjectByType<Track>(), BotLevel.Hard, seed: 1);
                 while (race.ProgressOf(vehicle).CheckpointsPassed <= 2 * race.Configuration.Checkpoints && seconds[i] < 120f)
                 {
                     seconds[i] += TestScene.DeltaTime;
-                    TestScene.Simulate(TestScene.DeltaTime, (vehicle, driver.ReadInput()));
+                    TestScene.Simulate(TestScene.DeltaTime, (vehicle, bot.ReadInput()));
                     race.Step(TestScene.DeltaTime);
                 }
                 TestContext.WriteLine($"{models.All[i].name}: {seconds[i]:F1} s for two laps");

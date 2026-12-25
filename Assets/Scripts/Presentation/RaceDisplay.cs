@@ -53,17 +53,18 @@ namespace Bumpolino.Presentation
 
             var progresses = players.Vehicles.Select(race.ProgressOf).ToArray();
             var isOver = race.Clock.Phase == RacePhase.Over;
+            var isChoosing = race.Clock.Phase == RacePhase.Gathering;
             for (var i = 0; i < progresses.Length; i++)
             {
-                var isChoosing = race.Clock.Phase == RacePhase.Gathering;
                 Show(positions[i], isChoosing ? "" : Ordinal(race.PositionOf(players.Vehicles[i])));
                 laps[i].text = isChoosing ? $"< {players.Vehicles[i].Model.name} >" : HowFar(progresses[i]);
+                Show(fuelGauges[i], race.HasRefuelling && !isChoosing);
                 ShowFuel(fuelGauges[i], progresses[i]);
                 Show(personalMessages[i], isOver ? "" : MessageFor(progresses[i]), around: personalMessages[i].parent);
             }
             ShowLights(race.Clock);
             Show(clock, TextFor(race.Clock));
-            Show(choose, race.Clock.Phase == RacePhase.Gathering && progresses.Length > 0 ? "Steer left or right to choose a Vehicle" : "");
+            Show(choose, isChoosing && progresses.Length > 0 ? "Steer left or right to choose a Vehicle" : "");
             if (isOver && results.childCount == 0) ListResults();
 
             // Out of the way once the Race is well under way. Without Bots, joining still works until the winner has finished.
@@ -91,7 +92,6 @@ namespace Bumpolino.Presentation
 
         void ShowFuel(VisualElement gauge, RaceProgress progress)
         {
-            Show(gauge, race.HasRefuelling && race.Clock.Phase != RacePhase.Gathering);
             gauge.Q("fuel-level").style.height = Length.Percent(progress.Fuel * 100f);
             gauge.EnableInClassList("low", progress.IsLowOnFuel);
         }

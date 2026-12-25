@@ -14,7 +14,7 @@ namespace Bumpolino.Controls
         [SerializeField] BotLevel level = BotLevel.Medium;
 
         readonly List<Vehicle> vehicles = new List<Vehicle>();
-        int firstModel;
+        VehicleModel nextModel;
 
         public BotLevel Level { get => level; set => level = value; }
 
@@ -29,9 +29,10 @@ namespace Bumpolino.Controls
         void Add()
         {
             // The front of the grid does not always look the same.
-            if (vehicles.Count == 0) firstModel = Random.Range(0, models.All.Count);
+            if (!nextModel) nextModel = models.All[Random.Range(0, models.All.Count)];
             var vehicle = Instantiate(vehiclePrefab);
-            vehicle.Model = models.All[(firstModel + vehicles.Count) % models.All.Count];
+            vehicle.Model = nextModel;
+            nextModel = models.After(nextModel, 1);
             // They do not know yet how to refuel.
             race.Enter(vehicle, usesFuel: false);
             vehicle.GetComponent<PlayerControls>().DriveWith(new Bot(vehicle, race.Track, level, Random.Range(0, int.MaxValue), () => race.NextCheckpointOf(vehicle)));

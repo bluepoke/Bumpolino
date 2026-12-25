@@ -37,7 +37,7 @@ namespace Bumpolino.Simulation
 
         readonly List<RaceEntry> entries = new List<RaceEntry>();
         Rigidbody[] obstacles;
-        bool somebodyPrepares;
+        bool somebodyJoinedOrChose;
         double secondsSinceGreen;
 
         public RaceConfiguration Configuration => ConfigurationWith(hasRefuelling);
@@ -83,26 +83,26 @@ namespace Bumpolino.Simulation
             var point = track.NearestPoint(place);
             entry.PlaceAt(place, track.ForwardAt(point), track.UpAt(point));
             entries.Add(entry);
-            somebodyPrepares = true;
+            somebodyJoinedOrChose = true;
             Standings = Standings.Append(vehicle).ToArray();
             Entered?.Invoke(vehicle, entries.Count - 1);
         }
 
-        /// <summary>Exchanges a Vehicle for one of another model. Gives everybody some more time before the lights begin.</summary>
-        /// <returns>False if it is too late for that.</returns>
-        public bool Choose(Vehicle vehicle, VehicleModel model)
+        /// <summary>
+        /// Gives a Vehicle another Vehicle Model, unless the lights have begun. Everybody has some more time then.
+        /// </summary>
+        public void Choose(Vehicle vehicle, VehicleModel model)
         {
-            if (Clock.Phase != RacePhase.Gathering) return false;
+            if (Clock.Phase != RacePhase.Gathering) return;
             vehicle.Model = model;
-            somebodyPrepares = true;
-            return true;
+            somebodyJoinedOrChose = true;
         }
 
         /// <summary>Looks at what has happened since the last step. Call it once per physics step.</summary>
         public void Step(float deltaTime)
         {
-            Clock = RaceRules.StepClock(Clock, new RaceFacts { Vehicles = entries.Count, Finished = Finished, SomebodyPrepares = somebodyPrepares }, deltaTime);
-            somebodyPrepares = false;
+            Clock = RaceRules.StepClock(Clock, new RaceFacts { Vehicles = entries.Count, Finished = Finished, SomebodyJoinedOrChose = somebodyJoinedOrChose }, deltaTime);
+            somebodyJoinedOrChose = false;
             if (Clock.IsRunning || secondsSinceGreen > 0d) secondsSinceGreen += deltaTime;
             if (movingObstacle && movingObstacle.isActiveAndEnabled) movingObstacle.DriveTo(secondsSinceGreen);
             // In the order in which they have passed something, so that a close finish is decided fairly.

@@ -108,7 +108,7 @@ namespace Bumpolino.Tests
             Assert.That(RaceRules.StepClock(clock, facts, Tick), Is.EqualTo(RaceRules.StepClock(clock, facts, Tick)));
         }
 
-        void Join(int vehicles) => clock = RaceRules.StepClock(clock, new RaceFacts { Vehicles = vehicles, SomebodyPrepares = true }, Tick);
+        void Join(int vehicles) => clock = RaceRules.StepClock(clock, new RaceFacts { Vehicles = vehicles, SomebodyJoinedOrChose = true }, Tick);
 
         void Wait(float seconds, int vehicles = 3, int finished = 0)
         {

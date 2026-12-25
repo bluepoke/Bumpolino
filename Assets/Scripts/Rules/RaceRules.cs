@@ -44,7 +44,7 @@ namespace Bumpolino.Rules
             switch (clock.Phase)
             {
                 case RacePhase.Gathering when facts.Vehicles == 0: return clock;
-                case RacePhase.Gathering when facts.SomebodyPrepares: return default;
+                case RacePhase.Gathering when facts.SomebodyJoinedOrChose: return default;
                 case RacePhase.Gathering when clock.SecondsInPhase >= RaceClock.SecondsToJoin: return Begin(RacePhase.Lights);
                 case RacePhase.Lights when clock.SecondsInPhase >= RaceClock.SecondsOfLights: return Begin(RacePhase.Underway);
                 case RacePhase.Underway when facts.Finished > 0: return Begin(everybodyHasFinished ? RacePhase.Over : RacePhase.LastChance);
