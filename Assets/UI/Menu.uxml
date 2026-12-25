@@ -1,0 +1,12 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <Style src="RaceDisplay.uss" />
+    <Style src="Menu.uss" />
+    <ui:VisualElement class="screen" picking-mode="Ignore">
+        <ui:Label text="Bumpolino" name="title" class="title" picking-mode="Ignore" />
+        <ui:VisualElement name="player-page" class="player-page" picking-mode="Ignore" />
+        <ui:VisualElement name="race-page" class="race-page" picking-mode="Ignore">
+            <ui:VisualElement name="rows" class="rows" picking-mode="Ignore" />
+        </ui:VisualElement>
+        <ui:Label name="hint" class="plate hint" picking-mode="Ignore" />
+    </ui:VisualElement>
+</ui:UXML>

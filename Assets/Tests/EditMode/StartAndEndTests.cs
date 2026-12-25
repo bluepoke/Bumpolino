@@ -21,14 +21,14 @@ namespace Bumpolino.Tests
         }
 
         [Test]
-        public void The_lights_begin_five_seconds_after_the_last_Player_has_joined()
+        public void The_lights_begin_three_seconds_after_the_last_Vehicle_has_entered()
         {
             Join(vehicles: 1);
-            Wait(4f, vehicles: 1);
+            Wait(2f, vehicles: 1);
             Assert.That(clock.SecondsLeft, Is.EqualTo(1f).Within(0.05f));
 
             Join(vehicles: 2);
-            Wait(4.8f, vehicles: 2);
+            Wait(2.8f, vehicles: 2);
             Assert.That(clock.Phase, Is.EqualTo(RacePhase.Gathering), "gives the next one time too");
 
             Wait(0.3f, vehicles: 2);
@@ -108,7 +108,7 @@ namespace Bumpolino.Tests
             Assert.That(RaceRules.StepClock(clock, facts, Tick), Is.EqualTo(RaceRules.StepClock(clock, facts, Tick)));
         }
 
-        void Join(int vehicles) => clock = RaceRules.StepClock(clock, new RaceFacts { Vehicles = vehicles, SomebodyJoinedOrChose = true }, Tick);
+        void Join(int vehicles) => clock = RaceRules.StepClock(clock, new RaceFacts { Vehicles = vehicles, SomebodyEntered = true }, Tick);
 
         void Wait(float seconds, int vehicles = 3, int finished = 0)
         {

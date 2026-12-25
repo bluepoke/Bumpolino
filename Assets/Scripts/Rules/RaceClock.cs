@@ -5,8 +5,8 @@ namespace Bumpolino.Rules
     /// <summary>What is the same for all Vehicles in a Race. Small enough to be copied and compared every step.</summary>
     public struct RaceClock
     {
-        /// <summary>From the last Player who joins or chooses a Vehicle to the first red light.</summary>
-        internal const float SecondsToJoin = 5f;
+        /// <summary>From the last Vehicle that enters to the first red light. Enough to find the own one.</summary>
+        internal const float SecondsToGetReady = 3f;
 
         const int Lights = 3;
         const float SecondsPerLight = 1f;
@@ -31,7 +31,7 @@ namespace Bumpolino.Rules
         /// <summary>Until the red lights begin or the last chance to finish is over.</summary>
         public float SecondsLeft => Phase switch
         {
-            RacePhase.Gathering => SecondsToJoin - SecondsInPhase,
+            RacePhase.Gathering => SecondsToGetReady - SecondsInPhase,
             RacePhase.LastChance => SecondsToFinish - SecondsInPhase,
             _ => 0f
         };

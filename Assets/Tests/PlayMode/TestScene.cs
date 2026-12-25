@@ -76,7 +76,7 @@ namespace Bumpolino.Tests
         }
 
         /// <summary>Neither it nor anything around it is hidden.</summary>
-        static bool IsShown(VisualElement element)
+        public static bool IsShown(VisualElement element)
         {
             for (; element != null; element = element.parent)
                 if (element.resolvedStyle.display == DisplayStyle.None) return false;

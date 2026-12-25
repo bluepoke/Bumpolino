@@ -19,12 +19,16 @@ namespace Bumpolino.Simulation
         /// <summary>Whether it has to refuel like a Player.</summary>
         public readonly bool UsesFuel;
 
+        /// <summary>The number of its Player Marker.</summary>
+        public readonly int Marker;
+
         public RaceProgress Progress { get; private set; }
 
         Vector3 Position => Body.position;
 
-        public RaceEntry(Vehicle vehicle, bool usesFuel)
+        public RaceEntry(Vehicle vehicle, bool usesFuel, int marker)
         {
+            Marker = marker;
             UsesFuel = usesFuel;
             Vehicle = vehicle;
             Body = vehicle.GetComponent<Rigidbody>();

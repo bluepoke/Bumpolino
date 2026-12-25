@@ -1,0 +1,71 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Bumpolino.Simulation;
+using UnityEngine;
+
+namespace Bumpolino.Controls
+{
+    /// <summary>What was set in the menu. This PC remembers it.</summary>
+    [Serializable]
+    public sealed class GameSettings
+    {
+        public const int MostLaps = 9;
+
+        [SerializeField] string track = "";
+        [SerializeField] int laps = 5;
+        [SerializeField] bool hasBots = true;
+        [SerializeField] BotLevel botLevel = BotLevel.Medium;
+        [SerializeField] bool hasRefuelling = true;
+        [SerializeField] string language = "";
+        [SerializeField] List<Remembered> choices = new List<Remembered>();
+
+        /// <summary>Under which name they are kept. Tests have a place of their own.</summary>
+        public static string Place { get; set; } = "Settings";
+
+        /// <summary>The name of its scene. Empty if none was ever chosen.</summary>
+        public string Track { get => track; set => track = value; }
+
+        /// <summary>From 1 to the most. Goes on at the other end.</summary>
+        public int Laps { get => laps; set => laps = (value - 1 + MostLaps) % MostLaps + 1; }
+
+        /// <summary>Null if there are no Bots.</summary>
+        public BotLevel? Bots
+        {
+            get => hasBots ? botLevel : (BotLevel?)null;
+            set => (hasBots, botLevel) = (value != null, value ?? botLevel);
+        }
+
+        public bool HasRefuelling { get => hasRefuelling; set => hasRefuelling = value; }
+
+        /// <summary>Empty as long as nobody has chosen one.</summary>
+        public string Language { get => language; set => language = value; }
+
+        public static GameSettings Load() => JsonUtility.FromJson<GameSettings>(PlayerPrefs.GetString(Place, "{}"));
+
+        public void Save()
+        {
+            PlayerPrefs.SetString(Place, JsonUtility.ToJson(this));
+            PlayerPrefs.Save();
+        }
+
+        /// <summary>What the Player who joined at this place chose the last time.</summary>
+        /// <returns>The name of the Vehicle Model and the number of the Player Marker.</returns>
+        internal (string model, int marker) ChoiceOf(int place) =>
+            place < choices.Count ? (choices[place].model, choices[place].marker) : ("", place);
+
+        public void Remember(IReadOnlyList<PlayerChoice> players)
+        {
+            // Those of more Players than there are today stay.
+            choices = players.Select(player => new Remembered { model = player.Model.name, marker = player.Marker })
+                .Concat(choices.Skip(players.Count)).ToList();
+        }
+
+        [Serializable]
+        struct Remembered
+        {
+            public string model;
+            public int marker;
+        }
+    }
+}

@@ -52,8 +52,6 @@ namespace Bumpolino.Tests
             Assert.That(race.Standings[0], Is.SameAs(player), "Bots line up behind");
             Assert.That(race.Standings.Select(vehicle => vehicle.GetComponent<MarkerBearer>().Marker).Distinct().Count(), Is.EqualTo(8));
             Assert.That(bots.Vehicles.Select(vehicle => vehicle.Model).Distinct().Count(), Is.EqualTo(4), "drive all kinds of Vehicles");
-            Assert.That(players.CanJoin, Is.False);
-            Assert.That(TestScene.Shown("join"), Is.Empty);
             Assert.That(TestScene.AllShown("lap").Length, Is.EqualTo(1), "only Players have a display");
         }
 

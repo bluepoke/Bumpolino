@@ -3,7 +3,7 @@ namespace Bumpolino.Rules
     /// <summary>The parts of a Race, in this order.</summary>
     public enum RacePhase
     {
-        /// <summary>Waits for Players to join.</summary>
+        /// <summary>Waits until all Players are there.</summary>
         Gathering,
 
         /// <summary>The red lights come on one after the other.</summary>

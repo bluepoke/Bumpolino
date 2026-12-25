@@ -1,0 +1,50 @@
+language = Deutsch
+
+player = Spieler {0}
+bot = Bot
+
+menu.join = Drücke Leertaste, Enter oder A
+menu.how-to-join = Mitspielen: Leertaste (WASD), Enter (Pfeile) oder A (Gamepad)
+menu.how-to-choose = Links/rechts: Fahrzeug   Hoch/runter: Symbol   Leertaste, Enter, A: bereit   Esc, Rücktaste, B: zurück
+menu.how-to-set = Hoch/runter: auswählen   Links/rechts: ändern   Esc, Rücktaste, B: zurück
+menu.ready = Bereit!
+menu.track = Strecke
+menu.laps = Runden
+menu.bots = Bots
+menu.refuelling = Tanken
+menu.language = Sprache
+menu.start = Rennen starten
+menu.on = An
+menu.off = Aus
+
+vehicle.Buggy = Buggy
+vehicle.Mini = Mini
+vehicle.Pickup = Pickup
+vehicle.Sports Car = Sportwagen
+
+track.RaceCircuit = Rennstrecke
+
+bots.none = Keine
+bots.Easy = Leicht
+bots.Medium = Mittel
+bots.Hard = Schwer
+
+race.starts-in = Das Rennen startet in {0}
+race.ends-in = Das Rennen endet in {0}
+race.go = Los!
+race.lap = Runde {0}/{1}
+race.finished = Im Ziel!
+race.missed = Fahr zurück, du hast ein Stück ausgelassen!
+race.empty = Tank leer! Fahr in die Boxengasse
+race.boost = Turbostart!
+race.again = Noch ein Rennen
+race.menu = Zurück zum Menü
+
+position.1 = 1.
+position.2 = 2.
+position.3 = 3.
+position.4 = 4.
+position.5 = 5.
+position.6 = 6.
+position.7 = 7.
+position.8 = 8.

@@ -32,10 +32,10 @@ namespace Bumpolino.Presentation
             if (Marker == null) Wear(0);
         }
 
-        /// <param name="place">Counts up from 0 through all Vehicles in the game. Each place has its own Player Marker.</param>
-        public void Wear(int place)
+        /// <param name="number">Of the Player Marker, from 0.</param>
+        public void Wear(int number)
         {
-            Marker = markers.All[place];
+            Marker = markers.All[number];
             ShowMarker();
         }
 

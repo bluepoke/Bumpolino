@@ -9,10 +9,12 @@
                 <ui:VisualElement name="lamp" class="lamp" picking-mode="Ignore" />
             </ui:VisualElement>
             <ui:Label name="clock" class="plate clock" picking-mode="Ignore" />
-            <ui:Label name="choose" class="plate choose" picking-mode="Ignore" />
         </ui:VisualElement>
         <ui:VisualElement name="messages" class="messages" picking-mode="Ignore" />
         <ui:VisualElement name="results" class="results" picking-mode="Ignore" />
-        <ui:Label name="join" class="plate join" picking-mode="Ignore" />
+        <ui:VisualElement name="what-next" class="what-next" picking-mode="Ignore">
+            <ui:Label name="again" class="plate option" picking-mode="Ignore" />
+            <ui:Label name="menu" class="plate option" picking-mode="Ignore" />
+        </ui:VisualElement>
     </ui:VisualElement>
 </ui:UXML>

@@ -1,0 +1,460 @@
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using Bumpolino.Controls;
+using Bumpolino.Presentation;
+using Bumpolino.Rules;
+using Bumpolino.Simulation;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.Controls;
+using UnityEngine.SceneManagement;
+using UnityEngine.TestTools;
+using UnityEngine.UIElements;
+
+namespace Bumpolino.Tests
+{
+    /// <summary>From the menu into a Race and back, with virtual gamepads and a keyboard, in real time.</summary>
+    public class MenuTests
+    {
+        const int Lines = 1080;
+
+        readonly InputTestFixture devices = new InputTestFixture();
+        Gamepad[] gamepads;
+        Keyboard keyboard;
+        PanelSettings settings;
+        RenderTexture screen;
+
+        [UnitySetUp]
+        public IEnumerator OpenMenu()
+        {
+            devices.Setup();
+            gamepads = Enumerable.Range(0, 3).Select(_ => InputSystem.AddDevice<Gamepad>()).ToArray();
+            keyboard = InputSystem.AddDevice<Keyboard>();
+            RaceSetup.Current = null;
+            yield return SceneManager.LoadSceneAsync("Menu");
+            yield return null;
+        }
+
+        [TearDown]
+        public void RemoveDevices()
+        {
+            devices.TearDown();
+            TestSetup.Reset();
+            TestScene.RestorePhysics();
+            Object.Destroy(settings);
+            Object.Destroy(screen);
+        }
+
+        [UnityTest]
+        public IEnumerator Two_gamepads_and_a_shared_keyboard_bring_four_Players_into_the_Race()
+        {
+            yield return Tap(gamepads[0].buttonSouth, keyboard.enterKey, gamepads[1].startButton, keyboard.spaceKey);
+            Assert.That(Joined, Is.EqualTo(4));
+            yield return Tap(keyboard.rightArrowKey, gamepads[1].dpad.down);
+            var chosen = Vehicles().Select(LookOf).ToArray();
+            Assert.That(chosen.Select(look => look.marker).Distinct().Count(), Is.EqualTo(4), "each has their own Player Marker");
+
+            yield return Tap(gamepads[0].buttonSouth, keyboard.enterKey, gamepads[1].startButton, keyboard.spaceKey);
+            yield return SetUp("Bots", "None");
+            yield return StartRace(gamepads[0].buttonSouth);
+
+            var race = Object.FindAnyObjectByType<Race>();
+            Assert.That(Players.Select(LookOf), Is.EqualTo(chosen));
+            Assert.That(race.Standings, Is.EqualTo(Players));
+            TestScene.StartRace(race);
+            yield return AssertDrivesAlone(0, gamepads[0].rightTrigger);
+            yield return AssertDrivesAlone(1, keyboard.upArrowKey);
+            yield return AssertDrivesAlone(2, gamepads[1].rightTrigger);
+            yield return AssertDrivesAlone(3, keyboard.wKey);
+        }
+
+        [UnityTest]
+        public IEnumerator Nobody_joins_twice_and_a_fifth_Player_finds_no_room()
+        {
+            Assert.That(Joined, Is.Zero);
+            Assert.That(TestScene.Shown("hint"), Does.Contain("Space").And.Contain("Enter"));
+            Assert.That(TestScene.AllShown("join").Length, Is.EqualTo(4));
+
+            yield return Tap(gamepads[0].buttonSouth, gamepads[1].buttonSouth);
+            yield return Tap(gamepads[0].buttonSouth);
+            Assert.That(Joined, Is.EqualTo(2));
+
+            yield return Tap(gamepads[2].buttonSouth, keyboard.spaceKey, keyboard.enterKey);
+            Assert.That(Joined, Is.EqualTo(4));
+            Assert.That(TestScene.AllShown("join"), Is.Empty);
+        }
+
+        [UnityTest]
+        public IEnumerator Everybody_chooses_one_of_the_four_Vehicles_for_themselves()
+        {
+            yield return Tap(gamepads[0].buttonSouth, keyboard.spaceKey);
+            var first = Vehicles()[0].Model;
+            var seen = new List<VehicleModel> { Vehicles()[1].Model };
+            for (var i = 0; i < 3; i++)
+            {
+                yield return Tap(keyboard.dKey);
+                seen.Add(Vehicles()[1].Model);
+                Assert.That(TestScene.AllShown("vehicle")[1], Does.Contain(seen.Last().name).IgnoreCase);
+            }
+            Assert.That(seen.Distinct().Count(), Is.EqualTo(4));
+            Assert.That(Vehicles()[0].Model, Is.EqualTo(first), "only their own");
+
+            yield return Tap(keyboard.dKey);
+            Assert.That(Vehicles()[1].Model, Is.EqualTo(seen.First()), "starts over");
+            yield return Tap(keyboard.aKey);
+            Assert.That(Vehicles()[1].Model, Is.EqualTo(seen.Last()), "and back again");
+        }
+
+        [UnityTest]
+        public IEnumerator Player_Markers_that_others_have_are_left_out()
+        {
+            yield return Tap(gamepads[0].buttonSouth, gamepads[1].buttonSouth, keyboard.spaceKey);
+            var taken = Vehicles().Take(2).Select(LookOf).Select(look => look.marker).ToArray();
+            foreach (var (button, back) in new[] { (keyboard.sKey, keyboard.wKey), (keyboard.wKey, keyboard.sKey) })
+            {
+                var seen = new List<PlayerMarker>();
+                for (var i = 0; i < 6; i++)
+                {
+                    seen.Add(LookOf(Vehicles()[2]).marker);
+                    yield return Tap(button);
+                }
+                Assert.That(seen.Distinct().Count(), Is.EqualTo(6), "all that are free");
+                Assert.That(seen.Intersect(taken), Is.Empty);
+                Assert.That(LookOf(Vehicles()[2]).marker, Is.EqualTo(seen[0]), "starts over");
+                yield return Tap(back);
+                Assert.That(LookOf(Vehicles()[2]).marker, Is.EqualTo(seen.Last()));
+                yield return Tap(button);
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator Whoever_is_ready_can_think_again_and_leave()
+        {
+            yield return Tap(gamepads[0].buttonSouth, keyboard.spaceKey);
+            yield return Tap(keyboard.spaceKey);
+            var chosen = Vehicles()[1].Model;
+            yield return Tap(keyboard.dKey);
+            Assert.That(Vehicles()[1].Model, Is.EqualTo(chosen), "is settled");
+            Assert.That(TestScene.AllShown("ready").Length, Is.EqualTo(1));
+            Assert.That(TestScene.Shown("setting"), Is.Empty, "waits for the other one");
+
+            yield return Tap(keyboard.escapeKey);
+            Assert.That(TestScene.AllShown("ready"), Is.Empty);
+            yield return Tap(keyboard.escapeKey);
+            Assert.That(Joined, Is.EqualTo(1));
+
+            yield return Tap(gamepads[0].buttonSouth);
+            Assert.That(TestScene.Shown("setting"), Is.Not.Empty);
+            yield return Tap(gamepads[0].buttonEast);
+            Assert.That(TestScene.Shown("setting"), Is.Empty);
+            Assert.That(Joined, Is.EqualTo(1));
+        }
+
+        [UnityTest]
+        public IEnumerator A_Player_whose_gamepad_is_unplugged_makes_room()
+        {
+            yield return Tap(gamepads[0].buttonSouth, keyboard.spaceKey);
+            InputSystem.RemoveDevice(gamepads[0]);
+            yield return null;
+            yield return null;
+            Assert.That(Joined, Is.EqualTo(1));
+        }
+
+        [UnityTest]
+        public IEnumerator Gamepad_and_both_halves_of_the_keyboard_reach_everything([Values(0, 1, 2)] int device)
+        {
+            var (up, down, left, right, confirm) = new (ButtonControl, ButtonControl, ButtonControl, ButtonControl, ButtonControl)[]
+            {
+                (gamepads[0].leftStick.up, gamepads[0].leftStick.down, gamepads[0].leftStick.left, gamepads[0].leftStick.right, gamepads[0].buttonSouth),
+                (keyboard.wKey, keyboard.sKey, keyboard.aKey, keyboard.dKey, keyboard.spaceKey),
+                (keyboard.upArrowKey, keyboard.downArrowKey, keyboard.leftArrowKey, keyboard.rightArrowKey, keyboard.enterKey)
+            }[device];
+            yield return Tap(confirm);
+            yield return Tap(confirm);
+
+            var settings = TestScene.AllShown("setting");
+            Assert.That(settings, Is.EqualTo(new[] { "Track", "Laps", "Bots", "Refuelling", "Language", "Start the Race" }));
+            Assert.That(Selected, Is.EqualTo("Start the Race"), "one more press is enough");
+            foreach (var setting in settings)
+            {
+                yield return Push(down);
+                Assert.That(Selected, Is.EqualTo(setting));
+            }
+            for (var i = 0; i < 4; i++) yield return Push(up);
+            Assert.That(Selected, Is.EqualTo("Laps"));
+            yield return Push(right);
+            Assert.That(ValueOf("Laps"), Is.EqualTo("< 6 >"));
+            yield return Push(left);
+            yield return Push(left);
+            Assert.That(ValueOf("Laps"), Is.EqualTo("< 4 >"));
+        }
+
+        [UnityTest]
+        public IEnumerator The_Race_is_as_it_was_set_up()
+        {
+            yield return JoinAlone();
+            yield return SetUp("Laps", "2");
+            yield return SetUp("Bots", "Hard");
+            yield return SetUp("Refuelling", "Off");
+            yield return StartRace(keyboard.spaceKey);
+
+            var race = Object.FindAnyObjectByType<Race>();
+            Assert.That(SceneManager.GetActiveScene().name, Is.EqualTo("RaceCircuit"));
+            Assert.That(race.Configuration.Laps, Is.EqualTo(2));
+            Assert.That(race.HasRefuelling, Is.False);
+            Assert.That(Object.FindAnyObjectByType<Bots>().Level, Is.EqualTo(BotLevel.Hard));
+            while (race.Clock.Phase == RacePhase.Gathering) race.Step(0.5f);
+            yield return new WaitForFixedUpdate();
+            yield return null;
+            Assert.That(race.Standings.Count, Is.EqualTo(8));
+            Assert.That(race.Standings.Select(vehicle => LookOf(vehicle).marker).Distinct().Count(), Is.EqualTo(8), "Bots take the other Player Markers");
+        }
+
+        [UnityTest]
+        public IEnumerator Without_Bots_the_Players_are_among_themselves()
+        {
+            yield return JoinAlone();
+            yield return SetUp("Bots", "None");
+            yield return StartRace(keyboard.spaceKey);
+            var race = Object.FindAnyObjectByType<Race>();
+            TestScene.WaitForGreen(race);
+            yield return new WaitForFixedUpdate();
+            Assert.That(race.Standings.Count, Is.EqualTo(1));
+        }
+
+        [UnityTest]
+        public IEnumerator Settings_and_choices_are_remembered_after_a_restart()
+        {
+            yield return Tap(keyboard.spaceKey);
+            yield return Tap(keyboard.dKey);
+            yield return Tap(keyboard.sKey);
+            var chosen = LookOf(Vehicles()[0]);
+            yield return Tap(keyboard.spaceKey);
+            yield return SetUp("Laps", "7");
+            yield return SetUp("Bots", "None");
+            yield return SetUp("Refuelling", "Off");
+            yield return SetUp("Language", "Deutsch");
+            yield return StartRace(keyboard.spaceKey);
+
+            // What a new start of the game knows nothing of any more.
+            RaceSetup.Current = null;
+            Texts.Language = "English";
+            yield return SceneManager.LoadSceneAsync("Menu");
+            yield return null;
+            Texts.Language = GameSettings.Load().Language;
+            Assert.That(Joined, Is.Zero);
+            yield return Tap(keyboard.spaceKey);
+            Assert.That(LookOf(Vehicles()[0]), Is.EqualTo(chosen));
+            yield return Tap(keyboard.spaceKey);
+            Assert.That(TestScene.AllShown("value"), Is.EqualTo(new[] { "< Rennstrecke >", "< 7 >", "< Keine >", "< Aus >", "< Deutsch >" }));
+        }
+
+        [UnityTest]
+        public IEnumerator The_language_changes_in_the_menu_and_in_the_Race()
+        {
+            yield return JoinAlone();
+            var english = AllTexts();
+            yield return SetUp("Language", "Deutsch");
+            var german = AllTexts();
+            Assert.That(german.Intersect(english), Is.SubsetOf(new[] { "Bumpolino", "Bots", "< 5 >" }));
+
+            yield return StartRace(keyboard.spaceKey);
+            Assert.That(TestScene.Shown("lap"), Is.EqualTo("Runde 1/5"));
+            Assert.That(TestScene.Shown("clock"), Does.StartWith("Das Rennen startet in"));
+        }
+
+        [UnityTest]
+        public IEnumerator After_the_Race_the_same_Players_can_race_again_or_go_back_to_the_menu()
+        {
+            yield return Tap(gamepads[0].buttonSouth, keyboard.spaceKey);
+            yield return Tap(keyboard.dKey);
+            var chosen = Vehicles().Select(LookOf).ToArray();
+            yield return Tap(gamepads[0].buttonSouth, keyboard.spaceKey);
+            yield return SetUp("Laps", "1");
+            yield return SetUp("Bots", "None");
+            yield return StartRace(keyboard.spaceKey);
+
+            yield return FinishRace();
+            Assert.That(TestScene.Results().Length, Is.EqualTo(2));
+            var before = Object.FindAnyObjectByType<Race>();
+            // The handbrake, which is still pressed from racing.
+            yield return Tap(keyboard.spaceKey);
+            Assert.That(Object.FindAnyObjectByType<Race>(), Is.SameAs(before), "the results are not skipped by accident");
+
+            yield return WaitForQuestion();
+            Assert.That(TestScene.Shown("again"), Is.EqualTo("Race again"));
+            yield return Tap(gamepads[0].buttonSouth);
+            yield return null;
+            var race = Object.FindAnyObjectByType<Race>();
+            Assert.That(race, Is.Not.SameAs(before));
+            Assert.That(race.Configuration.Laps, Is.EqualTo(1));
+            Assert.That(race.Clock.Phase, Is.EqualTo(RacePhase.Gathering));
+            Assert.That(Players.Select(LookOf), Is.EqualTo(chosen));
+
+            yield return FinishRace();
+            yield return WaitForQuestion();
+            yield return Tap(gamepads[0].dpad.right);
+            yield return Tap(gamepads[0].buttonSouth);
+            yield return null;
+            Assert.That(SceneManager.GetActiveScene().name, Is.EqualTo("Menu"));
+            Assert.That(Joined, Is.EqualTo(2), "nobody has to join again");
+            Assert.That(Vehicles().Select(LookOf), Is.EqualTo(chosen));
+            Assert.That(TestScene.AllShown("ready"), Is.Empty, "but they can choose something else");
+        }
+
+        [UnityTest]
+        public IEnumerator Starting_the_game_on_a_Track_leads_to_the_menu()
+        {
+            yield return SceneManager.LoadSceneAsync("RaceCircuit");
+            yield return null;
+            yield return null;
+            Assert.That(SceneManager.GetActiveScene().name, Is.EqualTo("Menu"));
+        }
+
+        [UnityTest]
+        public IEnumerator Everything_fits_on_the_screen_and_is_large_enough_for_a_TV(
+            [Values(16f / 9f, 4f / 3f, 21f / 9f)] float screenShape, [Values("English", "German")] string language)
+        {
+            Texts.Language = language;
+            UseScreen(screenShape);
+            yield return Tap(gamepads[0].buttonSouth, gamepads[1].buttonSouth, keyboard.spaceKey);
+            yield return AssertReadable(screenShape);
+            yield return Tap(keyboard.spaceKey);
+            yield return AssertReadable(screenShape);
+            yield return Tap(gamepads[0].buttonSouth, gamepads[1].buttonSouth);
+            yield return AssertReadable(screenShape);
+        }
+
+        IEnumerator AssertReadable(float screenShape)
+        {
+            for (var i = 0; i < 3; i++) yield return null;
+            var labels = TestScene.Screen.Query<Label>().Where(TestScene.IsShown).ToList();
+            Assert.That(labels.Count, Is.GreaterThan(3));
+            foreach (var label in labels)
+            {
+                var place = label.worldBound;
+                Assert.That(label.resolvedStyle.fontSize, Is.GreaterThanOrEqualTo(28f), label.text);
+                Assert.That(place.xMin, Is.GreaterThanOrEqualTo(0f), label.text);
+                Assert.That(place.xMax, Is.LessThanOrEqualTo(Lines * screenShape), label.text);
+                Assert.That(place.yMax, Is.LessThanOrEqualTo(Lines), label.text);
+                Assert.That(labels.Any(other => other != label && other.worldBound.Overlaps(place)), Is.False, $"{label.text} is covered");
+            }
+        }
+
+        /// <summary>Lays out the menu as on a screen of this shape.</summary>
+        void UseScreen(float shape)
+        {
+            Camera.main.aspect = shape;
+            screen = new RenderTexture(Mathf.RoundToInt(Lines * shape), Lines, 0);
+            var menu = Object.FindAnyObjectByType<MainMenu>();
+            var document = menu.GetComponent<UIDocument>();
+            settings = Object.Instantiate(document.panelSettings);
+            settings.targetTexture = screen;
+            document.panelSettings = settings;
+        }
+
+        IEnumerator JoinAlone()
+        {
+            yield return Tap(keyboard.spaceKey);
+            yield return Tap(keyboard.spaceKey);
+        }
+
+        /// <summary>Selects a setting and changes it until it has this value.</summary>
+        IEnumerator SetUp(string setting, string value)
+        {
+            for (var i = 0; i < 10 && Selected != setting; i++) yield return Tap(keyboard.sKey);
+            Assert.That(Selected, Is.EqualTo(setting));
+            var row = TestScene.Screen.Query("row").ToList().First(shown => shown.ClassListContains("selected"));
+            for (var i = 0; i < 10 && row.Q<Label>("value").text != $"< {value} >"; i++) yield return Tap(keyboard.dKey);
+            Assert.That(row.Q<Label>("value").text, Is.EqualTo($"< {value} >"));
+        }
+
+        IEnumerator StartRace(ButtonControl confirm)
+        {
+            for (var i = 0; i < 10 && TestScene.Screen.Query("row").Last().ClassListContains("selected") == false; i++) yield return Tap(keyboard.sKey);
+            yield return Tap(confirm);
+            yield return null;
+            Assert.That(Object.FindAnyObjectByType<Race>(), Is.Not.Null);
+        }
+
+        /// <summary>Carries the first Player over the line. The others don't get there in time.</summary>
+        IEnumerator FinishRace()
+        {
+            Physics.simulationMode = SimulationMode.Script;
+            var race = Object.FindAnyObjectByType<Race>();
+            var line = race.Track.CentreLine;
+            TestScene.WaitForGreen(race);
+            for (var i = -1; i <= line.Count + 1; i++)
+            {
+                Players[0].GetComponent<Rigidbody>().position = line[(i + line.Count) % line.Count] + Vector3.up * 0.75f;
+                race.Step(0.0001f);
+            }
+            race.Step(TestScene.DeltaTime);
+            race.Step(31f);
+            race.Step(TestScene.DeltaTime);
+            Assert.That(race.Clock.Phase, Is.EqualTo(RacePhase.Over));
+            yield return null;
+            yield return null;
+        }
+
+        static IEnumerator WaitForQuestion()
+        {
+            Object.FindAnyObjectByType<Race>().Step(3f);
+            yield return null;
+            yield return null;
+        }
+
+        IEnumerator AssertDrivesAlone(int player, ButtonControl throttle)
+        {
+            var before = Players.Select(vehicle => vehicle.ForwardSpeed).ToArray();
+            devices.Set(throttle, 1f);
+            yield return new WaitForSeconds(0.35f);
+            devices.Set(throttle, 0f);
+
+            for (var i = 0; i < before.Length; i++)
+                Assert.That(Players[i].ForwardSpeed - before[i], i == player ? Is.GreaterThan(1f) : Is.LessThan(0.2f), $"Player {i} gets faster while {player} accelerates");
+
+            // Somebody who still rolls could push the next one.
+            var giveUp = Time.time + 5f;
+            yield return new WaitUntil(() => Time.time > giveUp || Players.All(vehicle => Mathf.Abs(vehicle.ForwardSpeed) < 0.1f));
+            Assert.That(Time.time, Is.LessThan(giveUp), "all come to rest");
+        }
+
+        /// <summary>Presses buttons for a frame, one after the other, so that the game notices them like real ones.</summary>
+        IEnumerator Tap(params ButtonControl[] buttons)
+        {
+            foreach (var button in buttons) yield return Push(button);
+        }
+
+        IEnumerator Push(ButtonControl button)
+        {
+            // The directions of a stick are not buttons of their own.
+            if (button.parent is StickControl stick)
+                devices.Set(stick, button == stick.up ? Vector2.up : button == stick.down ? Vector2.down : button == stick.left ? Vector2.left : Vector2.right, queueEventOnly: true);
+            else devices.Press(button, queueEventOnly: true);
+            yield return null;
+            if (button.parent is StickControl released) devices.Set(released, Vector2.zero, queueEventOnly: true);
+            else devices.Release(button, queueEventOnly: true);
+            yield return null;
+            yield return null;
+        }
+
+        static int Joined => TestScene.AllShown("vehicle").Length;
+
+        /// <summary>Those that are shown in the menu, from left to right.</summary>
+        static Vehicle[] Vehicles() => Object.FindObjectsByType<Vehicle>().OrderBy(vehicle => vehicle.transform.position.x).ToArray();
+
+        static IReadOnlyList<Vehicle> Players => Object.FindAnyObjectByType<LocalPlayers>().Vehicles;
+
+        static (VehicleModel model, PlayerMarker marker) LookOf(Vehicle vehicle) => (vehicle.Model, vehicle.GetComponent<MarkerBearer>().Marker);
+
+        static string Selected => TestScene.Screen.Query("row").Where(row => row.ClassListContains("selected")).First()?.Q<Label>("setting").text;
+
+        static string ValueOf(string setting) =>
+            TestScene.Screen.Query("row").ToList().First(row => row.Q<Label>("setting").text == setting).Q<Label>("value").text;
+
+        static string[] AllTexts() => TestScene.Screen.Query<Label>().Where(TestScene.IsShown).ToList().Select(label => label.text).ToArray();
+    }
+}

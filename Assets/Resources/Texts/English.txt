@@ -1,0 +1,50 @@
+language = English
+
+player = Player {0}
+bot = Bot
+
+menu.join = Press Space, Enter or A
+menu.how-to-join = Join: Space (WASD), Enter (arrows) or A (gamepad)
+menu.how-to-choose = Left/right: Vehicle   Up/down: symbol   Space, Enter, A: ready   Esc, Backspace, B: back
+menu.how-to-set = Up/down: select   Left/right: change   Esc, Backspace, B: back
+menu.ready = Ready!
+menu.track = Track
+menu.laps = Laps
+menu.bots = Bots
+menu.refuelling = Refuelling
+menu.language = Language
+menu.start = Start the Race
+menu.on = On
+menu.off = Off
+
+vehicle.Buggy = Buggy
+vehicle.Mini = Mini
+vehicle.Pickup = Pickup
+vehicle.Sports Car = Sports car
+
+track.RaceCircuit = Race circuit
+
+bots.none = None
+bots.Easy = Easy
+bots.Medium = Medium
+bots.Hard = Hard
+
+race.starts-in = The Race starts in {0}
+race.ends-in = The Race ends in {0}
+race.go = Go!
+race.lap = Lap {0}/{1}
+race.finished = Finished!
+race.missed = Go back, you missed a part!
+race.empty = Tank empty! Go to the Pit Lane
+race.boost = Start Boost!
+race.again = Race again
+race.menu = Back to the menu
+
+position.1 = 1st
+position.2 = 2nd
+position.3 = 3rd
+position.4 = 4th
+position.5 = 5th
+position.6 = 6th
+position.7 = 7th
+position.8 = 8th

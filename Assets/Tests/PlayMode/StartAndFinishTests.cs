@@ -186,7 +186,7 @@ namespace Bumpolino.Tests
         public IEnumerator The_screen_shows_the_countdown_and_the_traffic_light()
         {
             yield return null;
-            Assert.That(TestScene.Shown("clock"), Does.Match("^The Race starts in [45]$"));
+            Assert.That(TestScene.Shown("clock"), Does.Match("^The Race starts in [23]$"));
 
             DriveWhile(() => race.Clock.RedLights < 2, _ => default, _ => default);
             yield return null;
@@ -212,17 +212,6 @@ namespace Bumpolino.Tests
             DriveUntil(3f, _ => FullThrottle, _ => FullThrottle);
             yield return null;
             Assert.That(TestScene.AllShown("message"), Is.Empty);
-        }
-
-        [Test]
-        public void Nobody_joins_any_more_once_the_winner_has_finished()
-        {
-            var players = Object.FindAnyObjectByType<LocalPlayers>();
-            TestScene.WaitForGreen(race);
-            Assert.That(players.CanJoin, Is.True);
-            Move(first, from: 0, to: 5 * track.CentreLine.Count + 2);
-            race.Step(TestScene.DeltaTime);
-            Assert.That(players.CanJoin, Is.False);
         }
 
         void AssertPositions(Vehicle ahead, Vehicle behind)

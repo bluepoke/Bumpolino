@@ -37,10 +37,13 @@ namespace Bumpolino.Simulation
 
         readonly List<RaceEntry> entries = new List<RaceEntry>();
         Rigidbody[] obstacles;
-        bool somebodyJoinedOrChose;
+        bool somebodyEntered;
         double secondsSinceGreen;
 
         public RaceConfiguration Configuration => ConfigurationWith(hasRefuelling);
+
+        /// <summary>To be settled before the start.</summary>
+        public int Laps { get => laps; set => laps = value; }
 
         /// <summary>Whether Vehicles use up fuel. To be settled before the start.</summary>
         public bool HasRefuelling { get => hasRefuelling; set => hasRefuelling = value; }
@@ -53,13 +56,10 @@ namespace Bumpolino.Simulation
         /// <summary>Whether there is a start place left.</summary>
         public bool HasRoom => entries.Count < StartPlaces;
 
-        /// <summary>Whether a Vehicle can enter and it still makes sense.</summary>
-        public bool IsOpen => HasRoom && Clock.Phase <= RacePhase.Underway;
-
         /// <summary>All Vehicles, from the first to the last. In the order of entering until the light is green, and fixed once the Race is over.</summary>
         public IReadOnlyList<Vehicle> Standings { get; private set; } = new Vehicle[0];
 
-        /// <summary>A Vehicle takes part now. Its place counts up from 0.</summary>
+        /// <summary>A Vehicle takes part now, with the Player Marker of this number.</summary>
         public event Action<Vehicle, int> Entered;
 
         void Awake() => obstacles = FindObjectsByType<Obstacle>().Select(obstacle => obstacle.GetComponent<Rigidbody>()).ToArray();
@@ -76,33 +76,25 @@ namespace Bumpolino.Simulation
 
         /// <summary>Lets a Vehicle take part from the first lap on and places it behind the start line.</summary>
         /// <param name="usesFuel">False if it never has to refuel, whatever the others have to do.</param>
-        public void Enter(Vehicle vehicle, bool usesFuel = true)
+        /// <param name="marker">The number of the Player Marker that it would like. It gets the first free one if that is taken.</param>
+        public void Enter(Vehicle vehicle, bool usesFuel = true, int? marker = null)
         {
-            var entry = new RaceEntry(vehicle, usesFuel);
+            var free = Enumerable.Range(0, StartPlaces).Except(entries.Select(other => other.Marker)).ToArray();
+            var entry = new RaceEntry(vehicle, usesFuel, marker is { } wanted && free.Contains(wanted) ? wanted : free[0]);
             var place = PlaceWithMostRoom(Enumerable.Range(0, StartPlaces).Select(StartPlace), entry);
             var point = track.NearestPoint(place);
             entry.PlaceAt(place, track.ForwardAt(point), track.UpAt(point));
             entries.Add(entry);
-            somebodyJoinedOrChose = true;
+            somebodyEntered = true;
             Standings = Standings.Append(vehicle).ToArray();
-            Entered?.Invoke(vehicle, entries.Count - 1);
-        }
-
-        /// <summary>
-        /// Gives a Vehicle another Vehicle Model, unless the lights have begun. Everybody has some more time then.
-        /// </summary>
-        public void Choose(Vehicle vehicle, VehicleModel model)
-        {
-            if (Clock.Phase != RacePhase.Gathering) return;
-            vehicle.Model = model;
-            somebodyJoinedOrChose = true;
+            Entered?.Invoke(vehicle, entry.Marker);
         }
 
         /// <summary>Looks at what has happened since the last step. Call it once per physics step.</summary>
         public void Step(float deltaTime)
         {
-            Clock = RaceRules.StepClock(Clock, new RaceFacts { Vehicles = entries.Count, Finished = Finished, SomebodyJoinedOrChose = somebodyJoinedOrChose }, deltaTime);
-            somebodyJoinedOrChose = false;
+            Clock = RaceRules.StepClock(Clock, new RaceFacts { Vehicles = entries.Count, Finished = Finished, SomebodyEntered = somebodyEntered }, deltaTime);
+            somebodyEntered = false;
             if (Clock.IsRunning || secondsSinceGreen > 0d) secondsSinceGreen += deltaTime;
             if (movingObstacle && movingObstacle.isActiveAndEnabled) movingObstacle.DriveTo(secondsSinceGreen);
             // In the order in which they have passed something, so that a close finish is decided fairly.

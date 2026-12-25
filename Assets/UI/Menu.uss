@@ -1,0 +1,138 @@
+.title {
+    position: absolute;
+    top: 16px;
+    align-self: center;
+    font-size: 120px;
+    -unity-font-style: bold;
+    color: rgb(255, 214, 92);
+    -unity-text-outline-width: 3px;
+    -unity-text-outline-color: rgb(32, 44, 70);
+}
+
+/* Four columns, as VehicleShow puts up the Vehicles. */
+.player-page {
+    position: absolute;
+    top: 190px;
+    bottom: 120px;
+    left: 0;
+    right: 0;
+    flex-direction: row;
+}
+
+.card {
+    width: 25%;
+    align-items: center;
+    color: white;
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+}
+
+.card > .player {
+    height: auto;
+    margin: 0;
+    padding: 6px 28px;
+    font-size: 44px;
+    border-radius: 18px;
+    background-color: rgba(32, 44, 70, 0.8);
+}
+
+.window {
+    height: 380px;
+}
+
+.join {
+    width: 88%;
+    white-space: normal;
+    padding: 24px 20px;
+    font-size: 36px;
+    border-radius: 18px;
+    background-color: rgba(32, 44, 70, 0.6);
+}
+
+.choice {
+    width: 88%;
+    align-items: center;
+    padding: 10px 0;
+    border-radius: 18px;
+    background-color: rgba(32, 44, 70, 0.8);
+}
+
+.vehicle {
+    font-size: 36px;
+}
+
+.marker {
+    flex-direction: row;
+    align-items: center;
+    margin-top: 6px;
+}
+
+.marker > .symbol {
+    width: 88px;
+    height: 88px;
+    margin: 0 18px;
+}
+
+/* Triangles made of borders. */
+.up, .down {
+    width: 0;
+    height: 0;
+    border-width: 16px;
+    border-color: rgba(0, 0, 0, 0);
+}
+
+.up {
+    border-top-width: 0;
+    border-bottom-color: white;
+}
+
+.down {
+    border-bottom-width: 0;
+    border-top-color: white;
+}
+
+.ready {
+    margin-top: 10px;
+    padding: 4px 28px;
+    font-size: 44px;
+    border-radius: 18px;
+    color: rgb(32, 44, 70);
+    background-color: rgb(110, 214, 96);
+}
+
+.race-page {
+    position: absolute;
+    top: 190px;
+    bottom: 120px;
+    left: 0;
+    right: 0;
+    align-items: center;
+    justify-content: center;
+}
+
+.rows {
+    width: 1000px;
+}
+
+.row {
+    flex-direction: row;
+    justify-content: space-between;
+    margin-bottom: 14px;
+    padding: 12px 40px;
+    font-size: 48px;
+    background-color: rgba(32, 44, 70, 0.9);
+}
+
+.row.selected {
+    color: rgb(32, 44, 70);
+    background-color: rgb(255, 214, 92);
+}
+
+.hint {
+    position: absolute;
+    bottom: 16px;
+    align-self: center;
+    max-width: 96%;
+    white-space: normal;
+    font-size: 30px;
+}

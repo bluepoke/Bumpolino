@@ -7,7 +7,7 @@ namespace Bumpolino.Rules
 
         public int Finished;
 
-        /// <summary>Since the last step a Vehicle has entered or was given another Vehicle Model.</summary>
-        public bool SomebodyJoinedOrChose;
+        /// <summary>Since the last step.</summary>
+        public bool SomebodyEntered;
     }
 }

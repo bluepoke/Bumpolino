@@ -11,9 +11,6 @@ namespace Bumpolino.Controls
         const string KeyboardLeft = "Keyboard Left";
         const string KeyboardRight = "Keyboard Right";
 
-        /// <summary>Names the join buttons for the screen.</summary>
-        public const string HowToJoin = "Join: Space (WASD), Enter (arrows) or gamepad A";
-
         public readonly InputDevice Device;
 
         /// <summary>The group of bindings that belong to it, or null for all of the device.</summary>
@@ -35,14 +32,37 @@ namespace Bumpolino.Controls
         public static DeviceShare[] HalvesOf(Keyboard keyboard) =>
             new[] { new DeviceShare(keyboard, KeyboardLeft), new DeviceShare(keyboard, KeyboardRight) };
 
-        /// <summary>Whether its button for joining was pressed in this frame.</summary>
-        public bool AsksToJoin() => JoinButtons().Any(button => button.wasPressedThisFrame);
+        public bool Pressed(MenuButton button) => ButtonsFor(button).Any(control => control.wasPressedThisFrame);
 
-        IEnumerable<ButtonControl> JoinButtons() => Device switch
+        IEnumerable<ButtonControl> ButtonsFor(MenuButton button) => Device switch
         {
-            Gamepad gamepad => new[] { gamepad.buttonSouth, gamepad.startButton },
-            Keyboard keyboard when Bindings == KeyboardLeft => new[] { keyboard.spaceKey },
-            Keyboard keyboard => new[] { keyboard.enterKey, keyboard.numpadEnterKey },
+            Gamepad gamepad => button switch
+            {
+                MenuButton.Up => new[] { gamepad.dpad.up, gamepad.leftStick.up },
+                MenuButton.Down => new[] { gamepad.dpad.down, gamepad.leftStick.down },
+                MenuButton.Left => new[] { gamepad.dpad.left, gamepad.leftStick.left },
+                MenuButton.Right => new[] { gamepad.dpad.right, gamepad.leftStick.right },
+                MenuButton.Confirm => new[] { gamepad.buttonSouth, gamepad.startButton },
+                _ => new[] { gamepad.buttonEast }
+            },
+            Keyboard keyboard when Bindings == KeyboardLeft => new[] { button switch
+            {
+                MenuButton.Up => keyboard.wKey,
+                MenuButton.Down => keyboard.sKey,
+                MenuButton.Left => keyboard.aKey,
+                MenuButton.Right => keyboard.dKey,
+                MenuButton.Confirm => keyboard.spaceKey,
+                _ => keyboard.escapeKey
+            } },
+            Keyboard keyboard => button switch
+            {
+                MenuButton.Up => new[] { keyboard.upArrowKey },
+                MenuButton.Down => new[] { keyboard.downArrowKey },
+                MenuButton.Left => new[] { keyboard.leftArrowKey },
+                MenuButton.Right => new[] { keyboard.rightArrowKey },
+                MenuButton.Confirm => new[] { keyboard.enterKey, keyboard.numpadEnterKey },
+                _ => new[] { keyboard.backspaceKey }
+            },
             _ => new ButtonControl[0]
         };
     }

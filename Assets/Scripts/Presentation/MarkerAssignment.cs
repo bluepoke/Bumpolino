@@ -11,6 +11,6 @@ namespace Bumpolino.Presentation
 
         void OnDisable() => GetComponent<Race>().Entered -= Assign;
 
-        static void Assign(Vehicle vehicle, int place) => vehicle.GetComponent<MarkerBearer>().Wear(place);
+        static void Assign(Vehicle vehicle, int marker) => vehicle.GetComponent<MarkerBearer>().Wear(marker);
     }
 }

@@ -99,14 +99,14 @@ namespace Bumpolino.Tests
         }
 
         [UnityTest]
-        public IEnumerator Four_displays_fit_and_cover_neither_the_Full_Track_View_nor_the_road_ahead([Values(16f / 9f, 4f / 3f, 21f / 9f)] float screenShape)
+        public IEnumerator Four_displays_fit_and_cover_neither_the_Full_Track_View_nor_the_road_ahead([Values(16f / 9f, 4f / 3f, 21f / 9f)] float screenShape, [Values("Finished!", "Runde 9/9")] string widest)
         {
             UseScreen(screenShape);
             var vehicles = Enumerable.Range(0, LocalPlayers.MostPlayers).Select(_ => TestScene.Join()).ToArray();
             yield return null;
             // The widest text there is.
             RaceDisplayStops();
-            foreach (var lap in TestScene.Screen.Query<Label>("lap").ToList()) lap.text = "Finished!";
+            foreach (var lap in TestScene.Screen.Query<Label>("lap").ToList()) lap.text = widest;
             for (var i = 0; i < 3; i++) yield return null;
 
             var displays = TestScene.Screen.Query("player").ToList().Select(display => display.worldBound).ToArray();
