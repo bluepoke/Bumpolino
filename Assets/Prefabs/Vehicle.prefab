@@ -2207,7 +2207,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4580d7e2777633f44a0c8a4e11406226, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Bumpolino.Presentation::Bumpolino.Presentation.VehiclePaint
+  m_EditorClassIdentifier: Bumpolino.Presentation::Bumpolino.Presentation.MarkerBearer
   markers: {fileID: 11400000, guid: 4de78c20f9f07ad4b977c908623d2f78, type: 2}
   painted:
   - {fileID: 288612154146395882}

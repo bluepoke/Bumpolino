@@ -11,6 +11,12 @@ namespace Bumpolino.Presentation
 
         public PlayerMarker Marker { get; private set; }
 
+        // A Vehicle that is driven alone gets none from a Race or a network game.
+        void Start()
+        {
+            if (Marker == null) Wear(0);
+        }
+
         /// <param name="place">Counts up from 0 through all Vehicles in the game. Each place has its own Player Marker.</param>
         public void Wear(int place)
         {

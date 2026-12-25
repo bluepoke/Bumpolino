@@ -20,7 +20,7 @@ namespace Bumpolino.Presentation
         readonly List<Label> positions = new List<Label>();
         readonly List<Label> laps = new List<Label>();
         readonly List<Label> personalMessages = new List<Label>();
-        VisualElement displays;
+        VisualElement playerDisplays;
         VisualElement messages;
         VisualElement lights;
         List<VisualElement> lamps;
@@ -31,7 +31,7 @@ namespace Bumpolino.Presentation
         void OnEnable()
         {
             var root = GetComponent<UIDocument>().rootVisualElement;
-            displays = root.Q("displays");
+            playerDisplays = root.Q("player-displays");
             messages = root.Q("messages");
             lights = root.Q("lights");
             lamps = lights.Query("lamp").ToList();
@@ -53,9 +53,7 @@ namespace Bumpolino.Presentation
             {
                 positions[i].text = Ordinal(race.PositionOf(players.Vehicles[i]));
                 laps[i].text = HowFar(progresses[i]);
-                var message = isOver ? "" : MessageFor(progresses[i]);
-                personalMessages[i].text = message;
-                Show(personalMessages[i].parent, message != "");
+                Show(personalMessages[i], isOver ? "" : MessageFor(progresses[i]), around: personalMessages[i].parent);
             }
             ShowLights(race.Clock);
             Show(clock, TextFor(race.Clock));
@@ -69,7 +67,7 @@ namespace Bumpolino.Presentation
 
         void AddPlayer(Vehicle vehicle)
         {
-            var plate = AddPlate(displays, "player", vehicle);
+            var plate = AddPlate(playerDisplays, "player", vehicle);
             positions.Add(Add(plate, new Label(), "position"));
             laps.Add(Add(plate, new Label(), "lap"));
             personalMessages.Add(Add(AddPlate(messages, "personal", vehicle), new Label(), "message"));
@@ -139,10 +137,11 @@ namespace Bumpolino.Presentation
             return element;
         }
 
-        static void Show(Label label, string text)
+        /// <param name="around">Is hidden together with the label if there is no text.</param>
+        static void Show(Label label, string text, VisualElement around = null)
         {
             label.text = text;
-            Show(label, text != "");
+            Show(around ?? label, text != "");
         }
 
         static void Show(VisualElement element, bool isShown) => element.style.display = isShown ? DisplayStyle.Flex : DisplayStyle.None;

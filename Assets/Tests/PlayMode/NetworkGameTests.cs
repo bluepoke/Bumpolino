@@ -50,6 +50,20 @@ namespace Bumpolino.Tests
         }
 
         [UnityTest]
+        public IEnumerator Every_Vehicle_has_a_Player_Marker_of_its_own()
+        {
+            Assert.That(Object.FindAnyObjectByType<Vehicle>().GetComponent<MarkerBearer>().Marker, Is.Not.Null, "when driving alone");
+
+            game.Host(Port, new ScriptedControls(), new ScriptedControls(), new ScriptedControls());
+            yield return new WaitForSeconds(0.2f);
+
+            var markers = VehiclesInOrder().Select(vehicle => vehicle.GetComponent<MarkerBearer>().Marker).ToArray();
+            Assert.That(markers.Length, Is.EqualTo(3));
+            Assert.That(markers, Has.None.Null);
+            Assert.That(markers.Distinct().Count(), Is.EqualTo(3));
+        }
+
+        [UnityTest]
         public IEnumerator Drives_as_fast_as_without_a_network_game()
         {
             game.Host(Port, new ScriptedControls { Input = { Throttle = 1f } });

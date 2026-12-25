@@ -1,7 +1,7 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
     <Style src="RaceDisplay.uss" />
     <ui:VisualElement class="screen" picking-mode="Ignore">
-        <ui:VisualElement name="displays" class="displays" picking-mode="Ignore" />
+        <ui:VisualElement name="player-displays" class="player-displays" picking-mode="Ignore" />
         <ui:VisualElement class="start" picking-mode="Ignore">
             <ui:VisualElement name="lights" class="lights" picking-mode="Ignore">
                 <ui:VisualElement name="lamp" class="lamp" picking-mode="Ignore" />
@@ -11,7 +11,7 @@
             <ui:Label name="clock" class="plate clock" picking-mode="Ignore" />
         </ui:VisualElement>
         <ui:VisualElement name="messages" class="messages" picking-mode="Ignore" />
-        <ui:VisualElement name="results" class="messages" picking-mode="Ignore" />
+        <ui:VisualElement name="results" class="results" picking-mode="Ignore" />
         <ui:Label name="join" class="plate join" picking-mode="Ignore" />
     </ui:VisualElement>
 </ui:UXML>

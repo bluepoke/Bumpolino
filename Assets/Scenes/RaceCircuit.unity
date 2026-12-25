@@ -1318,7 +1318,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 8cd2348659bf6a04f9db78be0d14de2c, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Bumpolino.Presentation::Bumpolino.Presentation.VehicleColours
+  m_EditorClassIdentifier: Bumpolino.Presentation::Bumpolino.Presentation.MarkerAssignment
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

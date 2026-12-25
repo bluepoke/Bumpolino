@@ -50,6 +50,7 @@ namespace Bumpolino.Tests
                     if (difference < closest) TestContext.WriteLine($"{symbols[a].name} and {symbols[b].name}: {difference:P1}");
                     closest = Mathf.Min(closest, difference);
                 }
+            // Circle and square are the closest. Two that hardly differ would be below 5 %.
             Assert.That(closest, Is.GreaterThan(0.07f));
         }
 
@@ -57,7 +58,7 @@ namespace Bumpolino.Tests
         public void The_symbol_lies_large_on_top_of_the_Vehicle_with_nothing_above_it()
         {
             var symbol = Symbol();
-            Assert.That(Mathf.Min(symbol.bounds.size.x, symbol.bounds.size.z), Is.GreaterThan(1.4f));
+            Assert.That(Mathf.Min(symbol.bounds.size.x, symbol.bounds.size.z), Is.GreaterThan(1.4f), "m, two thirds of the width of the Vehicle");
 
             foreach (var part in vehicle.transform.Find("Look").GetComponentsInChildren<MeshFilter>())
                 if (part.gameObject != symbol.gameObject) part.gameObject.AddComponent<MeshCollider>();

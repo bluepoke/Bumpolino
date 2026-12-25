@@ -59,9 +59,9 @@ namespace Bumpolino.Tests
             yield return null;
             yield return null;
 
-            var worn = Object.FindAnyObjectByType<LocalPlayers>().Vehicles.Select(MarkerOf).ToArray();
-            Assert.That(worn.Distinct().Count(), Is.EqualTo(LocalPlayers.MostPlayers));
-            Assert.That(ShownIn("player"), Is.EqualTo(worn.Select(marker => (marker.Symbol, marker.Colour))));
+            var vehicles = Object.FindAnyObjectByType<LocalPlayers>().Vehicles;
+            Assert.That(vehicles.Select(MarkerOf).Distinct().Count(), Is.EqualTo(LocalPlayers.MostPlayers));
+            Assert.That(ShownIn("player"), Is.EqualTo(vehicles.Select(LookOf)));
         }
 
         [UnityTest]
@@ -69,19 +69,33 @@ namespace Bumpolino.Tests
         {
             var first = TestScene.Join();
             var second = TestScene.Join();
-            TestScene.StartRace(race);
-            for (var i = -1; i <= 5 * track.CentreLine.Count + 1; i++)
-            {
-                second.GetComponent<Rigidbody>().position = track.CentreLine[(i + track.CentreLine.Count) % track.CentreLine.Count] + Vector3.up * 0.75f;
-                race.Step(0.0001f);
-            }
-            race.Step(TestScene.DeltaTime);
-            race.Step(31f);
-            race.Step(TestScene.DeltaTime);
+            LetWin(second);
             yield return null;
             yield return null;
 
-            Assert.That(ShownIn("result"), Is.EqualTo(new[] { second, first }.Select(MarkerOf).Select(marker => (marker.Symbol, marker.Colour))));
+            Assert.That(ShownIn("result"), Is.EqualTo(new[] { second, first }.Select(LookOf)));
+        }
+
+        [UnityTest]
+        public IEnumerator Eight_results_fit_on_the_screen([Values(16f / 9f, 4f / 3f)] float screenShape)
+        {
+            UseScreen(screenShape);
+            var winner = TestScene.Join();
+            for (var i = 1; i < 8; i++)
+                race.Enter(Object.Instantiate(UnityEditor.AssetDatabase.LoadAssetAtPath<Vehicle>("Assets/Prefabs/Vehicle.prefab")));
+            LetWin(winner);
+            for (var i = 0; i < 3; i++) yield return null;
+
+            var rows = TestScene.Screen.Query("result").ToList().Select(row => row.worldBound).ToArray();
+            Assert.That(rows.Length, Is.EqualTo(8));
+            foreach (var row in rows)
+            {
+                Assert.That(row.height, Is.GreaterThan(40f), "readable");
+                Assert.That(Mathf.Min(row.xMin, row.yMin), Is.GreaterThanOrEqualTo(0f));
+                Assert.That(row.xMax, Is.LessThanOrEqualTo(Lines * screenShape));
+                Assert.That(row.yMax, Is.LessThanOrEqualTo(Lines));
+                Assert.That(rows.Any(other => other != row && other.Overlaps(row)), Is.False);
+            }
         }
 
         [UnityTest]
@@ -89,6 +103,10 @@ namespace Bumpolino.Tests
         {
             UseScreen(screenShape);
             var vehicles = Enumerable.Range(0, LocalPlayers.MostPlayers).Select(_ => TestScene.Join()).ToArray();
+            yield return null;
+            // The widest text there is.
+            RaceDisplayStops();
+            foreach (var lap in TestScene.Screen.Query<Label>("lap").ToList()) lap.text = "Finished!";
             for (var i = 0; i < 3; i++) yield return null;
 
             var displays = TestScene.Screen.Query("player").ToList().Select(display => display.worldBound).ToArray();
@@ -141,6 +159,25 @@ namespace Bumpolino.Tests
             display.enabled = false;
             display.enabled = true;
         }
+
+        /// <summary>So that a test can say what is shown.</summary>
+        static void RaceDisplayStops() => Object.FindAnyObjectByType<RaceDisplay>().enabled = false;
+
+        /// <summary>Carries it to the finish. The others don't get there in time.</summary>
+        void LetWin(Vehicle vehicle)
+        {
+            TestScene.StartRace(race);
+            for (var i = -1; i <= 5 * track.CentreLine.Count + 1; i++)
+            {
+                vehicle.GetComponent<Rigidbody>().position = track.CentreLine[(i + track.CentreLine.Count) % track.CentreLine.Count] + Vector3.up * 0.75f;
+                race.Step(0.0001f);
+            }
+            race.Step(TestScene.DeltaTime);
+            race.Step(31f);
+            race.Step(TestScene.DeltaTime);
+        }
+
+        static (Texture2D symbol, Color colour) LookOf(Vehicle vehicle) => (MarkerOf(vehicle).Symbol, MarkerOf(vehicle).Colour);
 
         static PlayerMarker MarkerOf(Vehicle vehicle) => vehicle.GetComponent<MarkerBearer>().Marker;
 
