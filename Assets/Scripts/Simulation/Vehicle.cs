@@ -5,9 +5,9 @@ namespace Bumpolino.Simulation
 {
     /// <summary>
     /// Arcade driving model on four sprung wheels. All state that matters for driving lives in the
-    /// Rigidbody, so that a step can be repeated from an earlier state (see ADR 0001).
+    /// Rigidbody and the Ejection, so that a step can be repeated from an earlier state (see ADR 0001).
     /// </summary>
-    [RequireComponent(typeof(Rigidbody), typeof(BumpCounter))]
+    [RequireComponent(typeof(Rigidbody), typeof(BumpCounter), typeof(Ejection))]
     public sealed class Vehicle : MonoBehaviour
     {
         const float SuspensionLength = 0.9f;
@@ -45,6 +45,7 @@ namespace Bumpolino.Simulation
 
         Rigidbody body;
         BumpCounter bumps;
+        Ejection ejection;
         VehicleStats givenStats;
         Vector3[] wheelContactPoints;
         Vector3 velocityBeforeStep;
@@ -98,6 +99,9 @@ namespace Bumpolino.Simulation
         /// <summary>The brakes are on, whatever the Player does.</summary>
         public bool IsHeld { get; set; }
 
+        /// <summary>Rolls to a stop, whatever the Player does, because the Driver is out after a Crash.</summary>
+        public bool IsDriverless => ejection.State.IsDriverOut;
+
         /// <summary>Is faster than usual for the moment.</summary>
         public bool IsBoosted { get; set; }
 
@@ -114,13 +118,14 @@ namespace Bumpolino.Simulation
         {
             body = GetComponent<Rigidbody>();
             bumps = GetComponent<BumpCounter>();
+            ejection = GetComponent<Ejection>();
             body.centerOfMass = new Vector3(0f, -0.3f, 0f);
             body.linearDamping = 0f;
             body.angularDamping = 0f;
             wheelContactPoints = new Vector3[wheelMounts.Length];
         }
 
-        /// <summary>Puts it there at rest.</summary>
+        /// <summary>Puts it there at rest, together with its Driver.</summary>
         public void PlaceAt(Vector3 position, Quaternion rotation)
         {
             transform.SetPositionAndRotation(position, rotation);
@@ -128,12 +133,15 @@ namespace Bumpolino.Simulation
             body.rotation = rotation;
             body.linearVelocity = velocityBeforeStep = Vector3.zero;
             body.angularVelocity = turningBeforeStep = Vector3.zero;
+            ejection.CutShort();
         }
 
         /// <summary>Applies one step of driving. Call it once before each physics step.</summary>
         public void Step(VehicleInput input, float deltaTime)
         {
             bumps.Step(deltaTime);
+            ejection.Step(deltaTime);
+            if (IsDriverless) input = default;
             velocityBeforeStep = body.linearVelocity;
             turningBeforeStep = body.angularVelocity;
             Steer = Mathf.Clamp(input.Steer, -1f, 1f);

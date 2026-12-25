@@ -173,6 +173,26 @@ namespace Bumpolino.Tests
         }
 
         [UnityTest]
+        public IEnumerator A_Crash_ejects_both_Drivers_who_drive_on_afterwards()
+        {
+            var controls = new[] { new ScriptedControls(), new ScriptedControls() };
+            game.Host(Port, controls);
+            yield return new WaitForSeconds(0.2f);
+            var vehicles = VehiclesInOrder();
+            var ejections = vehicles.Select(vehicle => vehicle.GetComponent<Ejection>()).ToArray();
+            var start = vehicles[0].transform;
+            vehicles[1].transform.SetPositionAndRotation(start.TransformPoint(0f, 0f, 24f), start.rotation * Quaternion.Euler(0f, 180f, 0f));
+            foreach (var control in controls) control.Input.Throttle = 1f;
+            for (var waited = 0f; waited < 3f && !ejections[0].State.IsDriverOut; waited += Time.deltaTime) yield return null;
+            Assert.That(ejections.Select(ejection => ejection.State.IsDriverOut), Is.EqualTo(new[] { true, true }));
+
+            foreach (var control in controls) control.Input.Throttle = -1f;
+            yield return new WaitForSeconds(5f);
+            Assert.That(ejections.Select(ejection => ejection.State.IsDriverOut), Is.EqualTo(new[] { false, false }));
+            Assert.That(vehicles[0].GetComponent<Vehicle>().ForwardSpeed, Is.LessThan(-2f), "drives again");
+        }
+
+        [UnityTest]
         public IEnumerator Bots_on_the_Host_fill_the_free_places_and_drive()
         {
             game.Host(Port, new ScriptedControls());

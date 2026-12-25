@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Linq;
 using Bumpolino.Controls;
+using Bumpolino.Rules;
 using Bumpolino.Simulation;
 using NUnit.Framework;
 using UnityEngine;
@@ -66,6 +67,17 @@ namespace Bumpolino.Tests
         {
             PassCheckpointsAndGetTo(new Vector3(0f, -6f, 0f));
             AssertIsResetAfterTwoSeconds(default);
+        }
+
+        [Test]
+        public void A_Vehicle_that_falls_during_an_Ejection_can_be_driven_after_the_Reset()
+        {
+            PassCheckpointsAndGetTo(new Vector3(0f, -6f, 0f));
+            Assert.That(vehicle.GetComponent<Ejection>().TryBegin(new Impact(ownSpeed: 20f, othersSpeed: 20f)), Is.True);
+            AssertIsResetAfterTwoSeconds(FullThrottle);
+            Assert.That(vehicle.IsDriverless, Is.False);
+            Simulate(1f, FullThrottle);
+            Assert.That(vehicle.ForwardSpeed, Is.GreaterThan(5f));
         }
 
         [UnityTest]

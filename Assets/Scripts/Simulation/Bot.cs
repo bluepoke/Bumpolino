@@ -104,7 +104,7 @@ namespace Bumpolino.Simulation
         {
             var seconds = Time.fixedDeltaTime;
             nearest = Follow(nearest);
-            if (vehicle.IsHeld) return default;
+            if (vehicle.IsHeld || vehicle.IsDriverless) return default;
             secondsSinceGreen += seconds;
             secondsLeftToGoAround -= seconds;
             if (secondsSinceGreen < reaction) return default;

@@ -20,12 +20,17 @@ namespace Bumpolino.Presentation
         [SerializeField] Transform bubble;
 
         BumpCounter bumps;
+        Ejection ejection;
         int bumpsShown;
         float secondsLeft;
 
         public bool IsSwearing => secondsLeft > 0f;
 
-        void Awake() => bumps = GetComponent<BumpCounter>();
+        void Awake()
+        {
+            bumps = GetComponent<BumpCounter>();
+            ejection = GetComponent<Ejection>();
+        }
 
         void LateUpdate()
         {
@@ -34,6 +39,7 @@ namespace Bumpolino.Presentation
                 // An arm that is raised already stays up.
                 secondsLeft = IsSwearing ? SecondsOfSwearing - SecondsToRaiseArm : SecondsOfSwearing;
             bumpsShown = bumps.BumpsSeenHere;
+            if (ejection.State.IsDriverOut) secondsLeft = 0f;
             Show();
         }
 

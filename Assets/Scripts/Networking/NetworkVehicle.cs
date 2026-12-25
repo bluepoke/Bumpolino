@@ -25,9 +25,13 @@ namespace Bumpolino.Networking
         // Decided by the Host alone. A predicted Bump might turn out not to have happened.
         GhostField<int> bumpsTaken;
 
+        // Only the Host starts one. How it goes on is predicted, because the Vehicle can't be driven meanwhile.
+        GhostField<EjectionSnapshot> ejectionSnapshot;
+
         GhostInput<VehicleCommand> command;
         Vehicle vehicle;
         BumpCounter bumps;
+        Ejection ejection;
         IVehicleControls bot;
 
         /// <summary>Counts up from 0 through all Vehicles in the game. Assigned by the Host.</summary>
@@ -47,6 +51,7 @@ namespace Bumpolino.Networking
             base.Awake();
             vehicle = GetComponent<Vehicle>();
             bumps = GetComponent<BumpCounter>();
+            ejection = GetComponent<Ejection>();
         }
 
         void Start()
@@ -89,7 +94,9 @@ namespace Bumpolino.Networking
                 var given = command.GetForCurrentTick();
                 lastCommand.Value = IsOutdated(given) ? default : given;
             }
+            if (!IsServer) ejectionSnapshot.Value.HandTo(ejection);
             vehicle.Step(lastCommand.Value.ToInput(), context.TickedDeltaTime);
+            ejectionSnapshot.Value = EjectionSnapshot.Of(ejection);
             if (IsServer) bumpsTaken.Value = bumps.BumpsTaken;
         }
 

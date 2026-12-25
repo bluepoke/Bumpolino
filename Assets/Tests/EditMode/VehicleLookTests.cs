@@ -50,7 +50,7 @@ namespace Bumpolino.Tests
         public void The_roof_is_open_above_the_Driver()
         {
             var driver = vehicle.transform.Find("Look/Driver");
-            var helmet = driver.Find("Helmet").GetComponent<Renderer>().bounds;
+            var helmet = driver.Find("Head/Helmet").GetComponent<Renderer>().bounds;
             // Shapes as detailed as these only work on something that physics does not move.
             vehicle.GetComponent<Rigidbody>().isKinematic = true;
             foreach (var part in vehicle.transform.Find("Look").GetComponentsInChildren<MeshFilter>())

@@ -1,0 +1,177 @@
+using Bumpolino.Rules;
+using Bumpolino.Simulation;
+using UnityEngine;
+
+namespace Bumpolino.Presentation
+{
+    /// <summary>
+    /// Shows the Driver on the way out of the Vehicle and back after a Crash. Depends on nothing but the state of the
+    /// Ejection, so that all PCs show the same. Only how the Driver jumps aside is up to each PC.
+    /// </summary>
+    // After the swearing, which moves the same arm.
+    [DefaultExecutionOrder(10)]
+    [RequireComponent(typeof(Vehicle), typeof(Ejection))]
+    public sealed class EjectedDriver : MonoBehaviour
+    {
+        // m from the ground to the origin of the Driver.
+        const float StandingHeight = 0.75f;
+        const float LyingHeight = 0.45f;
+
+        const float FlightHeight = 3f;
+        const float ClimbHeight = 1.1f;
+        // Ends face down.
+        const float Tumbling = 450f;
+        const float ShareOfGettingUp = 0.4f;
+        const float ShakesOfHead = 2.5f;
+        const float ShakeAngle = 40f;
+        const float StepsPerSecond = 3.5f;
+        const float LegAngle = 50f;
+        // A little shorter than when it is raised to swear, so that the hands stay off the ground.
+        const float ArmSize = 0.8f;
+        const float WavingAngle = 60f;
+
+        const float SecondsToJumpAside = 0.5f;
+        const float MetresToJumpAside = 1.3f;
+        const float HeightToJumpAside = 0.9f;
+        const float MetresToNotice = 4f;
+        const float SlowestToFear = 3f;
+
+        static readonly Collider[] Found = new Collider[32];
+
+        [SerializeField] Transform driver;
+        [SerializeField, Tooltip("Turns at the neck")] Transform head;
+        [SerializeField, Tooltip("Turns at the shoulder")] Transform leftArm;
+        [SerializeField, Tooltip("Turns at the shoulder. Only shown outside of the Vehicle")] Transform rightArm;
+        [SerializeField, Tooltip("Turn at the hip. Only shown outside of the Vehicle")] Transform[] legs;
+
+        Vehicle vehicle;
+        Ejection ejection;
+        bool isShownOut;
+        Vector3 lastPlace;
+        Quaternion heading;
+        Vector3 aside;
+        float secondsSinceJump;
+
+        void Awake()
+        {
+            vehicle = GetComponent<Vehicle>();
+            ejection = GetComponent<Ejection>();
+            ShowLimbs(false);
+        }
+
+        void LateUpdate()
+        {
+            var isOut = ejection.State.IsDriverOut;
+            if (isOut && !isShownOut)
+            {
+                heading = transform.rotation;
+                lastPlace = ejection.DriverPlace;
+                secondsSinceJump = SecondsToJumpAside;
+            }
+            isShownOut = isOut;
+            ShowLimbs(isOut);
+            if (isOut) Show(ejection.State);
+            else SitDown();
+        }
+
+        void SitDown()
+        {
+            driver.SetLocalPositionAndRotation(vehicle.Model.DriverPlace, Quaternion.identity);
+            head.localRotation = Quaternion.identity;
+        }
+
+        void Show(EjectionState state)
+        {
+            var seat = driver.parent.TransformPoint(vehicle.Model.DriverPlace);
+            var place = ejection.DriverPlace;
+            head.localRotation = Quaternion.identity;
+            leftArm.localScale = rightArm.localScale = Vector3.one * ArmSize;
+            var isRunning = state.Phase == EjectionPhase.RunningBack;
+            Swing(isRunning ? Mathf.Sin(state.SecondsInPhase * StepsPerSecond * 2f * Mathf.PI) : 0f);
+            switch (state.Phase)
+            {
+                case EjectionPhase.Flying:
+                    Fly(seat, place + Vector3.up * LyingHeight, state.SecondsInPhase / EjectionRules.SecondsOfFlying);
+                    break;
+                case EjectionPhase.GettingUp:
+                    GetUp(place, state.SecondsInPhase / EjectionRules.SecondsToGetUp);
+                    break;
+                case EjectionPhase.RunningBack:
+                    var way = Vector3.ProjectOnPlane(place - lastPlace, Vector3.up);
+                    if (way.sqrMagnitude > 0.0001f) heading = Quaternion.LookRotation(way);
+                    StandAt(place, heading);
+                    break;
+                case EjectionPhase.ClimbingIn:
+                    var share = Mathf.Clamp01(state.SecondsInPhase / EjectionRules.SecondsToClimbIn);
+                    driver.SetPositionAndRotation(Arc(place + Vector3.up * StandingHeight, seat, ClimbHeight, share), Quaternion.Slerp(heading, driver.parent.rotation, share));
+                    break;
+            }
+            lastPlace = place;
+        }
+
+        void Fly(Vector3 seat, Vector3 landing, float share)
+        {
+            share = Mathf.Clamp01(share);
+            var way = Vector3.ProjectOnPlane(landing - seat, Vector3.up);
+            if (way != Vector3.zero) heading = Quaternion.LookRotation(way);
+            driver.SetPositionAndRotation(Arc(seat, landing, FlightHeight, share), heading * Quaternion.Euler(Tumbling * share, 0f, 0f));
+            var waving = Mathf.Sin(share * 5f * Mathf.PI) * WavingAngle;
+            leftArm.localRotation = Quaternion.Euler(waving, 0f, -100f);
+            rightArm.localRotation = Quaternion.Euler(-waving, 0f, 100f);
+        }
+
+        void GetUp(Vector3 place, float share)
+        {
+            var upright = Mathf.SmoothStep(0f, 1f, share / ShareOfGettingUp);
+            var shaking = Mathf.Clamp01((share - ShareOfGettingUp) / (1f - ShareOfGettingUp));
+            StandAt(place, heading * Quaternion.Euler(90f * (1f - upright), 0f, 0f), Mathf.Lerp(LyingHeight, StandingHeight, upright));
+            head.localRotation = Quaternion.Euler(0f, Mathf.Sin(shaking * ShakesOfHead * 2f * Mathf.PI) * ShakeAngle, 0f);
+        }
+
+        void StandAt(Vector3 place, Quaternion rotation, float height = StandingHeight)
+        {
+            LookOutForVehicles(place);
+            var share = Mathf.Clamp01(secondsSinceJump / SecondsToJumpAside);
+            var jump = Mathf.Sin(share * Mathf.PI);
+            driver.SetPositionAndRotation(place + Vector3.up * (height + jump * HeightToJumpAside) + aside * (jump * MetresToJumpAside), rotation);
+        }
+
+        /// <summary>Starts to jump aside when another Vehicle comes along. It could not hurt the Driver.</summary>
+        void LookOutForVehicles(Vector3 place)
+        {
+            secondsSinceJump += Time.deltaTime;
+            if (secondsSinceJump < SecondsToJumpAside) return;
+            var count = Physics.OverlapSphereNonAlloc(place, MetresToNotice, Found);
+            for (var i = 0; i < count; i++)
+            {
+                var body = Found[i].attachedRigidbody;
+                if (!body || body.gameObject == gameObject || !body.TryGetComponent<Vehicle>(out _)) continue;
+                var way = Vector3.ProjectOnPlane(body.linearVelocity, Vector3.up);
+                var towardsDriver = Vector3.ProjectOnPlane(place - body.position, Vector3.up);
+                if (way.magnitude < SlowestToFear || Vector3.Dot(way, towardsDriver) < 0f) continue;
+
+                var sideways = Vector3.Cross(Vector3.up, way.normalized);
+                aside = Vector3.Dot(sideways, towardsDriver) < 0f ? -sideways : sideways;
+                secondsSinceJump = 0f;
+                return;
+            }
+        }
+
+        void Swing(float forwards)
+        {
+            legs[0].localRotation = Quaternion.Euler(forwards * LegAngle, 0f, 0f);
+            legs[1].localRotation = Quaternion.Euler(-forwards * LegAngle, 0f, 0f);
+            leftArm.localRotation = Quaternion.Euler(-forwards * LegAngle, 0f, -15f);
+            rightArm.localRotation = Quaternion.Euler(forwards * LegAngle, 0f, 15f);
+        }
+
+        void ShowLimbs(bool isOut)
+        {
+            rightArm.gameObject.SetActive(isOut);
+            foreach (var leg in legs) leg.gameObject.SetActive(isOut);
+        }
+
+        static Vector3 Arc(Vector3 from, Vector3 to, float height, float share) =>
+            Vector3.Lerp(from, to, share) + Vector3.up * (height * 4f * share * (1f - share));
+    }
+}

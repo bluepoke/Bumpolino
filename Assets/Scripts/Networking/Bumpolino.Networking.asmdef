@@ -2,6 +2,7 @@
     "name": "Bumpolino.Networking",
     "rootNamespace": "Bumpolino.Networking",
     "references": [
+        "Bumpolino.Rules",
         "Bumpolino.Simulation",
         "Bumpolino.Controls",
         "Bumpolino.Presentation",
