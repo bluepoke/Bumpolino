@@ -107,7 +107,11 @@ namespace Bumpolino.Tests
 
             for (var i = 0; i < before.Length; i++)
                 Assert.That(players.Vehicles[i].ForwardSpeed - before[i], i == player ? Is.GreaterThan(1f) : Is.LessThan(0.2f), $"Player {i} gets faster while {player} accelerates");
-            yield return new WaitForSeconds(0.8f);
+
+            // Somebody who still rolls could push the next one.
+            var giveUp = Time.time + 5f;
+            yield return new WaitUntil(() => Time.time > giveUp || players.Vehicles.All(vehicle => Mathf.Abs(vehicle.ForwardSpeed) < 0.1f));
+            Assert.That(Time.time, Is.LessThan(giveUp), "all come to rest");
         }
 
         /// <summary>Presses a button for a frame, so that the game notices it like a real one.</summary>

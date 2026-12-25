@@ -57,7 +57,7 @@ namespace Bumpolino.Tests
         {
             var vehicle = TestScene.Join();
             var forward = vehicle.transform.forward;
-            var place = vehicle.transform.position + forward * 9f;
+            var place = vehicle.transform.position + forward * 7f;
             TestScene.Place(cone, new Vector3(place.x, 0.05f, place.z), heading: 0f);
 
             var slowest = 1f;

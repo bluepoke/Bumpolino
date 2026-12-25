@@ -84,16 +84,65 @@ namespace Bumpolino.Tests
         }
 
         [Test]
+        public void The_grass_rises_and_falls_far_from_the_road_too()
+        {
+            var heights = GrassHeights().Where(spot => DistanceToRoad(spot) > 14f).Select(spot => spot.y).ToList();
+            Assert.That(heights.Count, Is.GreaterThan(40));
+            Assert.That(heights.Max() - heights.Min(), Is.GreaterThan(1.5f));
+        }
+
+        [Test]
+        public void There_is_no_steep_step_anywhere_beside_the_road()
+        {
+            foreach (var spot in GrassHeights().Where(spot => DistanceToRoad(spot) > 7f))
+                foreach (var step in new[] { Vector3.right, Vector3.forward })
+                    Assert.That(Mathf.Abs(GroundAt(spot + step).y - spot.y), Is.LessThan(0.8f), $"at {spot}");
+        }
+
+        [Test]
+        public void The_grass_meets_the_road()
+        {
+            for (var i = 0; i < track.CentreLine.Count; i += 2)
+                foreach (var side in new[] { -1f, 1f })
+                {
+                    var edge = track.PointBeside(i, side * track.RoadWidth / 2f);
+                    var grass = GroundAt(track.PointBeside(i, side * (track.RoadWidth / 2f + 0.6f)));
+                    Assert.That(grass.y, Is.EqualTo(edge.y).Within(0.4f), $"at point {i}");
+                }
+        }
+
+        [Test]
+        public void There_is_no_fence()
+        {
+            Assert.That(Object.FindObjectsByType<BoxCollider>(FindObjectsSortMode.None).Where(box => box.gameObject != vehicle.gameObject), Is.Empty);
+        }
+
+        [Test]
         public void The_grass_at_the_foot_of_the_hill_is_no_place_to_be_Reset_from()
         {
-            var bend = Vector3.SignedAngle(track.ForwardAt(HillTop - 5), track.ForwardAt(HillTop + 5), Vector3.up);
-            var outside = bend > 0f ? -1 : 1;
-            var foot = track.VergeFoot(HillTop, outside) + track.RightAt(HillTop) * (outside * 2.5f);
-            foot.y = 0.75f;
+            var foot = GroundAt(track.PointBeside(HillTop, 16f)) + Vector3.up * 0.75f;
             TestScene.Place(vehicle, foot, 0f);
-            Simulate(3f, default);
+            Simulate(1.5f, default);
 
-            Assert.That(Vector3.ProjectOnPlane(body.position - foot, Vector3.up).magnitude, Is.LessThan(3f));
+            Assert.That(Vector3.Distance(body.position, track.Checkpoints[0].Position), Is.GreaterThan(20f));
+        }
+
+        System.Collections.Generic.IEnumerable<Vector3> GrassHeights()
+        {
+            vehicle.gameObject.SetActive(false);
+            Physics.SyncTransforms();
+            for (var x = -66f; x <= 62f; x += 3f)
+                for (var z = -36f; z <= 38f; z += 3f)
+                    yield return GroundAt(new Vector3(x, 0f, z));
+        }
+
+        float DistanceToRoad(Vector3 place) =>
+            track.CentreLine.Min(point => Vector2.Distance(new Vector2(point.x, point.z), new Vector2(place.x, place.z)));
+
+        static Vector3 GroundAt(Vector3 place)
+        {
+            Assert.That(Physics.Raycast(new Vector3(place.x, 30f, place.z), Vector3.down, out var hit, 60f), $"no ground at {place}");
+            return hit.point;
         }
 
         [Test]

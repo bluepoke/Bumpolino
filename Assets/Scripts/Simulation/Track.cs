@@ -17,19 +17,22 @@ namespace Bumpolino.Simulation
         const int RacingLineSmoothing = 300;
         const float HeightTolerance = 1f;
         const float DeepestWayBack = 3f;
-
-        // m outwards for every m down, gentle enough to drive back up.
-        const float VergeSlope = 1.5f;
-        const int MetresToMeasureBend = 4;
+        const float MetresToSmoothTheRoadOver = 8f;
+        const float MetresBetweenRolls = 28f;
+        const float FlatBesideStart = 8f;
+        const float MetresToStartRolling = 16f;
 
         [SerializeField, Min(4f), Tooltip("m")] float roadWidth = 10f;
         [SerializeField, Min(3)] int checkpointCount = 20;
-        [SerializeField] Hill[] hills = { };
+        [SerializeField, Min(0f), Tooltip("m from the dips to the crests of the gentle rolls of the land")] float rollingHeight;
+        [SerializeField] Mound[] mounds = { };
         [SerializeField] Waves[] waves = { };
         [SerializeField] Banking[] bankings = { };
 
         Vector3[] centreLine;
         Vector3[] rights;
+        Land land;
+        (Vector3 middle, Vector3 across)? startLine;
         Vector3[] racingLine;
         Checkpoint[] checkpoints;
 
@@ -52,30 +55,6 @@ namespace Bumpolino.Simulation
 
         /// <summary>A place beside a point of the centre line, metres to the right or negative to the left.</summary>
         public Vector3 PointBeside(int point, float metres) => CentreLine[point] + RightAt(point) * metres;
-
-        /// <summary>
-        /// Where the slope beside the raised road ends. That is on the ground, except on the inside of a tight bend:
-        /// there it ends at the centre of the bend, because slopes reaching further would run through each other.
-        /// </summary>
-        /// <param name="side">-1 for the left side of the road, 1 for the right one.</param>
-        public Vector3 VergeFoot(int point, int side)
-        {
-            var edge = PointBeside(point, side * roadWidth / 2f);
-            var outwards = Vector3.ProjectOnPlane(RightAt(point), Vector3.up).normalized * side;
-            var reach = Mathf.Max(0f, edge.y - transform.position.y) * VergeSlope;
-            reach = Mathf.Min(reach, Mathf.Max(0f, BendRadiusTowards(point, side) - roadWidth / 2f));
-            return edge + outwards * reach + Vector3.down * (reach / VergeSlope);
-        }
-
-        /// <summary>Of the bend around that side of the road. Endless where the road is straight or bends away.</summary>
-        float BendRadiusTowards(int point, int side)
-        {
-            var count = CentreLine.Count;
-            var before = ForwardAt((point + count - MetresToMeasureBend) % count);
-            var after = ForwardAt((point + MetresToMeasureBend) % count);
-            var turn = Vector3.SignedAngle(Vector3.ProjectOnPlane(before, Vector3.up), Vector3.ProjectOnPlane(after, Vector3.up), Vector3.up) * side;
-            return turn > 0f ? 2 * MetresToMeasureBend * MetresBetweenPoints / (turn * Mathf.Deg2Rad) : float.PositiveInfinity;
-        }
 
         /// <summary>The point of the centre line that is nearest to a place.</summary>
         /// <param name="last">
@@ -107,6 +86,22 @@ namespace Bumpolino.Simulation
             return nearest;
         }
 
+        /// <summary>The ground all around and below the road.</summary>
+        public Land Land => land ??= Land.Around(this);
+
+        /// <summary>How high the land would be without the road. Never below the Track itself.</summary>
+        public float LandHeightAt(Vector3 place)
+        {
+            // Level along the start and finish straight, so that nobody rolls away before the start.
+            var (start, across) = startLine ??= DeriveStartLine();
+            var beside = Mathf.Abs(Vector3.Dot(place - start, across));
+            var rolling = Mathf.SmoothStep(0f, 1f, (beside - FlatBesideStart) / MetresToStartRolling);
+
+            var height = rollingHeight * rolling * Mathf.PerlinNoise(100f + place.x / MetresBetweenRolls, 100f + place.z / MetresBetweenRolls);
+            foreach (var mound in mounds) height += mound.HeightAt(place.x, place.z);
+            return transform.position.y + Mathf.Max(0f, height);
+        }
+
         /// <summary>Whether a place on the ground does not belong to the road.</summary>
         public bool IsBesideRoad(Vector3 place)
         {
@@ -124,6 +119,8 @@ namespace Bumpolino.Simulation
         public void Refresh()
         {
             centreLine = racingLine = rights = null;
+            land = null;
+            startLine = null;
             checkpoints = null;
         }
 
@@ -132,6 +129,12 @@ namespace Bumpolino.Simulation
         {
             var count = CentreLine.Count;
             return (CentreLine[(point + 1) % count] - CentreLine[(point + count - 1) % count]).normalized;
+        }
+
+        (Vector3 middle, Vector3 across) DeriveStartLine()
+        {
+            var curve = GetComponent<SplineContainer>();
+            return (curve.EvaluatePosition(0f), Vector3.Cross(Vector3.up, curve.EvaluateTangent(0f)).normalized);
         }
 
         Vector3[] DeriveCentreLine()
@@ -143,16 +146,25 @@ namespace Bumpolino.Simulation
             {
                 var share = curve.Spline.ConvertIndexUnit(length * i / points.Length, PathIndexUnit.Distance, PathIndexUnit.Normalized);
                 points[i] = curve.EvaluatePosition(share);
-                points[i].y += HeightAt(length * i / points.Length);
+            }
+
+            // The road follows the land, but smoother, and then gets its own shape.
+            var heights = new float[points.Length];
+            for (var i = 0; i < points.Length; i++) heights[i] = LandHeightAt(points[i]) - transform.position.y;
+            var reach = Mathf.RoundToInt(MetresToSmoothTheRoadOver / MetresBetweenPoints);
+            for (var i = 0; i < points.Length; i++)
+            {
+                var sum = 0f;
+                for (var near = -reach; near <= reach; near++) sum += heights[(i + near + points.Length) % points.Length];
+                points[i].y += sum / (2 * reach + 1) + HeightAt(length * i / points.Length);
             }
             return points;
         }
 
-        /// <summary>Above the curve. A leaning road is raised so far that its lower edge stays where it was.</summary>
+        /// <summary>Above the land. A leaning road is raised so far that its lower edge stays where it was.</summary>
         float HeightAt(float metres)
         {
             var height = roadWidth / 2f * Mathf.Sin(Mathf.Abs(BankingAt(metres)) * Mathf.Deg2Rad);
-            foreach (var hill in hills) height += hill.HeightAt(metres);
             foreach (var wave in waves) height += wave.HeightAt(metres);
             return height;
         }

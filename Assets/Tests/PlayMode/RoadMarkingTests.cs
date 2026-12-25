@@ -48,6 +48,14 @@ namespace Bumpolino.Tests
             }
         }
 
+        [Test]
+        public void No_grass_shows_through_the_road()
+        {
+            for (var i = 0; i < track.CentreLine.Count; i++)
+                for (var metres = -4.75f; metres <= 4.75f; metres += 0.5f)
+                    Assert.That(PaintAt(track.PointBeside(i, metres)), Is.Not.EqualTo("Grass"), $"at point {i}, {metres} m beside the middle");
+        }
+
         string PaintAt(Vector3 place)
         {
             Assert.That(road.Raycast(new Ray(place + Vector3.up * 5f, Vector3.down), out var hit, 10f), $"no road at {place}");

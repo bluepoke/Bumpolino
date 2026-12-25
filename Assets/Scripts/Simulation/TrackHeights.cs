@@ -16,15 +16,19 @@ namespace Bumpolino.Simulation
         public bool Has(float metres) => metres > from && metres < to;
     }
 
-    /// <summary>Leads up and down again.</summary>
+    /// <summary>A rounded hill of the landscape.</summary>
     [Serializable]
-    public struct Hill
+    public struct Mound
     {
-        public Stretch stretch;
+        [Tooltip("m east and north of the middle of the Track")] public Vector2 centre;
+        [Min(1f), Tooltip("m")] public float radius;
         [Tooltip("m")] public float height;
 
-        public float HeightAt(float metres) =>
-            stretch.Has(metres) ? height * (1f - Mathf.Cos(2f * Mathf.PI * stretch.ShareAt(metres))) / 2f : 0f;
+        public float HeightAt(float x, float z)
+        {
+            var share = Vector2.Distance(centre, new Vector2(x, z)) / radius;
+            return share < 1f ? height * (1f + Mathf.Cos(Mathf.PI * share)) / 2f : 0f;
+        }
     }
 
     /// <summary>Road that goes up and down in quick succession.</summary>

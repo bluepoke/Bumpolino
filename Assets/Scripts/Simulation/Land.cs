@@ -1,0 +1,134 @@
+using System.Threading.Tasks;
+using UnityEngine;
+
+namespace Bumpolino.Simulation
+{
+    /// <summary>
+    /// A grid of ground around a Track. Under the road it keeps just below it, beside it it leads over gently to
+    /// the shape of the land.
+    /// </summary>
+    public sealed class Land
+    {
+        // The middle and size of the ground, in m. Far bigger than the Track, so that its end is hardly ever seen.
+        static readonly Vector2 Middle = new Vector2(-1.5f, 1f);
+        static readonly Vector2Int Size = new Vector2Int(260, 180);
+
+        // Hides the land under the road without leaving a gap that shows.
+        const float BelowRoad = 0.06f;
+        const float MetresToLeadOver = 15f;
+
+        // m beside the edge, so that the grass does not rise over it.
+        const float LevelWithRoad = 0.5f;
+
+        const int PiecesBetweenRoughChecks = 8;
+
+        public readonly Vector3[] Vertices;
+        public readonly int[] Triangles;
+
+        Land(Vector3[] vertices, int[] triangles)
+        {
+            Vertices = vertices;
+            Triangles = triangles;
+        }
+
+        public static Land Around(Track track)
+        {
+            var road = PiecesOf(track);
+            var across = Size.x + 1;
+            var vertices = new Vector3[across * (Size.y + 1)];
+            for (var row = 0; row <= Size.y; row++)
+                for (var column = 0; column <= Size.x; column++)
+                {
+                    var place = new Vector3(Middle.x - Size.x / 2f + column, 0f, Middle.y - Size.y / 2f + row);
+                    place.y = track.LandHeightAt(place);
+                    vertices[row * across + column] = place;
+                }
+
+            // By far the most work, but every place is on its own.
+            var half = track.RoadWidth / 2f;
+            Parallel.For(0, vertices.Length, i => vertices[i].y = LeadOverToRoad(road, half, vertices[i]));
+
+            var triangles = new int[Size.x * Size.y * 6];
+            var next = 0;
+            for (var row = 0; row < Size.y; row++)
+                for (var column = 0; column < Size.x; column++)
+                {
+                    var corner = row * across + column;
+                    foreach (var offset in new[] { 0, across, 1, 1, across, across + 1 }) triangles[next++] = corner + offset;
+                }
+            return new Land(vertices, triangles);
+        }
+
+        /// <summary>One metre of road, seen from above.</summary>
+        struct Piece
+        {
+            public Vector2 From, Way, Right;
+            public float WayLength, Height, Climb;
+
+            // m that the road rises for every m to the right, and by how much that changes until the next piece.
+            public float Lean, LeanChange;
+        }
+
+        static Piece[] PiecesOf(Track track)
+        {
+            var line = track.CentreLine;
+            var pieces = new Piece[line.Count];
+            for (var i = 0; i < pieces.Length; i++)
+            {
+                var way = line[(i + 1) % line.Count] - line[i];
+                var right = track.RightAt(i);
+                var lean = LeanAt(track, i);
+                pieces[i] = new Piece
+                {
+                    From = Level(line[i]), Way = Level(way), WayLength = Level(way).sqrMagnitude,
+                    Height = line[i].y, Climb = way.y,
+                    Right = Level(right).normalized, Lean = lean, LeanChange = LeanAt(track, (i + 1) % line.Count) - lean
+                };
+            }
+            return pieces;
+        }
+
+        static float LeanAt(Track track, int point) => track.RightAt(point).y / Level(track.RightAt(point)).magnitude;
+
+        /// <param name="place">On the land as it would be without the road.</param>
+        static float LeadOverToRoad(Piece[] road, float half, Vector3 place)
+        {
+            var land = place.y;
+            var spot = Level(place);
+            if (!IsNearRoad(road, spot, half + MetresToLeadOver + PiecesBetweenRoughChecks)) return land;
+
+            // Every metre of road pulls, the nearer the harder, so that there is no step halfway between two parts.
+            var nearest = float.MaxValue;
+            var heightOfNearest = 0f;
+            var pulls = 0f;
+            var pulled = 0f;
+            foreach (var piece in road)
+            {
+                var share = Mathf.Clamp01(Vector2.Dot(spot - piece.From, piece.Way) / piece.WayLength);
+                var offset = spot - piece.From - piece.Way * share;
+                var distance = offset.magnitude;
+                var height = piece.Height + piece.Climb * share + Mathf.Clamp(Vector2.Dot(offset, piece.Right), -half, half) * (piece.Lean + piece.LeanChange * share);
+                if (distance < nearest) (nearest, heightOfNearest) = (distance, height);
+                var away = Mathf.Max(0f, distance - half) + 0.1f;
+                var pull = 1f / (away * away * Mathf.Sqrt(away));
+                pulls += pull;
+                pulled += pull * height;
+            }
+
+            var fromRoad = Mathf.Max(0f, nearest - half);
+            // Next to the road only its nearest piece counts. Otherwise the grass could rise above the edge.
+            var beside = Mathf.Lerp(heightOfNearest, pulled / pulls, Mathf.SmoothStep(0f, 1f, (fromRoad - LevelWithRoad) / LevelWithRoad));
+            return Mathf.Lerp(beside - BelowRoad, land, Mathf.SmoothStep(0f, 1f, (fromRoad - LevelWithRoad) / MetresToLeadOver));
+        }
+
+        static bool IsNearRoad(Piece[] road, Vector2 spot, float metres)
+        {
+            for (var i = 0; i < road.Length; i += PiecesBetweenRoughChecks)
+                if ((spot - road[i].From).sqrMagnitude < metres * metres)
+                    return true;
+            return false;
+        }
+
+        static Vector2 Level(Vector3 vector) => new Vector2(vector.x, vector.z);
+    }
+}

@@ -20,9 +20,7 @@ namespace Bumpolino.Tests
         static readonly Vector3 OnTheRoad = new Vector3(-25f, 0.75f, -29f);
 
         /// <summary>Nothing but grass, from here to the east.</summary>
-        static readonly Vector3 OnTheGrass = new Vector3(-60f, 0.75f, 38.5f);
-
-        static readonly Vector3 InFrontOfTheFence = new Vector3(63f, 0.75f, 0f);
+        static readonly Vector3 OnTheGrass = new Vector3(-30f, 0.75f, -39.5f);
 
         Track track;
         Race race;
@@ -96,7 +94,8 @@ namespace Bumpolino.Tests
         [Test]
         public void A_stuck_Vehicle_is_Reset()
         {
-            PassCheckpointsAndGetTo(InFrontOfTheFence);
+            PassCheckpointsAndGetTo(OnTheGrass);
+            BlockTheWay(Vector3.right, room: 0.2f);
             AssertIsResetAfterTwoSeconds(FullThrottle);
         }
 
@@ -160,7 +159,8 @@ namespace Bumpolino.Tests
         [Test]
         public void After_a_Reset_the_Vehicle_can_drive_on_and_every_Checkpoint_counts()
         {
-            PassCheckpointsAndGetTo(InFrontOfTheFence);
+            PassCheckpointsAndGetTo(OnTheGrass);
+            BlockTheWay(Vector3.right, room: 0.2f);
             Simulate(2.3f, FullThrottle);
             var next = track.Checkpoints[LastPassed + 1];
             for (var step = 0; step < 300 && race.ProgressOf(vehicle).CheckpointsPassed == LastPassed + 1; step++)
