@@ -1,0 +1,307 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using Random = System.Random;
+
+namespace Bumpolino.Simulation
+{
+    /// <summary>
+    /// Drives a Vehicle along the Racing Line with the same input as a Player. Gives way to what is in front of it,
+    /// except when it feels like a Bump, and backs out of where it is stuck.
+    /// </summary>
+    public sealed class Bot : IVehicleControls
+    {
+        const float SafeShareOfGrip = 0.85f;
+        const float BrakingDeceleration = 22f;
+        const float SlowestCorner = 9f;
+        const int PointsAcrossBend = 5;
+        const int PointsToSearch = 15;
+
+        const float RoomToEdge = 1.4f;
+        const float RoomToPass = 2.9f;
+        const float LaneChangeSpeed = 6f;
+        const float SecondsToLookAhead = 0.9f;
+        const float LeastDistanceToKeep = 5f;
+
+        const float SecondsUntilBackingOut = 0.8f;
+        const float SecondsToBackOut = 1.1f;
+        const float SlowerIsStuck = 1f;
+
+        const float SecondsToGoAround = 2.5f;
+
+        // m from the middle of a Vehicle to that of one that is side by side with it.
+        const float SideBySide = 2.7f;
+        const float LengthSideBySide = 3.4f;
+        const float SecondsToLetGo = 0.6f;
+
+        const int PointsPastCheckpoint = 4;
+        const int PointsBeforeCheckpoint = 8;
+        const float SpeedOnWayBack = 12f;
+
+        const float ShareOfSpeedBesideLine = 0.88f;
+
+        const float SecondsOfBumping = 2.5f;
+        const float MetresToBump = 9f;
+
+        static readonly Collider[] Around = new Collider[64];
+
+        readonly Vehicle vehicle;
+        readonly Rigidbody body;
+        readonly Track track;
+        readonly Func<int> nextCheckpoint;
+        readonly Random random;
+        readonly float reaction;
+        readonly float secondsBetweenBumps;
+        readonly float[] speeds;
+        readonly HashSet<Rigidbody> obstacles = new HashSet<Rigidbody>();
+
+        int nearest;
+        float shift;
+        float secondsSinceGreen;
+        float secondsStuck;
+        float secondsLeftToBackOut;
+        float secondsUntilBumping;
+        float secondsLeftToGoAround;
+        float secondsUntilLettingGo;
+        float sideToGoAround;
+
+        /// <param name="seed">Makes Bots of the same level differ a little.</param>
+        /// <param name="nextCheckpoint">Tells which one counts next in a Race, so that it doesn't leave out a part of the Track.</param>
+        public Bot(Vehicle vehicle, Track track, BotLevel level, int seed, Func<int> nextCheckpoint = null)
+        {
+            this.vehicle = vehicle;
+            this.track = track;
+            this.nextCheckpoint = nextCheckpoint;
+            sideToGoAround = seed % 2 == 0 ? 1f : -1f;
+            body = vehicle.GetComponent<Rigidbody>();
+            random = new Random(seed);
+            var (pace, slowestReaction, bumping) = level switch
+            {
+                BotLevel.Easy => (0.7f, 1f, 30f),
+                BotLevel.Medium => (0.84f, 0.7f, 20f),
+                _ => (1f, 0.45f, 14f)
+            };
+            reaction = slowestReaction * Between(0.5f, 1f);
+            secondsBetweenBumps = bumping;
+            secondsUntilBumping = bumping * Between(0.5f, 1.5f);
+            speeds = SpeedsAlong(pace * Between(0.97f, 1f));
+            nearest = track.NearestPoint(body.position);
+            secondsUntilLettingGo = Patience();
+        }
+
+        public VehicleInput ReadInput()
+        {
+            var seconds = Time.fixedDeltaTime;
+            nearest = Follow(nearest);
+            if (vehicle.IsHeld) return default;
+            secondsSinceGreen += seconds;
+            if (secondsSinceGreen < reaction) return default;
+            if (IsBackingOut(seconds)) return new VehicleInput { Throttle = -1f, Steer = -Mathf.Sign(AngleTo(PlaceAhead(4))) };
+
+            var input = WayBack() is { } place ? DriveTowards(place, SpeedOnWayBack) : FollowRacingLine(seconds);
+            if (LetsGo(input.Steer, seconds)) input.Throttle = -1f;
+            return input;
+        }
+
+        VehicleInput FollowRacingLine(float seconds)
+        {
+            var speed = SpeedAhead();
+            var isBumping = Bumps(seconds, out var target);
+            if (isBumping) return DriveTowards(target, speed);
+
+            var wanted = GiveWay(ref speed);
+            secondsLeftToGoAround -= seconds;
+            if (secondsLeftToGoAround > 0f) wanted = sideToGoAround * track.RoadWidth;
+            // The corners are tighter there.
+            if (Mathf.Abs(shift) > 1f) speed *= ShareOfSpeedBesideLine;
+            shift = Mathf.MoveTowards(shift, wanted, LaneChangeSpeed * seconds);
+            return DriveTowards(PlaceAhead(5 + (int)(Mathf.Max(0f, vehicle.ForwardSpeed) * 0.2f)), speed);
+        }
+
+        VehicleInput DriveTowards(Vector3 place, float speed)
+        {
+            var angle = AngleTo(place);
+            // Turns around on the spot rather than in a wide curve.
+            if (Mathf.Abs(angle) > 60f) speed = Mathf.Min(speed, SlowestCorner);
+            return new VehicleInput
+            {
+                Steer = Mathf.Clamp(angle / 20f, -1f, 1f),
+                Throttle = Mathf.Clamp((speed - vehicle.ForwardSpeed) / 2f, -1f, 1f)
+            };
+        }
+
+        /// <summary>Stays on its part of the road even if another one is closer, unless it was carried away.</summary>
+        int Follow(int last)
+        {
+            var best = last;
+            for (var i = last - PointsToSearch; i <= last + PointsToSearch; i++)
+                if (DistanceTo(track.CentreLine[Wrap(i)]) < DistanceTo(track.CentreLine[Wrap(best)])) best = i;
+            return DistanceTo(track.CentreLine[Wrap(best)]) < 2f * track.RoadWidth ? Wrap(best) : track.NearestPoint(body.position);
+        }
+
+        /// <summary>A place in front of the next Checkpoint if it has got past that without passing it.</summary>
+        Vector3? WayBack()
+        {
+            if (nextCheckpoint == null) return null;
+
+            var checkpoint = track.NearestPoint(track.Checkpoints[nextCheckpoint()].Position);
+            var pointsPast = Wrap(nearest - checkpoint);
+            var isPast = pointsPast >= PointsPastCheckpoint && pointsPast < track.CentreLine.Count / 2;
+            return isPast ? track.CentreLine[Wrap(checkpoint - PointsBeforeCheckpoint)] : (Vector3?)null;
+        }
+
+        bool IsBackingOut(float seconds)
+        {
+            secondsLeftToBackOut -= seconds;
+            if (secondsLeftToBackOut > 0f) return true;
+
+            secondsStuck = Mathf.Abs(vehicle.ForwardSpeed) < SlowerIsStuck ? secondsStuck + seconds : 0f;
+            if (secondsStuck < SecondsUntilBackingOut) return false;
+            secondsStuck = 0f;
+            // Never in step with another one that is stuck at the same place.
+            secondsLeftToBackOut = SecondsToBackOut * Between(0.6f, 1.6f);
+            secondsLeftToGoAround = secondsLeftToBackOut + SecondsToGoAround;
+            secondsUntilBumping = Mathf.Max(secondsUntilBumping, secondsLeftToGoAround);
+            sideToGoAround = -sideToGoAround;
+            return true;
+        }
+
+        /// <summary>
+        /// Two that steer against each other would push each other straight on for ever. Whoever loses patience first
+        /// brakes and lets the other one go.
+        /// </summary>
+        bool LetsGo(float steer, float seconds)
+        {
+            if (secondsUntilLettingGo > 0f && !IsPressedAgainst(Mathf.Sign(steer)))
+            {
+                secondsUntilLettingGo = Patience();
+                return false;
+            }
+            secondsUntilLettingGo -= seconds;
+            if (secondsUntilLettingGo < -SecondsToLetGo) secondsUntilLettingGo = Patience();
+            return secondsUntilLettingGo <= 0f;
+        }
+
+        bool IsPressedAgainst(float side)
+        {
+            LookAround(LengthSideBySide);
+            foreach (var other in obstacles)
+            {
+                var offset = Quaternion.Inverse(body.rotation) * (other.position - body.position);
+                if (Mathf.Abs(offset.z) < LengthSideBySide && offset.x * side > 0f && offset.x * side < SideBySide) return true;
+            }
+            return false;
+        }
+
+        float Patience() => Between(0.5f, 1.5f);
+
+        /// <summary>Now and then it goes for a Vehicle close in front or beside it.</summary>
+        bool Bumps(float seconds, out Vector3 target)
+        {
+            target = default;
+            secondsUntilBumping -= seconds;
+            if (secondsUntilBumping > 0f) return false;
+            if (secondsUntilBumping < -SecondsOfBumping) secondsUntilBumping = secondsBetweenBumps * Between(0.5f, 1.5f);
+
+            LookAround(MetresToBump);
+            foreach (var other in obstacles)
+            {
+                var offset = Quaternion.Inverse(body.rotation) * (other.position - body.position);
+                if (offset.z < 0.5f || !other.GetComponent<Vehicle>()) continue;
+                target = other.position + other.linearVelocity * 0.2f;
+                return true;
+            }
+            return false;
+        }
+
+        /// <summary>How far beside the Racing Line there is room. Slows down if there is none.</summary>
+        float GiveWay(ref float speed)
+        {
+            var pace = Mathf.Max(0f, vehicle.ForwardSpeed);
+            var reach = LeastDistanceToKeep + pace * SecondsToLookAhead;
+            LookAround(reach);
+            var line = LaneOf(track.RacingLine[nearest], nearest);
+            var edge = track.RoadWidth / 2f - RoomToEdge;
+            var blocked = new List<(float lane, float metres, float pace)>();
+            foreach (var other in obstacles)
+            {
+                var point = track.NearestPoint(other.position, nearest);
+                var metres = Vector3.Dot(other.position - body.position, track.ForwardAt(nearest));
+                var othersPace = Vector3.Dot(other.linearVelocity, track.ForwardAt(point));
+                var isInTheWay = metres > -2f && metres < LeastDistanceToKeep + Mathf.Max(0f, pace - othersPace) * SecondsToLookAhead * 1.5f;
+                if (isInTheWay && Vector3.Distance(track.CentreLine[point], other.position) < track.RoadWidth) blocked.Add((LaneOf(other.position, point), metres, othersPace));
+            }
+
+            if (blocked.Count == 0) return 0f;
+
+            var here = LaneOf(body.position, nearest);
+            var best = float.NaN;
+            var cost = float.MaxValue;
+            for (var lane = -edge; lane <= edge; lane += edge / 6f)
+            {
+                var isFree = true;
+                foreach (var other in blocked) isFree &= Mathf.Abs(other.lane - lane) >= RoomToPass;
+                var detour = Mathf.Abs(lane - line) + 0.5f * Mathf.Abs(lane - here);
+                if (!isFree || detour >= cost) continue;
+                (best, cost) = (lane, detour);
+            }
+            if (!float.IsNaN(best)) return best - line;
+
+            foreach (var other in blocked)
+                if (other.metres > 0f && Mathf.Abs(other.lane - here) < RoomToPass) speed = Mathf.Min(speed, Mathf.Max(2f, other.pace));
+            return shift;
+        }
+
+        /// <summary>Notes everything loose within some metres.</summary>
+        void LookAround(float metres)
+        {
+            obstacles.Clear();
+            var count = Physics.OverlapSphereNonAlloc(body.position, metres, Around, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+            for (var i = 0; i < count; i++)
+                if (Around[i].attachedRigidbody is { } other && other != body) obstacles.Add(other);
+        }
+
+        float LaneOf(Vector3 place, int point) => Vector3.Dot(place - track.CentreLine[point], track.RightAt(point));
+
+        /// <summary>On the Racing Line, or beside it while something is in the way.</summary>
+        Vector3 PlaceAhead(int points)
+        {
+            var point = Wrap(nearest + points);
+            var edge = track.RoadWidth / 2f - RoomToEdge;
+            return track.PointBeside(point, Mathf.Clamp(LaneOf(track.RacingLine[point], point) + shift, -edge, edge));
+        }
+
+        float SpeedAhead() => speeds[Wrap(nearest + 1)];
+
+        /// <summary>How fast it takes each point of the Racing Line, braking early enough for the corners.</summary>
+        float[] SpeedsAlong(float pace)
+        {
+            var line = track.RacingLine;
+            var along = new float[line.Count];
+            for (var i = 0; i < along.Length; i++)
+            {
+                var before = Vector3.ProjectOnPlane(line[i] - line[Wrap(i - PointsAcrossBend)], Vector3.up);
+                var after = Vector3.ProjectOnPlane(line[Wrap(i + PointsAcrossBend)] - line[i], Vector3.up);
+                var bend = Vector3.Angle(before, after) * Mathf.Deg2Rad / ((before.magnitude + after.magnitude) / 2f);
+                var holdable = Mathf.Sqrt(vehicle.Stats.grip * SafeShareOfGrip / Mathf.Max(bend, 0.001f));
+                along[i] = pace * Mathf.Clamp(holdable, SlowestCorner, vehicle.Stats.topSpeed);
+            }
+            for (var i = 2 * along.Length - 1; i >= 0; i--)
+            {
+                var next = along[Wrap(i + 1)];
+                var metres = Vector3.Distance(line[Wrap(i)], line[Wrap(i + 1)]);
+                along[Wrap(i)] = Mathf.Min(along[Wrap(i)], Mathf.Sqrt(next * next + 2f * BrakingDeceleration * metres));
+            }
+            return along;
+        }
+
+        float DistanceTo(Vector3 place) => Vector3.Distance(place, body.position);
+
+        float AngleTo(Vector3 place) => Vector3.SignedAngle(
+            Vector3.ProjectOnPlane(body.rotation * Vector3.forward, Vector3.up), Vector3.ProjectOnPlane(place - body.position, Vector3.up), Vector3.up);
+
+        int Wrap(int point) => (point % track.CentreLine.Count + track.CentreLine.Count) % track.CentreLine.Count;
+
+        float Between(float least, float most) => Mathf.Lerp(least, most, (float)random.NextDouble());
+    }
+}

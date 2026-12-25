@@ -105,7 +105,8 @@ namespace Bumpolino.Presentation
             }
         }
 
-        string NameOf(Vehicle vehicle) => $"Player {players.Vehicles.TakeWhile(other => other != vehicle).Count() + 1}";
+        string NameOf(Vehicle vehicle) =>
+            players.Vehicles.Contains(vehicle) ? $"Player {players.Vehicles.TakeWhile(other => other != vehicle).Count() + 1}" : "Bot";
 
         static string MessageFor(RaceProgress progress) =>
             progress.HasMissedCheckpoint ? "Go back, you missed a part!" : progress.SecondsLeftOfStartBoost > 0f ? "Start Boost!" : "";

@@ -1256,6 +1256,7 @@ GameObject:
   - component: {fileID: 2037007816}
   - component: {fileID: 2037007818}
   - component: {fileID: 2037007819}
+  - component: {fileID: 2037007820}
   m_Layer: 0
   m_Name: Race
   m_TagString: Untagged
@@ -1319,6 +1320,21 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8cd2348659bf6a04f9db78be0d14de2c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Bumpolino.Presentation::Bumpolino.Presentation.MarkerAssignment
+--- !u!114 &2037007820
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2037007815}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: faf3c12f50fe4e51ac77ab545d2574cf, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Bumpolino.Controls::Bumpolino.Controls.Bots
+  race: {fileID: 2037007816}
+  vehiclePrefab: {fileID: 7832184715862345550, guid: f74b05854b8f1a840b4b17a948001169, type: 3}
+  level: 1
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

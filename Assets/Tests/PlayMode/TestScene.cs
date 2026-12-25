@@ -20,6 +20,13 @@ namespace Bumpolino.Tests
         {
             yield return SceneManager.LoadSceneAsync(scene);
             Physics.simulationMode = SimulationMode.Script;
+            LeaveOutBots();
+        }
+
+        /// <summary>Only those take part who are let in by a test.</summary>
+        public static void LeaveOutBots()
+        {
+            foreach (var bots in Object.FindObjectsByType<Bots>()) bots.enabled = false;
         }
 
         public static void RestorePhysics() => Physics.simulationMode = SimulationMode.FixedUpdate;

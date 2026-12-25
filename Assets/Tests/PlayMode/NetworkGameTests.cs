@@ -172,6 +172,24 @@ namespace Bumpolino.Tests
             Assert.That(vehicles.Select(vehicle => vehicle.GetComponent<SwearingDriver>().IsSwearing), Is.EqualTo(new[] { true, false }));
         }
 
+        [UnityTest]
+        public IEnumerator Bots_on_the_Host_fill_the_free_places_and_drive()
+        {
+            game.Host(Port, new ScriptedControls());
+            game.FillWithBots(NetworkMeasurement.LayOutOval(), BotLevel.Medium);
+            yield return new WaitForSeconds(0.2f);
+
+            var vehicles = VehiclesInOrder();
+            Assert.That(vehicles.Select(vehicle => vehicle.Place), Is.EqualTo(Enumerable.Range(0, NetworkGame.MostVehicles)));
+            Assert.That(vehicles.Count(vehicle => vehicle.IsDrivenHere), Is.EqualTo(1), "Bots belong to no Player");
+            Assert.That(vehicles.Select(vehicle => vehicle.GetComponent<MarkerBearer>().Marker).Distinct().Count(), Is.EqualTo(8));
+            var starts = vehicles.Select(vehicle => vehicle.transform.position).ToArray();
+            yield return new WaitForSeconds(4f);
+
+            var moved = vehicles.Select((vehicle, i) => Vector3.Distance(vehicle.transform.position, starts[i])).ToArray();
+            Assert.That(moved.Skip(1).Count(metres => metres > 5f), Is.GreaterThanOrEqualTo(6), string.Join(", ", moved));
+        }
+
         static NetworkVehicle[] VehiclesInOrder() =>
             Object.FindObjectsByType<NetworkVehicle>().OrderBy(vehicle => vehicle.Place).ToArray();
     }

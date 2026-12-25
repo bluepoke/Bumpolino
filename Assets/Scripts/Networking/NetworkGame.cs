@@ -31,11 +31,14 @@ namespace Bumpolino.Networking
         [SerializeField] Vector2 placeSpacing = new Vector2(3.5f, 5.5f);
 
         readonly Dictionary<int, List<NetworkVehicle>> vehiclesByPC = new Dictionary<int, List<NetworkVehicle>>();
+        readonly List<NetworkVehicle> botVehicles = new List<NetworkVehicle>();
         readonly List<Transform> sharedLooseObstacles = new List<Transform>();
         LooseObstacle[] looseObstaclesForDrivingAlone = new LooseObstacle[0];
         IVehicleControls[] controlsHere = new IVehicleControls[0];
         bool wasAdmitted;
         NetworkGameEnd? endOnNextUpdate;
+        Track trackForBots;
+        BotLevel botLevel;
 
         public static NetworkGame Current { get; private set; }
 
@@ -76,6 +79,14 @@ namespace Bumpolino.Networking
             return true;
         }
 
+        /// <summary>From now on Bots take all places that no Player needs. Only the Host decides this.</summary>
+        public void FillWithBots(Track track, BotLevel level)
+        {
+            trackForBots = track;
+            botLevel = level;
+            AddBots();
+        }
+
         /// <param name="controls">One entry for each Player on this PC.</param>
         /// <returns>False if the address is not an IP address.</returns>
         public bool Join(string address, ushort port, params IVehicleControls[] controls)
@@ -92,6 +103,8 @@ namespace Bumpolino.Networking
             IsRunning = false;
             Netcode.Shutdown();
             vehiclesByPC.Clear();
+            botVehicles.Clear();
+            trackForBots = null;
             sharedLooseObstacles.Clear();
             ShowWhatIsForDrivingAlone(true);
         }
@@ -165,9 +178,38 @@ namespace Bumpolino.Networking
             var alreadyPlaying = vehiclesByPC.ContainsKey(connection.NetworkId.Value);
             if (alreadyPlaying) return;
 
-            var fits = playerCount >= 1 && playerCount <= MostPlayersPerPC && playerCount <= MostVehicles - TakenPlaces().Count;
-            if (fits) GiveVehicles(connection.NetworkId, playerCount);
-            else connection.RequestDisconnect();
+            if (!TryGiveVehicles(connection.NetworkId, playerCount)) connection.RequestDisconnect();
+        }
+
+        /// <summary>Lets the Players of a PC take part. Bots make room for them.</summary>
+        /// <returns>False if there are too many.</returns>
+        bool TryGiveVehicles(NetworkId pc, int playerCount)
+        {
+            var takenByPlayers = vehiclesByPC.Values.Sum(vehicles => vehicles.Count);
+            if (playerCount < 1 || playerCount > MostPlayersPerPC || playerCount > MostVehicles - takenByPlayers) return false;
+
+            while (playerCount > MostVehicles - TakenPlaces().Count) RemoveLastBot();
+            GiveVehicles(pc, playerCount);
+            return true;
+        }
+
+        void AddBots()
+        {
+            if (!trackForBots) return;
+            while (TakenPlaces().Count < MostVehicles)
+            {
+                var place = FreePlace();
+                var vehicle = Instantiate(vehiclePrefab, PositionOf(place), firstPlace.rotation);
+                vehicle.AssignToBot(place, new Bot(vehicle.GetComponent<Vehicle>(), trackForBots, botLevel, UnityEngine.Random.Range(0, int.MaxValue)));
+                botVehicles.Add(vehicle);
+            }
+        }
+
+        void RemoveLastBot()
+        {
+            var last = botVehicles[^1];
+            botVehicles.Remove(last);
+            Destroy(last.gameObject);
         }
 
         void GiveVehicles(NetworkId pc, int playerCount)
@@ -186,7 +228,7 @@ namespace Bumpolino.Networking
         int FreePlace()
         {
             var taken = TakenPlaces();
-            var inTheWay = vehiclesByPC.Values.SelectMany(vehicles => vehicles).Select(vehicle => vehicle.transform)
+            var inTheWay = AllVehicles.Select(vehicle => vehicle.transform)
                 .Concat(sharedLooseObstacles).Select(thing => thing.position).ToArray();
             return Enumerable.Range(0, MostVehicles).Where(place => !taken.Contains(place))
                 .OrderByDescending(place => inTheWay.Select(position => Vector3.Distance(position, PositionOf(place)))
@@ -198,10 +240,13 @@ namespace Bumpolino.Networking
         {
             if (!vehiclesByPC.Remove(pc, out var vehicles)) return;
             foreach (var vehicle in vehicles) Destroy(vehicle.gameObject);
+            AddBots();
         }
 
         HashSet<int> TakenPlaces() =>
-            new HashSet<int>(vehiclesByPC.Values.SelectMany(vehicles => vehicles).Select(vehicle => vehicle.Place));
+            new HashSet<int>(AllVehicles.Select(vehicle => vehicle.Place));
+
+        IEnumerable<NetworkVehicle> AllVehicles => vehiclesByPC.Values.SelectMany(vehicles => vehicles).Concat(botVehicles);
 
         Vector3 PositionOf(int place) => firstPlace.TransformPoint(new Vector3(
             place % VehiclesPerRow * placeSpacing.x, 0f, -(place / VehiclesPerRow) * placeSpacing.y));

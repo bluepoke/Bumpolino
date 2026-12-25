@@ -27,6 +27,7 @@ namespace Bumpolino.Tests
             gamepads = Enumerable.Range(0, 3).Select(_ => InputSystem.AddDevice<Gamepad>()).ToArray();
             keyboard = InputSystem.AddDevice<Keyboard>();
             yield return SceneManager.LoadSceneAsync("RaceCircuit");
+            TestScene.LeaveOutBots();
             players = Object.FindAnyObjectByType<LocalPlayers>();
         }
 

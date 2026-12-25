@@ -28,6 +28,7 @@ namespace Bumpolino.Networking
         GhostInput<VehicleCommand> command;
         Vehicle vehicle;
         BumpCounter bumps;
+        IVehicleControls bot;
 
         /// <summary>Counts up from 0 through all Vehicles in the game. Assigned by the Host.</summary>
         public int Place => place.Value;
@@ -69,13 +70,21 @@ namespace Bumpolino.Networking
             localPlayer.Value = newLocalPlayer;
         }
 
+        /// <summary>Lets a Bot on the Host drive. The other PCs treat it like a Player on another PC.</summary>
+        public void AssignToBot(int newPlace, IVehicleControls newBot)
+        {
+            Assign(newPlace, default, 0);
+            bot = newBot;
+        }
+
         public override void PredictionGatherInput(PredictionGatherInputContext context) =>
             command.Capture(VehicleCommand.From(NetworkGame.Current.ReadInput(localPlayer.Value), Netcode.Tick));
 
         public override void PredictionPhysicsUpdate(PredictionPhysicsUpdateContext context)
         {
             StepStarted?.Invoke(this);
-            if (IsServer || IsDrivenHere)
+            if (bot != null) lastCommand.Value = VehicleCommand.From(bot.ReadInput(), Netcode.Tick);
+            else if (IsServer || IsDrivenHere)
             {
                 var given = command.GetForCurrentTick();
                 lastCommand.Value = IsOutdated(given) ? default : given;

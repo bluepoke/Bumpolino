@@ -1,0 +1,184 @@
+using System.Collections;
+using System.Linq;
+using Bumpolino.Controls;
+using Bumpolino.Presentation;
+using Bumpolino.Rules;
+using Bumpolino.Simulation;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.TestTools;
+
+namespace Bumpolino.Tests
+{
+    /// <summary>Races against Bots on the race circuit. The whole game runs, but many steps per frame.</summary>
+    public class BotTests
+    {
+        const float SecondsPerFrame = 0.25f;
+
+        Track track;
+        Race race;
+        LocalPlayers players;
+        Bots bots;
+
+        [UnitySetUp]
+        public IEnumerator LoadRaceCircuit()
+        {
+            yield return SceneManager.LoadSceneAsync("RaceCircuit");
+            track = Object.FindAnyObjectByType<Track>();
+            race = Object.FindAnyObjectByType<Race>();
+            players = Object.FindAnyObjectByType<LocalPlayers>();
+            bots = Object.FindAnyObjectByType<Bots>();
+            Time.captureDeltaTime = SecondsPerFrame;
+            // The same Bots every time.
+            Random.InitState(1);
+        }
+
+        [TearDown]
+        public void RestoreTime()
+        {
+            Time.captureDeltaTime = 0f;
+            TestScene.RestorePhysics();
+        }
+
+        [UnityTest]
+        public IEnumerator A_single_Player_races_against_seven_Bots()
+        {
+            var player = players.Join(new ScriptedControls());
+            yield return WaitUntil(() => race.Clock.Phase == RacePhase.Lights, 6f);
+            yield return null;
+
+            Assert.That(race.Standings.Count, Is.EqualTo(8));
+            Assert.That(race.Standings[0], Is.SameAs(player), "Bots line up behind");
+            Assert.That(race.Standings.Select(vehicle => vehicle.GetComponent<MarkerBearer>().Marker).Distinct().Count(), Is.EqualTo(8));
+            Assert.That(players.CanJoin, Is.False);
+            Assert.That(TestScene.Shown("join"), Is.Empty);
+            Assert.That(TestScene.AllShown("lap").Length, Is.EqualTo(1), "only Players have a display");
+        }
+
+        [UnityTest]
+        public IEnumerator Bots_leave_the_places_to_the_Players_until_the_lights_begin()
+        {
+            players.Join(new ScriptedControls());
+            yield return WaitUntil(() => race.Clock.SecondsLeft < 1f, 6f);
+            Assert.That(race.Standings.Count, Is.EqualTo(1));
+
+            players.Join(new ScriptedControls());
+            yield return WaitUntil(() => race.Clock.Phase == RacePhase.Lights, 6f);
+            yield return null;
+            Assert.That(race.Standings.Count, Is.EqualTo(8));
+            Assert.That(bots.Vehicles.Count, Is.EqualTo(6));
+        }
+
+        [UnityTest]
+        public IEnumerator All_Bots_finish_a_Race_although_somebody_stands_in_their_way([Values] BotLevel level)
+        {
+            bots.Level = level;
+            players.Join(new ScriptedControls());
+            yield return WaitUntil(() => race.Clock.IsRunning, 10f);
+            var start = Time.time;
+            yield return WaitUntil(() => race.Clock.Phase == RacePhase.LastChance, 300f);
+            var winner = Time.time - start;
+            yield return WaitUntil(() => race.Clock.Phase == RacePhase.Over, 31f);
+            yield return null;
+
+            var bumps = race.Standings.Sum(vehicle => vehicle.GetComponent<BumpCounter>().BumpsTaken);
+            TestContext.WriteLine($"{level}: winner after {winner:F0} s, {bumps} Bumps");
+            Assert.That(bots.Vehicles.Count(vehicle => race.ProgressOf(vehicle).HasFinished), Is.EqualTo(7));
+            Assert.That(TestScene.Results().Take(7), Has.All.Contains("Bot, Finished!"));
+            Assert.That(bumps, Is.InRange(1, 80), "now and then");
+        }
+
+        [Test]
+        public void The_levels_differ_clearly_in_their_lap_times()
+        {
+            var seconds = new[] { BotLevel.Easy, BotLevel.Medium, BotLevel.Hard }.Select(SecondsForLap).ToArray();
+            TestContext.WriteLine(string.Join(", ", seconds.Select(time => $"{time:F1} s")));
+            Assert.That(seconds[0], Is.GreaterThan(seconds[1] * 1.07f));
+            Assert.That(seconds[1], Is.GreaterThan(seconds[2] * 1.07f));
+        }
+
+        [Test]
+        public void A_Bot_that_has_left_out_a_part_goes_back_for_it()
+        {
+            var vehicle = DriveAlone(BotLevel.Medium, out var bot);
+            Drive(vehicle, bot, 5f);
+            var passed = race.ProgressOf(vehicle).CheckpointsPassed;
+            // Two Checkpoints further on, where it could go on as if nothing had happened.
+            var ahead = track.Checkpoints[passed + 2];
+            TestScene.Place(vehicle, ahead.Position - ahead.Forward * 3f + Vector3.up * 0.75f, Quaternion.LookRotation(ahead.Forward).eulerAngles.y);
+            Drive(vehicle, bot, 1f);
+            Assert.That(race.ProgressOf(vehicle).HasMissedCheckpoint, Is.True);
+
+            Drive(vehicle, bot, 20f);
+            Assert.That(race.ProgressOf(vehicle).HasMissedCheckpoint, Is.False);
+            Assert.That(race.ProgressOf(vehicle).CheckpointsPassed, Is.GreaterThan(passed + 3));
+        }
+
+        [Test]
+        public void A_Bot_gets_past_a_wall_that_it_stands_in_front_of()
+        {
+            var vehicle = DriveAlone(BotLevel.Medium, out var bot);
+            Drive(vehicle, bot, 3f);
+            var body = vehicle.GetComponent<Rigidbody>();
+            var wall = GameObject.CreatePrimitive(PrimitiveType.Cube).transform;
+            wall.localScale = new Vector3(3.5f, 3f, 1f);
+            var point = track.NearestPoint(body.position);
+            TestScene.Place(vehicle, track.CentreLine[point] + Vector3.up * 0.75f, Quaternion.LookRotation(track.ForwardAt(point)).eulerAngles.y);
+            wall.SetPositionAndRotation(vehicle.transform.TransformPoint(0f, 0f, 3.2f), vehicle.transform.rotation);
+            Physics.SyncTransforms();
+            Drive(vehicle, bot, 15f);
+
+            Assert.That(Vector3.Distance(body.position, wall.position), Is.GreaterThan(20f));
+        }
+
+        float SecondsForLap(BotLevel level)
+        {
+            var vehicle = DriveAlone(level, out var bot);
+            // The first lap begins at rest.
+            SecondsUntilLap(2);
+            var seconds = SecondsUntilLap(3);
+            vehicle.gameObject.SetActive(false);
+            return seconds;
+
+            float SecondsUntilLap(int lap)
+            {
+                var passed = 0f;
+                for (; race.ProgressOf(vehicle).LapOf(race.Configuration) < lap; passed += TestScene.DeltaTime)
+                {
+                    Assert.That(passed, Is.LessThan(100f), $"{level} takes too long");
+                    Drive(vehicle, bot, TestScene.DeltaTime);
+                }
+                return passed;
+            }
+        }
+
+        Vehicle DriveAlone(BotLevel level, out Bot bot)
+        {
+            Physics.simulationMode = SimulationMode.Script;
+            var vehicle = TestScene.Join();
+            TestScene.StartRace(race);
+            bot = new Bot(vehicle, track, level, 0, () => race.NextCheckpointOf(vehicle));
+            return vehicle;
+        }
+
+        void Drive(Vehicle vehicle, Bot bot, float seconds)
+        {
+            for (var step = 0; step < Mathf.RoundToInt(seconds / TestScene.DeltaTime); step++)
+            {
+                TestScene.Simulate(TestScene.DeltaTime, (vehicle, bot.ReadInput()));
+                race.Step(TestScene.DeltaTime);
+            }
+        }
+
+        static IEnumerator WaitUntil(System.Func<bool> happens, float atMost)
+        {
+            var giveUp = Time.time + atMost;
+            while (!happens())
+            {
+                Assert.That(Time.time, Is.LessThan(giveUp), "takes too long");
+                yield return null;
+            }
+        }
+    }
+}

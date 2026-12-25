@@ -32,7 +32,7 @@ namespace Bumpolino.Rules
         public int LastCheckpoint(RaceConfiguration configuration) => NextCheckpoint(configuration, CheckpointsGoneBack + 1);
 
         /// <summary>The Checkpoint that counts next, or did so that many Checkpoints ago.</summary>
-        internal int NextCheckpoint(RaceConfiguration configuration, int ago = 0)
+        public int NextCheckpoint(RaceConfiguration configuration, int ago = 0)
         {
             var place = (CheckpointsPassed - ago) % configuration.Checkpoints;
             return place < 0 ? place + configuration.Checkpoints : place;

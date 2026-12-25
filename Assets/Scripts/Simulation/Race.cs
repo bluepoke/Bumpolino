@@ -41,8 +41,13 @@ namespace Bumpolino.Simulation
         /// <summary>From the first Player who joins to the end of the Race.</summary>
         public RaceClock Clock { get; private set; }
 
-        /// <summary>Whether it still makes sense for a Vehicle to enter.</summary>
-        public bool IsOpen => Clock.Phase <= RacePhase.Underway;
+        public Track Track => track;
+
+        /// <summary>Whether there is a start place left.</summary>
+        public bool HasRoom => entries.Count < StartPlaces;
+
+        /// <summary>Whether a Vehicle can enter and it still makes sense.</summary>
+        public bool IsOpen => HasRoom && Clock.Phase <= RacePhase.Underway;
 
         /// <summary>All Vehicles, from the first to the last. In the order of entering until the light is green, and fixed once the Race is over.</summary>
         public IReadOnlyList<Vehicle> Standings { get; private set; } = new Vehicle[0];
@@ -52,6 +57,9 @@ namespace Bumpolino.Simulation
 
         /// <summary>How far a Vehicle has got.</summary>
         public RaceProgress ProgressOf(Vehicle vehicle) => entries.First(entry => entry.Vehicle == vehicle).Progress;
+
+        /// <summary>The Checkpoint that a Vehicle has to pass next, also after it has turned around.</summary>
+        public int NextCheckpointOf(Vehicle vehicle) => ProgressOf(vehicle).NextCheckpoint(Configuration);
 
         /// <summary>1 for the first one in the standings.</summary>
         public int PositionOf(Vehicle vehicle) => Standings.TakeWhile(other => other != vehicle).Count() + 1;
