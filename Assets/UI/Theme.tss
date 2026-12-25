@@ -1,1 +1,6 @@
 @import url("unity-theme://default");
+
+/* The advanced generator, which is the default, garbles the text in about every third start (Unity 6000.7.1f1). */
+:root {
+    -unity-text-generator: standard;
+}
