@@ -8,7 +8,7 @@ namespace Bumpolino.Presentation
         [SerializeField] Renderer[] lamps = new Renderer[0];
         [SerializeField] Material lit;
         [SerializeField] Material unlit;
-        [SerializeField, Range(0.1f, 1f), Tooltip("Of each lamp. Below about 0.17 s several lamps flash so fast that it can harm people")] float secondsLit = 0.4f;
+        [SerializeField, Range(0.34f, 1f), Tooltip("Of each lamp. More than three flashes a second can cause seizures")] float secondsLit = 0.4f;
 
         void Update()
         {

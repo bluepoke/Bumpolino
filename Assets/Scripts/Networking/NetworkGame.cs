@@ -119,7 +119,7 @@ namespace Bumpolino.Networking
             controlsHere = controls;
             wasAdmitted = false;
             endOnNextUpdate = null;
-            obstaclesForDrivingAlone = FindObjectsByType<Obstacle>();
+            obstaclesForDrivingAlone = FindObjectsByType<Obstacle>().Where(obstacle => obstacle.NetworkVersion).ToArray();
             ShowWhatIsForDrivingAlone(false);
             IsRunning = true;
         }

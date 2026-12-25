@@ -25,18 +25,18 @@ namespace Bumpolino.Networking
     /// Hosts unless it is told to join. x, z and heading are where the Vehicle was at the start of a tick, before
     /// a correction is smoothed. The last tick of each frame is recorded, "corrected" if the
     /// frame simulated several ticks because it started over from what the Host said.
-    /// result.csv.looseobstacles tells where the loose and moving Obstacles are shown, result.csv.frames what each frame cost.
+    /// result.csv.obstacles tells where the loose and moving Obstacles are shown, result.csv.frames what each frame cost.
     /// Add --loadNetworkSimulatorJsonFile profile.json on the joining PC to simulate a bad connection. This
     /// needs a development build with the define NETCODE_DEBUG; check the recorded ping.
     /// </summary>
     public sealed class NetworkMeasurement : MonoBehaviour
     {
-        const uint TicksBetweenLooseObstacleRecords = 6;
+        const uint TicksBetweenObstacleRecords = 6;
 
         readonly Dictionary<NetworkVehicle, Step> lastSteps = new Dictionary<NetworkVehicle, Step>();
         readonly Stopwatch frameClock = new Stopwatch();
         StreamWriter vehicleFile;
-        StreamWriter looseObstacleFile;
+        StreamWriter obstacleFile;
         StreamWriter frameFile;
         Entity metricsEntity;
         float busyMilliseconds;
@@ -55,8 +55,8 @@ namespace Bumpolino.Networking
         {
             Application.targetFrameRate = 60;
             vehicleFile = new StreamWriter(path);
-            looseObstacleFile = new StreamWriter(path + ".looseobstacles");
-            looseObstacleFile.WriteLine("tick,looseObstacle,x,y,z,turnX,turnY,turnZ,turnW");
+            obstacleFile = new StreamWriter(path + ".obstacles");
+            obstacleFile.WriteLine("tick,obstacle,x,y,z,turnX,turnY,turnZ,turnW");
             frameFile = new StreamWriter(path + ".frames");
             frameFile.WriteLine("time,busyMs,ticks,snapshotTick,snapshotBits,snapshotGhosts");
             vehicleFile.WriteLine("time,tick,corrected,place,here,x,z,heading,shownX,shownZ,throttle,speed,ping,bumps,swearing");
@@ -123,7 +123,7 @@ namespace Bumpolino.Networking
         {
             frameClock.Stop();
             RecordFrame();
-            RecordLooseObstacles();
+            RecordObstacles();
             foreach (var vehicle in FindObjectsByType<NetworkVehicle>())
             {
                 if (lastSteps.TryGetValue(vehicle, out var step)) Record(vehicle, step);
@@ -140,7 +140,7 @@ namespace Bumpolino.Networking
         void OnDestroy()
         {
             vehicleFile?.Dispose();
-            looseObstacleFile?.Dispose();
+            obstacleFile?.Dispose();
             frameFile?.Dispose();
         }
 
@@ -163,15 +163,15 @@ namespace Bumpolino.Networking
             return world.EntityManager.GetComponentData<SnapshotMetrics>(metricsEntity);
         }
 
-        void RecordLooseObstacles()
+        void RecordObstacles()
         {
             if (!NetworkGame.Current.IsConnected || !Netcode.Tick.IsValid) return;
             var tick = Netcode.Tick.TickIndexForValidTick;
-            if (tick % TicksBetweenLooseObstacleRecords != 0) return;
-            foreach (var obstacle in FindObjectsByType<Obstacle>())
+            if (tick % TicksBetweenObstacleRecords != 0) return;
+            foreach (var obstacle in FindObjectsByType<Obstacle>().Where(obstacle => obstacle.GetComponent<GhostObject>()))
             {
                 obstacle.transform.GetPositionAndRotation(out var position, out var turn);
-                WriteLine(looseObstacleFile, tick, obstacle.GetComponent<GhostObject>().GhostId, position.x, position.y, position.z,
+                WriteLine(obstacleFile, tick, obstacle.GetComponent<GhostObject>().GhostId, position.x, position.y, position.z,
                     turn.x, turn.y, turn.z, turn.w);
             }
         }

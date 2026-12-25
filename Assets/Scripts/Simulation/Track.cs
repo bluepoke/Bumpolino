@@ -170,7 +170,7 @@ namespace Bumpolino.Simulation
             return Mathf.Abs(height) > HeightTolerance || across > roadWidth / 2f;
         }
 
-        /// <summary>Whether water stands at a place on the ground.</summary>
+        /// <summary>Whether a place on the ground is in a puddle.</summary>
         public bool IsInPuddle(Vector3 place)
         {
             foreach (var puddle in puddles)

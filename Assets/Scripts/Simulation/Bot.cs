@@ -74,7 +74,7 @@ namespace Bumpolino.Simulation
         float secondsLeftToGoAround;
         float secondsUntilLettingGo;
         float sideToGoAround;
-        bool seesFixedObstacle;
+        bool seesImmovable;
 
         /// <param name="seed">Makes Bots of the same level differ a little.</param>
         /// <param name="nextCheckpoint">Tells which one counts next in a Race, if any, so that it doesn't leave out a part of the Track.</param>
@@ -122,7 +122,7 @@ namespace Bumpolino.Simulation
             if (isBumping) return DriveTowards(target, speed);
 
             var wanted = GiveWay(ref speed);
-            if (secondsLeftToGoAround > 0f && !seesFixedObstacle) wanted = sideToGoAround * WidestLane - LaneOf(track.RacingLine[nearest], nearest);
+            if (secondsLeftToGoAround > 0f && !seesImmovable) wanted = sideToGoAround * WidestLane - LaneOf(track.RacingLine[nearest], nearest);
             // The corners are tighter there.
             if (Mathf.Abs(shift) > 1f) speed *= ShareOfSpeedBesideLine;
             shift = Mathf.MoveTowards(shift, wanted, LaneChangeSpeed * seconds);
@@ -171,7 +171,7 @@ namespace Bumpolino.Simulation
             return null;
         }
 
-        /// <summary>Beside whoever comes along on the way there.</summary>
+        /// <summary>Drives beside whoever comes along on the way there, and gets clear of whoever drives away.</summary>
         VehicleInput DriveBackTo(Vector3 place)
         {
             var speed = SpeedOnWayBack;
@@ -264,7 +264,7 @@ namespace Bumpolino.Simulation
             var reach = LeastDistanceToKeep + pace * SecondsToLookAhead;
             LookAround(reach);
             var line = LaneOf(track.RacingLine[nearest], nearest);
-            var blocked = new List<(float lane, float metres, float pace, bool isLoose, bool isFixed)>();
+            var blocked = new List<InTheWay>();
             foreach (var other in others)
             {
                 var point = track.NearestPoint(other.position, nearest);
@@ -272,30 +272,37 @@ namespace Bumpolino.Simulation
                 var othersPace = Vector3.Dot(other.linearVelocity, track.ForwardAt(point));
                 var isInTheWay = metres > -2f && metres < LeastDistanceToKeep + Mathf.Max(0f, pace - othersPace) * SecondsToLookAhead * 1.5f;
                 if (isInTheWay && Vector3.Distance(track.CentreLine[point], other.position) < track.RoadWidth)
-                    blocked.Add((LaneOf(other.position, point), metres, othersPace, other.GetComponent<LooseObstacle>(), other.isKinematic));
+                    blocked.Add(new InTheWay
+                    {
+                        Lane = LaneOf(other.position, point),
+                        Metres = metres,
+                        Pace = othersPace,
+                        IsLoose = other.GetComponent<LooseObstacle>(),
+                        IsImmovable = other.isKinematic
+                    });
             }
-            seesFixedObstacle = blocked.Exists(other => other.isFixed);
+            seesImmovable = blocked.Exists(other => other.IsImmovable);
 
             if (blocked.Count == 0) return 0f;
 
             var here = LaneOf(body.position, nearest);
             // Whoever pushes against something that drives on and does not give way cannot turn aside any more.
             foreach (var other in blocked)
-                if (other.isFixed && other.pace > SlowerToGetClear && other.metres > 0f && other.metres < TooClose && Mathf.Abs(other.lane - here) < WidthToGetClear)
-                    speed = Mathf.Min(speed, other.pace - SlowerToGetClear);
+                if (other.IsImmovable && other.Pace > SlowerToGetClear && other.Metres > 0f && other.Metres < TooClose && Mathf.Abs(other.Lane - here) < WidthToGetClear)
+                    speed = Mathf.Min(speed, other.Pace - SlowerToGetClear);
 
             if (FreeLane(blocked) is { } lane) return lane - line;
             // Better to push something loose away than to wait behind it.
-            blocked.RemoveAll(other => other.isLoose);
+            blocked.RemoveAll(other => other.IsLoose);
             if (FreeLane(blocked) is { } laneOverLoose) return laneOverLoose - line;
 
             foreach (var other in blocked)
-                if (other.metres > 0f && Mathf.Abs(other.lane - here) < RoomToPass) speed = Mathf.Min(speed, Mathf.Max(2f, other.pace));
+                if (other.Metres > 0f && Mathf.Abs(other.Lane - here) < RoomToPass) speed = Mathf.Min(speed, Mathf.Max(2f, other.Pace));
             return shift;
         }
 
         /// <summary>The one that is the shortest detour, or null if all are blocked.</summary>
-        float? FreeLane(List<(float lane, float metres, float pace, bool isLoose, bool isFixed)> blocked)
+        float? FreeLane(List<InTheWay> blocked)
         {
             var line = LaneOf(track.RacingLine[nearest], nearest);
             var here = LaneOf(body.position, nearest);
@@ -304,7 +311,7 @@ namespace Bumpolino.Simulation
             for (var lane = -WidestLane; lane <= WidestLane; lane += WidestLane / 6f)
             {
                 var isFree = true;
-                foreach (var other in blocked) isFree &= Mathf.Abs(other.lane - lane) >= (other.isLoose ? RoomToPassLoose : RoomToPass);
+                foreach (var other in blocked) isFree &= Mathf.Abs(other.Lane - lane) >= (other.IsLoose ? RoomToPassLoose : RoomToPass);
                 var detour = Mathf.Abs(lane - line) + 0.5f * Mathf.Abs(lane - here);
                 if (!isFree || detour >= cost) continue;
                 (best, cost) = (lane, detour);
@@ -312,7 +319,7 @@ namespace Bumpolino.Simulation
             return best;
         }
 
-        /// <summary>Notes the other Vehicles and everything else that can be pushed within some metres.</summary>
+        /// <summary>Notes the other Vehicles and all Obstacles within some metres.</summary>
         void LookAround(float metres)
         {
             others.Clear();
@@ -368,5 +375,18 @@ namespace Bumpolino.Simulation
         int Wrap(int point) => (point % track.CentreLine.Count + track.CentreLine.Count) % track.CentreLine.Count;
 
         float Between(float least, float most) => Mathf.Lerp(least, most, (float)random.NextDouble());
+
+        struct InTheWay
+        {
+            /// <summary>m from the middle of the road, positive to the right.</summary>
+            public float Lane;
+            /// <summary>m ahead, negative if it is already behind.</summary>
+            public float Metres;
+            /// <summary>m/s along the road.</summary>
+            public float Pace;
+            public bool IsLoose;
+            /// <summary>Does not give way, whether it stands or drives.</summary>
+            public bool IsImmovable;
+        }
     }
 }

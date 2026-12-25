@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Bumpolino.Simulation
 {
-    /// <summary>Water on the road. Roughly an ellipse with a wavy edge.</summary>
+    /// <summary>Slippery and slows Vehicles down a little. Roughly an ellipse with a wavy edge.</summary>
     [Serializable]
     public struct Puddle
     {

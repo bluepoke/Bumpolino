@@ -18,7 +18,10 @@ namespace Bumpolino.Networking
 
         public override void PredictionPhysicsUpdate(PredictionPhysicsUpdateContext context)
         {
-            var pose = obstacle.PoseAt(Netcode.Tick.TickIndexForValidTick * (double)context.TickedDeltaTime);
+            var seconds = Netcode.Tick.TickIndexForValidTick * (double)context.TickedDeltaTime;
+            // Netcode doesn't put it back when it starts over to correct a prediction.
+            obstacle.StartFromBefore(seconds);
+            var pose = obstacle.PoseAt(seconds);
             // Netcode moves the body to wherever the transform is and overrides what the body was told.
             transform.SetPositionAndRotation(pose.position, pose.rotation);
         }

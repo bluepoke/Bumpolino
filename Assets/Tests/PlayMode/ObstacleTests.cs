@@ -68,6 +68,7 @@ namespace Bumpolino.Tests
             var landed = crate.transform.position;
             Assert.That(Vector3.Distance(landed, crate.StartPose.position), Is.GreaterThan(2f), "pushed away");
 
+            Simulate(20f, new VehicleInput { Handbrake = true });
             Finish();
             while (race.Clock.Phase != RacePhase.Over) Simulate(1f, new VehicleInput { Handbrake = true });
             Assert.That(Vector3.Distance(crate.transform.position, landed), Is.LessThan(0.05f), "stays");
@@ -186,19 +187,19 @@ namespace Bumpolino.Tests
         }
 
         [Test]
-        public void A_Reset_keeps_away_from_the_Obstacles()
+        public void A_Reset_keeps_away_from_the_Obstacles([Values("Tyre", "Concrete Block")] string kind)
         {
             TestScene.StartRace(race);
             // On the first start place in reach, which a Vehicle returns to when it hasn't passed any Checkpoint.
             var checkpoint = track.Checkpoints[race.ProgressOf(vehicle).LastCheckpoint(race.Configuration)];
-            var tyre = looseObstacles.First(obstacle => obstacle.name.StartsWith("Tyre"));
-            TestScene.Place(tyre, checkpoint.Position - checkpoint.Right * 1.3f + Vector3.up * 0.2f, 0f);
+            var obstacle = Object.FindObjectsByType<Obstacle>().First(other => other.name.StartsWith(kind)).transform;
+            obstacle.position = obstacle.GetComponent<Rigidbody>().position = checkpoint.Position - checkpoint.Right * 1.3f + Vector3.up * 0.2f;
             TestScene.Place(vehicle, checkpoint.Position + checkpoint.Forward * 4f + Vector3.up, 0f);
             body.rotation = vehicle.transform.rotation = Quaternion.Euler(0f, 0f, 180f);
             for (var step = 0; step < 600 && vehicle.IsOverturned; step++) race.Step(TestScene.DeltaTime);
 
             Assert.That(vehicle.IsOverturned, Is.False, "was Reset");
-            Assert.That(Vector3.Distance(body.position, tyre.transform.position), Is.GreaterThan(2f));
+            Assert.That(Vector3.Distance(body.position, obstacle.position), Is.GreaterThan(2f));
         }
 
         void DriveSweeper(double seconds)

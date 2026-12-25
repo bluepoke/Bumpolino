@@ -31,15 +31,19 @@ namespace Bumpolino.Simulation
         /// <param name="seconds">Since it set off.</param>
         public void DriveTo(double seconds)
         {
-            // From where it has to be one step earlier, so that it pushes others away at its own speed after a jump in time.
-            var before = PoseAt(System.Math.Max(0d, seconds - Time.fixedDeltaTime));
-            if (Vector3.Distance(body.position, before.position) > Tolerance)
-            {
-                body.position = before.position;
-                body.rotation = before.rotation;
-            }
+            StartFromBefore(seconds);
             var now = PoseAt(seconds);
             body.Move(now.position, now.rotation);
+        }
+
+        /// <summary>Puts the body where it has to be one step before that time.</summary>
+        public void StartFromBefore(double seconds)
+        {
+            // Otherwise it would push others away much too fast after a jump in time.
+            var before = PoseAt(System.Math.Max(0d, seconds - Time.fixedDeltaTime));
+            if (Vector3.Distance(body.position, before.position) <= Tolerance) return;
+            body.position = before.position;
+            body.rotation = before.rotation;
         }
 
         /// <param name="seconds">Since it set off.</param>

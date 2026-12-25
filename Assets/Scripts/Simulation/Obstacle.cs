@@ -2,11 +2,11 @@ using UnityEngine;
 
 namespace Bumpolino.Simulation
 {
-    /// <summary>An Obstacle that does not stay in its place, so that the PCs in a network game have to share it.</summary>
+    /// <summary>Something on the Track that Vehicles can collide with.</summary>
     [RequireComponent(typeof(Rigidbody))]
     public abstract class Obstacle : MonoBehaviour
     {
-        [SerializeField, Tooltip("Takes its place in a network game")]
+        [SerializeField, Tooltip("Takes its place in a network game. None if it never moves, so that the PCs don't have to share it")]
         GameObject networkVersion;
 
         public GameObject NetworkVersion => networkVersion;
