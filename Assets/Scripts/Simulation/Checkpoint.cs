@@ -13,12 +13,18 @@ namespace Bumpolino.Simulation
         /// <summary>The direction of the Race.</summary>
         public readonly Vector3 Forward;
 
+        /// <summary>Across the road, leaning where the road does.</summary>
+        public readonly Vector3 Right;
+
+        public Vector3 Up => Vector3.Cross(Forward, Right).normalized;
+
         readonly float halfWidth;
 
-        public Checkpoint(Vector3 position, Vector3 forward, float roadWidth)
+        public Checkpoint(Vector3 position, Vector3 forward, Vector3 right, float roadWidth)
         {
             Position = position;
             Forward = forward;
+            Right = right;
             halfWidth = roadWidth / 2f + RoomBesideRoad;
         }
 

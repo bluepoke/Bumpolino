@@ -18,10 +18,18 @@ namespace Bumpolino.Simulation
         const float HeightTolerance = 1f;
         const float DeepestWayBack = 3f;
 
+        // m outwards for every m down, gentle enough to drive back up.
+        const float VergeSlope = 1.5f;
+        const int MetresToMeasureBend = 4;
+
         [SerializeField, Min(4f), Tooltip("m")] float roadWidth = 10f;
         [SerializeField, Min(3)] int checkpointCount = 20;
+        [SerializeField] Hill[] hills = { };
+        [SerializeField] Waves[] waves = { };
+        [SerializeField] Banking[] bankings = { };
 
         Vector3[] centreLine;
+        Vector3[] rights;
         Vector3[] racingLine;
         Checkpoint[] checkpoints;
 
@@ -36,11 +44,38 @@ namespace Bumpolino.Simulation
         /// <summary>Evenly spread along the road. The first one is the start and finish line.</summary>
         public IReadOnlyList<Checkpoint> Checkpoints => checkpoints ??= DeriveCheckpoints();
 
-        /// <summary>The level direction to the right of the road at a point of the centre line.</summary>
-        public Vector3 RightAt(int point) => Vector3.Cross(Vector3.up, ForwardAt(point)).normalized;
+        /// <summary>Across the road to the right at a point of the centre line, leaning where the road does.</summary>
+        public Vector3 RightAt(int point) => (rights ??= DeriveRights())[point];
+
+        /// <summary>Straight away from the surface of the road.</summary>
+        public Vector3 UpAt(int point) => Vector3.Cross(ForwardAt(point), RightAt(point)).normalized;
 
         /// <summary>A place beside a point of the centre line, metres to the right or negative to the left.</summary>
         public Vector3 PointBeside(int point, float metres) => CentreLine[point] + RightAt(point) * metres;
+
+        /// <summary>
+        /// Where the slope beside the raised road ends. That is on the ground, except on the inside of a tight bend:
+        /// there it ends at the centre of the bend, because slopes reaching further would run through each other.
+        /// </summary>
+        /// <param name="side">-1 for the left side of the road, 1 for the right one.</param>
+        public Vector3 VergeFoot(int point, int side)
+        {
+            var edge = PointBeside(point, side * roadWidth / 2f);
+            var outwards = Vector3.ProjectOnPlane(RightAt(point), Vector3.up).normalized * side;
+            var reach = Mathf.Max(0f, edge.y - transform.position.y) * VergeSlope;
+            reach = Mathf.Min(reach, Mathf.Max(0f, BendRadiusTowards(point, side) - roadWidth / 2f));
+            return edge + outwards * reach + Vector3.down * (reach / VergeSlope);
+        }
+
+        /// <summary>Of the bend around that side of the road. Endless where the road is straight or bends away.</summary>
+        float BendRadiusTowards(int point, int side)
+        {
+            var count = CentreLine.Count;
+            var before = ForwardAt((point + count - MetresToMeasureBend) % count);
+            var after = ForwardAt((point + MetresToMeasureBend) % count);
+            var turn = Vector3.SignedAngle(Vector3.ProjectOnPlane(before, Vector3.up), Vector3.ProjectOnPlane(after, Vector3.up), Vector3.up) * side;
+            return turn > 0f ? 2 * MetresToMeasureBend * MetresBetweenPoints / (turn * Mathf.Deg2Rad) : float.PositiveInfinity;
+        }
 
         /// <summary>The point of the centre line that is nearest to a place.</summary>
         /// <param name="last">
@@ -75,17 +110,20 @@ namespace Bumpolino.Simulation
         /// <summary>Whether a place on the ground does not belong to the road.</summary>
         public bool IsBesideRoad(Vector3 place)
         {
-            var offset = place - CentreLine[NearestPoint(place)];
-            return Mathf.Abs(offset.y) > HeightTolerance || Vector3.ProjectOnPlane(offset, Vector3.up).magnitude > roadWidth / 2f;
+            var point = NearestPoint(place);
+            var offset = place - CentreLine[point];
+            var height = Vector3.Dot(offset, UpAt(point));
+            var across = Vector3.ProjectOnPlane(offset, UpAt(point)).magnitude;
+            return Mathf.Abs(height) > HeightTolerance || across > roadWidth / 2f;
         }
 
-        /// <summary>Whether a place lies so far below the road that nothing leads back up.</summary>
-        public bool IsFarBelowRoad(Vector3 place) => CentreLine[NearestPoint(place)].y - place.y > DeepestWayBack;
+        /// <summary>Whether a place lies so far below the ground that nothing leads back up.</summary>
+        public bool IsFarBelowGround(Vector3 place) => transform.position.y - place.y > DeepestWayBack;
 
         /// <summary>Has to be called after the curve was changed.</summary>
         public void Refresh()
         {
-            centreLine = racingLine = null;
+            centreLine = racingLine = rights = null;
             checkpoints = null;
         }
 
@@ -105,8 +143,39 @@ namespace Bumpolino.Simulation
             {
                 var share = curve.Spline.ConvertIndexUnit(length * i / points.Length, PathIndexUnit.Distance, PathIndexUnit.Normalized);
                 points[i] = curve.EvaluatePosition(share);
+                points[i].y += HeightAt(length * i / points.Length);
             }
             return points;
+        }
+
+        /// <summary>Above the curve. A leaning road is raised so far that its lower edge stays where it was.</summary>
+        float HeightAt(float metres)
+        {
+            var height = roadWidth / 2f * Mathf.Sin(Mathf.Abs(BankingAt(metres)) * Mathf.Deg2Rad);
+            foreach (var hill in hills) height += hill.HeightAt(metres);
+            foreach (var wave in waves) height += wave.HeightAt(metres);
+            return height;
+        }
+
+        float BankingAt(float metres)
+        {
+            var degrees = 0f;
+            foreach (var banking in bankings)
+                if (banking.stretch.Has(metres)) degrees += banking.DegreesAt(metres);
+            return degrees;
+        }
+
+        Vector3[] DeriveRights()
+        {
+            var length = GetComponent<SplineContainer>().Spline.GetLength();
+            var across = new Vector3[CentreLine.Count];
+            for (var i = 0; i < across.Length; i++)
+            {
+                var level = Vector3.Cross(Vector3.up, ForwardAt(i)).normalized;
+                var lean = BankingAt(length * i / across.Length) * Mathf.Deg2Rad;
+                across[i] = level * Mathf.Cos(lean) + Vector3.up * Mathf.Sin(lean);
+            }
+            return across;
         }
 
         Vector3[] DeriveRacingLine()
@@ -133,7 +202,7 @@ namespace Bumpolino.Simulation
             for (var i = 0; i < spread.Length; i++)
             {
                 var point = i * CentreLine.Count / spread.Length;
-                spread[i] = new Checkpoint(CentreLine[point], ForwardAt(point), roadWidth);
+                spread[i] = new Checkpoint(CentreLine[point], ForwardAt(point), RightAt(point), roadWidth);
             }
             return spread;
         }

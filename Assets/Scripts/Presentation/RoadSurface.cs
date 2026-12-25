@@ -6,9 +6,9 @@ using UnityEngine.Splines;
 namespace Bumpolino.Presentation
 {
     /// <summary>
-    /// Shows the road of a Track with its edges, the chequered start line and a stroke at
-    /// both edges for every other Checkpoint. Follows the curve while it is
-    /// being drawn in the editor. Needs three materials: asphalt, white and black.
+    /// Shows the road of a Track with its edges, the chequered start line, a stroke at
+    /// both edges for every other Checkpoint and the grassy slopes where it is raised. Follows the curve while it is
+    /// being drawn in the editor. Needs four materials: asphalt, white, black and grass.
     /// </summary>
     [ExecuteAlways, RequireComponent(typeof(Track), typeof(MeshFilter), typeof(MeshRenderer))]
     public sealed class RoadSurface : MonoBehaviour
@@ -16,6 +16,7 @@ namespace Bumpolino.Presentation
         const int Asphalt = 0;
         const int White = 1;
         const int Black = 2;
+        const int Grass = 3;
 
         const float HeightAboveGround = 0.04f;
         const float PaintHeight = 0.02f;
@@ -27,7 +28,7 @@ namespace Bumpolino.Presentation
         Track track;
         Mesh mesh;
         readonly List<Vector3> vertices = new List<Vector3>();
-        readonly List<int>[] triangles = { new List<int>(), new List<int>(), new List<int>() };
+        readonly List<int>[] triangles = { new List<int>(), new List<int>(), new List<int>(), new List<int>() };
 
         void OnEnable()
         {
@@ -58,6 +59,7 @@ namespace Bumpolino.Presentation
             foreach (var list in triangles) list.Clear();
 
             var half = track.RoadWidth / 2f;
+            TrackGround.AddVerges(track, (a, b, c, d) => AddQuad(triangles[Grass], -HeightAboveGround, a, b, c, d));
             AddBand(triangles[Asphalt], -half, half, 0f);
             AddBand(triangles[White], -half, EdgeWidth - half, PaintHeight);
             AddBand(triangles[White], half - EdgeWidth, half, PaintHeight);
@@ -89,7 +91,7 @@ namespace Bumpolino.Presentation
         /// <summary>As wide as the line along the edge, from there towards the middle.</summary>
         void AddStrokes(Checkpoint checkpoint, float half)
         {
-            var right = Vector3.Cross(Vector3.up, checkpoint.Forward).normalized;
+            var right = checkpoint.Right;
             var back = checkpoint.Position - checkpoint.Forward * (EdgeWidth / 2f);
             var front = checkpoint.Position + checkpoint.Forward * (EdgeWidth / 2f);
             foreach (var left in new[] { -half, half - StrokeLength })

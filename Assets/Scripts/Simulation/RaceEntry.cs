@@ -34,9 +34,9 @@ namespace Bumpolino.Simulation
         }
 
         /// <summary>Puts the Vehicle there without passing anything on the way.</summary>
-        public void PlaceAt(Vector3 position, Vector3 forward)
+        public void PlaceAt(Vector3 position, Vector3 forward, Vector3 up)
         {
-            Vehicle.PlaceAt(position, Quaternion.LookRotation(forward));
+            Vehicle.PlaceAt(position, Quaternion.LookRotation(forward, up));
             lastPosition = position;
         }
 
@@ -54,7 +54,7 @@ namespace Bumpolino.Simulation
 
         Mobility MobilityOn(Track track)
         {
-            if (Vehicle.IsOverturned || track.IsFarBelowRoad(Position))
+            if (Vehicle.IsOverturned || track.IsFarBelowGround(Position))
             {
                 placeToGetAwayFrom = null;
                 return Mobility.Helpless;

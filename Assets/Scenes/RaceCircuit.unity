@@ -133,6 +133,9 @@ GameObject:
   - component: {fileID: 706475753}
   - component: {fileID: 706475752}
   - component: {fileID: 706475751}
+  - component: {fileID: 706475758}
+  - component: {fileID: 706475757}
+  - component: {fileID: 706475756}
   m_Layer: 0
   m_Name: Track
   m_TagString: Untagged
@@ -154,6 +157,26 @@ MonoBehaviour:
   m_EditorClassIdentifier: Bumpolino.Simulation::Bumpolino.Simulation.Track
   roadWidth: 10
   checkpointCount: 20
+  hills:
+  - stretch:
+      from: 268
+      to: 374
+    height: 4.5
+  waves:
+  - stretch:
+      from: 208
+      to: 250
+    height: 0.45
+    count: 4
+  bankings:
+  - stretch:
+      from: 156
+      to: 210
+    degrees: 20
+  - stretch:
+      from: 98
+      to: 154
+    degrees: -20
 --- !u!114 &706475751
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -194,6 +217,7 @@ MeshRenderer:
   - {fileID: 2100000, guid: 6513e879c13a9624bb58c1be6a577777, type: 2}
   - {fileID: 2100000, guid: 927292e6642fca644855a1aa54bbb4a1, type: 2}
   - {fileID: 2100000, guid: 5f1fe44ddea745e42997daf6008408d3, type: 2}
+  - {fileID: 2100000, guid: 5106c8d7af756c54983735164f04ad84, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -840,6 +864,53 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &706475756
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 706475749}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3d8ab917027af96479a9eb32adfd8d44, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Bumpolino.Simulation::Bumpolino.Simulation.RoughGround
+  track: {fileID: 706475750}
+--- !u!114 &706475757
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 706475749}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9af4087a3119a2b4bbfcb82c6ea65a45, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Bumpolino.Simulation::Bumpolino.Simulation.TrackGround
+--- !u!64 &706475758
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 706475749}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: 0}
 --- !u!1 &738936543
 GameObject:
   m_ObjectHideFlags: 0
@@ -1344,8 +1415,8 @@ Transform:
   m_GameObject: {fileID: 1245797858}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -1.5, y: 0.5, z: -39}
-  m_LocalScale: {x: 134, y: 1, z: 0.5}
+  m_LocalPosition: {x: -2.75, y: 0.5, z: -39}
+  m_LocalScale: {x: 136.5, y: 1, z: 0.5}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1504421939}
@@ -1456,8 +1527,8 @@ Transform:
   m_GameObject: {fileID: 1320126112}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -1.5, y: 0.5, z: 41}
-  m_LocalScale: {x: 134, y: 1, z: 0.5}
+  m_LocalPosition: {x: -2.75, y: 0.5, z: 41}
+  m_LocalScale: {x: 136.5, y: 1, z: 0.5}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1504421939}
@@ -1604,7 +1675,7 @@ Transform:
   m_GameObject: {fileID: 1630431357}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -68.5, y: 0.5, z: 1}
+  m_LocalPosition: {x: -71, y: 0.5, z: 1}
   m_LocalScale: {x: 0.5, y: 1, z: 80}
   m_ConstrainProportionsScale: 0
   m_Children: []

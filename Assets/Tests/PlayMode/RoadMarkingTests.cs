@@ -36,7 +36,7 @@ namespace Bumpolino.Tests
             // The first one is the chequered start line.
             foreach (var checkpoint in track.Checkpoints.Skip(1))
             {
-                var right = Vector3.Cross(Vector3.up, checkpoint.Forward).normalized;
+                var right = checkpoint.Right;
                 foreach (var side in new[] { -1f, 1f })
                 {
                     Assert.That(PaintAt(checkpoint.Position + right * (side * 4f)), Is.EqualTo("White"), $"at {checkpoint.Position}");

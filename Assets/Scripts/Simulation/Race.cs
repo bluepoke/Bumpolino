@@ -48,7 +48,8 @@ namespace Bumpolino.Simulation
         {
             var entry = new RaceEntry(vehicle);
             var place = PlaceWithMostRoom(Enumerable.Range(0, StartPlaces).Select(StartPlace), entry);
-            entry.PlaceAt(place, track.ForwardAt(track.NearestPoint(place)));
+            var point = track.NearestPoint(place);
+            entry.PlaceAt(place, track.ForwardAt(point), track.UpAt(point));
             entries.Add(entry);
             Entered?.Invoke(vehicle, entries.Count - 1);
         }
@@ -65,9 +66,8 @@ namespace Bumpolino.Simulation
         void Reset(RaceEntry entry)
         {
             var checkpoint = track.Checkpoints[entry.Progress.LastCheckpoint(Configuration)];
-            var right = Vector3.Cross(Vector3.up, checkpoint.Forward).normalized;
-            var middle = checkpoint.Position + checkpoint.Forward * MetresPastCheckpoint + Vector3.up * RideHeight;
-            entry.PlaceAt(PlaceWithMostRoom(ResetLanes.Select(metres => middle + right * metres), entry), checkpoint.Forward);
+            var middle = checkpoint.Position + checkpoint.Forward * MetresPastCheckpoint + checkpoint.Up * RideHeight;
+            entry.PlaceAt(PlaceWithMostRoom(ResetLanes.Select(metres => middle + checkpoint.Right * metres), entry), checkpoint.Forward, checkpoint.Up);
         }
 
         Vector3 StartPlace(int number)
