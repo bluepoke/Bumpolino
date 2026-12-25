@@ -36,7 +36,7 @@ namespace Bumpolino.Controls
             // They do not know yet how to refuel and to use Power-Ups.
             race.Enter(vehicle, usesFuel: false);
             vehicle.GetComponent<PowerUps>().CanCollect = false;
-            vehicle.GetComponent<PlayerControls>().DriveWith(new Bot(vehicle, race.Track, level, Random.Range(0, int.MaxValue), () => race.NextCheckpointOf(vehicle)));
+            vehicle.GetComponent<PlayerControls>().DriveWith(new Bot(vehicle, race.Track, level, Random.Range(0, int.MaxValue), () => race.DueCheckpointOf(vehicle)));
             vehicles.Add(vehicle);
         }
     }

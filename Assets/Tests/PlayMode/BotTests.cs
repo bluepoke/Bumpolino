@@ -103,15 +103,15 @@ namespace Bumpolino.Tests
             var vehicle = DriveAlone(BotLevel.Medium, out var bot);
             Drive(vehicle, bot, 5f);
             var passed = race.ProgressOf(vehicle).CheckpointsPassed;
-            // Two Checkpoints further on, where it could go on as if nothing had happened.
-            var ahead = track.Checkpoints[passed + 2];
+            // Three Checkpoints further on, where it could go on as if nothing had happened.
+            var ahead = track.Checkpoints[passed + 3];
             TestScene.Place(vehicle, ahead.Position - ahead.Forward * 3f + Vector3.up * 0.75f, Quaternion.LookRotation(ahead.Forward).eulerAngles.y);
             Drive(vehicle, bot, 1f);
             Assert.That(race.ProgressOf(vehicle).HasMissedCheckpoint, Is.True);
 
             Drive(vehicle, bot, 20f);
             Assert.That(race.ProgressOf(vehicle).HasMissedCheckpoint, Is.False);
-            Assert.That(race.ProgressOf(vehicle).CheckpointsPassed, Is.GreaterThan(passed + 3));
+            Assert.That(race.ProgressOf(vehicle).CheckpointsPassed, Is.GreaterThan(passed + 4));
         }
 
         [Test]
@@ -120,13 +120,13 @@ namespace Bumpolino.Tests
             var vehicle = DriveAlone(BotLevel.Easy, out var bot);
             Drive(vehicle, bot, 5f);
             var passed = race.ProgressOf(vehicle).CheckpointsPassed;
-            var missed = track.Checkpoints[race.NextCheckpointOf(vehicle).Value];
+            var missed = track.Checkpoints[race.DueCheckpointOf(vehicle).Value];
             var right = Vector3.Cross(Vector3.up, missed.Forward);
             var turned = Quaternion.LookRotation(missed.Forward).eulerAngles.y + turnedBy;
-            // Around the outside, so that being put there doesn't count as passing it.
-            foreach (var (past, beside) in new[] { (-3f, 20f), (metresPast, 20f), (metresPast, metresBeside) })
+            // High above, so that being put there doesn't count as passing it or the one before.
+            foreach (var up in new[] { 50f, 1.5f })
             {
-                TestScene.Place(vehicle, missed.Position + missed.Forward * past + right * beside + Vector3.up * 1.5f, turned);
+                TestScene.Place(vehicle, missed.Position + missed.Forward * metresPast + right * metresBeside + Vector3.up * up, turned);
                 race.Step(TestScene.DeltaTime);
             }
             Assert.That(race.ProgressOf(vehicle).CheckpointsPassed, Is.EqualTo(passed));
@@ -210,6 +210,8 @@ namespace Bumpolino.Tests
             var body = vehicle.GetComponent<Rigidbody>();
             var sweeper = Object.FindAnyObjectByType<MovingObstacle>().GetComponent<Rigidbody>();
             var ahead = track.NearestPoint(sweeper.position);
+            // It would have to go back otherwise, because it is put past many Checkpoints.
+            bot = new Bot(vehicle, track, level, 0);
             var behind = (ahead - 10 + track.CentreLine.Count) % track.CentreLine.Count;
             TestScene.Place(vehicle, track.RacingLine[behind] + Vector3.up * 0.75f, Quaternion.LookRotation(track.ForwardAt(behind)).eulerAngles.y);
             Drive(vehicle, bot, 8f);
@@ -260,7 +262,7 @@ namespace Bumpolino.Tests
             race.HasRefuelling = false;
             var vehicle = TestScene.Join();
             TestScene.StartRace(race);
-            bot = new Bot(vehicle, track, level, 0, () => race.NextCheckpointOf(vehicle));
+            bot = new Bot(vehicle, track, level, 0, () => race.DueCheckpointOf(vehicle));
             return vehicle;
         }
 

@@ -62,7 +62,7 @@ namespace Bumpolino.Tests
 
             Drive(shortcut, metres: line.Count * 0.6f);
             yield return null;
-            Assert.That(Object.FindAnyObjectByType<CheckpointGuide>().Checkpoint, Is.EqualTo(race.NextCheckpointOf(vehicle)));
+            Assert.That(Object.FindAnyObjectByType<CheckpointGuide>().Checkpoint, Is.EqualTo(race.DueCheckpointOf(vehicle)));
             Assert.That(TestScene.Shown("message"), Is.Empty);
 
             Drive(shortcut, metres: line.Count * 0.5f);
@@ -70,7 +70,7 @@ namespace Bumpolino.Tests
         }
 
         [Test]
-        public void Cutting_across_the_grass_misses_a_part_or_gains_next_to_nothing()
+        public void Cutting_across_the_grass_misses_too_much_or_gains_little()
         {
             var road = track.RacingLine;
             var body = vehicle.GetComponent<Rigidbody>();
@@ -105,7 +105,8 @@ namespace Bumpolino.Tests
                 var cut = Enumerable.Range(0, (int)metres).Select(i => Vector3.Lerp(road[leave], road[back], i / metres));
                 var seconds = SecondsForLap(road.Take(leave).Concat(cut).Concat(road.Skip(back)).ToList());
                 TestContext.WriteLine($"{leave} to {back}: {seconds:F1} s instead of {fair:F1} s");
-                Assert.That(seconds, Is.GreaterThan(fair - 0.3f), $"from {leave} to {back}");
+                // A single Checkpoint may be left out, which can be worth a little.
+                Assert.That(seconds, Is.GreaterThan(fair - 0.6f), $"from {leave} to {back}");
             }
 
             float SecondsForLap(IReadOnlyList<Vector3> line)

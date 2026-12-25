@@ -73,11 +73,11 @@ A series of **Races** on different **Tracks** in which points decide the overall
 _Avoid_: Tournament, championship, season
 
 **Checkpoint**:
-A mark across the **Track**, shown by a stroke at each edge of the road, that must be passed in the right order for a lap to count. One that was missed counts in either direction on the way back.
+A mark across the **Track**, shown by a stroke at each edge of the road, that must be passed in the right order for a lap to count. A single one may be left out, but not two in a row. On the way back to a missed one it counts in either direction.
 _Avoid_: Waypoint, gate
 
 **Checkpoint Guide**:
-What leads a **Player** back to a **Checkpoint** that they have missed: an arch over it with their **Player Marker** and an arrow above their **Vehicle**.
+What leads a **Player** back after they have missed two **Checkpoints** in a row: an arch over the second one with their **Player Marker** and an arrow above their **Vehicle**.
 _Avoid_: Gate, portal
 
 **Reset**:

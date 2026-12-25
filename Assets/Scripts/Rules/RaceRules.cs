@@ -89,27 +89,46 @@ namespace Bumpolino.Rules
         {
             if (progress.HasFinished || !(facts.PassedCheckpoint is { } passed)) return (progress, RaceEvents.None);
 
+            var isNext = passed == progress.NextCheckpoint(configuration);
+            var isDue = passed == progress.DueCheckpoint(configuration);
             if (facts.Backwards)
             {
-                if (progress.HasMissedCheckpoint && passed == progress.NextCheckpoint(configuration))
+                if (progress.HasMissedCheckpoint && (isNext || isDue))
                 {
-                    var (back, events) = PassNext(configuration, progress, facts);
+                    var (back, events) = PassUpTo(isDue, configuration, progress, facts);
                     // It lies ahead again, so that coming through it once more on the way on is no shortcut.
                     back.CheckpointsGoneBack = 1;
                     return (back, events);
                 }
-                if (passed == progress.LastCheckpoint(configuration)) progress.CheckpointsGoneBack++;
+                // One may be left out on the way back too.
+                for (var further = 1; further <= 2; further++)
+                    if (passed == progress.NextCheckpoint(configuration, progress.CheckpointsGoneBack + further))
+                    {
+                        progress.CheckpointsGoneBack += further;
+                        break;
+                    }
                 return (progress, RaceEvents.None);
             }
-            if (passed == progress.NextCheckpoint(configuration)) return PassNext(configuration, progress, facts);
-            if (progress.CheckpointsGoneBack > 0 && passed == progress.NextCheckpoint(configuration, progress.CheckpointsGoneBack))
-            {
-                progress.CheckpointsGoneBack--;
-                return (progress, RaceEvents.None);
-            }
+            if (isNext) return PassUpTo(false, configuration, progress, facts);
+            for (var ago = progress.CheckpointsGoneBack; ago > 0 && ago > progress.CheckpointsGoneBack - 2; ago--)
+                if (passed == progress.NextCheckpoint(configuration, ago))
+                {
+                    progress.CheckpointsGoneBack = ago - 1;
+                    return (progress, RaceEvents.None);
+                }
+            if (isDue) return PassUpTo(true, configuration, progress, facts);
             if (progress.HasMissedCheckpoint) return (progress, RaceEvents.None);
             progress.HasMissedCheckpoint = true;
             return (progress, RaceEvents.CheckpointMissed);
+        }
+
+        /// <param name="isDue">Whether the next one has been left out and the one after it has been passed.</param>
+        static (RaceProgress, RaceEvents) PassUpTo(bool isDue, RaceConfiguration configuration, RaceProgress progress, StepFacts facts)
+        {
+            var (moved, events) = PassNext(configuration, progress, facts);
+            if (!isDue || moved.HasFinished) return (moved, events);
+            var (due, more) = PassNext(configuration, moved, facts);
+            return (due, events | more);
         }
 
         static (RaceProgress, RaceEvents) PassNext(RaceConfiguration configuration, RaceProgress progress, StepFacts facts)

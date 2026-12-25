@@ -208,10 +208,10 @@ namespace Bumpolino.Tests
             Physics.Simulate(TestScene.DeltaTime);
         }
 
-        /// <summary>Takes the Vehicle past all Checkpoints in the right order.</summary>
+        /// <summary>Takes the Vehicle past every other Checkpoint in the right order, which is just enough.</summary>
         void Finish()
         {
-            for (var next = race.NextCheckpointOf(vehicle); next != null; next = race.NextCheckpointOf(vehicle))
+            for (var next = race.DueCheckpointOf(vehicle); next != null; next = race.DueCheckpointOf(vehicle))
             {
                 var checkpoint = track.Checkpoints[next.Value];
                 foreach (var metres in new[] { -1f, 1f })

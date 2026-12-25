@@ -116,9 +116,9 @@ namespace Bumpolino.Tests
             Move(second, from: 0, to: checkpoint + 6);
 
             // High above, so that it passes nothing on the way.
-            Put(second, track.CentreLine[3 * checkpoint - 2] + Vector3.up * 50f);
+            Put(second, track.CentreLine[4 * checkpoint - 2] + Vector3.up * 50f);
             race.Step(0.0001f);
-            Move(second, from: 3 * checkpoint, to: 3 * checkpoint + 3);
+            Move(second, from: 4 * checkpoint, to: 4 * checkpoint + 3);
             Assert.That(race.ProgressOf(second).HasMissedCheckpoint, Is.True);
             AssertPositions(ahead: first, behind: second);
 

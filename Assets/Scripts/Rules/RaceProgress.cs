@@ -7,13 +7,13 @@ namespace Bumpolino.Rules
     {
         const float LowFuel = 0.25f;
 
-        /// <summary>Counts only those passed in the right order, over all laps.</summary>
+        /// <summary>Counts those passed in the right order, over all laps. A single one left out in between counts as well.</summary>
         public int CheckpointsPassed;
 
         /// <summary>How many of the last passed Checkpoints lie ahead again, because the Vehicle has turned around.</summary>
         public int CheckpointsGoneBack;
 
-        /// <summary>The Vehicle has skipped a part of the Track and has to go back.</summary>
+        /// <summary>The Vehicle has left out at least two Checkpoints in a row and has to go back.</summary>
         public bool HasMissedCheckpoint;
 
         /// <summary>Counted from 1. 0 as long as the Vehicle has not finished.</summary>
@@ -44,6 +44,12 @@ namespace Bumpolino.Rules
 
         /// <summary>The Checkpoint that a Reset leads to. Leaves out those that lie ahead again.</summary>
         public int LastCheckpoint(RaceConfiguration configuration) => NextCheckpoint(configuration, CheckpointsGoneBack + 1);
+
+        /// <summary>
+        /// The one after the next. Must not be missed, because at most one in a row may be left out. Whoever has left out
+        /// more has to go back to it.
+        /// </summary>
+        public int DueCheckpoint(RaceConfiguration configuration) => NextCheckpoint(configuration, -1);
 
         /// <summary>The Checkpoint that counts next, or did so that many Checkpoints ago.</summary>
         public int NextCheckpoint(RaceConfiguration configuration, int ago = 0)

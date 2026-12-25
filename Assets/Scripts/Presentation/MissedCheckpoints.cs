@@ -33,6 +33,6 @@ namespace Bumpolino.Presentation
         }
 
         int? MissedBy(Vehicle vehicle) =>
-            race.Clock.Phase != RacePhase.Over && race.ProgressOf(vehicle).HasMissedCheckpoint ? race.NextCheckpointOf(vehicle) : null;
+            race.Clock.Phase != RacePhase.Over && race.ProgressOf(vehicle).HasMissedCheckpoint ? race.DueCheckpointOf(vehicle) : null;
     }
 }

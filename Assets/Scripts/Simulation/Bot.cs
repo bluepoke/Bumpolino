@@ -62,7 +62,7 @@ namespace Bumpolino.Simulation
         readonly Vehicle vehicle;
         readonly Rigidbody body;
         readonly Track track;
-        readonly Func<int?> nextCheckpoint;
+        readonly Func<int?> dueCheckpoint;
         readonly Random random;
         readonly float reaction;
         readonly float secondsBetweenBumps;
@@ -82,12 +82,12 @@ namespace Bumpolino.Simulation
         bool seesImmovable;
 
         /// <param name="seed">Makes Bots of the same level differ a little.</param>
-        /// <param name="nextCheckpoint">Tells which one counts next in a Race, if any, so that it doesn't leave out a part of the Track.</param>
-        public Bot(Vehicle vehicle, Track track, BotLevel level, int seed, Func<int?> nextCheckpoint = null)
+        /// <param name="dueCheckpoint">Tells which one it must not miss in a Race, if any, so that it doesn't leave out a part of the Track.</param>
+        public Bot(Vehicle vehicle, Track track, BotLevel level, int seed, Func<int?> dueCheckpoint = null)
         {
             this.vehicle = vehicle;
             this.track = track;
-            this.nextCheckpoint = nextCheckpoint;
+            this.dueCheckpoint = dueCheckpoint;
             sideToGoAround = seed % 2 == 0 ? 1f : -1f;
             body = vehicle.GetComponent<Rigidbody>();
             random = new Random(seed);
@@ -157,16 +157,16 @@ namespace Bumpolino.Simulation
             return DistanceTo(track.CentreLine[Wrap(best)]) < 2f * track.RoadWidth ? Wrap(best) : track.NearestPoint(body.position);
         }
 
-        /// <summary>A place in front of the next Checkpoint if it has got past that without passing it.</summary>
+        /// <summary>A place in front of the Checkpoint that it must not miss if it has got past that without passing it.</summary>
         Vector3? WayBack()
         {
-            if (!(nextCheckpoint?.Invoke() is { } next)) return null;
+            if (!(dueCheckpoint?.Invoke() is { } due)) return null;
 
-            var checkpoint = track.PointOf(next);
+            var checkpoint = track.PointOf(due);
             var pointsPast = Wrap(nearest - checkpoint);
             var isPast = pointsPast >= PointsPastCheckpoint && pointsPast < track.CentreLine.Count / 2;
             // Keeps going back until it is there, instead of turning around again as soon as it comes closer.
-            if (wayBackTo != next) wayBackTo = isPast ? next : (int?)null;
+            if (wayBackTo != due) wayBackTo = isPast ? due : (int?)null;
             if (wayBackTo == null) return null;
 
             var goal = Wrap(checkpoint - PointsBeforeCheckpoint);

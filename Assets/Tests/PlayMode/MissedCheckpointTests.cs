@@ -30,7 +30,7 @@ namespace Bumpolino.Tests
         public void RestorePhysics() => TestScene.RestorePhysics();
 
         [UnityTest]
-        public IEnumerator An_arch_stands_over_the_missed_Checkpoint_until_it_has_been_passed([Values(1, 6, 10, 15)] int checkpoint)
+        public IEnumerator An_arch_stands_over_the_missed_Checkpoint_until_it_has_been_passed([Values(2, 6, 10, 15)] int checkpoint)
         {
             var vehicle = TestScene.Join();
             TestScene.StartRace(race);
@@ -73,7 +73,7 @@ namespace Bumpolino.Tests
             Pass(4, vehicle);
             yield return null;
             Assert.That(Guides, Is.Empty);
-            Assert.That(race.NextCheckpointOf(vehicle), Is.EqualTo(5));
+            Assert.That(race.DueCheckpointOf(vehicle), Is.EqualTo(6), "one more may be left out");
         }
 
         [UnityTest]
@@ -156,9 +156,10 @@ namespace Bumpolino.Tests
             return properties.GetTexture("_BaseMap");
         }
 
+        /// <summary>Leaves out the one right before it, which is still forgiven.</summary>
         void PassUpTo(int checkpoint, Vehicle vehicle)
         {
-            for (var i = 0; i < checkpoint; i++) Pass(i, vehicle);
+            for (var i = 0; i < checkpoint - 1; i++) Pass(i, vehicle);
         }
 
         void Pass(int checkpoint, Vehicle vehicle)
@@ -168,7 +169,7 @@ namespace Bumpolino.Tests
             Put(vehicle, track.Checkpoints[checkpoint], 1f);
         }
 
-        /// <summary>Passes the one after it instead.</summary>
+        /// <summary>Passes the one after it instead. It is the second one left out.</summary>
         void Miss(int checkpoint, Vehicle vehicle)
         {
             Pass(checkpoint + 1, vehicle);
