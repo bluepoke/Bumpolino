@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Bumpolino.Simulation
 {
-    /// <summary>Tells Vehicles where the ground is rough, because the road does not cover it, and where it is wet.</summary>
+    /// <summary>Tells Vehicles where the ground is rough, because the road does not cover it, where it is wet and how much grip it has.</summary>
     [RequireComponent(typeof(Collider))]
     public sealed class TrackSurface : MonoBehaviour
     {

@@ -112,7 +112,7 @@ namespace Bumpolino.Presentation
         {
             var place = trail.Vehicle.transform.TransformPoint(trail.Vehicle.WheelContactPoint(trail.Wheel));
             var isSoft = !isLandPaved && track.IsBesideRoad(place);
-            var isRut = isSoft || track.IsUnpaved && !track.IsPier(track.NearestPoint(place));
+            var isRut = isSoft || track.IsUnpaved && !track.IsPlanked(track.NearestPoint(place));
             var strength = trail.Vehicle.IsGrounded ? StrengthAt(trail, place, isSoft) : 0f;
             var step = place - trail.Last;
             if (strength <= 0f || trail.IsRut != isRut || step.magnitude > LongestPiece) trail.IsDrawing = false;

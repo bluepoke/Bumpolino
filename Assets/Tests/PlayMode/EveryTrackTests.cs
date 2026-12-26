@@ -32,7 +32,7 @@ namespace Bumpolino.Tests
         [TearDown]
         public void Restore()
         {
-            RaceSetup.Current = null;
+            TestSetup.Reset();
             TestScene.RestorePhysics();
         }
 

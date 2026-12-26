@@ -181,7 +181,7 @@ What stands around a **Track** to make its **Setting** come alive, such as grand
 _Avoid_: Decoration, prop
 
 **Tyre Mark**:
-What the tyres of a **Vehicle** leave behind: rubber where it drifts on the road, and a rut where it drives on the grass or on sand. Paved ground takes no ruts. It changes nothing about how others drive.
+What the tyres of a **Vehicle** leave behind: rubber where it drifts on the road, and a rut where it drives on the grass, on sand or on a road without asphalt. Paved ground takes no ruts. It changes nothing about how others drive.
 _Avoid_: Skid mark, track
 
 **Power-Up**:

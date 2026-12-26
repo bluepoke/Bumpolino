@@ -32,7 +32,7 @@ namespace Bumpolino.Simulation
         /// <summary>m that it swings to either side of that.</summary>
         public float Swing => swing;
 
-        /// <summary>m/s along the road.</summary>
+        /// <summary>m/s along the road or its Route.</summary>
         public float Speed => speed;
 
         /// <summary>m along the road from the start line, or of the Route. Several of a kind differ in it.</summary>
@@ -41,7 +41,8 @@ namespace Bumpolino.Simulation
         /// <summary>Which Route of the Track it takes, counting from 1, or 0 for along the road. Several of a kind can have different ones.</summary>
         public int RouteNumber { get => route; set => route = value; }
 
-        Route Route => route > 0 ? track.Routes[route - 1] : null;
+        /// <summary>Null if it moves along the road.</summary>
+        public Route Route => route > 0 ? track.Routes[route - 1] : null;
 
         /// <summary>m from the front to the back.</summary>
         public float Length { get; private set; }

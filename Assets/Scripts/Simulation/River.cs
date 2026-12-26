@@ -60,6 +60,16 @@ namespace Bumpolino.Simulation
             return (Mathf.Sqrt(smallest), nearest * MetresBetweenPoints, line[nearest].y);
         }
 
+        /// <summary>Like NearestTo, but with the distance positive on one side and negative on the other.</summary>
+        public (float across, float along, float level) CourseAt(float x, float z)
+        {
+            var (distance, along, level) = NearestTo(x, z);
+            var point = Mathf.RoundToInt(along / MetresBetweenPoints);
+            var ahead = Line[Mathf.Min(point + 1, Line.Count - 1)] - Line[Mathf.Max(point - 1, 0)];
+            var side = Mathf.Sign(ahead.z * (x - Line[point].x) - ahead.x * (z - Line[point].z));
+            return (distance * side, along, level);
+        }
+
         /// <summary>The land with a valley for the River, so that it is held by banks everywhere.</summary>
         /// <param name="height">Of the land without it, in m above the Track.</param>
         internal float ShapeLand(float x, float z, float height)

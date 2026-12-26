@@ -47,9 +47,9 @@ namespace Bumpolino.Tests
         {
             var crossings = Stretches(IsAboveRiver);
             Assert.That(crossings.Count, Is.EqualTo(3));
-            Assert.That(crossings.Count(points => points.All(track.IsPier)), Is.EqualTo(1), "on planks");
+            Assert.That(crossings.Count(points => points.All(track.IsPlanked)), Is.EqualTo(1), "on planks");
             Assert.That(crossings.Count(points => points.All(point => track.IsWet(track.CentreLine[point]))), Is.EqualTo(2), "through the water");
-            foreach (var point in Enumerable.Range(0, track.CentreLine.Count).Where(track.IsPier))
+            foreach (var point in Enumerable.Range(0, track.CentreLine.Count).Where(track.IsPlanked))
                 Assert.That(track.IsWet(track.CentreLine[point]), Is.False);
         }
 
@@ -58,7 +58,10 @@ namespace Bumpolino.Tests
         {
             var line = track.River.Line;
             var road = track.CentreLine;
-            Assert.That(line.Max(point => point.x) - line.Min(point => point.x), Is.GreaterThan(road.Max(point => point.x) - road.Min(point => point.x)));
+            // It springs inside the circuit. Otherwise the road could not cross it three times.
+            var (west, east) = (road.Min(point => point.x), road.Max(point => point.x));
+            Assert.That(line[0].x, Is.LessThan(Mathf.Lerp(west, east, 0.15f)));
+            Assert.That(line[^1].x, Is.GreaterThan(east));
             for (var i = 1; i < line.Count; i++) Assert.That(line[i].y, Is.LessThanOrEqualTo(line[i - 1].y));
             foreach (var point in line)
             {
@@ -79,7 +82,7 @@ namespace Bumpolino.Tests
         {
             var vehicle = TestScene.Join();
             TestScene.StartRace(race);
-            foreach (var ford in Stretches(point => IsAboveRiver(point) && !track.IsPier(point)))
+            foreach (var ford in Stretches(point => IsAboveRiver(point) && !track.IsPlanked(point)))
             {
                 var start = ford[0] - 12;
                 TestScene.Place(vehicle, track.CentreLine[start] + Vector3.up * TestScene.RideHeight, Quaternion.LookRotation(track.ForwardAt(start)).eulerAngles.y);

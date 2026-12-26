@@ -29,17 +29,20 @@ namespace Bumpolino.Presentation
                 if (!all.TryGetValue(vehicle, out var found))
                     all.Add(vehicle, found = new Found { Carried = new CarriedPowerUp(carried), Symbol = Add(layer, new VisualElement(), "found-power-up") });
 
-                var (isFound, _) = found.Carried.Follow(carried);
-                if (isFound != PowerUp.None)
+                var (powerUp, _) = found.Carried.Follow(carried);
+                if (powerUp != PowerUp.None)
                 {
                     found.Since = Time.time;
-                    ShowPowerUp(found.Symbol, isFound);
+                    ShowPowerUp(found.Symbol, powerUp);
                 }
                 var seconds = Time.time - found.Since;
-                found.Symbol.visible = seconds < SecondsToShow && Mathf.Repeat(seconds, SecondsOfBlink) < SecondsOfBlink * (1f - ShareOfBlinkHidden);
+                var place = view.WorldToViewportPoint(vehicle.transform.position + Vector3.up * (Above * vehicle.Size));
+                // Nothing at the edge of the screen for those who are not in the picture.
+                var isInView = place is { z: > 0f, x: > 0f and < 1f, y: > 0f and < 1f };
+                found.Symbol.visible = isInView && seconds < SecondsToShow && Mathf.Repeat(seconds, SecondsOfBlink) < SecondsOfBlink * (1f - ShareOfBlinkHidden);
                 if (!found.Symbol.visible) continue;
                 found.Symbol.style.scale = Vector2.one * Mathf.SmoothStep(0.4f, 1f, seconds / SecondsToGrow);
-                Put(found.Symbol, layer.layout.size, view.WorldToViewportPoint(vehicle.transform.position + Vector3.up * (Above * vehicle.Size)));
+                Put(found.Symbol, layer.layout.size, place);
             }
         }
 

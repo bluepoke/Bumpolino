@@ -28,7 +28,7 @@ namespace Bumpolino.Tests
         [TearDown]
         public void RestorePhysics() => TestScene.RestorePhysics();
 
-        int[] Pier => Enumerable.Range(0, track.CentreLine.Count).Where(track.IsPier).ToArray();
+        int[] Pier => Enumerable.Range(0, track.CentreLine.Count).Where(track.IsPlanked).ToArray();
 
         [Test]
         public void There_are_many_Puddles_but_none_on_the_Pier()
@@ -36,7 +36,7 @@ namespace Bumpolino.Tests
             Assert.That(track.Puddles.Count, Is.GreaterThanOrEqualTo(8));
             foreach (var puddle in track.Puddles)
                 for (var metres = -puddle.length / 2f; metres <= puddle.length / 2f; metres++)
-                    Assert.That(track.IsPier(Mathf.RoundToInt(puddle.metres + metres)), Is.False, $"{puddle.metres} m after the start");
+                    Assert.That(track.IsPlanked(Mathf.RoundToInt(puddle.metres + metres)), Is.False, $"{puddle.metres} m after the start");
         }
 
         [Test]
@@ -116,7 +116,7 @@ namespace Bumpolino.Tests
             for (var step = 0; step < 15 * 60 && !IsOnPier(); step++) TestScene.Simulate(TestScene.DeltaTime, (vehicle, bot.ReadInput()));
             Assert.That(IsOnPier(), Is.True, $"at {vehicle.transform.position}");
 
-            bool IsOnPier() => !track.IsBesideRoad(vehicle.transform.position + Vector3.down * TestScene.RideHeight) && track.IsPier(track.NearestPoint(vehicle.transform.position) - 8);
+            bool IsOnPier() => !track.IsBesideRoad(vehicle.transform.position + Vector3.down * TestScene.RideHeight) && track.IsPlanked(track.NearestPoint(vehicle.transform.position) - 8);
         }
 
         [UnityTest]

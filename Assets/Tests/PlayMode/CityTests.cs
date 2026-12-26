@@ -83,7 +83,7 @@ namespace Bumpolino.Tests
             var size = tram.GetComponent<BoxCollider>().size;
             foreach (var obstacle in Object.FindObjectsByType<LooseObstacle>()) obstacle.gameObject.SetActive(false);
             tram.gameObject.SetActive(false);
-            var route = track.Routes[tram.RouteNumber - 1];
+            var route = tram.Route;
             var metresOnRoad = 0;
             for (var i = 0; i < route.Length; i++)
             {

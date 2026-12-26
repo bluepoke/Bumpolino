@@ -82,7 +82,7 @@ namespace Bumpolino.Presentation
             var track = race.Track;
             if (track.IsWet(place)) return WheelGround.Water;
             if (track.IsBesideRoad(place)) return place.y > snowFrom ? WheelGround.Snow : land;
-            if (track.IsPier(track.NearestPoint(place))) return WheelGround.Wood;
+            if (track.IsPlanked(track.NearestPoint(place))) return WheelGround.Wood;
             return track.IsUnpaved ? WheelGround.Gravel : WheelGround.Asphalt;
         }
 

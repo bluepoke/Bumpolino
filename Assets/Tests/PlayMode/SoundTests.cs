@@ -178,7 +178,7 @@ namespace Bumpolino.Tests
         public IEnumerator The_wheels_clatter_on_the_Pier_splash_in_a_Puddle_and_crunch_in_the_snow()
         {
             yield return Load("Beach");
-            var pier = Enumerable.Range(0, race.Track.CentreLine.Count).Where(race.Track.IsPier).ToArray();
+            var pier = Enumerable.Range(0, race.Track.CentreLine.Count).Where(race.Track.IsPlanked).ToArray();
             yield return Roll(pier[pier.Length / 2] * race.Track.Length / race.Track.CentreLine.Count, beside: 0f);
             AssertOnlyHeard(Object.FindAnyObjectByType<WheelSounds>(), WheelGround.Wood);
 

@@ -110,7 +110,7 @@ namespace Bumpolino.Presentation
             var count = track.CentreLine.Count;
             for (var i = 0; i < count; i++)
             {
-                if (track.IsPier(i)) continue;
+                if (track.IsPlanked(i)) continue;
                 var next = (i + 1) % count;
                 AddQuad(triangles[Road], 0f, i, next, -half, half, -half, half);
                 SetSoftEdges(HasPitLaneAt(i), false, HasPitLaneAt(next), false);

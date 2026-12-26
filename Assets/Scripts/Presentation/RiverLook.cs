@@ -49,14 +49,11 @@ namespace Bumpolino.Presentation
             int Corner(Vector2Int at)
             {
                 if (corners.TryGetValue(at, out var known)) return known;
-                var (distance, along, level) = river.NearestTo(at.x, at.y);
+                var (across, along, level) = river.CourseAt(at.x, at.y);
                 var place = new Vector3(at.x, Track.transform.position.y + level, at.y);
-                var ahead = river.Line[Mathf.Min((int)along + 1, river.Line.Count - 1)] - river.Line[Mathf.Max((int)along - 1, 0)];
-                var offset = place - river.Line[(int)along];
-                var side = Mathf.Sign(ahead.z * offset.x - ahead.x * offset.z);
                 vertices.Add(place);
                 depths.Add(new Vector2(place.y - Track.Land.HeightAt(place.x, place.z), 0f));
-                courses.Add(new Vector2(distance * side, along));
+                courses.Add(new Vector2(across, along));
                 return corners[at] = vertices.Count - 1;
             }
         }

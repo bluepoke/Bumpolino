@@ -50,8 +50,8 @@ namespace Bumpolino.Presentation
             slot.EnableInClassList("boxing-glove", carried == PowerUp.BoxingGlove);
         }
 
+        /// <summary>Moves an element to a place, but not over the edge of the screen.</summary>
         /// <param name="place">From 0 to 1 across the screen, beginning at the lower left.</param>
-        /// <summary>Moves an element there, but not over the edge of the screen.</summary>
         public static void Put(VisualElement element, Vector2 screen, Vector3 place)
         {
             var half = element.layout.size / 2f;

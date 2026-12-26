@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
+using UnityEngine.Serialization;
 using UnityEngine.Splines;
 
 namespace Bumpolino.Simulation
@@ -46,7 +47,7 @@ namespace Bumpolino.Simulation
         [SerializeField] Banking[] bankings = { };
         [SerializeField] Bridge[] bridges = { };
         [SerializeField] Roof[] roofs = { };
-        [SerializeField, Tooltip("Where the road leads on planks over the Sea or a River")] Stretch[] piers = { };
+        [SerializeField, FormerlySerializedAs("piers"), Tooltip("Where the road leads over a Pier or a Plank Bridge")] Stretch[] planked = { };
         [SerializeField] Sea sea;
         [SerializeField] River river;
         [SerializeField] Puddle[] puddles = { };
@@ -108,10 +109,10 @@ namespace Bumpolino.Simulation
         public float WaterLevelAt(Vector3 place) => Mathf.Max(WaterLevel, transform.position.y + river.LevelAt(place.x, place.z));
 
         /// <summary>Whether the road stands on a Pier or a Plank Bridge from this point of the centre line to the next.</summary>
-        public bool IsPier(int point)
+        public bool IsPlanked(int point)
         {
-            foreach (var pier in piers)
-                if (pier.Has(point * MetresBetweenPoints) && pier.Has((point + 1) * MetresBetweenPoints)) return true;
+            foreach (var planks in planked)
+                if (planks.Has(point * MetresBetweenPoints) && planks.Has((point + 1) * MetresBetweenPoints)) return true;
             return false;
         }
 
@@ -134,7 +135,7 @@ namespace Bumpolino.Simulation
         internal IEnumerable<(int entrance, int exit)> WalledOffPoints()
         {
             foreach (var roof in roofs) yield return EndsOf(roof.stretch);
-            foreach (var pier in piers) yield return EndsOf(pier);
+            foreach (var planks in planked) yield return EndsOf(planks);
 
             static (int, int) EndsOf(Stretch stretch) =>
                 (Mathf.RoundToInt(stretch.from / MetresBetweenPoints), Mathf.RoundToInt(stretch.to / MetresBetweenPoints));
@@ -448,7 +449,7 @@ namespace Bumpolino.Simulation
         {
             if (!river.IsThere) return;
             var isInFord = new bool[points.Length];
-            for (var i = 0; i < points.Length; i++) isInFord[i] = river.Covers(points[i].x, points[i].z) && !IsPier(i);
+            for (var i = 0; i < points.Length; i++) isInFord[i] = river.Covers(points[i].x, points[i].z) && !IsPlanked(i);
 
             var reach = Mathf.RoundToInt(MetresToFord / MetresBetweenPoints);
             for (var i = 0; i < points.Length; i++)

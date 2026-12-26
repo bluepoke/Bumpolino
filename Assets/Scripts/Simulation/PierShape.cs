@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Bumpolino.Simulation
 {
-    /// <summary>The planks, posts and railings of all Piers of a Track. The edges painted on them belong to the road.</summary>
+    /// <summary>The planks, posts and railings of all Piers and Plank Bridges of a Track.</summary>
     public sealed class PierShape : TrackShape
     {
         const float RailingWidth = 0.3f;
@@ -38,9 +38,9 @@ namespace Bumpolino.Simulation
             var count = track.CentreLine.Count;
             for (var i = 0; i < count; i++)
             {
-                if (!track.IsPier(i)) continue;
-                var isFirst = !track.IsPier((i + count - 1) % count);
-                var isLast = !track.IsPier((i + 1) % count);
+                if (!track.IsPlanked(i)) continue;
+                var isFirst = !track.IsPlanked((i + count - 1) % count);
+                var isLast = !track.IsPlanked((i + 1) % count);
                 AddDeck(i);
                 AddBarriers(i, isFirst, isLast);
                 AddRailings(i);

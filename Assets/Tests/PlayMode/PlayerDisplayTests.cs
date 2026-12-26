@@ -120,6 +120,25 @@ namespace Bumpolino.Tests
         }
 
         [UnityTest]
+        public IEnumerator Nothing_flashes_at_the_edge_for_a_Vehicle_that_is_not_in_the_picture()
+        {
+            TestScene.LeaveOutPowerUpCrates();
+            TestScene.Join();
+            var other = Object.Instantiate(UnityEditor.AssetDatabase.LoadAssetAtPath<Vehicle>("Assets/Prefabs/Vehicle.prefab"));
+            race.Enter(other);
+            yield return null;
+            yield return null;
+            other.transform.position = view.transform.position - view.transform.forward * 50f;
+            other.GetComponent<PowerUps>().TryCollect(PowerUp.Shield);
+            for (var i = 0; i < 3; i++)
+            {
+                yield return null;
+                Assert.That(TestScene.Screen.Query("found-power-up").ToList().Any(symbol => symbol.visible), Is.False);
+            }
+            Assert.That(other.GetComponent<PowerUps>().State.Carried, Is.EqualTo(PowerUp.Shield));
+        }
+
+        [UnityTest]
         public IEnumerator The_result_list_shows_the_Player_Markers_in_the_order_of_the_positions()
         {
             var first = TestScene.Join();

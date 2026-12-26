@@ -12,10 +12,10 @@ namespace Bumpolino.Presentation
         Gravel,
         Snow,
 
-        /// <summary>Of a Pier.</summary>
+        /// <summary>Of a Pier or a Plank Bridge.</summary>
         Wood,
 
-        /// <summary>Of a Puddle or the Sea.</summary>
+        /// <summary>Of a Puddle, a River or the Sea.</summary>
         Water
     }
 }

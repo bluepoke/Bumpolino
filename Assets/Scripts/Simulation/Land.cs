@@ -114,7 +114,7 @@ namespace Bumpolino.Simulation
             public bool HasLandUpToWalls;
 
             // Stands on posts and leaves the land alone.
-            public bool IsPier;
+            public bool IsPlanked;
 
             // m that the road rises for every m to the right, and by how much that changes until the next piece.
             public float Lean, LeanChange;
@@ -133,7 +133,7 @@ namespace Bumpolino.Simulation
                 var lean = LeanAt(track, i);
                 pieces.Add(new Piece
                 {
-                    LeftEdge = track.LeftEdgeAt(i), RightEdge = track.RoadWidth / 2f, HasLandUpToWalls = track.RoofAt(i) is { isTunnel: false }, IsPier = track.IsPier(i),
+                    LeftEdge = track.LeftEdgeAt(i), RightEdge = track.RoadWidth / 2f, HasLandUpToWalls = track.RoofAt(i) is { isTunnel: false }, IsPlanked = track.IsPlanked(i),
                     From = Level(line[i]), Way = Level(way), WayLength = Level(way).sqrMagnitude,
                     Height = line[i].y - track.RiseAt(i), Climb = way.y - track.RiseAt(next) + track.RiseAt(i),
                     Right = Level(right).normalized, Lean = lean, LeanChange = LeanAt(track, next) - lean
@@ -168,7 +168,7 @@ namespace Bumpolino.Simulation
                 var height = piece.Height + piece.Climb * share + Mathf.Clamp(beside, piece.LeftEdge, piece.RightEdge) * (piece.Lean + piece.LeanChange * share);
                 // Negative on the road.
                 var distance = offset.magnitude - (beside < 0f ? -piece.LeftEdge : piece.RightEdge);
-                if (piece.IsPier)
+                if (piece.IsPlanked)
                 {
                     if (distance < BesidePier) highest = Mathf.Min(highest, height - BelowPier);
                     continue;
