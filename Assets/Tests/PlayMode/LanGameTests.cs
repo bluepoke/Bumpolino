@@ -184,9 +184,10 @@ namespace Bumpolino.Tests
 
             // It was only a bad connection.
             devices.Set(gamepads[1].rightTrigger, 0f);
+            var before = vehicle.ForwardSpeed;
             lost.Assign(marker, Netcode.LocalConnection.NetworkId, 1);
             yield return new WaitForSeconds(3f);
-            Assert.That(vehicle.ForwardSpeed, Is.LessThan(4f), "the Player drives again, and lets it roll");
+            Assert.That(vehicle.ForwardSpeed, Is.LessThan(0.6f * before), "the Player drives again, and lets it roll");
         }
 
         [UnityTest]
