@@ -9,6 +9,7 @@ menu.how-to-join = Mitspielen: Leertaste (WASD), Enter (Pfeile) oder A (Gamepad)
 menu.how-to-choose = Links/rechts: Fahrzeug   Hoch/runter: Symbol   Leertaste, Enter, A: bereit   Esc, Rücktaste, B: zurück
 menu.how-to-set = Hoch/runter: auswählen   Links/rechts: ändern   Esc, Rücktaste, B: zurück
 menu.ready = Bereit!
+menu.cup = Cup
 menu.track = Strecke
 menu.laps = Runden
 menu.bots = Bots
@@ -63,6 +64,12 @@ race.menu = Zurück zum Menü
 race.lobby = Zurück zur Lobby
 race.wait = Auf den Host warten
 race.leave = Spiel verlassen
+
+cup.race = Cup, Rennen {0} von {1}
+cup.standings = Gesamtwertung
+cup.winner = {0} gewinnt den Cup!
+cup.next = Nächstes Rennen
+cup.again = Neuer Cup
 
 position.1 = 1.
 position.2 = 2.

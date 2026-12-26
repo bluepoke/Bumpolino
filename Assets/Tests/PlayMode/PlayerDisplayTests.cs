@@ -37,6 +37,7 @@ namespace Bumpolino.Tests
         [TearDown]
         public void RestorePhysics()
         {
+            TestSetup.Reset();
             TestScene.RestorePhysics();
             Object.Destroy(settings);
             Object.Destroy(screen);
@@ -96,8 +97,9 @@ namespace Bumpolino.Tests
         }
 
         [UnityTest]
-        public IEnumerator Eight_results_fit_on_the_screen([Values(16f / 9f, 4f / 3f)] float screenShape)
+        public IEnumerator Eight_results_fit_on_the_screen([Values(16f / 9f, 4f / 3f)] float screenShape, [Values] bool isCup)
         {
+            RaceSetup.Current = new RaceSetup(new PlayerChoice[0], new GameOptions(), isCup ? new Cup(new[] { "RaceCircuit", "City" }, 1) : null);
             UseScreen(screenShape);
             var winner = TestScene.Join();
             for (var i = 1; i < 8; i++)
@@ -105,8 +107,8 @@ namespace Bumpolino.Tests
             LetWin(winner);
             for (var i = 0; i < 3; i++) yield return null;
 
-            var rows = TestScene.Screen.Query("result").ToList().Select(row => row.worldBound).ToArray();
-            Assert.That(rows.Length, Is.EqualTo(8));
+            var rows = TestScene.Screen.Query("result").ToList().Concat(TestScene.Screen.Query("standing").ToList()).Select(row => row.worldBound).ToArray();
+            Assert.That(rows.Length, Is.EqualTo(isCup ? 16 : 8));
             foreach (var row in rows)
             {
                 Assert.That(row.height, Is.GreaterThan(40f), "readable");

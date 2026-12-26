@@ -1,0 +1,118 @@
+using System.Collections.Generic;
+using Bumpolino.Controls;
+using Bumpolino.Rules;
+using Bumpolino.Simulation;
+using UnityEngine;
+
+namespace Bumpolino.Presentation
+{
+    /// <summary>
+    /// Celebrates the winner of a Cup. Some time after its last Race the first three stand on a podium beside the Track,
+    /// and the camera goes there.
+    /// </summary>
+    // After everything else that moves the camera, and before whatever is put on the screen beside a Vehicle.
+    [DefaultExecutionOrder(60)]
+    public sealed class CupCeremony : MonoBehaviour
+    {
+        // Enough to read the results of the last Race.
+        const float SecondsUntilBeginning = 6f;
+
+        const float RideHeight = 0.75f;
+        const float TurnedTowardsCamera = 155f;
+        const float SwayAngle = 12f;
+        const float SwaysPerSecond = 0.2f;
+        const float HopHeight = 0.5f;
+        const float HopsPerSecond = 1.1f;
+        const float TrophyTurnsPerSecond = 0.25f;
+        const float CameraSwayAngle = 7f;
+        const float CameraSwaysPerSecond = 0.05f;
+        const float SecondsBetweenBursts = 0.9f;
+
+        // Width by height of a screen for which the camera has its place. It is further away for narrower ones.
+        const float UsualScreen = 16f / 9f;
+
+        [SerializeField] Race race;
+        [SerializeField] FinishView finishView;
+        [SerializeField] FinishConfetti confetti;
+        [SerializeField] Vehicle vehiclePrefab;
+        [SerializeField, Tooltip("Hidden until then")] GameObject podium;
+        [SerializeField, Tooltip("From the first to the third")] Transform[] steps;
+        [SerializeField] Transform trophy;
+        [SerializeField] Transform cameraPlace;
+
+        readonly List<Vehicle> vehicles = new List<Vehicle>();
+        float seconds;
+        float nextBurst;
+
+        /// <summary>Whether this is the last Race of a Cup.</summary>
+        static bool IsExpected => RaceSetup.Current is { Stage: { IsLastRace: true } };
+
+        /// <summary>Whether it still has to begin after the Race.</summary>
+        public bool IsAwaited => IsExpected && !IsShowing;
+
+        public bool IsShowing { get; private set; }
+
+        /// <summary>The Vehicle that has won the Cup. Only while this is showing.</summary>
+        public Vehicle Winner { get; private set; }
+
+        void Awake() => podium.SetActive(false);
+
+        void LateUpdate()
+        {
+            if (!IsShowing && !(IsExpected && IsTimeToBegin)) return;
+            if (!IsShowing) Begin();
+            seconds += Time.deltaTime;
+            Move();
+        }
+
+        bool IsTimeToBegin => race.Clock.Phase == RacePhase.Over && race.Clock.SecondsInPhase >= SecondsUntilBeginning && !finishView.IsShowing;
+
+        void Begin()
+        {
+            IsShowing = true;
+            podium.SetActive(true);
+            var standings = race.CupStandings;
+            Winner = standings[0].vehicle;
+            for (var i = 0; i < steps.Length && i < standings.Count; i++) vehicles.Add(PutUp(standings[i].vehicle, steps[i]));
+        }
+
+        /// <summary>One that looks the same, because the Vehicle itself may still be driving.</summary>
+        Vehicle PutUp(Vehicle original, Transform step)
+        {
+            var vehicle = Instantiate(vehiclePrefab, step);
+            vehicle.Model = original.Model;
+            vehicle.GetComponent<MarkerBearer>().Wear(race.MarkerOf(original));
+            vehicle.GetComponent<PlayerControls>().enabled = false;
+            // It asks where the wheels touch the ground, which only a Vehicle that drives knows.
+            vehicle.GetComponent<WheelVisuals>().enabled = false;
+            var body = vehicle.GetComponent<Rigidbody>();
+            body.isKinematic = true;
+            body.interpolation = RigidbodyInterpolation.None;
+            return vehicle;
+        }
+
+        void Move()
+        {
+            for (var i = 0; i < vehicles.Count; i++)
+            {
+                var hop = i == 0 ? HopHeight * Mathf.Abs(Mathf.Sin(seconds * HopsPerSecond * Mathf.PI)) : 0f;
+                var turn = TurnedTowardsCamera + Sway(SwaysPerSecond, SwayAngle, i);
+                vehicles[i].transform.SetLocalPositionAndRotation(Vector3.up * (RideHeight + hop), Quaternion.Euler(0f, turn, 0f));
+            }
+            trophy.localRotation = Quaternion.Euler(0f, seconds * TrophyTurnsPerSecond * 360f, 0f);
+
+            var view = Camera.main.transform;
+            var middle = podium.transform.position;
+            var distance = Mathf.Max(1f, UsualScreen / Camera.main.aspect);
+            var around = Quaternion.Euler(0f, Sway(CameraSwaysPerSecond, CameraSwayAngle), 0f);
+            view.SetPositionAndRotation(middle + around * (cameraPlace.position - middle) * distance, around * cameraPlace.rotation);
+
+            if (seconds < nextBurst) return;
+            nextBurst = seconds + SecondsBetweenBursts;
+            var colour = Winner.GetComponent<MarkerBearer>().Marker.Colour;
+            foreach (var i in new[] { 1, 2 }) confetti.Celebrate(steps[i].position + Vector3.up, colour);
+        }
+
+        float Sway(float perSecond, float angle, float ahead = 0f) => Mathf.Sin(seconds * perSecond * 2f * Mathf.PI + ahead) * angle;
+    }
+}

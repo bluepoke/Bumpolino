@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Bumpolino.Rules;
 using Bumpolino.Simulation;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -26,20 +27,21 @@ namespace Bumpolino.Controls
         }
 
         /// <summary>Lets a Player take part as they have chosen in the menu.</summary>
-        public void Join(PlayerChoice player)
+        /// <param name="entrant">Only in a Cup.</param>
+        public void Join(PlayerChoice player, CupEntrant? entrant = null)
         {
             devices.Add(new PlayerDevices(actions, player.Share));
-            Join(devices[devices.Count - 1], player.Model, player.Marker);
+            Join(devices[devices.Count - 1], player.Model, player.Marker, entrant);
         }
 
         /// <param name="model">The usual one if none is given.</param>
         /// <param name="marker">The first free Player Marker if none is given.</param>
-        public Vehicle Join(IVehicleControls controls, VehicleModel model = null, int? marker = null)
+        public Vehicle Join(IVehicleControls controls, VehicleModel model = null, int? marker = null, CupEntrant? entrant = null)
         {
             var vehicle = Instantiate(vehiclePrefab);
             if (model) vehicle.Model = model;
             vehicle.GetComponent<PlayerControls>().DriveWith(controls);
-            race.Enter(vehicle, marker, vehicles.Count + 1);
+            race.Enter(vehicle, marker, vehicles.Count + 1, entrant);
             vehicles.Add(vehicle);
             return vehicle;
         }

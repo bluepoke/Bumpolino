@@ -216,7 +216,7 @@ namespace Bumpolino.Tests
             yield return Tap(confirm);
 
             var options = TestScene.AllShown("caption");
-            Assert.That(options, Is.EqualTo(new[] { "Track", "Laps", "Bots", "Refuelling", "Language", "Start the Race", "LAN game", "Quit" }));
+            Assert.That(options, Is.EqualTo(new[] { "Cup", "Track", "Laps", "Bots", "Refuelling", "Language", "Start the Race", "LAN game", "Quit" }));
             Assert.That(Selected, Is.EqualTo("Start the Race"), "one more press is enough");
             yield return Push(down);
             Assert.That(Selected, Is.EqualTo("LAN game"));
@@ -314,7 +314,7 @@ namespace Bumpolino.Tests
             yield return Tap(keyboard.spaceKey);
             Assert.That(LookOf(Vehicles()[0]), Is.EqualTo(chosen));
             yield return Tap(keyboard.spaceKey);
-            Assert.That(TestScene.AllShown("value"), Is.EqualTo(new[] { "< Rennstrecke >", "< 7 >", "< Keine >", "< Aus >", "< Deutsch >" }));
+            Assert.That(TestScene.AllShown("value"), Is.EqualTo(new[] { "< Aus >", "< Rennstrecke >", "< 7 >", "< Keine >", "< Aus >", "< Deutsch >" }));
         }
 
         [UnityTest]
@@ -324,12 +324,102 @@ namespace Bumpolino.Tests
             var english = AllTexts();
             yield return SetUp("Language", "Deutsch");
             var german = AllTexts();
-            Assert.That(german.Intersect(english), Is.SubsetOf(new[] { "Bumpolino", "Bots", "< 5 >" }));
+            Assert.That(german.Intersect(english), Is.SubsetOf(new[] { "Bumpolino", "Cup", "Bots", "< 5 >" }));
 
             yield return StartRace(keyboard.spaceKey);
             Assert.That(TestScene.Shown("lap"), Is.EqualTo("Runde 1/5"));
             Assert.That(TestScene.Shown("clock"), Does.StartWith("Das Rennen startet in"));
         }
+
+        [UnityTest]
+        public IEnumerator A_Cup_leads_over_all_Tracks_and_celebrates_the_winner()
+        {
+            yield return Tap(gamepads[0].buttonSouth, keyboard.spaceKey);
+            yield return Tap(gamepads[0].buttonSouth, keyboard.spaceKey);
+            yield return SetUp("Laps", "1");
+            yield return SetUp("Bots", "None");
+            yield return SetUp("Cup", "On");
+            Assert.That(TestScene.AllShown("caption"), Has.No.Member("Track"), "it is on all of them");
+            yield return StartRace(keyboard.spaceKey);
+            Assert.That(SceneManager.GetActiveScene().name, Is.EqualTo("RaceCircuit"));
+            Assert.That(TestScene.Shown("clock"), Is.EqualTo("Cup, Race 1 of 2\nThe Race starts in 3"));
+
+            yield return FinishRace(winner: 0);
+            Assert.That(OverallStandings(), Is.EqualTo(new[] { "1st, Player 1, +10, 10", "2nd, Player 2, +8, 8" }));
+            Assert.That(TestScene.Results().Length, Is.EqualTo(2));
+            yield return WaitForQuestion();
+            Assert.That(TestScene.Shown("again"), Is.EqualTo("Next Race"));
+
+            yield return Tap(gamepads[0].buttonSouth);
+            yield return null;
+            Assert.That(SceneManager.GetActiveScene().name, Is.EqualTo("City"));
+            var race = Object.FindAnyObjectByType<Race>();
+            Assert.That(Players.Select(race.CupPointsOf), Is.EqualTo(new[] { 10, 8 }));
+            Assert.That(MetresBehindLine(race, Players[1]), Is.EqualTo(5f).Within(0.5f), "the last one starts at the front");
+            Assert.That(MetresBehindLine(race, Players[0]), Is.EqualTo(5f).Within(0.5f), "right beside them");
+            Assert.That(race.Track.LaneOf(Players[1].transform.position, race.Track.NearestPoint(Players[1].transform.position)), Is.LessThan(0f), "on the first place");
+
+            yield return FinishRace(winner: 1);
+            Assert.That(OverallStandings(), Is.EqualTo(new[] { "1st, Player 2, +10, 18", "2nd, Player 1, +8, 18" }), "the last Race decides");
+            yield return WaitForQuestion();
+            Assert.That(TestScene.Shown("again"), Is.Empty, "the winner comes first");
+            var ceremony = Object.FindAnyObjectByType<CupCeremony>();
+            Assert.That(ceremony.IsShowing, Is.False, "the results can be read");
+
+            yield return WaitForQuestion();
+            Assert.That(ceremony.Winner, Is.SameAs(Players[1]));
+            Assert.That(TestScene.Shown("winner"), Is.EqualTo("Player 2 wins the Cup!"));
+            Assert.That(ceremony.GetComponentsInChildren<MarkerBearer>().Select(vehicle => vehicle.Marker), Is.EqualTo(new[] { 1, 0 }.Select(i => Players[i].GetComponent<MarkerBearer>().Marker)));
+            Assert.That(TestScene.Shown("again"), Is.EqualTo("New Cup"));
+
+            yield return Tap(gamepads[0].buttonSouth);
+            yield return null;
+            Assert.That(SceneManager.GetActiveScene().name, Is.EqualTo("RaceCircuit"));
+            race = Object.FindAnyObjectByType<Race>();
+            Assert.That(Players.Select(race.CupPointsOf), Is.All.Zero);
+            Assert.That(RaceSetup.Current.Stage?.Race, Is.EqualTo(1));
+        }
+
+        [UnityTest]
+        public IEnumerator Bots_keep_their_points_and_looks_in_a_Cup()
+        {
+            yield return JoinAlone();
+            yield return SetUp("Laps", "1");
+            yield return SetUp("Cup", "On");
+            yield return StartRace(keyboard.spaceKey);
+            yield return LetBotsIn();
+            yield return FinishRace();
+            var race = Object.FindAnyObjectByType<Race>();
+            var before = race.CupStandings.ToDictionary(entry => LookOf(entry.vehicle), entry => entry.points);
+            Assert.That(before.Values, Is.EqualTo(new[] { 10, 8, 6, 5, 4, 3, 2, 1 }));
+
+            yield return WaitForQuestion();
+            yield return Tap(keyboard.spaceKey);
+            yield return null;
+            yield return LetBotsIn();
+            race = Object.FindAnyObjectByType<Race>();
+            Assert.That(race.Standings.ToDictionary(LookOf, race.CupPointsOf), Is.EquivalentTo(before));
+            var grid = race.Standings.OrderBy(vehicle => Mathf.Round(MetresBehindLine(race, vehicle))).ThenBy(vehicle => race.Track.LaneOf(vehicle.transform.position, race.Track.NearestPoint(vehicle.transform.position)));
+            Assert.That(grid.Select(race.CupPointsOf), Is.Ordered);
+        }
+
+        static float MetresBehindLine(Race race, Vehicle vehicle)
+        {
+            var line = race.Track.Checkpoints[0];
+            return Vector3.Dot(line.Position - vehicle.transform.position, line.Forward);
+        }
+
+        static IEnumerator LetBotsIn()
+        {
+            var race = Object.FindAnyObjectByType<Race>();
+            while (race.Clock.Phase == RacePhase.Gathering) race.Step(0.5f);
+            yield return new WaitForFixedUpdate();
+            yield return null;
+            Assert.That(race.Standings.Count, Is.EqualTo(8));
+        }
+
+        static string[] OverallStandings() =>
+            TestScene.Screen.Query("standing").ToList().Select(row => string.Join(", ", row.Query<Label>().ToList().Select(part => part.text))).ToArray();
 
         [UnityTest]
         public IEnumerator After_the_Race_the_same_Players_can_race_again_or_go_back_to_the_menu()
@@ -552,8 +642,8 @@ namespace Bumpolino.Tests
             Assert.That(Object.FindAnyObjectByType<Race>(), Is.Not.Null);
         }
 
-        /// <summary>Carries the first Player over the line. The others don't get there in time.</summary>
-        IEnumerator FinishRace()
+        /// <summary>Carries one Player over the line. The others don't get there in time.</summary>
+        IEnumerator FinishRace(int winner = 0)
         {
             Physics.simulationMode = SimulationMode.Script;
             var race = Object.FindAnyObjectByType<Race>();
@@ -561,7 +651,7 @@ namespace Bumpolino.Tests
             TestScene.WaitForGreen(race);
             for (var i = -1; i <= line.Count + 1; i++)
             {
-                Players[0].GetComponent<Rigidbody>().position = line[(i + line.Count) % line.Count] + Vector3.up * 0.75f;
+                Players[winner].GetComponent<Rigidbody>().position = line[(i + line.Count) % line.Count] + Vector3.up * 0.75f;
                 race.Step(0.0001f);
             }
             race.Step(TestScene.DeltaTime);

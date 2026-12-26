@@ -8,7 +8,7 @@ using static Bumpolino.Presentation.Elements;
 namespace Bumpolino.Presentation
 {
     /// <summary>
-    /// Asks below the results whether to race again or to go back to the menu. Anyone on this PC may answer. In a network
+    /// Asks below the results whether to race again, or to go on with the Cup, or to go back to the menu. Anyone on this PC may answer. In a network
     /// game that is up to the Host, and the others can only wait or leave.
     /// </summary>
     [RequireComponent(typeof(UIDocument))]
@@ -18,6 +18,7 @@ namespace Bumpolino.Presentation
         const float SecondsToLetGo = 3f;
 
         [SerializeField] Race race;
+        [SerializeField, Tooltip("Nobody is asked before it. None if there is no such thing")] CupCeremony ceremony;
 
         VisualElement question;
         Label again;
@@ -34,7 +35,7 @@ namespace Bumpolino.Presentation
 
         void Update()
         {
-            var isAsked = race.Clock.Phase == RacePhase.Over && race.Clock.SecondsInPhase >= SecondsToLetGo;
+            var isAsked = race.Clock.Phase == RacePhase.Over && race.Clock.SecondsInPhase >= SecondsToLetGo && !(ceremony && ceremony.IsAwaited);
             Show(question, isAsked);
             if (!isAsked) return;
 
@@ -50,22 +51,24 @@ namespace Bumpolino.Presentation
                 enabled = false;
                 return;
             }
-            again.text = Texts.Get(NetworkPlay.Together is { IsHost: false } ? "race.wait" : "race.again");
+            again.text = Texts.Get(NetworkPlay.Together is { IsHost: false } ? "race.wait" : Again);
             menu.text = Texts.Get(NetworkPlay.Together is not { } game ? "race.menu" : game.IsHost ? "race.lobby" : "race.leave");
             again.EnableInClassList("selected", !isMenuSelected);
             menu.EnableInClassList("selected", isMenuSelected);
         }
 
+        static string Again => RaceSetup.Current?.Stage is not { } stage ? "race.again" : stage.IsLastRace ? "cup.again" : "cup.next";
+
         void LeadOn()
         {
             if (isMenuSelected) RaceSetup.GoToMenu();
-            else RaceSetup.RaceAgain();
+            else RaceSetup.RaceOn(race);
         }
 
         void LeadOn(NetworkPlay together)
         {
             if (isMenuSelected) together.EndRace();
-            else together.StartRace();
+            else together.StartRace(RaceSetup.CupAfter(race));
         }
     }
 }

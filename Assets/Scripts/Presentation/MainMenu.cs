@@ -116,7 +116,8 @@ namespace Bumpolino.Presentation
         void AddRows()
         {
             var page = racePage.Q("rows");
-            AddOption("track", () => ShowsOptions, () => Texts.Get($"track.{Settled.Track}"), steps => options.Track = Next(tracks, options.Track, steps));
+            AddOption("cup", () => ShowsOptions, () => Texts.Get(Settled.IsCup ? "menu.on" : "menu.off"), _ => options.IsCup = !options.IsCup);
+            AddOption("track", () => ShowsOptions && !Settled.IsCup, () => Texts.Get($"track.{Settled.Track}"), steps => options.Track = Next(tracks, options.Track, steps));
             AddOption("laps", () => ShowsOptions, () => Settled.Laps.ToString(), steps => options.Laps += steps);
             AddOption("bots", () => ShowsOptions, () => Texts.Get($"bots.{Settled.Bots?.ToString() ?? "none"}"), steps => options.Bots = Next(BotChoices, options.Bots, steps));
             AddOption("refuelling", () => ShowsOptions, () => Texts.Get(Settled.HasRefuelling ? "menu.on" : "menu.off"), _ => options.HasRefuelling = !options.HasRefuelling);
@@ -222,12 +223,12 @@ namespace Bumpolino.Presentation
             if (NetworkPlay.Together is { } together)
             {
                 // It takes everybody there at the same time.
-                if (together.AreAllReady) together.StartRace();
+                if (together.AreAllReady) together.StartRace(RaceSetup.NewCup(options, tracks));
                 return;
             }
             // They don't care any more why the last network game has ended.
             if (Play) Play.Leave();
-            new RaceSetup(choices.Players, options).StartRace();
+            new RaceSetup(choices.Players, options, RaceSetup.NewCup(options, tracks)).StartRace();
             enabled = false;
         }
 

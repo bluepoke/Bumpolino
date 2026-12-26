@@ -12,7 +12,11 @@
             <ui:Label name="clock" class="plate clock" picking-mode="Ignore" />
         </ui:VisualElement>
         <ui:VisualElement name="messages" class="messages" picking-mode="Ignore" />
-        <ui:VisualElement name="results" class="results" picking-mode="Ignore" />
+        <ui:VisualElement name="results" class="results" picking-mode="Ignore">
+            <ui:VisualElement name="race-results" class="column" picking-mode="Ignore" />
+            <ui:VisualElement name="cup-standings" class="column" picking-mode="Ignore" />
+        </ui:VisualElement>
+        <ui:VisualElement name="champion" class="plate champion" picking-mode="Ignore" />
         <ui:VisualElement name="what-next" class="what-next" picking-mode="Ignore">
             <ui:Label name="again" class="plate option" picking-mode="Ignore" />
             <ui:Label name="menu" class="plate option" picking-mode="Ignore" />

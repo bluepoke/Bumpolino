@@ -19,7 +19,9 @@ namespace Bumpolino.Simulation
         // Clearly past it, so that it is not passed a second time.
         const float ResetMetresPastCheckpoint = 0.1f;
 
-        const int StartPlaces = 8;
+        /// <summary>As many Vehicles can take part.</summary>
+        public const int StartPlaces = 8;
+
         const int MetresToStartLine = 5;
         const int MetresBetweenStartRows = 5;
         const float MetresBetweenStartColumns = 4.4f;
@@ -81,6 +83,17 @@ namespace Bumpolino.Simulation
         /// <summary>Counted from 1 through all Players. Null for a Bot.</summary>
         public int? PlayerNumberOf(Vehicle vehicle) => entries.First(entry => entry.Vehicle == vehicle).PlayerNumber;
 
+        /// <summary>The points that a Vehicle brings along from the Races before in a Cup.</summary>
+        public int CupPointsOf(Vehicle vehicle) => entries.First(entry => entry.Vehicle == vehicle).Entrant?.Points ?? 0;
+
+        /// <summary>The overall standings of a Cup, in which the positions here already count.</summary>
+        public IReadOnlyList<(Vehicle vehicle, int points)> CupStandings => Cup
+            .Order(Standings.Select((vehicle, i) => (CupPointsOf(vehicle), i + 1)).ToArray())
+            .Select(i => (Standings[i], CupPointsOf(Standings[i]) + Cup.PointsFor(i + 1))).ToArray();
+
+        /// <summary>By what a Cup recognises whoever drives a Vehicle. Null in a single Race.</summary>
+        public string RacerOf(Vehicle vehicle) => entries.First(entry => entry.Vehicle == vehicle).Entrant?.Racer;
+
         /// <summary>The Checkpoint that a Vehicle must not miss, and has to go back to if it did. The one before it may be left out. Null once it has finished.</summary>
         public int? DueCheckpointOf(Vehicle vehicle) =>
             ProgressOf(vehicle) is { HasFinished: false } progress ? progress.DueCheckpoint(Configuration) : (int?)null;
@@ -106,11 +119,12 @@ namespace Bumpolino.Simulation
         /// <summary>Lets a Vehicle take part from the first lap on and places it behind the start line.</summary>
         /// <param name="marker">The number of the Player Marker that it would like. It gets the first free one if that is taken.</param>
         /// <param name="playerNumber">Counted from 1. None for a Bot.</param>
-        public void Enter(Vehicle vehicle, int? marker = null, int? playerNumber = null)
+        /// <param name="entrant">Only in a Cup, which also decides where it starts.</param>
+        public void Enter(Vehicle vehicle, int? marker = null, int? playerNumber = null, CupEntrant? entrant = null)
         {
             var free = Enumerable.Range(0, StartPlaces).Except(entries.Select(other => other.Marker)).ToArray();
-            var entry = new RaceEntry(vehicle, marker is { } wanted && free.Contains(wanted) ? wanted : free[0], playerNumber);
-            var place = PlaceWithMostRoom(Enumerable.Range(0, StartPlaces).Select(StartPlace), entry);
+            var entry = new RaceEntry(vehicle, marker is { } wanted && free.Contains(wanted) ? wanted : free[0], playerNumber, entrant);
+            var place = entrant is { } placed ? StartPlace(placed.StartPlace) : PlaceWithMostRoom(Enumerable.Range(0, StartPlaces).Select(StartPlace), entry);
             var point = track.NearestPoint(place);
             entry.PlaceAt(place, track.ForwardAt(point), track.UpAt(point));
             Add(entry);
@@ -118,7 +132,8 @@ namespace Bumpolino.Simulation
         }
 
         /// <summary>Takes note of a Vehicle that takes part on the Host, who has placed it already.</summary>
-        public void Follow(Vehicle vehicle, int marker, int? playerNumber) => Add(new RaceEntry(vehicle, marker, playerNumber));
+        /// <param name="entrant">Only in a Cup.</param>
+        public void Follow(Vehicle vehicle, int marker, int? playerNumber, CupEntrant? entrant = null) => Add(new RaceEntry(vehicle, marker, playerNumber, entrant));
 
         /// <summary>Takes over how far a Vehicle has got for the Host.</summary>
         public void Accept(Vehicle vehicle, RaceProgress progress, int position)

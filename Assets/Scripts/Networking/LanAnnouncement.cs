@@ -15,8 +15,8 @@ namespace Bumpolino.Networking
         const int LongestName = 24;
 
         // The last character is the version. Others with a different one stay silent.
-        static readonly byte[] QuestionMark = Encoding.ASCII.GetBytes("Bumpolino?1");
-        static readonly byte[] AnswerMark = Encoding.ASCII.GetBytes("Bumpolino!1");
+        static readonly byte[] QuestionMark = Encoding.ASCII.GetBytes("Bumpolino?2");
+        static readonly byte[] AnswerMark = Encoding.ASCII.GetBytes("Bumpolino!2");
 
         public static byte[] Question => QuestionMark;
 

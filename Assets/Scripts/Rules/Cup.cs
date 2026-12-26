@@ -1,0 +1,81 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace Bumpolino.Rules
+{
+    /// <summary>
+    /// Keeps the points in a series of Races, one on every Track. Whoever is gone for some Races keeps theirs until they
+    /// return.
+    /// </summary>
+    public sealed class Cup
+    {
+        static readonly int[] PointsByPosition = { 10, 8, 6, 5, 4, 3, 2, 1 };
+
+        readonly Dictionary<string, int> points = new Dictionary<string, int>();
+        // Only of those who took part in it.
+        Dictionary<string, int> lastPositions = new Dictionary<string, int>();
+        int racesDone;
+
+        /// <summary>In the order in which they are raced on.</summary>
+        public readonly IReadOnlyList<string> Tracks;
+
+        /// <summary>Decides everything that is random in this Cup.</summary>
+        public readonly int Lot;
+
+        public Cup(IReadOnlyList<string> tracks, int lot) => (Tracks, Lot) = (tracks, lot);
+
+        /// <summary>Whether all Races have been counted.</summary>
+        public bool IsOver => racesDone == Tracks.Count;
+
+        /// <summary>That of the Race which has not been counted yet.</summary>
+        public CupStage Stage => new CupStage(racesDone + 1, Tracks.Count);
+
+        /// <summary>That of the Race which has not been counted yet.</summary>
+        public string Track => Tracks[racesDone];
+
+        /// <param name="position">From 1.</param>
+        public static int PointsFor(int position) => position <= PointsByPosition.Length ? PointsByPosition[position - 1] : 0;
+
+        /// <summary>The overall standings after a Race, in which that Race decides ties. Counts through the given ones from 0.</summary>
+        /// <param name="racers">The points from before the Race, and the position in it.</param>
+        public static IReadOnlyList<int> Order(IReadOnlyList<(int pointsBefore, int position)> racers) =>
+            Enumerable.Range(0, racers.Count)
+                .OrderByDescending(i => racers[i].pointsBefore + PointsFor(racers[i].position))
+                .ThenBy(i => racers[i].position)
+                .ToArray();
+
+        /// <summary>
+        /// Says where everybody starts in the next Race: at random in the first one, and then from the last in the overall
+        /// standings to the first.
+        /// </summary>
+        /// <param name="racers">All who take part.</param>
+        /// <returns>In the same order.</returns>
+        public IReadOnlyList<CupEntrant> LineUp(IReadOnlyList<string> racers)
+        {
+            var random = new Random(Lot);
+            var draws = racers.Select(_ => random.Next()).ToArray();
+            var grid = Enumerable.Range(0, racers.Count);
+            grid = racesDone == 0
+                ? grid.OrderBy(i => draws[i])
+                : grid.OrderBy(i => PointsOf(racers[i])).ThenByDescending(i => lastPositions.TryGetValue(racers[i], out var position) ? position : int.MaxValue);
+            var places = grid.ToList();
+            return racers.Select((racer, i) => new CupEntrant(racer, places.IndexOf(i), PointsOf(racer))).ToArray();
+        }
+
+        /// <summary>Gives everybody their points.</summary>
+        /// <param name="racers">From the first to the last.</param>
+        public void CountRace(IReadOnlyList<string> racers)
+        {
+            lastPositions = new Dictionary<string, int>();
+            for (var i = 0; i < racers.Count; i++)
+            {
+                points[racers[i]] = PointsOf(racers[i]) + PointsFor(i + 1);
+                lastPositions[racers[i]] = i + 1;
+            }
+            racesDone++;
+        }
+
+        int PointsOf(string racer) => points.TryGetValue(racer, out var sum) ? sum : 0;
+    }
+}

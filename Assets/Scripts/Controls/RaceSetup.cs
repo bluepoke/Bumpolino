@@ -1,4 +1,7 @@
 using System.Collections.Generic;
+using System.Linq;
+using Bumpolino.Rules;
+using Bumpolino.Simulation;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -16,12 +19,34 @@ namespace Bumpolino.Controls
         /// <summary>Whether it is a network game, which lets in the Players of all PCs.</summary>
         public readonly bool IsShared;
 
-        public RaceSetup(IReadOnlyList<PlayerChoice> players, GameOptions options, bool isShared = false)
+        /// <summary>Null in a single Race, and on a PC that is not the Host.</summary>
+        public readonly Cup Cup;
+
+        /// <summary>Null in a single Race.</summary>
+        public readonly CupStage? Stage;
+
+        public RaceSetup(IReadOnlyList<PlayerChoice> players, GameOptions options, Cup cup = null) : this(players, options, false, cup, cup?.Stage)
         {
+        }
+
+        RaceSetup(IReadOnlyList<PlayerChoice> players, GameOptions options, bool isShared, Cup cup, CupStage? stage)
+        {
+            Cup = cup;
+            Stage = stage;
             Players = players;
             Options = options;
             IsShared = isShared;
         }
+
+        /// <summary>Of a network game.</summary>
+        /// <param name="cup">Only the Host has it.</param>
+        public static RaceSetup Shared(IReadOnlyList<PlayerChoice> players, GameOptions options, Cup cup, CupStage? stage) =>
+            new RaceSetup(players, options, true, cup, stage);
+
+        /// <summary>A Cup on these Tracks if that is what was set, or else null.</summary>
+        public static Cup NewCup(GameOptions options, IReadOnlyList<string> tracks) => options.IsCup ? NewCup(tracks) : null;
+
+        static Cup NewCup(IReadOnlyList<string> tracks) => new Cup(tracks, Random.Range(0, int.MaxValue));
 
         /// <summary>Of the Race that runs or has just ended. Null before the first one.</summary>
         public static RaceSetup Current { get; set; }
@@ -33,10 +58,25 @@ namespace Bumpolino.Controls
         public void StartRace()
         {
             Current = this;
-            SceneManager.LoadScene(Options.Track);
+            SceneManager.LoadScene(Cup?.Track ?? Options.Track);
         }
 
-        public static void RaceAgain() => SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+        /// <summary>Goes on with the Cup, or else races on the same Track again.</summary>
+        /// <param name="race">The one that is over.</param>
+        public static void RaceOn(Race race)
+        {
+            if (CupAfter(race) is { } cup) new RaceSetup(Current.Players, Current.Options, cup).StartRace();
+            else SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+        }
+
+        /// <summary>Counts a Race that is over.</summary>
+        /// <returns>The Cup to go on with, which is a new one after the last Race. Null in a single Race.</returns>
+        public static Cup CupAfter(Race race)
+        {
+            if (Current?.Cup is not { } cup) return null;
+            cup.CountRace(race.Standings.Select(race.RacerOf).ToArray());
+            return cup.IsOver ? NewCup(cup.Tracks) : cup;
+        }
 
         public static void GoToMenu() => SceneManager.LoadScene(Menu);
     }

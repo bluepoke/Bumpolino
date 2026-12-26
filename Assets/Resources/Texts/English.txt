@@ -9,6 +9,7 @@ menu.how-to-join = Join: Space (WASD), Enter (arrows) or A (gamepad)
 menu.how-to-choose = Left/right: Vehicle   Up/down: symbol   Space, Enter, A: ready   Esc, Backspace, B: back
 menu.how-to-set = Up/down: select   Left/right: change   Esc, Backspace, B: back
 menu.ready = Ready!
+menu.cup = Cup
 menu.track = Track
 menu.laps = Laps
 menu.bots = Bots
@@ -63,6 +64,12 @@ race.menu = Back to the menu
 race.lobby = Back to the lobby
 race.wait = Wait for the Host
 race.leave = Leave the game
+
+cup.race = Cup, Race {0} of {1}
+cup.standings = Overall standings
+cup.winner = {0} wins the Cup!
+cup.next = Next Race
+cup.again = New Cup
 
 position.1 = 1st
 position.2 = 2nd

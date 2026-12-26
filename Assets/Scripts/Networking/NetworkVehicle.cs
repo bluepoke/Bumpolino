@@ -43,6 +43,9 @@ namespace Bumpolino.Networking
         GhostField<int> playerNumber;
         GhostField<int> model;
 
+        // Those from the Races before.
+        GhostField<int> cupPoints;
+
         static readonly List<NetworkVehicle> All = new List<NetworkVehicle>();
 
         [SerializeField] VehicleModels models;
@@ -103,7 +106,7 @@ namespace Bumpolino.Networking
             isInRace = true;
             if (IsServer) return;
             vehicle.Model = models.Numbered(model.Value);
-            race.Follow(vehicle, Place, playerNumber.Value > 0 ? playerNumber.Value : null);
+            race.Follow(vehicle, Place, playerNumber.Value > 0 ? playerNumber.Value : null, new CupEntrant(null, 0, cupPoints.Value));
         }
 
         void Update() => AcceptBumps();
@@ -123,8 +126,10 @@ namespace Bumpolino.Networking
 
         /// <summary>Tells the other PCs what they have to know about a Vehicle that has entered the Race on the Host.</summary>
         /// <param name="newPlayerNumber">Null for a Bot.</param>
-        public void DescribeForRace(int? newPlayerNumber)
+        /// <param name="newCupPoints">Those from the Races before in a Cup.</param>
+        public void DescribeForRace(int? newPlayerNumber, int newCupPoints)
         {
+            cupPoints.Value = newCupPoints;
             model.Value = models.NumberOf(vehicle.Model);
             playerNumber.Value = newPlayerNumber ?? 0;
         }

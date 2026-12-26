@@ -207,8 +207,25 @@
     bottom: 110px;
     left: 0;
     right: 0;
+    flex-direction: row;
     align-items: center;
     justify-content: center;
+}
+
+.column {
+    align-items: center;
+    margin: 0 14px;
+}
+
+.heading {
+    margin-bottom: 10px;
+    padding: 2px 24px;
+    border-radius: 14px;
+    background-color: rgba(20, 24, 48, 0.7);
+    -unity-font-style: bold;
+    font-size: 44px;
+    color: white;
+    text-shadow: 0 3px 6px rgba(0, 0, 0, 0.7);
 }
 
 .result > .symbol {
@@ -235,6 +252,125 @@
 
 .result > .lap {
     width: 280px;
+}
+
+.standing {
+    margin-bottom: 8px;
+    flex-direction: row;
+    align-items: center;
+    font-size: 52px;
+    -unity-text-align: middle-left;
+}
+
+.standing > .symbol {
+    width: 72px;
+    height: 72px;
+    margin: 2px 24px 2px -16px;
+}
+
+.standing > .position {
+    width: 110px;
+}
+
+.gained {
+    width: 100px;
+    -unity-text-align: middle-right;
+    font-size: 40px;
+    color: rgb(150, 220, 150);
+}
+
+.points {
+    width: 110px;
+    -unity-text-align: middle-right;
+}
+
+/* Both lists have to fit on a narrow screen. */
+.side-by-side .result, .side-by-side .standing {
+    font-size: 42px;
+}
+
+.side-by-side .result > .symbol {
+    width: 60px;
+    height: 60px;
+    margin-right: 14px;
+}
+
+.side-by-side .result > .position {
+    width: 86px;
+}
+
+.side-by-side .standing > .symbol {
+    width: 60px;
+    height: 60px;
+    margin-right: 14px;
+}
+
+.side-by-side .standing > .position {
+    width: 86px;
+}
+
+.side-by-side .name {
+    width: 215px;
+}
+
+.side-by-side .result > .lap {
+    width: 215px;
+}
+
+.side-by-side .gained {
+    width: 80px;
+    font-size: 34px;
+}
+
+.side-by-side .points {
+    width: 84px;
+}
+
+/* Leaves the left two thirds to the podium. */
+.beside-podium {
+    justify-content: flex-end;
+}
+
+.beside-podium .standing {
+    font-size: 36px;
+}
+
+.beside-podium .standing > .symbol {
+    width: 54px;
+    height: 54px;
+}
+
+.beside-podium .standing > .position {
+    width: 76px;
+}
+
+.beside-podium .name {
+    width: 190px;
+}
+
+.beside-podium .gained {
+    display: none;
+}
+
+.beside-podium .points {
+    width: 70px;
+}
+
+.champion {
+    display: none;
+    position: absolute;
+    top: 40px;
+    align-self: center;
+    flex-direction: row;
+    align-items: center;
+    font-size: 72px;
+    color: rgb(255, 214, 92);
+}
+
+.champion > .symbol {
+    width: 96px;
+    height: 96px;
+    margin: 6px 28px 6px -12px;
 }
 
 .what-next {

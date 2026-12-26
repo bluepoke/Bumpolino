@@ -26,6 +26,7 @@ namespace Bumpolino.Tests
         public void CleanUp()
         {
             PlayerPrefs.DeleteKey(Key);
+            PlayerPrefs.DeleteKey(Key + " of this PC");
             GameOptions.Key = usual;
         }
 

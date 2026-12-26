@@ -63,7 +63,7 @@ namespace Bumpolino.Tests
             choices.Settle(null, IsIn ? Others.Select(player => player.Marker).ToArray() : new int[0]);
         }
 
-        public override void StartRace() => StartedRaces++;
+        public override void StartRace(Cup cup) => StartedRaces++;
 
         public override void EndRace() => throw new NotSupportedException();
     }

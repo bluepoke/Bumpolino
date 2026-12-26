@@ -30,7 +30,8 @@ namespace Bumpolino.Controls
             }
 
             // A device can be unplugged by the time they race again.
-            var players = setup.Players.Where(player => DeviceShare.Connected().Contains(player.Share)).ToArray();
+            var connected = DeviceShare.Connected();
+            var players = Enumerable.Range(0, setup.Players.Count).Where(i => connected.Contains(setup.Players[i].Share)).ToArray();
             if (players.Length == 0)
             {
                 RaceSetup.GoToMenu();
@@ -39,7 +40,9 @@ namespace Bumpolino.Controls
 
             bots.enabled = setup.Options.Bots != null;
             if (setup.Options.Bots is { } level) bots.Level = level;
-            foreach (var player in players) GetComponent<LocalPlayers>().Join(player);
+            var grid = setup.Cup == null ? null : new CupGrid(setup.Cup, players.Select(i => CupGrid.Player("", i)), bots.enabled);
+            bots.Grid = grid;
+            for (var i = 0; i < players.Length; i++) GetComponent<LocalPlayers>().Join(setup.Players[players[i]], grid?.Players[i]);
         }
     }
 }

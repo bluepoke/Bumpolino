@@ -9,7 +9,7 @@ using static Bumpolino.Presentation.Elements;
 
 namespace Bumpolino.Presentation
 {
-    /// <summary>Tells the Players on this PC when to start, their laps and Power-Ups, and the result of the Race.</summary>
+    /// <summary>Tells the Players on this PC when to start, their laps and Power-Ups, and the result of the Race and of the Cup.</summary>
     [RequireComponent(typeof(UIDocument))]
     public sealed class RaceDisplay : MonoBehaviour
     {
@@ -17,6 +17,7 @@ namespace Bumpolino.Presentation
 
         [SerializeField] Race race;
         [SerializeField] LocalPlayers players;
+        [SerializeField, Tooltip("None if there is no such thing")] CupCeremony ceremony;
         [SerializeField, Tooltip("The results wait until it is over. None if there is no such view")] FinishView finishView;
 
         readonly List<Label> laps = new List<Label>();
@@ -27,6 +28,9 @@ namespace Bumpolino.Presentation
         VisualElement lights;
         List<VisualElement> lamps;
         VisualElement results;
+        VisualElement standings;
+        VisualElement places;
+        VisualElement champion;
         Label clock;
 
         void OnEnable()
@@ -36,7 +40,10 @@ namespace Bumpolino.Presentation
             messages = root.Q("messages");
             lights = root.Q("lights");
             lamps = lights.Query("lamp").ToList();
-            results = root.Q("results");
+            results = root.Q("race-results");
+            standings = root.Q("cup-standings");
+            places = root.Q("places");
+            champion = root.Q("champion");
             clock = root.Q<Label>("clock");
             laps.Clear();
             powerUps.Clear();
@@ -58,8 +65,21 @@ namespace Bumpolino.Presentation
             ShowLights(race.Clock);
             Show(clock, TextFor(race.Clock));
             var isStillShown = finishView && finishView.IsShowing;
-            if (isOver && !isStillShown && results.childCount == 0) ListResults();
+            if (isOver && !isStillShown && results.childCount == 0)
+            {
+                if (Stage is { } stage)
+                {
+                    Add(results, new Label(Texts.Get("cup.race", stage.Race, stage.Races)), "heading");
+                    results.parent.AddToClassList("side-by-side");
+                    ListCupStandings();
+                }
+                ListResults();
+            }
+            if (ceremony && ceremony.IsShowing && champion.childCount == 0) ShowCeremony();
         }
+
+        /// <summary>Null in a single Race.</summary>
+        static CupStage? Stage => RaceSetup.Current?.Stage;
 
         void AddPlayer(Vehicle vehicle)
         {
@@ -94,7 +114,8 @@ namespace Bumpolino.Presentation
 
         string TextFor(RaceClock now) => now.Phase switch
         {
-            RacePhase.Gathering when players.Vehicles.Count > 0 => Texts.Get("race.starts-in", Mathf.CeilToInt(now.SecondsLeft)),
+            RacePhase.Gathering when players.Vehicles.Count > 0 =>
+                (Stage is { } stage ? Texts.Get("cup.race", stage.Race, stage.Races) + "\n" : "") + Texts.Get("race.starts-in", Mathf.CeilToInt(now.SecondsLeft)),
             RacePhase.Underway when IsGreenShown(now) => Texts.Get("race.go"),
             RacePhase.LastChance => Texts.Get("race.ends-in", Mathf.CeilToInt(now.SecondsLeft)),
             _ => ""
@@ -109,6 +130,33 @@ namespace Bumpolino.Presentation
                 Add(row, new Label(NameOf(vehicle)), "name");
                 Add(row, new Label(HowFar(race.ProgressOf(vehicle))), "lap");
             }
+        }
+
+        void ListCupStandings()
+        {
+            Add(standings, new Label(Texts.Get("cup.standings")), "heading");
+            var overall = race.CupStandings;
+            for (var i = 0; i < overall.Count; i++)
+            {
+                var (vehicle, points) = overall[i];
+                var row = AddPlate(standings, "standing", vehicle);
+                Add(row, new Label(Ordinal(i + 1)), "position");
+                Add(row, new Label(NameOf(vehicle)), "name");
+                Add(row, new Label($"+{points - race.CupPointsOf(vehicle)}"), "gained");
+                Add(row, new Label(points.ToString()), "points");
+            }
+        }
+
+        /// <summary>The podium has to be seen, so only the overall standings stay, beside it.</summary>
+        void ShowCeremony()
+        {
+            Show(results, false);
+            Show(places, false);
+            standings.parent.RemoveFromClassList("side-by-side");
+            standings.parent.AddToClassList("beside-podium");
+            AddSymbol(champion, ceremony.Winner.GetComponent<MarkerBearer>().Marker);
+            Add(champion, new Label(Texts.Get("cup.winner", NameOf(ceremony.Winner))), "winner");
+            Show(champion, true);
         }
 
         string NameOf(Vehicle vehicle) =>

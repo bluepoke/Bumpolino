@@ -20,6 +20,9 @@ namespace Bumpolino.Controls
 
         public IReadOnlyList<Vehicle> Vehicles => vehicles;
 
+        /// <summary>Null if it is not a Race of a Cup.</summary>
+        public CupGrid Grid { get; set; }
+
         void FixedUpdate()
         {
             if (race.Clock.Phase != RacePhase.Lights) return;
@@ -31,9 +34,9 @@ namespace Bumpolino.Controls
             // The front of the grid does not always look the same.
             if (!nextModel) nextModel = models.All[Random.Range(0, models.All.Count)];
             var vehicle = Instantiate(vehiclePrefab);
-            vehicle.Model = nextModel;
+            vehicle.Model = Grid?.ModelOfBot(vehicles.Count, models) ?? nextModel;
             nextModel = models.After(nextModel, 1);
-            race.Enter(vehicle);
+            race.Enter(vehicle, entrant: Grid?.Bots[vehicles.Count]);
             vehicle.GetComponent<PlayerControls>().DriveWith(new Bot(vehicle, race.Track, level, Random.Range(0, int.MaxValue), race));
             vehicles.Add(vehicle);
         }

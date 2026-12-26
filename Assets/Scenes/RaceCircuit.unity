@@ -7758,6 +7758,8 @@ MonoBehaviour:
       from: 127.4
       to: 200.2
     degrees: -18
+  bridges: []
+  roofs: []
   puddles:
   - metres: 39
     beside: -2.6
@@ -8555,6 +8557,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Bumpolino.Presentation::Bumpolino.Presentation.TyreMarks
   material: {fileID: 2100000, guid: 825aac1c0b15f9342bd6bc335ee47c2d, type: 2}
+  isLandPaved: 0
 --- !u!1001 &727861295
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -9243,6 +9246,86 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 403179662195455395, guid: 92cd5a7c22d4f4c42a10663a78683d31, type: 3}
   m_PrefabInstance: {fileID: 844295373}
   m_PrefabAsset: {fileID: 0}
+--- !u!1001 &906293192
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 727674823330861382, guid: cc7841dd56f952d489d900378bfab302, type: 3}
+      propertyPath: m_Name
+      value: Cup Ceremony
+      objectReference: {fileID: 0}
+    - target: {fileID: 6991127396873022229, guid: cc7841dd56f952d489d900378bfab302, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -22.807274
+      objectReference: {fileID: 0}
+    - target: {fileID: 6991127396873022229, guid: cc7841dd56f952d489d900378bfab302, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 2.6688495
+      objectReference: {fileID: 0}
+    - target: {fileID: 6991127396873022229, guid: cc7841dd56f952d489d900378bfab302, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 61.163307
+      objectReference: {fileID: 0}
+    - target: {fileID: 6991127396873022229, guid: cc7841dd56f952d489d900378bfab302, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.9396927
+      objectReference: {fileID: 0}
+    - target: {fileID: 6991127396873022229, guid: cc7841dd56f952d489d900378bfab302, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6991127396873022229, guid: cc7841dd56f952d489d900378bfab302, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0.34202015
+      objectReference: {fileID: 0}
+    - target: {fileID: 6991127396873022229, guid: cc7841dd56f952d489d900378bfab302, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6991127396873022229, guid: cc7841dd56f952d489d900378bfab302, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6991127396873022229, guid: cc7841dd56f952d489d900378bfab302, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6991127396873022229, guid: cc7841dd56f952d489d900378bfab302, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7856517056380564452, guid: cc7841dd56f952d489d900378bfab302, type: 3}
+      propertyPath: race
+      value: 
+      objectReference: {fileID: 2037007816}
+    - target: {fileID: 7856517056380564452, guid: cc7841dd56f952d489d900378bfab302, type: 3}
+      propertyPath: confetti
+      value: 
+      objectReference: {fileID: 49702466}
+    - target: {fileID: 7856517056380564452, guid: cc7841dd56f952d489d900378bfab302, type: 3}
+      propertyPath: finishView
+      value: 
+      objectReference: {fileID: 1077388923}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: cc7841dd56f952d489d900378bfab302, type: 3}
+--- !u!114 &906293193 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 7856517056380564452, guid: cc7841dd56f952d489d900378bfab302, type: 3}
+  m_PrefabInstance: {fileID: 906293192}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 00bf22218eb05084bb4f79c2abe93559, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Bumpolino.Presentation::Bumpolino.Presentation.CupCeremony
 --- !u!1 &919276006
 GameObject:
   m_ObjectHideFlags: 0
@@ -16743,6 +16826,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Bumpolino.Presentation::Bumpolino.Presentation.RaceDisplay
   race: {fileID: 2037007816}
   players: {fileID: 2037007818}
+  ceremony: {fileID: 906293193}
   finishView: {fileID: 1077388923}
 --- !u!114 &2004308978
 MonoBehaviour:
@@ -16796,6 +16880,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Bumpolino.Presentation::Bumpolino.Presentation.WhatNext
   race: {fileID: 2037007816}
+  ceremony: {fileID: 906293193}
 --- !u!114 &2004308981
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -17573,3 +17658,4 @@ SceneRoots:
   - {fileID: 49702469}
   - {fileID: 1217252037}
   - {fileID: 260479271}
+  - {fileID: 906293192}

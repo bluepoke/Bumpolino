@@ -57,7 +57,8 @@ namespace Bumpolino.Controls
         public abstract void Share(PlayerChoices choices);
 
         /// <summary>Takes everybody who is ready to the Track, also those who have waited for the last Race to end. Only for the Host.</summary>
-        public abstract void StartRace();
+        /// <param name="cup">The one that the Race belongs to, or null if it is a single one.</param>
+        public abstract void StartRace(Cup cup);
 
         /// <summary>Takes everybody back to the menu. Only for the Host.</summary>
         public abstract void EndRace();

@@ -12,6 +12,9 @@ namespace Bumpolino.Controls
     {
         public const int MostLaps = 9;
 
+        const string NameOfPCKey = " of this PC";
+
+        [SerializeField] bool isCup;
         [SerializeField] string track = "";
         [SerializeField] int laps = 5;
         [SerializeField] bool hasBots = true;
@@ -22,6 +25,9 @@ namespace Bumpolino.Controls
 
         /// <summary>Under which name they are kept. Tests have one of their own.</summary>
         public static string Key { get; set; } = "Options";
+
+        /// <summary>Whether there is a Race on every Track instead of a single one.</summary>
+        public bool IsCup { get => isCup; set => isCup = value; }
 
         /// <summary>The name of its scene. Empty if none was ever chosen.</summary>
         public string Track { get => track; set => track = value; }
@@ -40,6 +46,21 @@ namespace Bumpolino.Controls
 
         /// <summary>Empty as long as nobody has chosen one.</summary>
         public string Language { get => language; set => language = value; }
+
+        /// <summary>Tells this PC apart from others, even after it was switched off. It is random and says nothing else about it.</summary>
+        public static string NameOfPC
+        {
+            get
+            {
+                var key = Key + NameOfPCKey;
+                if (!PlayerPrefs.HasKey(key))
+                {
+                    PlayerPrefs.SetString(key, Guid.NewGuid().ToString("N"));
+                    PlayerPrefs.Save();
+                }
+                return PlayerPrefs.GetString(key);
+            }
+        }
 
         public static GameOptions Load() => JsonUtility.FromJson<GameOptions>(PlayerPrefs.GetString(Key, "{}"));
 

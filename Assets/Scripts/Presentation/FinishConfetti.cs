@@ -48,6 +48,9 @@ namespace Bumpolino.Presentation
             Throw(count, vehicle.transform.position + Vector3.up, velocity * 0.8f + Vector3.up * 8f, 6f, colour);
         }
 
+        /// <summary>Throws some up from a place, to be called again and again.</summary>
+        public void Celebrate(Vector3 place, Color colour) => Throw(PiecesPerBurst, place, Vector3.up * 9f, 5f, colour);
+
         void Throw(int count, Vector3 place, Vector3 velocity, float spread, Color colour)
         {
             for (var i = 0; i < count; i++)

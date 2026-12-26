@@ -13,6 +13,9 @@ namespace Bumpolino.Networking
         public int Number;
 
         public FixedList512Bytes<LobbyPlayer> Players;
+
+        /// <summary>The one from <see cref="Controls.GameOptions.NameOfPC"/>.</summary>
+        public FixedString64Bytes PC;
     }
 
     /// <summary>Tells a PC everything about the network game. Sent whenever something changes.</summary>
@@ -22,7 +25,11 @@ namespace Bumpolino.Networking
         public int Answered;
 
         public FixedList512Bytes<LobbyPlayer> Players;
+        public bool IsCup;
+
+        /// <summary>That of the Race while there is one.</summary>
         public FixedString64Bytes Track;
+
         public int Laps;
 
         /// <summary>Their level, or -1 without Bots.</summary>
@@ -34,8 +41,13 @@ namespace Bumpolino.Networking
         /// <summary>Counts up from 1 through the Races. 0 as long as this PC takes part in none.</summary>
         public int Race;
 
+        /// <summary>The number of the Race in its Cup, from 1. 0 if it does not belong to one.</summary>
+        public int CupRace;
+        public int CupRaces;
+
         public bool IsSameAs(LobbyMessage other) => Answered == other.Answered && Players.Equals(other.Players) && Track == other.Track && Laps == other.Laps
-            && Bots == other.Bots && HasRefuelling == other.HasRefuelling && IsRaceRunning == other.IsRaceRunning && Race == other.Race;
+            && Bots == other.Bots && HasRefuelling == other.HasRefuelling && IsRaceRunning == other.IsRaceRunning && Race == other.Race
+            && IsCup == other.IsCup && CupRace == other.CupRace && CupRaces == other.CupRaces;
     }
 
     /// <summary>Tells the Host that a PC has loaded the Track and is ready for the Vehicles.</summary>
