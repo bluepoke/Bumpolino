@@ -53,25 +53,33 @@ namespace Bumpolino.Tests
         }
 
         [UnityTest]
-        public IEnumerator The_mountain_turns_transparent_together_with_the_Roof()
+        public IEnumerator The_mountain_and_the_cross_on_it_turn_transparent_together_with_the_Roof()
         {
             Time.captureDeltaTime = 0.05f;
             var tunnel = track.Roofs.Single().stretch;
             var mountain = Object.FindAnyObjectByType<RoofLook>().transform.Find("Mountain").GetComponent<MeshRenderer>();
+            var cross = Object.FindObjectsByType<MeshRenderer>(FindObjectsInactive.Include).Single(renderer => renderer.name == "Mountain Summit Cross");
+            var solid = cross.sharedMaterials;
             var vehicle = TestScene.Join();
             TestScene.PlaceOnRoad(track, vehicle, tunnel.from - 8f);
             for (var frame = 0; frame < 20; frame++) yield return null;
-            Assert.That(Opacity(), Is.EqualTo(1f));
+            Assert.That((OpacityOf(mountain), OpacityOf(cross)), Is.EqualTo((1f, 1f)));
             Assert.That(mountain.sharedMaterial.renderQueue, Is.LessThan(2500), "drawn before the rings and marks on it");
 
             TestScene.PlaceOnRoad(track, vehicle, (tunnel.from + tunnel.to) / 2f);
             for (var frame = 0; frame < 20; frame++) yield return null;
-            Assert.That(Opacity(), Is.LessThan(0.3f));
+            Assert.That(OpacityOf(mountain), Is.LessThan(0.3f));
+            Assert.That(OpacityOf(cross), Is.EqualTo(OpacityOf(mountain)));
+            Assert.That(cross.sharedMaterials.All(material => material.HasProperty("_Opacity")), Is.True);
 
-            float Opacity()
+            TestScene.PlaceOnRoad(track, vehicle, tunnel.from - 8f);
+            for (var frame = 0; frame < 20; frame++) yield return null;
+            Assert.That(cross.sharedMaterials, Is.EqualTo(solid));
+
+            static float OpacityOf(MeshRenderer renderer)
             {
                 var properties = new MaterialPropertyBlock();
-                mountain.GetPropertyBlock(properties);
+                renderer.GetPropertyBlock(properties);
                 return properties.GetFloat("_Opacity");
             }
         }
