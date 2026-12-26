@@ -31,26 +31,11 @@ namespace Bumpolino.Tests
         public void RestorePhysics() => TestScene.RestorePhysics();
 
         [Test]
-        public void A_stroke_reaches_into_the_road_from_the_edges_at_every_Checkpoint()
+        public void No_Checkpoint_is_painted_on_the_road_but_the_finish_line()
         {
-            // The first one is the chequered start line.
             foreach (var checkpoint in track.Checkpoints.Skip(1))
-            {
-                var right = checkpoint.Right;
-                foreach (var side in new[] { -1f, 1f })
-                {
-                    if (side < 0f && track.HasPitLaneAt(track.NearestPoint(checkpoint.Position), out _, out _))
-                    {
-                        Assert.That(PaintAt(checkpoint.Position - right * 5.5f), Is.EqualTo("Asphalt"), "the road has no edge beside the Pit Lane");
-                        continue;
-                    }
-                    Assert.That(PaintAt(checkpoint.Position + right * (side * 5.5f)), Is.EqualTo("White"), $"at {checkpoint.Position}");
-                    Assert.That(PaintAt(checkpoint.Position + right * (side * 4.5f)), Is.EqualTo("Asphalt"), "only slightly into the road");
-                    foreach (var along in new[] { -1f, 1f })
-                        Assert.That(PaintAt(checkpoint.Position + right * (side * 5.5f) + checkpoint.Forward * along), Is.EqualTo("Asphalt"), "a narrow stroke");
-                }
-                Assert.That(PaintAt(checkpoint.Position), Is.EqualTo("Asphalt"), "the middle stays free");
-            }
+                for (var metres = -5.5f; metres <= 5.5f; metres += 0.5f)
+                    Assert.That(PaintAt(checkpoint.Position + checkpoint.Right * metres), Is.EqualTo("Asphalt"), $"at {checkpoint.Position}, {metres} m beside the middle");
         }
 
         [Test]

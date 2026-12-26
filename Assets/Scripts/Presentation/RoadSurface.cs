@@ -7,9 +7,8 @@ using UnityEngine.Splines;
 namespace Bumpolino.Presentation
 {
     /// <summary>
-    /// Shows the road of a Track with its edges, the chequered start line, a stroke at
-    /// the edges for every other Checkpoint, the Pit Lane with its Refuelling Bays and the grass around it. Follows the curve while it is
-    /// being drawn in the editor. Needs four materials: asphalt, white, black and grass.
+    /// Shows the road of a Track with its edges, the chequered start line, the
+    /// Pit Lane with its Refuelling Bays and the grass around it. Follows the curve while it is being drawn in the editor. Needs four materials: asphalt, white, black and grass.
     /// </summary>
     [ExecuteAlways, RequireComponent(typeof(Track), typeof(MeshFilter), typeof(MeshRenderer))]
     public sealed class RoadSurface : MonoBehaviour
@@ -23,7 +22,6 @@ namespace Bumpolino.Presentation
         const float PaintHeight = 0.02f;
         const float EdgeWidth = 0.5f;
         const float BayLineWidth = 0.2f;
-        const float StrokeLength = 1f;
         const int ChequersAcross = 10;
         const int ChequerRows = 2;
 
@@ -70,7 +68,6 @@ namespace Bumpolino.Presentation
             AddStartLine(EdgeWidth - half, half - EdgeWidth, PaintHeight);
             // Above the lines of the bays.
             if (track.HasPitLaneAt(0, out var left, out var right)) AddStartLine(left + EdgeWidth, right - EdgeWidth, PaintHeight + 0.01f);
-            for (var i = 1; i < track.Checkpoints.Count; i++) AddStrokes(track.Checkpoints[i], half - EdgeWidth, onLeft: !track.HasPitLaneAtCheckpoint(i));
 
             mesh.Clear();
             mesh.indexFormat = IndexFormat.UInt32;
@@ -164,16 +161,6 @@ namespace Bumpolino.Presentation
             for (var row = 0; row < ChequerRows; row++)
                 for (var i = 0; i < ChequersAcross; i++)
                     AddQuad(triangles[(row + i) % 2 == 0 ? White : Black], row, row + 1, left + i * size, left + (i + 1) * size, height);
-        }
-
-        /// <summary>As wide as the line along the edge, from there towards the middle.</summary>
-        void AddStrokes(Checkpoint checkpoint, float half, bool onLeft)
-        {
-            var right = checkpoint.Right;
-            var back = checkpoint.Position - checkpoint.Forward * (EdgeWidth / 2f);
-            var front = checkpoint.Position + checkpoint.Forward * (EdgeWidth / 2f);
-            foreach (var left in onLeft ? new[] { -half, half - StrokeLength } : new[] { half - StrokeLength })
-                AddQuad(triangles[White], PaintHeight, back + right * left, back + right * (left + StrokeLength), front + right * left, front + right * (left + StrokeLength));
         }
 
         void AddQuad(List<int> target, int from, int to, float left, float right, float height) =>

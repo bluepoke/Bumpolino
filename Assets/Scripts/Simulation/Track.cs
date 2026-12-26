@@ -86,9 +86,6 @@ namespace Bumpolino.Simulation
         /// <summary>The left edge of the road at a point of the centre line, or that of the Pit Lane where there is one. In m from the middle of the road, so negative.</summary>
         public float LeftEdgeAt(int point) => HasPitLaneAt(point, out var left, out _) ? left : -roadWidth / 2f;
 
-        /// <summary>Whether the Pit Lane lies beside a Checkpoint, so that the road has no edge on the left there.</summary>
-        public bool HasPitLaneAtCheckpoint(int checkpoint) => HasPitLaneAt(PointOf(checkpoint), out _, out _);
-
         /// <summary>The edges of the Pit Lane beside a point of the centre line, in m from the middle of the road.</summary>
         /// <returns>False where there is none.</returns>
         public bool HasPitLaneAt(int point, out float left, out float right) =>
