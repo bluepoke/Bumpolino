@@ -7,7 +7,7 @@ namespace Bumpolino.Simulation
     [RequireComponent(typeof(Vehicle), typeof(Ejection), typeof(PowerUps))]
     public sealed class BumpCounter : MonoBehaviour
     {
-        // m/s
+        // m/s. Harder than the weakest Bump, whatever the Vehicles do.
         const float SpeedOfGlove = 12f;
 
         Vehicle vehicle;

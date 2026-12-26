@@ -207,7 +207,30 @@ namespace Bumpolino.Tests
             Assert.That(powerUps.State.Carried, Is.EqualTo(PowerUp.None), "is used all the same");
         }
 
-        [TestCase(-8f, false, TestName = "The_boxing_glove_is_kept_in_the_lead")]
+        [Test]
+        public void The_boxing_glove_does_not_reach_through_a_wall()
+        {
+            Start(other, Vector3.forward * 9f);
+            var wall = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Pit Wall.prefab");
+            Object.Instantiate(wall, new Vector3(TestScene.OpenGround.x, 0f, TestScene.OpenGround.z + 5f), Quaternion.Euler(0f, 90f, 0f));
+            Physics.SyncTransforms();
+            Use(PowerUp.BoxingGlove);
+            Assert.That(powerUps.State.Carried, Is.EqualTo(PowerUp.BoxingGlove));
+        }
+
+        [Test]
+        public void A_giant_car_that_the_Host_takes_back_drives_as_usual_again()
+        {
+            Use(PowerUp.GiantCar);
+            TestScene.Simulate(1f, (vehicle, default));
+            // The network game corrects the size itself.
+            powerUps.Accept(default);
+            vehicle.transform.localScale = Vector3.one;
+            TestScene.Simulate(TestScene.DeltaTime, (vehicle, default), (other, default));
+            Assert.That(body.centerOfMass, Is.EqualTo(otherBody.centerOfMass));
+        }
+
+        [TestCase(-8f, false, TestName = "The_boxing_glove_is_kept_while_nobody_is_in_front")]
         [TestCase(40f, false, TestName = "The_boxing_glove_is_kept_while_the_next_one_is_out_of_reach")]
         [TestCase(8f, true, TestName = "The_boxing_glove_spares_whoever_has_no_Driver")]
         public void The_boxing_glove_is_kept(float metresAhead, bool isDriverless)

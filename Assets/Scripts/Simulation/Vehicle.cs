@@ -174,9 +174,9 @@ namespace Bumpolino.Simulation
 
         void TakeOnSize()
         {
-            if (transform.localScale.x == Size) return;
-            transform.localScale = Vector3.one * Size;
-            body.centerOfMass = CentreOfMass * Size;
+            if (transform.localScale.x != Size) transform.localScale = Vector3.one * Size;
+            // On its own, because the network game corrects only the size.
+            if (body.centerOfMass != CentreOfMass * Size) body.centerOfMass = CentreOfMass * Size;
         }
 
         /// <summary>Applies one step of driving. Call it once before each physics step.</summary>

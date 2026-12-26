@@ -173,5 +173,5 @@ A **Power-Up** that lets the **Vehicle** hop over whatever is in the way. It can
 _Avoid_: Jump, trampoline
 
 **Boxing Glove**:
-A **Power-Up** that pushes the nearest **Vehicle** in front off its line, whatever its position in the **Race**, which counts as a **Bump**. As long as nobody is within reach it is kept.
-_Avoid_: Fist, punch
+A **Power-Up** that pushes the nearest **Vehicle** in front off its line, whatever its position in the **Race**, which counts as a **Bump**. As long as nobody is within reach, or a wall is in between, it is kept.
+_Avoid_: Fist

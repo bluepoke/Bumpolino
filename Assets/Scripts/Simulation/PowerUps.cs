@@ -8,7 +8,7 @@ namespace Bumpolino.Simulation
     /// The Power-Up that a Vehicle carries and those that have an effect on it. The state is all there is to know,
     /// so that a step can be repeated from an earlier one (see ADR 0001).
     /// </summary>
-    [RequireComponent(typeof(Rigidbody), typeof(Ejection))]
+    [RequireComponent(typeof(Rigidbody), typeof(Ejection), typeof(Vehicle))]
     public sealed class PowerUps : MonoBehaviour
     {
         // m behind the middle of the Vehicle, clear of its own wheels.
@@ -17,11 +17,12 @@ namespace Bumpolino.Simulation
         // m/s. Enough to clear another Vehicle.
         const float SpeedOfHop = 10.5f;
 
-        // m and degrees to both sides that the boxing glove reaches.
+        // m, and degrees to each side, that the boxing glove reaches.
         const float ReachOfGlove = 18f;
-        const float WidthOfReach = 35f;
+        const float AngleOfReach = 35f;
 
         static readonly List<PowerUps> All = new List<PowerUps>();
+        static readonly RaycastHit[] Between = new RaycastHit[16];
 
         [SerializeField, Tooltip("Dropped behind the Vehicle")] OilSlick oilSlick;
 
@@ -94,7 +95,7 @@ namespace Bumpolino.Simulation
         /// <summary>Always up to the same height, however the Vehicle bounces at the moment.</summary>
         void Hop() => body.AddForce(Vector3.up * (SpeedOfHop - body.linearVelocity.y), ForceMode.VelocityChange);
 
-        /// <summary>The nearest one in front that has a Driver, whatever its position in the Race. None if it is out of reach.</summary>
+        /// <summary>The nearest one in front that has a Driver, whatever its position in the Race. None if it is out of reach or behind a wall.</summary>
         PowerUps VehicleAhead()
         {
             PowerUps nearest = null;
@@ -103,11 +104,20 @@ namespace Bumpolino.Simulation
             {
                 var way = other.body.position - body.position;
                 if (other == this || other.ejection.State.IsDriverOut || way.magnitude >= least) continue;
-                if (Vector3.Angle(body.rotation * Vector3.forward, way) > WidthOfReach) continue;
+                if (Vector3.Angle(body.rotation * Vector3.forward, way) > AngleOfReach || IsBlocked(way)) continue;
                 nearest = other;
                 least = way.magnitude;
             }
             return nearest;
+        }
+
+        /// <summary>Whether the ground, a wall or something else that doesn't give way is in between.</summary>
+        bool IsBlocked(Vector3 way)
+        {
+            var count = Physics.RaycastNonAlloc(body.position, way, Between, way.magnitude, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+            for (var i = 0; i < count; i++)
+                if (Between[i].rigidbody is not { } thing || thing.isKinematic && !thing.GetComponent<Vehicle>()) return true;
+            return false;
         }
 
         void Punch(PowerUps target)

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Bumpolino.Presentation;
 using Bumpolino.Simulation;
 using Unity.Netcode;
@@ -31,6 +32,8 @@ namespace Bumpolino.Networking
         // Only the Host knows what is in a crate and drops oil slicks. The effect of the button is predicted.
         GhostField<PowerUpSnapshot> powerUpSnapshot;
 
+        static readonly List<NetworkVehicle> All = new List<NetworkVehicle>();
+
         GhostInput<VehicleCommand> command;
         Vehicle vehicle;
         BumpCounter bumps;
@@ -58,6 +61,14 @@ namespace Bumpolino.Networking
             ejection = GetComponent<Ejection>();
             powerUps = GetComponent<PowerUps>();
         }
+
+        // The Editor keeps it from one start of the game to the next.
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void Forget() => All.Clear();
+
+        void OnEnable() => All.Add(this);
+
+        void OnDisable() => All.Remove(this);
 
         void Start()
         {
@@ -102,14 +113,18 @@ namespace Bumpolino.Networking
                 lastCommand.Value = IsOutdated(given) ? default : given;
             }
             if (!IsServer)
-            {
-                ejectionSnapshot.Value.HandTo(ejection);
-                powerUpSnapshot.Value.HandTo(powerUps);
-            }
+                // Of all of them, because a boxing glove depends on the others, which may not have started over yet.
+                foreach (var other in All) other.TakeOver();
             vehicle.Step(lastCommand.Value.ToInput(), context.TickedDeltaTime);
             ejectionSnapshot.Value = EjectionSnapshot.Of(ejection);
             powerUpSnapshot.Value = PowerUpSnapshot.Of(powerUps);
             if (IsServer) bumpsTaken.Value = bumps.BumpsTaken;
+        }
+
+        void TakeOver()
+        {
+            ejectionSnapshot.Value.HandTo(ejection);
+            powerUpSnapshot.Value.HandTo(powerUps);
         }
 
         static bool IsOutdated(VehicleCommand given) =>
