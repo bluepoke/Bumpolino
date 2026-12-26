@@ -135,7 +135,8 @@ namespace Bumpolino.Tests
             yield return WaitUntil(() => race.Clock.Phase == RacePhase.Lights, 6f);
             Assert.That(starts.All(start => Vector3.Distance(start.Key.transform.position, start.Value) < 0.5f), Is.True, "nobody drives before the green light");
             yield return WaitUntil(() => race.Clock.IsRunning, 6f);
-            yield return new WaitForSeconds(3f);
+            // Some first have to get around the one who stands still.
+            yield return new WaitForSeconds(5f);
             Assert.That(starts.Where(start => start.Key != players[0]).Count(start => Vector3.Distance(start.Key.transform.position, start.Value) > 10f), Is.GreaterThanOrEqualTo(6));
             var driven = players.Select(vehicle => Vector3.Distance(vehicle.transform.position, starts[vehicle])).ToArray();
             // A Bot may push the one who stands in its way.
