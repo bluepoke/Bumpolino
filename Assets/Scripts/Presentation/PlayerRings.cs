@@ -43,9 +43,10 @@ namespace Bumpolino.Presentation
             {
                 if (i == rings.Count) AddPlayer(players.Vehicles[i]);
                 var middle = players.Vehicles[i].transform.position;
+                var radius = FuelRing.Radius * players.Vehicles[i].Size;
                 var progress = race.ProgressOf(players.Vehicles[i]);
                 rings[i].gameObject.SetActive(race.HasRefuelling && !isOver && !progress.HasFinished);
-                if (rings[i].gameObject.activeSelf) rings[i].Show(middle, beginning, progress.Fuel, progress.IsLowOnFuel);
+                if (rings[i].gameObject.activeSelf) rings[i].Show(middle, beginning, radius, progress.Fuel, progress.IsLowOnFuel);
 
                 var number = (Label)numbers[i];
                 // Whoever finishes last would never see the badge otherwise.
@@ -54,7 +55,7 @@ namespace Bumpolino.Presentation
                 if (progress.IsLimping) number.text = "";
                 number.EnableInClassList("empty", progress.IsLimping);
                 number.visible = !progress.IsLimping || FuelBlink.IsLit;
-                Put(number, numbers.layout.size, view.WorldToViewportPoint(OnGround(middle + beginning * FuelRing.Radius)));
+                Put(number, numbers.layout.size, view.WorldToViewportPoint(OnGround(middle + beginning * radius)));
             }
         }
 

@@ -74,6 +74,9 @@ namespace Bumpolino.Presentation
             slot.EnableInClassList("turbo", carried == PowerUp.Turbo);
             slot.EnableInClassList("oil-slick", carried == PowerUp.OilSlick);
             slot.EnableInClassList("shield", carried == PowerUp.Shield);
+            slot.EnableInClassList("giant-car", carried == PowerUp.GiantCar);
+            slot.EnableInClassList("jump-spring", carried == PowerUp.JumpSpring);
+            slot.EnableInClassList("boxing-glove", carried == PowerUp.BoxingGlove);
         }
 
         void ShowLights(RaceClock now)

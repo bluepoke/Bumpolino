@@ -127,6 +127,21 @@
     background-image: url("project://database/Assets/Textures/Symbols/Shield.png");
 }
 
+.giant-car {
+    background-color: rgb(46, 158, 84);
+    background-image: url("project://database/Assets/Textures/Symbols/Giant%20Car.png");
+}
+
+.jump-spring {
+    background-color: rgb(214, 160, 20);
+    background-image: url("project://database/Assets/Textures/Symbols/Jump%20Spring.png");
+}
+
+.boxing-glove {
+    background-color: rgb(206, 44, 58);
+    background-image: url("project://database/Assets/Textures/Symbols/Boxing%20Glove.png");
+}
+
 .messages {
     position: absolute;
     top: 38%;

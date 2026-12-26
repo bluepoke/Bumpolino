@@ -57,6 +57,33 @@ namespace Bumpolino.Tests
             Assert.That(quarters.Count(), Is.EqualTo(4), "all around the Track");
         }
 
+        [Test]
+        public void The_last_one_finds_slightly_better_ones_than_the_first_one()
+        {
+            var other = TestScene.Join();
+            var race = Object.FindAnyObjectByType<Race>();
+            Random.InitState(1);
+            var leading = GoodOnes();
+            (vehicle, other) = (other, vehicle);
+            var last = GoodOnes();
+            Assert.That(race.PositionOf(vehicle), Is.EqualTo(2));
+            TestContext.WriteLine($"{leading} and {last} of 200");
+            Assert.That(last, Is.InRange(leading + 25, leading + 100));
+        }
+
+        /// <summary>How many out of 200 crates.</summary>
+        int GoodOnes()
+        {
+            var count = 0;
+            for (var i = 0; i < 200; i++)
+            {
+                Take();
+                SecondsUntilBack();
+                if (vehicle.GetComponent<PowerUps>().State.Carried is PowerUp.Turbo or PowerUp.GiantCar or PowerUp.BoxingGlove) count++;
+            }
+            return count;
+        }
+
         void Take()
         {
             // Finds its first place.

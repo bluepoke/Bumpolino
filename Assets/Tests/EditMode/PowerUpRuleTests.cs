@@ -1,6 +1,8 @@
+using System.Collections.Generic;
 using System.Linq;
 using Bumpolino.Rules;
 using NUnit.Framework;
+using UnityEngine;
 
 namespace Bumpolino.Tests
 {
@@ -8,12 +10,30 @@ namespace Bumpolino.Tests
     {
         const float StepTime = 1f / 60f;
 
+        static readonly PowerUp[] AllKinds = { PowerUp.Turbo, PowerUp.OilSlick, PowerUp.Shield, PowerUp.GiantCar, PowerUp.JumpSpring, PowerUp.BoxingGlove };
+
         [Test]
-        public void Every_kind_is_drawn_equally_often()
+        public void In_the_middle_of_the_field_every_kind_is_drawn_equally_often()
         {
-            var drawn = Enumerable.Range(0, 300).Select(i => PowerUpRules.Draw(i / 299f)).ToArray();
-            foreach (var kind in new[] { PowerUp.Turbo, PowerUp.OilSlick, PowerUp.Shield })
+            var drawn = DrawnBy(howFarBack: 0.5f);
+            foreach (var kind in AllKinds)
                 Assert.That(drawn.Count(found => found == kind), Is.EqualTo(100).Within(1), kind.ToString());
+        }
+
+        [Test]
+        public void Whoever_is_further_back_gets_slightly_better_ones()
+        {
+            var good = new[] { 0f, 0.25f, 0.5f, 0.75f, 1f }.Select(howFarBack => DrawnBy(howFarBack).Count(IsGood) / 600f).ToArray();
+            Assert.That(good, Is.Ordered);
+            Assert.That(good[4] - good[0], Is.InRange(0.2f, 0.4f), "noticeable, but no more");
+        }
+
+        [Test]
+        public void Everybody_can_get_every_kind([Values(0f, 1f)] float howFarBack)
+        {
+            var drawn = DrawnBy(howFarBack);
+            foreach (var kind in AllKinds)
+                Assert.That(drawn.Count(found => found == kind), Is.GreaterThan(50), kind.ToString());
         }
 
         [Test]
@@ -68,6 +88,55 @@ namespace Bumpolino.Tests
         }
 
         [Test]
+        public void A_giant_car_grows_and_shrinks_bit_by_bit()
+        {
+            Assert.That(PowerUpRules.SizeOf(default), Is.EqualTo(1f));
+            var (state, _) = PowerUpRules.Step(Carrying(PowerUp.GiantCar), isButtonDown: true, canUse: true, StepTime);
+            var sizes = new List<float> { 1f };
+            for (var i = 0; i < 600; i++)
+            {
+                sizes.Add(PowerUpRules.SizeOf(state));
+                (state, _) = PowerUpRules.Step(state, isButtonDown: false, canUse: true, StepTime);
+            }
+            Assert.That(sizes.Max(), Is.InRange(1.4f, 2f));
+            Assert.That(sizes.Count(size => size == sizes.Max()) * StepTime, Is.InRange(3f, 8f), "seconds as a giant");
+            Assert.That(sizes.Last(), Is.EqualTo(1f));
+            Assert.That(sizes.Zip(sizes.Skip(1), (before, after) => Mathf.Abs(after - before)).Max(), Is.LessThan(0.05f), "never jumps");
+        }
+
+        [Test]
+        public void A_giant_car_that_becomes_one_again_does_not_shrink_in_between()
+        {
+            var (state, _) = PowerUpRules.Step(Carrying(PowerUp.GiantCar), isButtonDown: true, canUse: true, StepTime);
+            (state, _) = PowerUpRules.Step(state, isButtonDown: false, canUse: true, 2f);
+            var size = PowerUpRules.SizeOf(state);
+            (state, _) = PowerUpRules.Step(PowerUpRules.Collect(state, PowerUp.GiantCar), isButtonDown: true, canUse: true, StepTime);
+            Assert.That(PowerUpRules.SizeOf(state), Is.EqualTo(size).Within(0.001f));
+            (state, _) = PowerUpRules.Step(state, isButtonDown: false, canUse: true, 4f);
+            Assert.That(PowerUpRules.SizeOf(state), Is.EqualTo(size).Within(0.001f), "starts anew");
+        }
+
+        [Test]
+        public void A_giant_car_shrinks_at_once_when_the_Driver_is_ejected()
+        {
+            var (state, _) = PowerUpRules.Step(Carrying(PowerUp.GiantCar), isButtonDown: true, canUse: true, StepTime);
+            (state, _) = PowerUpRules.Step(state, isButtonDown: false, canUse: true, 1f);
+            var size = PowerUpRules.SizeOf(state);
+            (state, _) = PowerUpRules.Step(state, isButtonDown: false, canUse: false, StepTime);
+            Assert.That(PowerUpRules.SizeOf(state), Is.EqualTo(size).Within(0.05f), "bit by bit");
+            for (var i = 0; i < 40; i++) (state, _) = PowerUpRules.Step(state, isButtonDown: false, canUse: false, StepTime);
+            Assert.That(PowerUpRules.SizeOf(state), Is.EqualTo(1f));
+        }
+
+        [Test]
+        public void What_would_have_no_effect_is_kept()
+        {
+            var (state, used) = PowerUpRules.Step(Carrying(PowerUp.BoxingGlove), isButtonDown: true, canUse: true, StepTime, isUseful: false);
+            Assert.That(used, Is.EqualTo(PowerUp.None));
+            Assert.That(state.Carried, Is.EqualTo(PowerUp.BoxingGlove));
+        }
+
+        [Test]
         public void The_turbo_ends_when_the_Driver_is_ejected()
         {
             var (state, _) = PowerUpRules.Step(Carrying(PowerUp.Turbo), isButtonDown: true, canUse: true, StepTime);
@@ -91,8 +160,10 @@ namespace Bumpolino.Tests
         {
             var state = PowerUpRules.Slip(Carrying(PowerUp.Shield));
             state.SecondsLeftOfTurbo = 1f;
+            state.SecondsLeftOfGiant = 3f;
             state = PowerUpRules.AfterReset(state);
             Assert.That(state.IsSlipping || state.HasTurbo, Is.False);
+            Assert.That(PowerUpRules.SizeOf(state), Is.EqualTo(1f), "needs no more room than others");
             Assert.That(state.Carried, Is.EqualTo(PowerUp.Shield));
         }
 
@@ -106,9 +177,9 @@ namespace Bumpolino.Tests
         }
 
         [Test]
-        public void Repeating_a_step_gives_the_same_result()
+        public void Repeating_a_step_gives_the_same_result([Values(PowerUp.Shield, PowerUp.GiantCar, PowerUp.JumpSpring, PowerUp.BoxingGlove)] PowerUp kind)
         {
-            var state = Carrying(PowerUp.Shield);
+            var state = Carrying(kind);
             for (var i = 0; i < 500; i++)
             {
                 var next = PowerUpRules.Step(state, i % 7 < 3, canUse: true, StepTime);
@@ -116,6 +187,10 @@ namespace Bumpolino.Tests
                 state = next.state;
             }
         }
+
+        static PowerUp[] DrawnBy(float howFarBack) => Enumerable.Range(0, 600).Select(i => PowerUpRules.Draw((i + 0.5f) / 600f, howFarBack)).ToArray();
+
+        static bool IsGood(PowerUp kind) => kind is PowerUp.Turbo or PowerUp.GiantCar or PowerUp.BoxingGlove;
 
         static PowerUpState Carrying(PowerUp kind) => PowerUpRules.Collect(default, kind);
 

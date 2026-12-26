@@ -12,6 +12,15 @@ namespace Bumpolino.Rules
         OilSlick,
 
         /// <summary>Protects from Bumps, Crashes and the Power-Ups of others.</summary>
-        Shield
+        Shield,
+
+        /// <summary>Makes the Vehicle larger and so heavy that its Bumps are harder.</summary>
+        GiantCar,
+
+        /// <summary>Hops over whatever is in the way.</summary>
+        JumpSpring,
+
+        /// <summary>Pushes the Vehicle ahead away.</summary>
+        BoxingGlove
     }
 }

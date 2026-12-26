@@ -66,17 +66,18 @@ namespace Bumpolino.Tests
         }
 
         [UnityTest]
-        public IEnumerator A_display_shows_the_Power_Up_that_its_Vehicle_carries()
+        public IEnumerator A_display_shows_the_Power_Up_that_its_Vehicle_carries(
+            [Values(PowerUp.Turbo, PowerUp.OilSlick, PowerUp.Shield, PowerUp.GiantCar, PowerUp.JumpSpring, PowerUp.BoxingGlove)] PowerUp carried)
         {
             var vehicle = TestScene.Join();
             TestScene.Join();
             yield return null;
             Assert.That(Slots(), Is.EqualTo(new Texture2D[] { null, null }));
 
-            vehicle.GetComponent<PowerUps>().TryCollect(PowerUp.Shield);
+            vehicle.GetComponent<PowerUps>().TryCollect(carried);
             yield return null;
             yield return null;
-            Assert.That(Slots().Select(symbol => symbol ? symbol.name : "").ToArray(), Is.EqualTo(new[] { "Shield", "" }));
+            Assert.That(Slots().Select(symbol => symbol ? symbol.name.Replace(" ", "") : "").ToArray(), Is.EqualTo(new[] { carried.ToString(), "" }));
 
             Texture2D[] Slots() => TestScene.Screen.Query("power-up").ToList().Select(slot => slot.resolvedStyle.backgroundImage.texture).ToArray();
         }

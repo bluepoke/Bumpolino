@@ -140,6 +140,86 @@ namespace Bumpolino.Tests
         }
 
         [Test]
+        public void A_giant_car_is_larger_and_Bumps_harder()
+        {
+            var usual = MetresPushedByVehicle(PowerUp.None);
+            var pushed = MetresPushedByVehicle(PowerUp.GiantCar);
+            Assert.That(pushed, Is.GreaterThan(usual * 1.3f));
+            Assert.That(Width(vehicle), Is.GreaterThan(Width(other) * 1.4f));
+            Assert.That(vehicle.IsGrounded, Is.True);
+            Assert.That(vehicle.IsOverturned, Is.False);
+
+            TestScene.Simulate(8f, (vehicle, default), (other, default));
+            Assert.That(Width(vehicle), Is.EqualTo(Width(other)).Within(0.05f), "is over");
+            Assert.That(body.position.y, Is.EqualTo(otherBody.position.y).Within(0.05f), "stands as usual again");
+        }
+
+        [Test]
+        public void A_giant_car_has_its_usual_size_after_a_Reset()
+        {
+            Use(PowerUp.GiantCar);
+            TestScene.Simulate(1f, (vehicle, default));
+            vehicle.PlaceAt(TestScene.OpenGround, Quaternion.identity);
+            Physics.SyncTransforms();
+            Assert.That(Width(vehicle), Is.EqualTo(Width(other)).Within(0.05f));
+        }
+
+        [Test]
+        public void The_jump_spring_hops_over_another_Vehicle()
+        {
+            Start(vehicle, Vector3.back * 12f);
+            Start(other, Vector3.zero);
+            body.linearVelocity = Vector3.forward * vehicle.Stats.topSpeed;
+            TestScene.Simulate(0.1f, (vehicle, FullThrottle), (other, default));
+            Use(PowerUp.JumpSpring);
+            Assert.That(powerUps.State.Carried, Is.EqualTo(PowerUp.None));
+            TestScene.Simulate(1.6f, (vehicle, FullThrottle), (other, default));
+            Assert.That(body.position.z, Is.GreaterThan(otherBody.position.z + 5f), "is behind it");
+            Assert.That(vehicle.IsGrounded && !vehicle.IsOverturned, Is.True, "lands on its wheels");
+            Assert.That(Vector3.Distance(otherBody.position, TestScene.OpenGround), Is.LessThan(0.5f), "was not touched");
+        }
+
+        [Test]
+        public void The_jump_spring_is_kept_in_the_air()
+        {
+            Start(vehicle, Vector3.up * 5f);
+            Use(PowerUp.JumpSpring);
+            Assert.That(powerUps.State.Carried, Is.EqualTo(PowerUp.JumpSpring));
+            Assert.That(body.linearVelocity.y, Is.LessThan(0f));
+        }
+
+        [Test]
+        public void The_boxing_glove_pushes_the_Vehicle_ahead_off_its_line()
+        {
+            var (aside, bumps) = PunchAhead(isShielded: false);
+            Assert.That(aside, Is.InRange(2.5f, 9f));
+            Assert.That(bumps, Is.EqualTo(1), "swears");
+            Assert.That(vehicle.GetComponent<BumpCounter>().BumpsTaken, Is.Zero);
+            Assert.That(powerUps.State.Carried, Is.EqualTo(PowerUp.None), "is used");
+        }
+
+        [Test]
+        public void A_shield_protects_from_the_boxing_glove()
+        {
+            var (aside, bumps) = PunchAhead(isShielded: true);
+            Assert.That(aside, Is.LessThan(0.3f));
+            Assert.That(bumps, Is.Zero);
+            Assert.That(powerUps.State.Carried, Is.EqualTo(PowerUp.None), "is used all the same");
+        }
+
+        [TestCase(-8f, false, TestName = "The_boxing_glove_is_kept_in_the_lead")]
+        [TestCase(40f, false, TestName = "The_boxing_glove_is_kept_while_the_next_one_is_out_of_reach")]
+        [TestCase(8f, true, TestName = "The_boxing_glove_spares_whoever_has_no_Driver")]
+        public void The_boxing_glove_is_kept(float metresAhead, bool isDriverless)
+        {
+            Start(other, Vector3.forward * metresAhead);
+            if (isDriverless) other.GetComponent<Ejection>().TryBegin(new Impact(20f, 20f));
+            Use(PowerUp.BoxingGlove);
+            Assert.That(powerUps.State.Carried, Is.EqualTo(PowerUp.BoxingGlove));
+            Assert.That(powerUps.State.SecondsLeftOfPunch, Is.Zero);
+        }
+
+        [Test]
         public void Nothing_can_be_used_before_the_start_or_without_a_Driver()
         {
             vehicle.IsHeld = true;
@@ -181,6 +261,37 @@ namespace Bumpolino.Tests
             bumps = vehicle.GetComponent<BumpCounter>().BumpsTaken - before;
             return body.position.z - TestScene.OpenGround.z;
         }
+
+        /// <returns>m by which the other one was pushed.</returns>
+        float MetresPushedByVehicle(PowerUp used)
+        {
+            Start(other, Vector3.zero);
+            Start(vehicle, Vector3.back * 14f);
+            if (used != PowerUp.None) Use(used);
+            TestScene.Simulate(1f, (vehicle, default), (other, default));
+            Start(vehicle, Vector3.back * 6f);
+            body.linearVelocity = Vector3.forward * 12f;
+            TestScene.Simulate(1f, (vehicle, default), (other, default));
+            return otherBody.position.z - TestScene.OpenGround.z;
+        }
+
+        (float metresAside, int bumps) PunchAhead(bool isShielded)
+        {
+            Start(vehicle, Vector3.back * 8f);
+            Start(other, Vector3.zero);
+            if (isShielded)
+            {
+                other.GetComponent<PowerUps>().TryCollect(PowerUp.Shield);
+                TestScene.Simulate(TestScene.DeltaTime, (other, UsePowerUp));
+            }
+            body.linearVelocity = otherBody.linearVelocity = Vector3.forward * 15f;
+            powerUps.TryCollect(PowerUp.BoxingGlove);
+            TestScene.Simulate(TestScene.DeltaTime, (vehicle, UsePowerUp), (other, FullThrottle));
+            TestScene.Simulate(1f, (vehicle, default), (other, FullThrottle));
+            return (Mathf.Abs(otherBody.position.x - TestScene.OpenGround.x), other.GetComponent<BumpCounter>().BumpsTaken);
+        }
+
+        static float Width(Vehicle vehicle) => vehicle.GetComponents<Collider>().Max(part => part.bounds.size.x);
 
         void Use(PowerUp kind)
         {

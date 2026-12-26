@@ -11,7 +11,7 @@ namespace Bumpolino.Presentation
     [RequireComponent(typeof(MeshFilter), typeof(MeshRenderer))]
     public sealed class FuelRing : MonoBehaviour
     {
-        /// <summary>m from the middle of the Vehicle to the middle of the ring.</summary>
+        /// <summary>m from the middle of a Vehicle of the usual size to the middle of the ring.</summary>
         public const float Radius = 3.1f;
 
         const int Corners = 48;
@@ -44,22 +44,23 @@ namespace Bumpolino.Presentation
         void OnDestroy() => Destroy(mesh);
 
         /// <param name="middle">Where the Vehicle is.</param>
+        /// <param name="radius">m</param>
         /// <param name="fuel">The share of the tank that is full.</param>
-        public void Show(Vector3 middle, Vector3 beginning, float fuel, bool isLow)
+        public void Show(Vector3 middle, Vector3 beginning, float radius, float fuel, bool isLow)
         {
-            Lay(middle, beginning);
+            Lay(middle, beginning, radius);
             properties.SetFloat(FuelId, fuel);
             properties.SetColor(ColourId, isLow ? FuelBlink.IsLit ? Low : LowUnlit : fuel < HalfFull ? GettingLess : Enough);
             renderer.SetPropertyBlock(properties);
         }
 
-        void Lay(Vector3 middle, Vector3 beginning)
+        void Lay(Vector3 middle, Vector3 beginning, float radius)
         {
             transform.SetPositionAndRotation(middle, Quaternion.identity);
             for (var corner = 0; corner <= Corners; corner++)
             {
                 var outwards = Quaternion.Euler(0f, corner * 360f / Corners, 0f) * beginning;
-                var place = middle + outwards * Radius;
+                var place = middle + outwards * radius;
                 var (ground, up) = Ground.At(place) is { } hit ? (hit.point, hit.normal) : (place, Vector3.up);
                 var half = Vector3.ProjectOnPlane(outwards, up).normalized * (Width / 2f);
                 var above = ground - middle + up * HeightAboveGround;

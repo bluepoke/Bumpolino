@@ -60,7 +60,7 @@ namespace Bumpolino.Networking
             obstacleFile.WriteLine("tick,obstacle,x,y,z,turnX,turnY,turnZ,turnW");
             frameFile = new StreamWriter(path + ".frames");
             frameFile.WriteLine("time,busyMs,ticks,snapshotTick,snapshotBits,snapshotGhosts");
-            vehicleFile.WriteLine("time,tick,corrected,place,here,x,z,heading,shownX,shownZ,throttle,speed,ping,bumps,swearing,ejection,driverX,driverZ,carried,turbo,shield,slipping,crates,slicks,slickAge");
+            vehicleFile.WriteLine("time,tick,corrected,place,here,x,z,heading,shownX,shownZ,throttle,speed,ping,bumps,swearing,ejection,driverX,driverZ,carried,turbo,shield,slipping,crates,slicks,slickAge,giant,spring,punch,size");
             chasers = Enumerable.Range(0, int.Parse(Argument("-players") ?? "1")).Select(player => new Chaser(player)).ToArray();
             endsAt = Time.realtimeSinceStartup + Seconds("-seconds", 30f);
             foreach (var chaser in chasers) chaser.StopsAt = endsAt - Seconds("-rest", 0f);
@@ -206,7 +206,8 @@ namespace Bumpolino.Networking
                 (float)ejection.State.Phase, ejection.DriverPlace.x, ejection.DriverPlace.z,
                 (float)powerUps.Carried, powerUps.SecondsLeftOfTurbo, powerUps.SecondsLeftOfShield, powerUps.SecondsLeftOfSlipping,
                 FindObjectsByType<PowerUpCrate>().Count(crate => crate.IsThere), FindObjectsByType<OilSlick>().Length,
-                FindObjectsByType<OilSlick>().Select(slick => slick.Age).DefaultIfEmpty().Max());
+                FindObjectsByType<OilSlick>().Select(slick => slick.Age).DefaultIfEmpty().Max(),
+                powerUps.SecondsLeftOfGiant, powerUps.SecondsLeftOfSpring, powerUps.SecondsLeftOfPunch, vehicle.transform.localScale.x);
         }
 
         static string Argument(string name)

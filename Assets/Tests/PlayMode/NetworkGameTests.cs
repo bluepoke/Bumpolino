@@ -226,6 +226,46 @@ namespace Bumpolino.Tests
         }
 
         [UnityTest]
+        public IEnumerator A_giant_car_and_a_punch_have_their_effect_in_a_network_game()
+        {
+            var controls = new ScriptedControls();
+            game.Host(Port, controls, new ScriptedControls());
+            yield return new WaitForSeconds(0.2f);
+            var vehicles = VehiclesInOrder();
+            var powerUps = vehicles[0].GetComponent<PowerUps>();
+            vehicles[1].transform.position = vehicles[0].transform.TransformPoint(0f, 0f, 9f);
+            var start = vehicles[1].transform.position;
+            powerUps.TryCollect(PowerUp.BoxingGlove);
+            yield return new WaitForSeconds(0.1f);
+            controls.Input.UsePowerUp = true;
+            yield return new WaitForSeconds(0.8f);
+            Assert.That(Vector3.Distance(vehicles[1].transform.position, start), Is.GreaterThan(2f), "is pushed away");
+            Assert.That(vehicles[1].GetComponent<BumpCounter>().BumpsTaken, Is.EqualTo(1));
+
+            controls.Input.UsePowerUp = false;
+            powerUps.TryCollect(PowerUp.GiantCar);
+            yield return new WaitForSeconds(0.1f);
+            controls.Input.UsePowerUp = true;
+            yield return new WaitForSeconds(1f);
+            Assert.That(vehicles[0].transform.localScale.x, Is.GreaterThan(1.4f), "is larger");
+        }
+
+        [Test]
+        public void The_Host_shares_everything_about_Power_Ups()
+        {
+            object state = new PowerUpState();
+            var number = 1;
+            foreach (var field in typeof(PowerUpState).GetFields())
+                field.SetValue(state, field.FieldType == typeof(float) ? (float)number++ : field.FieldType == typeof(bool) ? true : (object)PowerUp.JumpSpring);
+            var powerUps = Object.FindAnyObjectByType<PowerUps>();
+            powerUps.Accept((PowerUpState)state);
+            var snapshot = PowerUpSnapshot.Of(powerUps);
+            powerUps.Accept(default);
+            snapshot.HandTo(powerUps);
+            Assert.That(powerUps.State, Is.EqualTo(state));
+        }
+
+        [UnityTest]
         public IEnumerator Bots_on_the_Host_fill_the_free_places_and_drive()
         {
             game.Host(Port, new ScriptedControls());

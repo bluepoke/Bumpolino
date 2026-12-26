@@ -163,3 +163,15 @@ _Avoid_: Puddle, oil spill
 **Shield**:
 A **Power-Up** that protects the **Vehicle** from **Bumps**, **Crashes** and the **Power-Ups** of others for a short time.
 _Avoid_: Armour, force field
+
+**Giant Car**:
+A **Power-Up** that makes the **Vehicle** larger and heavier for a short time, so that its **Bumps** are harder.
+_Avoid_: Mega car, growth
+
+**Jump Spring**:
+A **Power-Up** that lets the **Vehicle** hop over whatever is in the way. It can only be used on the ground.
+_Avoid_: Jump, trampoline
+
+**Boxing Glove**:
+A **Power-Up** that pushes the nearest **Vehicle** in front off its line, whatever its position in the **Race**, which counts as a **Bump**. As long as nobody is within reach it is kept.
+_Avoid_: Fist, punch

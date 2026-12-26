@@ -25,6 +25,7 @@ namespace Bumpolino.Simulation
         [SerializeField, Tooltip("Takes its place in a network game")] GameObject networkVersion;
 
         Track track;
+        Race race;
         bool isPlaced;
         float secondsUntilBack;
         bool isDecidedByHost;
@@ -34,7 +35,11 @@ namespace Bumpolino.Simulation
         /// <summary>Not taken at the moment.</summary>
         public bool IsThere => secondsUntilBack == 0f;
 
-        void Awake() => track = FindAnyObjectByType<Track>();
+        void Awake()
+        {
+            track = FindAnyObjectByType<Track>();
+            race = FindAnyObjectByType<Race>();
+        }
 
         /// <summary>Takes over what the Host has decided. From then on nobody takes it on this PC alone.</summary>
         public void Accept(bool isThere)
@@ -84,8 +89,15 @@ namespace Bumpolino.Simulation
             var count = Physics.OverlapSphereNonAlloc(transform.position, Radius, Found);
             for (var i = 0; i < count; i++)
                 if (Found[i].attachedRigidbody is { } body && body.TryGetComponent<PowerUps>(out var visitor)
-                    && visitor.TryCollect(PowerUpRules.Draw(Random.value))) return true;
+                    && visitor.TryCollect(PowerUpRules.Draw(Random.value, HowFarBack(visitor.GetComponent<Vehicle>())))) return true;
             return false;
+        }
+
+        /// <returns>From 0 for the first one to 1 for the last one. In the middle if there is no Race.</returns>
+        float HowFarBack(Vehicle visitor)
+        {
+            if (!race || race.Standings.Count < 2) return 0.5f;
+            return Mathf.Clamp01((race.PositionOf(visitor) - 1f) / (race.Standings.Count - 1f));
         }
     }
 }

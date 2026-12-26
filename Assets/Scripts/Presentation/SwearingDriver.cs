@@ -4,7 +4,7 @@ using UnityEngine;
 namespace Bumpolino.Presentation
 {
     /// <summary>Lets the Driver shake a fist out of the side window and swear whenever the Vehicle is Bumped.</summary>
-    [RequireComponent(typeof(BumpCounter), typeof(Ejection))]
+    [RequireComponent(typeof(BumpCounter), typeof(Ejection), typeof(Vehicle))]
     public sealed class SwearingDriver : MonoBehaviour
     {
         const float SecondsOfSwearing = 1.6f;
@@ -21,6 +21,7 @@ namespace Bumpolino.Presentation
 
         BumpCounter bumps;
         Ejection ejection;
+        Vehicle vehicle;
         int bumpsShown;
         float secondsLeft;
 
@@ -30,6 +31,7 @@ namespace Bumpolino.Presentation
         {
             bumps = GetComponent<BumpCounter>();
             ejection = GetComponent<Ejection>();
+            vehicle = GetComponent<Vehicle>();
         }
 
         void LateUpdate()
@@ -55,7 +57,7 @@ namespace Bumpolino.Presentation
             bubble.gameObject.SetActive(IsSwearing);
             if (!IsSwearing || !Camera.main) return;
             var view = Camera.main.transform;
-            bubble.SetPositionAndRotation(transform.position + Vector3.up * BubbleHeight + view.up * BubbleAbove, view.rotation);
+            bubble.SetPositionAndRotation(transform.position + Vector3.up * (BubbleHeight * vehicle.Size) + view.up * BubbleAbove, view.rotation);
             bubble.localScale = Vector3.one * raised;
         }
     }

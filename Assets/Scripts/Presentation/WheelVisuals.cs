@@ -20,7 +20,7 @@ namespace Bumpolino.Presentation
 
         void LateUpdate()
         {
-            rollAngle = Mathf.Repeat(rollAngle + vehicle.ForwardSpeed / WheelRadius * Mathf.Rad2Deg * Time.deltaTime, 360f);
+            rollAngle = Mathf.Repeat(rollAngle + vehicle.ForwardSpeed / (WheelRadius * vehicle.Size) * Mathf.Rad2Deg * Time.deltaTime, 360f);
             steerAngle = Mathf.MoveTowards(steerAngle, vehicle.Steer * MaxSteerAngle, SteerDegreesPerSecond * Time.deltaTime);
 
             for (var i = 0; i < wheels.Length; i++)

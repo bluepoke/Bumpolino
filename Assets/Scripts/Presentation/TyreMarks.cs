@@ -117,7 +117,7 @@ namespace Bumpolino.Presentation
 
             var up = trail.Vehicle.transform.up;
             var along = trail.IsDrawing ? step : trail.Body.GetPointVelocity(place);
-            var side = Vector3.Cross(up, along).normalized * (Width / 2f);
+            var side = Vector3.Cross(up, along).normalized * (Width * trail.Vehicle.Size / 2f);
             var end = new Edge { Left = place - side + up * HeightAboveGround, Right = place + side + up * HeightAboveGround, Strength = strength, Along = trail.IsDrawing ? trail.End.Along + step.magnitude : 0f };
             if (trail.IsDrawing) Add(trail.End, end, isRut);
             trail.End = end;

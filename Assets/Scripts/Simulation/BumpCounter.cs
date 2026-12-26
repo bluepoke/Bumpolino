@@ -7,6 +7,9 @@ namespace Bumpolino.Simulation
     [RequireComponent(typeof(Vehicle), typeof(Ejection), typeof(PowerUps))]
     public sealed class BumpCounter : MonoBehaviour
     {
+        // m/s
+        const float SpeedOfGlove = 12f;
+
         Vehicle vehicle;
         PowerUps powerUps;
         Ejection ejection;
@@ -38,6 +41,9 @@ namespace Bumpolino.Simulation
         /// <summary>Lets the time of a step pass.</summary>
         public void Step(float deltaTime) => Judge(null, deltaTime);
 
+        /// <summary>Was hit by a boxing glove, which counts as a Bump.</summary>
+        public void TakePunch() => Judge(new Impact(0f, SpeedOfGlove), 0f);
+
         // Each impact is judged on its own, so that a light touch can't hide a Bump in the same step.
         void OnCollisionEnter(Collision collision)
         {
@@ -59,7 +65,7 @@ namespace Bumpolino.Simulation
         }
 
         /// <summary>Without what a shield adds, so that it ejects nobody else.</summary>
-        float ShareOfWeight(Vehicle other) => other.Stats.weight / (other.Stats.weight + vehicle.Stats.weight);
+        float ShareOfWeight(Vehicle other) => other.Weight / (other.Weight + vehicle.Weight);
 
         void Judge(Impact? impact, float seconds)
         {

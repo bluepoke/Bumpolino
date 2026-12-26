@@ -11,6 +11,17 @@ namespace Bumpolino.Rules
         public float SecondsLeftOfTurbo;
         public float SecondsLeftOfShield;
 
+        public float SecondsLeftOfGiant;
+
+        /// <summary>For so long the spring is still stretched after a jump.</summary>
+        public float SecondsLeftOfSpring;
+
+        /// <summary>For so long the boxing glove is still out.</summary>
+        public float SecondsLeftOfPunch;
+
+        /// <summary>Where the boxing glove hit, in m to the right of the Vehicle and in front of it.</summary>
+        public float PunchAside, PunchAhead;
+
         /// <summary>After an oil slick.</summary>
         public float SecondsLeftOfSlipping;
 

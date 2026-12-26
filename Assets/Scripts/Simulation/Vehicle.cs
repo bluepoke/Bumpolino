@@ -37,6 +37,11 @@ namespace Bumpolino.Simulation
         const float TurboSpeedFactor = 1.35f;
         const float TurboAccelerationFactor = 2f;
         const float ShieldedWeightFactor = 8f;
+        const float GiantWeightFactor = 2.5f;
+        // m/s
+        const float PunchSideways = 11f;
+        const float PunchUpwards = 4f;
+        const float ShareOfSpeedLostToPunch = 0.4f;
         const float SlippingGripFactor = 0.3f;
         const float SlippingAccelerationFactor = 0.5f;
         const float SlippingSteerFactor = 0.3f;
@@ -47,6 +52,8 @@ namespace Bumpolino.Simulation
         const float ReferenceWeight = 1000f;
         const float LevellingStrength = 60f;
         const float LevellingDamping = 9f;
+
+        static readonly Vector3 CentreOfMass = new Vector3(0f, -0.3f, 0f);
 
         [SerializeField] VehicleModel model;
         [SerializeField, Tooltip("Suspension mounts: front left, front right, rear left, rear right")]
@@ -77,6 +84,12 @@ namespace Bumpolino.Simulation
 
         /// <summary>Those of its Vehicle Model unless others were given.</summary>
         public VehicleStats Stats { get => givenStats ? givenStats : model.Stats; set => givenStats = value; }
+
+        /// <summary>How many times as large as usual it is.</summary>
+        public float Size => PowerUpRules.SizeOf(powerUps.State);
+
+        /// <summary>kg. Without what a shield adds.</summary>
+        public float Weight => Stats.weight * Mathf.Lerp(1f, GiantWeightFactor, PowerUpRules.ShareOfGiant(powerUps.State));
 
         /// <summary>m/s along the direction the Vehicle is facing, negative when reversing.</summary>
         public float ForwardSpeed => Vector3.Dot(body.linearVelocity, body.rotation * Vector3.forward);
@@ -131,7 +144,7 @@ namespace Bumpolino.Simulation
             bumps = GetComponent<BumpCounter>();
             ejection = GetComponent<Ejection>();
             powerUps = GetComponent<PowerUps>();
-            body.centerOfMass = new Vector3(0f, -0.3f, 0f);
+            body.centerOfMass = CentreOfMass;
             body.linearDamping = 0f;
             body.angularDamping = 0f;
             wheelContactPoints = new Vector3[wheelMounts.Length];
@@ -147,6 +160,23 @@ namespace Bumpolino.Simulation
             body.angularVelocity = turningBeforeStep = Vector3.zero;
             ejection.CutShort();
             powerUps.CalmDown();
+            TakeOnSize();
+        }
+
+        /// <summary>A boxing glove throws it off its line.</summary>
+        /// <param name="sideways">The way it is pushed.</param>
+        public void TakePunch(Vector3 sideways)
+        {
+            var push = (sideways * PunchSideways + Vector3.up * PunchUpwards) * Mathf.Sqrt(ReferenceWeight / Weight);
+            body.AddForce(push - Vector3.ProjectOnPlane(body.linearVelocity, Vector3.up) * ShareOfSpeedLostToPunch, ForceMode.VelocityChange);
+            bumps.TakePunch();
+        }
+
+        void TakeOnSize()
+        {
+            if (transform.localScale.x == Size) return;
+            transform.localScale = Vector3.one * Size;
+            body.centerOfMass = CentreOfMass * Size;
         }
 
         /// <summary>Applies one step of driving. Call it once before each physics step.</summary>
@@ -162,8 +192,9 @@ namespace Bumpolino.Simulation
             WantsToDrive = !input.Handbrake && Mathf.Abs(input.Throttle) >= LeastThrottleToDrive;
             WantsToAccelerate = WantsToDrive && input.Throttle > 0f;
             if (IsHeld) input.Handbrake = true;
+            TakeOnSize();
             // So heavy that others bounce off.
-            body.mass = Stats.weight * (powerUps.State.IsShielded ? ShieldedWeightFactor : 1f);
+            body.mass = Weight * (powerUps.State.IsShielded ? ShieldedWeightFactor : 1f);
 
             var groundNormal = ApplySuspension(out var groundedShare, out var roughShare, out var wetShare);
             IsGrounded = groundedShare > 0f;
@@ -179,6 +210,22 @@ namespace Bumpolino.Simulation
             ApplySteering(grip, input.Handbrake, groundedShare, deltaTime);
         }
 
+        /// <summary>Whether a wheel is on the ground right now.</summary>
+        public bool CanPushOffGround
+        {
+            get
+            {
+                for (var i = 0; i < wheelMounts.Length; i++)
+                    if (ReachesGround(i, out _)) return true;
+                return false;
+            }
+        }
+
+        Vector3 MountInWorld(int wheel) => body.position + body.rotation * wheelMounts[wheel].localPosition * Size;
+
+        bool ReachesGround(int wheel, out RaycastHit hit) => Physics.Raycast(MountInWorld(wheel), body.rotation * Vector3.down, out hit,
+            SuspensionLength * Size, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+
         /// <param name="groundedShare">0 with all wheels in the air, 1 with all of them on the ground.</param>
         /// <param name="roughShare">0 with no wheel on rough ground, 1 with all of them on it.</param>
         /// <param name="wetShare">0 with no wheel in a puddle, 1 with all of them in one.</param>
@@ -193,15 +240,13 @@ namespace Bumpolino.Simulation
             for (var i = 0; i < wheelMounts.Length; i++)
             {
                 var mount = wheelMounts[i].localPosition;
-                var origin = body.position + body.rotation * mount;
-                var down = body.rotation * Vector3.down;
                 var length = SuspensionLength;
-                if (Physics.Raycast(origin, down, out var hit, SuspensionLength, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+                if (ReachesGround(i, out var hit))
                 {
-                    length = hit.distance;
+                    length = hit.distance / Size;
                     var spring = weightPerWheel * (SuspensionLength - length) / RestCompression;
                     var damper = body.mass / wheelMounts.Length * SuspensionDamping * Vector3.Dot(body.GetPointVelocity(hit.point), hit.normal);
-                    body.AddForceAtPosition(hit.normal * Mathf.Max(0f, spring - damper), origin);
+                    body.AddForceAtPosition(hit.normal * Mathf.Max(0f, spring - damper), MountInWorld(i));
                     normalSum += hit.normal;
                     touching++;
                     isInOil |= OilSlick.IsAt(hit.point);
