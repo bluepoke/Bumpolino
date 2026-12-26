@@ -119,6 +119,8 @@ namespace Bumpolino.Simulation
             powerUpSense = new PowerUpSense(vehicle, track, reaction);
             nearest = track.NearestPoint(body.position);
             secondsUntilLettingGo = Patience();
+            // Whoever takes over a Vehicle that is already driving is awake.
+            if (race && race.Clock.IsRunning) secondsSinceGreen = reaction;
         }
 
         /// <summary>Somebody else drives from now on. Others may have the Refuelling Bay that it was going for.</summary>

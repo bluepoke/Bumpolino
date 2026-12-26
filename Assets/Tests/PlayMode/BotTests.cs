@@ -158,6 +158,32 @@ namespace Bumpolino.Tests
         }
 
         [Test]
+        public void A_Bot_that_takes_over_a_Vehicle_in_a_Refuelling_Bay_finishes_refuelling([Values(0, 3, 7)] int number)
+        {
+            var vehicle = DriveAlone(BotLevel.Medium, out _, hasRefuelling: true);
+            var bay = track.RefuellingBays[number];
+            TestScene.Place(vehicle, bay.position + Vector3.up * 0.75f, bay.rotation.eulerAngles.y);
+            // Past the start line, as if it had come in to refuel.
+            race.Step(TestScene.DeltaTime);
+            var progress = race.ProgressOf(vehicle);
+            progress.FuelUsed = 0.9f;
+            race.Accept(vehicle, progress, 1);
+
+            var standIn = new Bot(vehicle, track, BotLevel.Medium, 0, race);
+            Drive(vehicle, standIn, 2f);
+            Assert.That(track.IsInRefuellingBay(number, vehicle.transform.position), "stays");
+            Drive(vehicle, standIn, 20f);
+            Assert.That(race.ProgressOf(vehicle).Fuel, Is.GreaterThan(0.6f));
+        }
+
+        [Test]
+        public void A_Bot_that_takes_over_during_a_Race_reacts_at_once()
+        {
+            var vehicle = DriveAlone(BotLevel.Easy, out _);
+            Assert.That(new Bot(vehicle, track, BotLevel.Easy, 0, race).ReadInput().Throttle, Is.GreaterThan(0f));
+        }
+
+        [Test]
         public void Two_Bots_that_were_pushed_into_the_Pit_Lane_find_the_way_out([Values(0, 3)] int number)
         {
             var first = DriveAlone(BotLevel.Hard, out var bot);
@@ -184,7 +210,7 @@ namespace Bumpolino.Tests
             var vehicle = DriveAlone(BotLevel.Medium, out var bot);
             Drive(vehicle, bot, 1f);
             TestScene.Place(vehicle, track.PointBeside(point, -9.5f) + Vector3.up * 0.75f, Quaternion.LookRotation(track.ForwardAt(point)).eulerAngles.y + turnedBy);
-            for (var step = 0; step < 24; step++)
+            for (var step = 0; step < 26; step++)
             {
                 Drive(vehicle, bot, 0.5f);
                 Assert.That(vehicle.IsDriverless, Is.False, "crashed into it");

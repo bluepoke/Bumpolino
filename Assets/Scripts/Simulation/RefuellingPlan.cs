@@ -169,8 +169,12 @@ namespace Bumpolino.Simulation
         void ChooseBay()
         {
             Release();
+            // It may have taken over a Vehicle that is already refuelling.
+            for (var i = 0; i < bays.Count && bay == null; i++)
+                if (track.IsInRefuellingBay(i, body.position) && !race.ClaimedBays.ContainsKey(i)) bay = i;
+            var isInOne = bay != null;
             var furthest = metres + MetresToTurnIn;
-            for (var i = 0; i < bays.Count; i++)
+            for (var i = 0; i < bays.Count && !isInOne; i++)
             {
                 var ahead = MetresPast(bays[i]);
                 if (ahead <= furthest || race.ClaimedBays.ContainsKey(i) || IsTaken(i)) continue;

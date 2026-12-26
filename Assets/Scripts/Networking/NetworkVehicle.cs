@@ -150,7 +150,9 @@ namespace Bumpolino.Networking
             else if (IsServer || IsDrivenHere)
             {
                 var given = command.GetForCurrentTick();
-                lastCommand.Value = !IsOutdated(given) ? TakeBack(given) : callStandIn != null ? StandIn() : default;
+                var isMissing = IsOutdated(given);
+                if (!isMissing) DismissStandIn();
+                lastCommand.Value = !isMissing ? given : callStandIn != null ? CommandOfStandIn() : default;
             }
             if (!IsServer)
                 // Of all of them, because a boxing glove depends on the others, which may not have started over yet.
@@ -165,17 +167,16 @@ namespace Bumpolino.Networking
             position.Value = race.PositionOf(vehicle);
         }
 
-        VehicleCommand StandIn()
+        VehicleCommand CommandOfStandIn()
         {
             standIn ??= callStandIn();
             return VehicleCommand.From(standIn.ReadInput(), Netcode.Tick);
         }
 
-        VehicleCommand TakeBack(VehicleCommand given)
+        void DismissStandIn()
         {
             standIn?.HandOver();
             standIn = null;
-            return given;
         }
 
         void TakeOver()

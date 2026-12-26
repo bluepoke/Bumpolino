@@ -26,6 +26,9 @@ namespace Bumpolino.Networking
         const int Ports = 8;
         const float SecondsBetweenNews = 0.1f;
 
+        // How well the Bots drive that take over in a Race without Bots of its own.
+        const BotLevel StandInsWithoutBots = BotLevel.Medium;
+
         // Long enough for a slow PC. Whoever takes longer finds the Race underway.
         const float LongestWaitForTracks = 20f;
         const float LongestWaitForVehiclesToGo = 1f;
@@ -427,7 +430,7 @@ namespace Bumpolino.Networking
             race.LookForObstacles();
             Instantiate(racePrefab);
             var grid = new NetworkGrid(race, vehiclePrefab, models);
-            grid.LetIn(lobby.Players, racing, options.Bots ?? BotLevel.Medium);
+            grid.LetIn(lobby.Players, racing, options.Bots ?? StandInsWithoutBots);
             if (options.Bots is { } level) grid.FillWithBots(level);
         }
 

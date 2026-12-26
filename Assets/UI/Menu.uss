@@ -177,7 +177,7 @@
     color: rgb(110, 214, 96);
 }
 
-/* Below the players, as long as they still choose. */
+/* Below the Players, as long as they still choose. */
 .end {
     position: absolute;
     bottom: 122px;
