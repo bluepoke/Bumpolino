@@ -121,6 +121,9 @@ namespace Bumpolino.Simulation
             secondsUntilLettingGo = Patience();
         }
 
+        /// <summary>Somebody else drives from now on. Others may have the Refuelling Bay that it was going for.</summary>
+        public void HandOver() => refuelling?.CallOff();
+
         public VehicleInput ReadInput()
         {
             var seconds = Time.fixedDeltaTime;

@@ -34,6 +34,7 @@ menu.waiting-for-host = The Host starts the Race
 menu.race-is-running = The Race is still on. You are in the next one!
 menu.no-room = This game has no room for {0} Players
 menu.end.ConnectionLost = The connection to the Host is gone
+menu.end.HostLeft = The Host has ended the game
 menu.end.HostNotFound = The Host does not answer
 menu.end.DifferentVersion = The Host has a different version of the game
 menu.end.CannotOpen = This PC can't open a game at the moment

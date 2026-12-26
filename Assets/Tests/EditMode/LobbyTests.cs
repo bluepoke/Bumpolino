@@ -70,6 +70,18 @@ namespace Bumpolino.Tests
         }
 
         [Test]
+        public void Whoever_comes_back_gets_their_Player_Markers_again_if_they_are_still_free()
+        {
+            var lobby = new Lobby();
+            lobby.TrySettle(1, Wish(0));
+            lobby.TrySettle(2, Wish(3), Wish(5));
+            lobby.Leave(2);
+            lobby.TrySettle(3, Wish(5));
+            Assert.That(lobby.TrySettle(4, Wish(3), Wish(5)), Is.True);
+            Assert.That(Markers(lobby), Is.EqualTo(new[] { 0, 5, 3, 6 }));
+        }
+
+        [Test]
         public void Whoever_leaves_makes_room()
         {
             var lobby = new Lobby();

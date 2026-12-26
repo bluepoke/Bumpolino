@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using Bumpolino.Presentation;
@@ -52,6 +53,8 @@ namespace Bumpolino.Networking
         Ejection ejection;
         PowerUps powerUps;
         IVehicleControls bot;
+        Func<Bot> callStandIn;
+        Bot standIn;
         Race race;
         bool isInRace;
 
@@ -68,7 +71,7 @@ namespace Bumpolino.Networking
         public bool IsDrivenHere => Ghost.OwnerNetworkId.Value == Netcode.LocalConnection.NetworkId.Value;
 
         /// <summary>Raised before each simulated step, also when one is repeated to correct a prediction.</summary>
-        public event System.Action<NetworkVehicle> StepStarted;
+        public event Action<NetworkVehicle> StepStarted;
 
         public override void Awake()
         {
@@ -133,6 +136,10 @@ namespace Bumpolino.Networking
             bot = newBot;
         }
 
+        /// <summary>Lets a Bot on the Host drive whenever nothing comes from the PC of the Player, for a moment or for good.</summary>
+        /// <param name="newStandIn">Makes one that goes on from where the Vehicle is then.</param>
+        public void AllowStandIn(Func<Bot> newStandIn) => callStandIn = newStandIn;
+
         public override void PredictionGatherInput(PredictionGatherInputContext context) =>
             command.Capture(VehicleCommand.From(localPlayer.Value < ControlsHere.Count ? ControlsHere[localPlayer.Value].ReadInput() : default, Netcode.Tick));
 
@@ -143,7 +150,7 @@ namespace Bumpolino.Networking
             else if (IsServer || IsDrivenHere)
             {
                 var given = command.GetForCurrentTick();
-                lastCommand.Value = IsOutdated(given) ? default : given;
+                lastCommand.Value = !IsOutdated(given) ? TakeBack(given) : callStandIn != null ? StandIn() : default;
             }
             if (!IsServer)
                 // Of all of them, because a boxing glove depends on the others, which may not have started over yet.
@@ -156,6 +163,19 @@ namespace Bumpolino.Networking
             if (!isInRace) return;
             progress.Value = race.ProgressOf(vehicle);
             position.Value = race.PositionOf(vehicle);
+        }
+
+        VehicleCommand StandIn()
+        {
+            standIn ??= callStandIn();
+            return VehicleCommand.From(standIn.ReadInput(), Netcode.Tick);
+        }
+
+        VehicleCommand TakeBack(VehicleCommand given)
+        {
+            standIn?.HandOver();
+            standIn = null;
+            return given;
         }
 
         void TakeOver()

@@ -124,7 +124,6 @@ namespace Bumpolino.Networking
         public override bool Open(PlayerChoices choices, GameOptions newOptions)
         {
             Leave();
-            lastEnd = null;
             for (var i = 0; i < Ports; i++)
             {
                 port = (ushort)(FirstPort + i);
@@ -151,7 +150,6 @@ namespace Bumpolino.Networking
         public override void Join(LanGame game)
         {
             Leave();
-            lastEnd = null;
             if (!NetworkEndpoint.TryParse(game.Address, game.Port, out var host))
             {
                 lastEnd = NetworkGameEnd.HostNotFound;
@@ -163,6 +161,7 @@ namespace Bumpolino.Networking
 
         public override void Leave()
         {
+            lastEnd = null;
             var wasOnTrack = raceShown != 0 || isOnTheWay;
             if (wasOnTrack) HideTrack();
             Close();
@@ -428,7 +427,7 @@ namespace Bumpolino.Networking
             race.LookForObstacles();
             Instantiate(racePrefab);
             var grid = new NetworkGrid(race, vehiclePrefab, models);
-            grid.LetIn(lobby.Players, racing);
+            grid.LetIn(lobby.Players, racing, options.Bots ?? BotLevel.Medium);
             if (options.Bots is { } level) grid.FillWithBots(level);
         }
 

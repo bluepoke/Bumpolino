@@ -399,6 +399,10 @@ namespace Bumpolino.Tests
             var game = PretendedGame.Begin();
             Texts.Language = language;
             UseScreen(screenShape);
+            game.End = NetworkGameEnd.ConnectionLost;
+            yield return Tap(gamepads[1].buttonSouth, gamepads[1].buttonSouth, gamepads[2].buttonSouth);
+            yield return AssertReadable(screenShape);
+            yield return Tap(gamepads[1].buttonEast, gamepads[1].buttonEast, gamepads[2].buttonEast);
             yield return Tap(gamepads[0].buttonSouth, gamepads[0].buttonSouth, gamepads[0].dpad.down, gamepads[0].buttonSouth);
             game.Games = Enumerable.Range(1, 5).Select(i => new LanGame($"LIVING-ROOM-PC-{i}", "", 7979, 9 - i, true)).ToArray();
             game.End = NetworkGameEnd.DifferentVersion;
@@ -433,6 +437,15 @@ namespace Bumpolino.Tests
             yield return Tap(gamepads[0].buttonSouth);
             Assert.That(NetworkPlay.Together, Is.Null);
             Assert.That(Selected, Is.EqualTo("Start the Race"));
+        }
+
+        [UnityTest]
+        public IEnumerator Whoever_comes_back_because_the_Host_has_left_is_told_so_while_they_choose()
+        {
+            var game = PretendedGame.Begin();
+            game.End = NetworkGameEnd.HostLeft;
+            yield return Tap(gamepads[0].buttonSouth);
+            Assert.That(TestScene.Shown("end"), Is.EqualTo("The Host has ended the game"));
         }
 
         [UnityTest]

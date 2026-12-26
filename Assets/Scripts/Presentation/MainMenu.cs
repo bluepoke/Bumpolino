@@ -38,6 +38,7 @@ namespace Bumpolino.Presentation
         VisualElement racePage;
         Label hint;
         Label notice;
+        Label end;
         LobbyDisplay lobby;
         MenuRow start;
         MenuRow open;
@@ -71,6 +72,7 @@ namespace Bumpolino.Presentation
             racePage = root.Q("race-page");
             hint = root.Q<Label>("hint");
             notice = root.Q<Label>("notice");
+            end = root.Q<Label>("end");
             lobby = new LobbyDisplay(root.Q("lobby"), markers);
             for (var i = 0; i < LocalPlayers.MostPlayers; i++) cards.Add(new PlayerCard(playerPage));
             AddRows();
@@ -79,7 +81,13 @@ namespace Bumpolino.Presentation
         void Update()
         {
             // What has been chosen counts now.
-            if (Play && Play.IsTravelling) return;
+            if (Play && Play.IsTravelling)
+            {
+                // With the Player Markers that they have got in the end, in case they have to join again.
+                if (isSettingUpRace) Remember();
+                isSettingUpRace = false;
+                return;
+            }
             choices.LeaveOutDisconnected();
             if (isSettingUpRace) SetUpRace();
             else choices.Update();
@@ -90,14 +98,19 @@ namespace Bumpolino.Presentation
             if (choices.AreAllReady && !isSettingUpRace)
             {
                 selected = start;
-                options.Remember(choices.Players);
-                options.Save();
+                Remember();
             }
             isSettingUpRace = choices.AreAllReady;
             if (!isSettingUpRace || !IsAlone) isLookingForGames = false;
             if (isLookingForGames) LookForGames();
             if (!selected.CanBeSelected) selected = isLookingForGames ? open : start.CanBeSelected ? start : rows.Find(row => row.CanBeSelected);
             Display();
+        }
+
+        void Remember()
+        {
+            options.Remember(choices.Players);
+            options.Save();
         }
 
         void AddRows()
@@ -212,6 +225,8 @@ namespace Bumpolino.Presentation
                 if (together.AreAllReady) together.StartRace();
                 return;
             }
+            // They don't care any more why the last network game has ended.
+            if (Play) Play.Leave();
             new RaceSetup(choices.Players, options).StartRace();
             enabled = false;
         }
@@ -234,6 +249,7 @@ namespace Bumpolino.Presentation
             show.Display(choices.Players);
             lobby.Display(NetworkPlay.Together?.Players);
             Show(notice, Notice());
+            Show(end, isSettingUpRace || !IsAlone ? "" : WhyEnded());
             hint.text = Texts.Get(isSettingUpRace ? "menu.how-to-set" : choices.Players.Count > 0 ? "menu.how-to-choose" : "menu.how-to-join");
         }
 
@@ -247,8 +263,11 @@ namespace Bumpolino.Presentation
                     : !together.AreAllReady ? Texts.Get("menu.waiting-for-players")
                     : together.IsHost ? "" : Texts.Get("menu.waiting-for-host");
             if (isLookingForGames && isTooFull) return Texts.Get("menu.no-room", choices.Players.Count);
-            if (Play.LastEnd is { } end) return end == NetworkGameEnd.NoRoom ? Texts.Get("menu.no-room", choices.Players.Count) : Texts.Get($"menu.end.{end}");
+            if (Play.LastEnd != null) return WhyEnded();
             return isLookingForGames ? Texts.Get(Play.LanGames.Count == 0 ? "menu.looking" : "menu.choose-game") : "";
         }
+
+        string WhyEnded() => !Play || Play.LastEnd is not { } reason ? ""
+            : reason == NetworkGameEnd.NoRoom ? Texts.Get("menu.no-room", choices.Players.Count) : Texts.Get($"menu.end.{reason}");
     }
 }

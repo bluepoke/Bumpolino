@@ -13,6 +13,7 @@ namespace Bumpolino.Networking
             NetworkStreamDisconnectReason.BadProtocolVersion => NetworkGameEnd.DifferentVersion,
             // The Host only turns away a PC whose Players don't fit in.
             NetworkStreamDisconnectReason.ClosedByRemote when !wasAdmitted => NetworkGameEnd.NoRoom,
+            NetworkStreamDisconnectReason.ClosedByRemote => NetworkGameEnd.HostLeft,
             _ => NetworkGameEnd.ConnectionLost
         };
     }

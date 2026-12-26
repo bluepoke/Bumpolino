@@ -157,6 +157,39 @@ namespace Bumpolino.Tests
         }
 
         [UnityTest]
+        public IEnumerator A_Bot_takes_over_when_nothing_comes_from_a_PC_any_more()
+        {
+            yield return OpenGame(bots: false);
+            yield return StartRace();
+            var race = Object.FindAnyObjectByType<Race>();
+            var lost = Object.FindObjectsByType<NetworkVehicle>().First(vehicle => vehicle.LocalPlayer == 1);
+            devices.Set(gamepads[1].rightTrigger, 1f);
+            yield return WaitUntil(() => race.Clock.IsRunning, 12f);
+            yield return new WaitForSeconds(1f);
+
+            // As if it belonged to a PC that is gone.
+            var marker = lost.Place;
+            lost.Assign(marker, new NetworkId { Value = 99 }, 1);
+            var last = lost.transform.position;
+            for (var until = Time.time + 8f; Time.time < until;)
+            {
+                yield return null;
+                Assert.That(Vector3.Distance(lost.transform.position, last), Is.LessThan(40f * Time.deltaTime + 2f), "no jump");
+                last = lost.transform.position;
+            }
+            var vehicle = lost.GetComponent<Vehicle>();
+            Assert.That(vehicle.ForwardSpeed, Is.GreaterThan(5f));
+            Assert.That(race.ProgressOf(vehicle).CheckpointsPassed, Is.GreaterThanOrEqualTo(2), "drives around the Track");
+            Assert.That(race.PlayerNumberOf(vehicle), Is.EqualTo(2), "still counts for the Player");
+
+            // It was only a bad connection.
+            devices.Set(gamepads[1].rightTrigger, 0f);
+            lost.Assign(marker, Netcode.LocalConnection.NetworkId, 1);
+            yield return new WaitForSeconds(3f);
+            Assert.That(vehicle.ForwardSpeed, Is.LessThan(4f), "the Player drives again, and lets it roll");
+        }
+
+        [UnityTest]
         public IEnumerator After_a_network_Race_the_Host_can_race_again()
         {
             yield return OpenGame(laps: 1, bots: false);

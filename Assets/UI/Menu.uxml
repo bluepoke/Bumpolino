@@ -9,6 +9,7 @@
             <ui:VisualElement name="lobby" class="lobby" picking-mode="Ignore" />
             <ui:VisualElement name="rows" class="rows" picking-mode="Ignore" />
         </ui:VisualElement>
+        <ui:Label name="end" class="plate end" picking-mode="Ignore" />
         <ui:Label name="hint" class="plate hint" picking-mode="Ignore" />
     </ui:VisualElement>
 </ui:UXML>

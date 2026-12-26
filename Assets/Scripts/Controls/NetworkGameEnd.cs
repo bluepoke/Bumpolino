@@ -4,6 +4,7 @@ namespace Bumpolino.Controls
     public enum NetworkGameEnd
     {
         ConnectionLost,
+        HostLeft,
         HostNotFound,
         NoRoom,
         DifferentVersion,
