@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using Bumpolino.Simulation;
 using UnityEngine;
@@ -5,8 +6,8 @@ using UnityEngine;
 namespace Bumpolino.Presentation
 {
     /// <summary>
-    /// Throws confetti in the colour of its Player Marker for every Vehicle that finishes: from both ends of the finish
-    /// line and around the Vehicle. The winner gets most of it.
+    /// Throws confetti in the colour of its Player Marker around every Vehicle that finishes. Only for the winner two
+    /// cannons fire more of it from both ends of the finish line.
     /// </summary>
     [RequireComponent(typeof(ParticleSystem))]
     public sealed class FinishConfetti : MonoBehaviour
@@ -14,6 +15,8 @@ namespace Bumpolino.Presentation
         const int PiecesPerBurst = 60;
         const int PiecesPerBurstForWinner = 200;
         const float ShareInOwnColour = 0.65f;
+        const float SecondsBetweenCannons = 0.35f;
+        const float DifferenceInPitch = 0.06f;
 
         static readonly Color[] OtherColours = { Color.white, new Color(1f, 0.84f, 0.3f) };
 
@@ -21,8 +24,13 @@ namespace Bumpolino.Presentation
 
         readonly HashSet<Vehicle> celebrated = new HashSet<Vehicle>();
         ParticleSystem pieces;
+        Loudspeaker loudspeaker;
 
-        void Awake() => pieces = GetComponent<ParticleSystem>();
+        void Awake()
+        {
+            pieces = GetComponent<ParticleSystem>();
+            loudspeaker = FindAnyObjectByType<Loudspeaker>();
+        }
 
         void LateUpdate()
         {
@@ -35,17 +43,25 @@ namespace Bumpolino.Presentation
 
         void Celebrate(Vehicle vehicle, bool isWinner)
         {
-            var count = isWinner ? PiecesPerBurstForWinner : PiecesPerBurst;
             var colour = vehicle.GetComponent<MarkerBearer>().Marker.Colour;
+            if (isWinner) StartCoroutine(FireCannons(colour));
+            // Flies along for a while.
+            var velocity = vehicle.GetComponent<Rigidbody>().linearVelocity;
+            Throw(isWinner ? PiecesPerBurstForWinner : PiecesPerBurst, vehicle.transform.position + Vector3.up, velocity * 0.8f + Vector3.up * 8f, 6f, colour);
+        }
+
+        /// <summary>One at either end of the finish line, shortly after one another.</summary>
+        IEnumerator FireCannons(Color colour)
+        {
             var line = race.Track.Checkpoints[0];
             foreach (var side in new[] { -1f, 1f })
             {
+                if (side > 0f) yield return new WaitForSeconds(SecondsBetweenCannons);
                 var end = line.Position + line.Right * (side * race.Track.RoadWidth / 2f);
-                Throw(count, end + Vector3.up * 0.5f, line.Right * (-side * 5f) + line.Forward * 3f + Vector3.up * 11f, 7f, colour);
+                Throw(PiecesPerBurstForWinner, end + Vector3.up * 0.5f, line.Right * (-side * 5f) + line.Forward * 3f + Vector3.up * 11f, 7f, colour);
+                // Not quite the same, so that they are heard as two.
+                if (loudspeaker) loudspeaker.PlayAnyway(Sound.ConfettiCannon, null, 1f, 1f - side * DifferenceInPitch);
             }
-            // Flies along for a while.
-            var velocity = vehicle.GetComponent<Rigidbody>().linearVelocity;
-            Throw(count, vehicle.transform.position + Vector3.up, velocity * 0.8f + Vector3.up * 8f, 6f, colour);
         }
 
         /// <summary>Throws some up from a place, to be called again and again.</summary>

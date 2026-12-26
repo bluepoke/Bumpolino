@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using System.Linq;
 using Bumpolino.Presentation;
 using Bumpolino.Rules;
@@ -73,19 +74,29 @@ namespace Bumpolino.Tests
         }
 
         [UnityTest]
-        public IEnumerator Confetti_flies_once_for_everybody_and_most_for_the_winner()
+        public IEnumerator Two_cannons_fire_confetti_one_after_the_other_but_only_for_the_winner()
         {
+            var shots = new List<float>();
+            Object.FindAnyObjectByType<Loudspeaker>().Played += (sound, _) =>
+            {
+                if (sound == Sound.ConfettiCannon) shots.Add(Time.time);
+            };
             Assert.That(confetti.particleCount, Is.Zero);
             Finish(second);
             yield return null;
-            var forWinner = confetti.particleCount;
-            Assert.That(forWinner, Is.GreaterThan(300));
-            for (var i = 0; i < 100; i++) yield return null;
+            Assert.That(shots.Count, Is.EqualTo(1));
+            var afterFirst = confetti.particleCount;
+            yield return new WaitForSeconds(0.6f);
+            Assert.That(shots.Count, Is.EqualTo(2));
+            Assert.That(shots[1] - shots[0], Is.InRange(0.2f, 0.6f));
+            Assert.That(confetti.particleCount, Is.GreaterThan(afterFirst + 100));
+            yield return new WaitForSeconds(4.5f);
             Assert.That(confetti.particleCount, Is.Zero, "it is gone after a while");
 
             Finish(first);
-            yield return null;
-            Assert.That(confetti.particleCount, Is.InRange(50, forWinner / 2));
+            yield return new WaitForSeconds(0.6f);
+            Assert.That(shots.Count, Is.EqualTo(2), "nothing for the others");
+            Assert.That(confetti.particleCount, Is.InRange(1, 100), "but a little around the Vehicle");
         }
 
         [UnityTest]

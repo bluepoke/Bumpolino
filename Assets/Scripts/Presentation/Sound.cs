@@ -33,6 +33,9 @@ namespace Bumpolino.Presentation
 
         /// <summary>The Vehicle has driven into an oil slick.</summary>
         Slip,
-        TankFull
+        TankFull,
+
+        /// <summary>Beside the finish line, throws confetti for the winner.</summary>
+        ConfettiCannon
     }
 }
