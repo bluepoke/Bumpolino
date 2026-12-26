@@ -108,7 +108,7 @@ namespace Bumpolino.Tests
                 var seconds = SecondsForLap(road.Take(leave).Concat(cut).Concat(road.Skip(back)).ToList());
                 TestContext.WriteLine($"{leave} to {back}: {seconds:F1} s instead of {fair:F1} s");
                 // A single Checkpoint may be left out, which can be worth a little.
-                Assert.That(seconds, Is.GreaterThan(fair - 0.6f), $"from {leave} to {back}");
+                Assert.That(seconds, Is.GreaterThan(fair * 0.96f), $"from {leave} to {back}");
             }
 
             // With room for half a Vehicle.

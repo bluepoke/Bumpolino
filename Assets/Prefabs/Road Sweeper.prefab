@@ -348,8 +348,8 @@ MonoBehaviour:
   networkVersion: {fileID: 2906080107420982880, guid: f82d36396b5fe8f4fab1acb47fcf1549, type: 3}
   track: {fileID: 0}
   speed: 5
-  startsAt: 205
-  beside: -2.4
+  startsAt: 266
+  beside: -3.1
 --- !u!114 &6162776318811764639
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -15,17 +15,17 @@ namespace Bumpolino.Simulation
         const float MetresBetweenPoints = 1f;
         const int PointsToSearch = 15;
         const float RacingLineRoomToEdge = 2f;
-        const int RacingLineSmoothing = 300;
+        const int RacingLineSmoothing = 500;
         const float HeightTolerance = 1f;
         const float DeepestWayBack = 3f;
-        const float MetresToSmoothTheRoadOver = 8f;
-        const float MetresBetweenRolls = 28f;
+        const float MetresToSmoothTheRoadOver = 10f;
+        const float MetresBetweenRolls = 36.4f;
         const int SizesOfRolls = 3;
         const float SmallerRollsWeight = 0.5f;
-        const float FlatBesideStart = 8f;
-        const float MetresToStartRolling = 16f;
+        const float FlatBesideStart = 10f;
+        const float MetresToStartRolling = 21f;
 
-        [SerializeField, Min(4f), Tooltip("m")] float roadWidth = 10f;
+        [SerializeField, Min(4f), Tooltip("m")] float roadWidth = 13f;
         [SerializeField, Min(3)] int checkpointCount = 20;
         [SerializeField, Min(0f), Tooltip("m from the dips to the crests of the gentle rolls of the land")] float rollingHeight;
         [SerializeField] Mound[] mounds = { };

@@ -157,7 +157,7 @@ namespace Bumpolino.Tests
         }
 
         [UnityTest]
-        public IEnumerator The_ring_lies_on_the_ground_all_around([Values(0, 60, 126, 184, 230)] int point)
+        public IEnumerator The_ring_lies_on_the_ground_all_around([Values(0, 78, 164, 239, 299)] int point)
         {
             var vehicle = TestScene.Join();
             TestScene.Place(vehicle, track.CentreLine[point] + Vector3.up * 0.75f, heading: 0f);

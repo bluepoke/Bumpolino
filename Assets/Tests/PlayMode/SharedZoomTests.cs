@@ -132,7 +132,7 @@ namespace Bumpolino.Tests
         public void Nobody_leaves_the_screen_even_when_jumping_to_a_corner_of_the_grass([Values(16f / 9f, 4f / 3f, 21f / 9f)] float screenShape)
         {
             view.aspect = screenShape;
-            var corners = new[] { new Vector3(-65f, 0.75f, -36f), new Vector3(62f, 0.75f, -36f), new Vector3(62f, 0.75f, 38f), new Vector3(-65f, 0.75f, 38f) };
+            var corners = new[] { new Vector3(-84f, 0.75f, -47f), new Vector3(81f, 0.75f, -47f), new Vector3(81f, 0.75f, 50f), new Vector3(-84f, 0.75f, 50f) };
             var home = track.CentreLine[0] + Vector3.up * 0.75f;
             var vehicles = corners.Select(_ => TestScene.Join()).ToArray();
 

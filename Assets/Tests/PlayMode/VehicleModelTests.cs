@@ -149,8 +149,8 @@ namespace Bumpolino.Tests
         /// <summary>A place on rough ground with some of it ahead to the north.</summary>
         static Vector3 Meadow(Track track)
         {
-            for (var x = -60f; x <= 60f; x += 4f)
-                for (var z = -60f; z <= 40f; z += 4f)
+            for (var x = -80f; x <= 80f; x += 4f)
+                for (var z = -80f; z <= 60f; z += 4f)
                 {
                     var isFree = Enumerable.Range(0, 11).All(i => Physics.Raycast(new Vector3(x, 50f, z + i * 3f), Vector3.down, out var hit, 100f)
                         && Mathf.Abs(hit.normal.y) > 0.995f && hit.collider.TryGetComponent<TrackSurface>(out var ground) && ground.IsRoughAt(hit.point));

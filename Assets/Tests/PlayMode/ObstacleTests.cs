@@ -143,7 +143,7 @@ namespace Bumpolino.Tests
             TestScene.WaitForGreen(race);
             vehicle.gameObject.SetActive(false);
             var passed = new bool[track.Checkpoints.Count];
-            for (var second = 0; second < 90; second++)
+            for (var second = 0; second < 115; second++)
             {
                 Simulate(1f, default);
                 var place = sweeper.GetComponent<Rigidbody>().position;

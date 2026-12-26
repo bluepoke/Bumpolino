@@ -29,8 +29,8 @@ namespace Bumpolino.Presentation
         [SerializeField, Min(0f), Tooltip("m of road ahead that are visible at the least")] float leastAhead = 46f;
         [SerializeField, Range(20f, 90f), Tooltip("Degrees that the camera looks down as long as the Players are close together")] float flatAngle = 42f;
         [SerializeField, Range(20f, 90f), Tooltip("Degrees that the camera looks down in the Full Track View")] float steepAngle = 62f;
-        [SerializeField, Min(0f), Tooltip("m from the middle between the Players up to which the camera stays flat")] float closeTogether = 20f;
-        [SerializeField, Min(0f), Tooltip("m from the middle between the Players from which on it is as steep as it gets")] float farApart = 60f;
+        [SerializeField, Min(0f), Tooltip("m from the middle between the Players up to which the camera stays flat")] float closeTogether = 24f;
+        [SerializeField, Min(0f), Tooltip("m from the middle between the Players from which on it is as steep as it gets")] float farApart = 78f;
         [SerializeField, Range(0f, 90f), Tooltip("Degrees that the camera swings to each side at the most")] float swing = 35f;
         [SerializeField, Range(0.5f, 1f), Tooltip("Share of the screen that the visible part may fill")] float shareOfScreen = 0.88f;
         [SerializeField, Min(10f), Tooltip("m between camera and Vehicles at the least")] float nearLimit = 44f;

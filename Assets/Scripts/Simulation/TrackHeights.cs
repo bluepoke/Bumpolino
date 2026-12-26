@@ -47,7 +47,7 @@ namespace Bumpolino.Simulation
     [Serializable]
     public struct Banking
     {
-        const float MetresToLeanOver = 14f;
+        const float MetresToLeanOver = 18f;
 
         public Stretch stretch;
         [Range(-30f, 30f), Tooltip("Positive raises the right edge, negative the left one")] public float degrees;

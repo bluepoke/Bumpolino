@@ -229,7 +229,7 @@ namespace Bumpolino.Tests
             // At its heels and just as fast.
             TestScene.Place(vehicle, sweeper.position + sweeper.rotation * new Vector3(beside, 0.75f, -3.8f), sweeper.rotation.eulerAngles.y);
             vehicle.GetComponent<Rigidbody>().linearVelocity = sweeper.rotation * Vector3.forward * 5f;
-            Drive(vehicle, bot, 5f);
+            Drive(vehicle, bot, 8f);
 
             Assert.That(race.ProgressOf(vehicle).CheckpointsPassed, Is.GreaterThan(passed));
             Assert.That(Vector3.Distance(vehicle.transform.position, sweeper.position), Is.GreaterThan(20f), "m away from it");

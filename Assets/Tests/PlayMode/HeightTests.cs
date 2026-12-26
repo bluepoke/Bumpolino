@@ -10,11 +10,11 @@ namespace Bumpolino.Tests
     public class HeightTests
     {
         // Metres along the road from the start line.
-        const int HillTop = 320;
-        const int FirstWave = 210;
-        const int EndOfWaves = 250;
-        const int EasternCurve = 184;
-        const int InnerCurve = 126;
+        const int HillTop = 416;
+        const int FirstWave = 273;
+        const int EndOfWaves = 325;
+        const int EasternCurve = 239;
+        const int InnerCurve = 164;
 
         Track track;
         Race race;
@@ -104,7 +104,7 @@ namespace Bumpolino.Tests
         [Test]
         public void There_is_no_steep_step_anywhere_beside_the_road()
         {
-            foreach (var spot in GrassHeights().Where(spot => DistanceToRoad(spot) > 7f))
+            foreach (var spot in GrassHeights().Where(spot => DistanceToRoad(spot) > 8.5f))
                 foreach (var step in new[] { Vector3.right, Vector3.forward })
                     Assert.That(Mathf.Abs(GroundAt(spot + step).y - spot.y), Is.LessThan(0.8f), $"at {spot}");
         }
@@ -130,7 +130,7 @@ namespace Bumpolino.Tests
         [Test]
         public void The_grass_at_the_foot_of_the_hill_is_no_place_to_be_Reset_from()
         {
-            var foot = GroundAt(track.PointBeside(HillTop, 16f)) + Vector3.up * 0.75f;
+            var foot = GroundAt(track.PointBeside(HillTop, 20f)) + Vector3.up * 0.75f;
             TestScene.Place(vehicle, foot, 0f);
             Simulate(1.5f, default);
 
@@ -141,8 +141,8 @@ namespace Bumpolino.Tests
         {
             vehicle.gameObject.SetActive(false);
             Physics.SyncTransforms();
-            for (var x = -66f - beyond; x <= 62f + beyond; x += 3f)
-                for (var z = -36f - beyond; z <= 38f + beyond; z += 3f)
+            for (var x = -86f - beyond; x <= 81f + beyond; x += 3f)
+                for (var z = -47f - beyond; z <= 50f + beyond; z += 3f)
                     yield return GroundAt(new Vector3(x, 0f, z));
         }
 

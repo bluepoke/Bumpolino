@@ -13,8 +13,8 @@ namespace Bumpolino.Simulation
 
         [SerializeField, Tooltip("The one in the scene if empty")] Track track;
         [SerializeField, Min(0f), Tooltip("m/s")] float speed = 5f;
-        [SerializeField, Min(0f), Tooltip("m along the road from the start line")] float startsAt = 205f;
-        [SerializeField, Tooltip("m from the middle of the road, positive to the right")] float beside = -2.4f;
+        [SerializeField, Min(0f), Tooltip("m along the road from the start line")] float startsAt = 266f;
+        [SerializeField, Tooltip("m from the middle of the road, positive to the right")] float beside = -3.1f;
 
         Rigidbody body;
 

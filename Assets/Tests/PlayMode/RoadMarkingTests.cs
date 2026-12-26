@@ -41,13 +41,13 @@ namespace Bumpolino.Tests
                 {
                     if (side < 0f && track.HasPitLaneAt(track.NearestPoint(checkpoint.Position), out _, out _))
                     {
-                        Assert.That(PaintAt(checkpoint.Position - right * 4f), Is.EqualTo("Asphalt"), "the road has no edge beside the Pit Lane");
+                        Assert.That(PaintAt(checkpoint.Position - right * 5.5f), Is.EqualTo("Asphalt"), "the road has no edge beside the Pit Lane");
                         continue;
                     }
-                    Assert.That(PaintAt(checkpoint.Position + right * (side * 4f)), Is.EqualTo("White"), $"at {checkpoint.Position}");
-                    Assert.That(PaintAt(checkpoint.Position + right * (side * 3f)), Is.EqualTo("Asphalt"), "only slightly into the road");
+                    Assert.That(PaintAt(checkpoint.Position + right * (side * 5.5f)), Is.EqualTo("White"), $"at {checkpoint.Position}");
+                    Assert.That(PaintAt(checkpoint.Position + right * (side * 4.5f)), Is.EqualTo("Asphalt"), "only slightly into the road");
                     foreach (var along in new[] { -1f, 1f })
-                        Assert.That(PaintAt(checkpoint.Position + right * (side * 4f) + checkpoint.Forward * along), Is.EqualTo("Asphalt"), "a narrow stroke");
+                        Assert.That(PaintAt(checkpoint.Position + right * (side * 5.5f) + checkpoint.Forward * along), Is.EqualTo("Asphalt"), "a narrow stroke");
                 }
                 Assert.That(PaintAt(checkpoint.Position), Is.EqualTo("Asphalt"), "the middle stays free");
             }
@@ -76,7 +76,7 @@ namespace Bumpolino.Tests
         public void No_grass_shows_through_the_road()
         {
             for (var i = 0; i < track.CentreLine.Count; i++)
-                for (var metres = -4.75f; metres <= 4.75f; metres += 0.5f)
+                for (var metres = -6.25f; metres <= 6.25f; metres += 0.5f)
                     Assert.That(PaintAt(track.PointBeside(i, metres)), Is.Not.EqualTo("Grass"), $"at point {i}, {metres} m beside the middle");
         }
 

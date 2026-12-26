@@ -18,10 +18,10 @@ namespace Bumpolino.Tests
         static readonly VehicleInput FullThrottle = new VehicleInput { Throttle = 1f };
 
         /// <summary>The road is straight for a while, from here to the east.</summary>
-        static readonly Vector3 OnTheRoad = new Vector3(-25f, 0.75f, -29f);
+        static readonly Vector3 OnTheRoad = new Vector3(-32f, 0.75f, -37.7f);
 
         /// <summary>Nothing but grass, from here to the east.</summary>
-        static readonly Vector3 OnTheGrass = new Vector3(-30f, 0.75f, -39.5f);
+        static readonly Vector3 OnTheGrass = new Vector3(-39f, 0.75f, -50f);
 
         Track track;
         Race race;

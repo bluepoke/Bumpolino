@@ -10,12 +10,12 @@ namespace Bumpolino.Simulation
     public sealed class Land
     {
         // The middle and size of the ground, in m. Far bigger than the Track, so that its end is hardly ever seen.
-        static readonly Vector2 Middle = new Vector2(-1.5f, 1f);
-        static readonly Vector2Int Size = new Vector2Int(260, 180);
+        static readonly Vector2 Middle = new Vector2(-2f, 1f);
+        static readonly Vector2Int Size = new Vector2Int(338, 234);
 
         // Hides the land under the road without leaving a gap that shows.
         const float BelowRoad = 0.06f;
-        const float MetresToLeadOver = 15f;
+        const float MetresToLeadOver = 19f;
 
         // m beside the edge, so that the grass does not rise over it.
         const float LevelWithRoad = 0.5f;
