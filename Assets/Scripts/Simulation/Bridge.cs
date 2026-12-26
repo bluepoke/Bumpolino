@@ -11,7 +11,13 @@ namespace Bumpolino.Simulation
     public struct Bridge
     {
         // m up or down. More than a road leans, less than there is between the road and the deck above it.
-        internal const float LevelApart = 2.5f;
+        public const float LevelApart = 2.5f;
+
+        // m. Higher than a Vehicle can hop beneath a deck, lower than one drives on it.
+        internal const float LeastAbove = 4.6f;
+
+        // m. Nobody on a Bridge is further below its road, not even while they hop beneath it.
+        internal const float LeastBelow = 1f;
 
         // Rise for every m to the side, steeper than any road.
         const float Steepest = 0.35f;

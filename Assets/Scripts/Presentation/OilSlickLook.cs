@@ -44,6 +44,7 @@ namespace Bumpolino.Presentation
 
         Mesh Lay()
         {
+            var below = Ground.At(transform.position);
             var vertices = new List<Vector3>();
             var places = new List<Vector2>();
             var triangles = new List<int>();
@@ -53,7 +54,7 @@ namespace Bumpolino.Presentation
                     var angle = corner * 2f * Mathf.PI / Corners;
                     var place = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * (ring / (float)Rings);
                     places.Add(place);
-                    vertices.Add(OnGround(new Vector3(place.x, 0f, place.y) * OilSlick.Radius));
+                    vertices.Add(OnGround(below, new Vector3(place.x, 0f, place.y) * OilSlick.Radius));
                     if (ring == 0) continue;
                     var next = (corner + 1) % Corners;
                     var (outer, outerNext, inner, innerNext) = (ring * Corners + corner, ring * Corners + next, (ring - 1) * Corners + corner, (ring - 1) * Corners + next);
@@ -67,10 +68,10 @@ namespace Bumpolino.Presentation
         }
 
         /// <param name="local">Beside the middle of the slick.</param>
-        Vector3 OnGround(Vector3 local)
+        Vector3 OnGround(RaycastHit? below, Vector3 local)
         {
             var place = transform.TransformPoint(local);
-            return transform.InverseTransformPoint((Ground.At(place)?.point ?? place) + Vector3.up * HeightAboveGround);
+            return transform.InverseTransformPoint(Ground.Beside(below, place).point + Vector3.up * HeightAboveGround);
         }
     }
 }

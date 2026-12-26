@@ -28,8 +28,7 @@ namespace Bumpolino.Simulation
                 triangles.AddRange(new[] { first, first + 2, first + 1, first + 1, first + 2, first + 3 });
             }
             var bridges = new BridgeShape(track);
-            foreach (var part in new[] { bridges.Walls, bridges.Parapets[0], bridges.Parapets[1] })
-                foreach (var corner in part) triangles.Add(vertices.Count + corner);
+            foreach (var corner in bridges.Solid) triangles.Add(vertices.Count + corner);
             vertices.AddRange(bridges.Vertices);
             var firstOfLand = vertices.Count;
             vertices.AddRange(track.Land.Vertices);

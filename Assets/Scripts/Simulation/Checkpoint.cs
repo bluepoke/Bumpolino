@@ -8,9 +8,6 @@ namespace Bumpolino.Simulation
         const float RoomBesideRoad = 2f;
         const float Height = 4f;
 
-        // m. Lets grass beside the road count that is lower, but not a road beneath a Bridge.
-        const float Depth = 2.5f;
-
         public readonly Vector3 Position;
 
         /// <summary>The direction of the Race.</summary>
@@ -29,16 +26,19 @@ namespace Bumpolino.Simulation
 
         readonly float left;
         readonly float right;
+        readonly float depth;
 
         /// <param name="leftEdge">m from the middle of the road, negative.</param>
         /// <param name="rightEdge">m from the middle of the road.</param>
-        public Checkpoint(Vector3 position, Vector3 forward, Vector3 right, float leftEdge, float rightEdge)
+        /// <param name="isOnBridge">Whoever passes beneath it is on another part of the road then.</param>
+        public Checkpoint(Vector3 position, Vector3 forward, Vector3 right, float leftEdge, float rightEdge, bool isOnBridge)
         {
             Position = position;
             Forward = forward;
             Right = right;
             left = leftEdge - RoomBesideRoad;
             this.right = rightEdge + RoomBesideRoad;
+            depth = isOnBridge ? Bridge.LeastBelow : Height;
         }
 
         /// <summary>Whether a movement leads through it, in either direction.</summary>
@@ -55,7 +55,7 @@ namespace Bumpolino.Simulation
             var offset = Vector3.Lerp(from, to, share) - Position;
             var beside = Vector3.ProjectOnPlane(offset, Vector3.up).magnitude * Mathf.Sign(Vector3.Dot(offset, Right));
             var height = Vector3.Dot(offset, Up);
-            return height < Height && height > -Depth && beside > left && beside < right;
+            return height < Height && height > -depth && beside > left && beside < right;
         }
     }
 }

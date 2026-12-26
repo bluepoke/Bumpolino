@@ -54,8 +54,8 @@ namespace Bumpolino.Presentation
                 for (var i = 0; i < renderers.Length; i++)
                 {
                     if (!renderers[i].enabled || !renderers[i].gameObject.activeInHierarchy || !filters[i].sharedMesh) continue;
-                    for (var part = 0; part < filters[i].sharedMesh.subMeshCount; part++)
-                        Graphics.RenderMesh(how, filters[i].sharedMesh, part, renderers[i].localToWorldMatrix);
+                    for (var submesh = 0; submesh < filters[i].sharedMesh.subMeshCount; submesh++)
+                        Graphics.RenderMesh(how, filters[i].sharedMesh, submesh, renderers[i].localToWorldMatrix);
                 }
             }
         }

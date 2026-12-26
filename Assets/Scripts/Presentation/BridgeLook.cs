@@ -54,7 +54,7 @@ namespace Bumpolino.Presentation
             Fill(mesh, vertices, shape.Walls.ToArray(), shape.Parapets[0].ToArray(), shape.Parapets[1].ToArray());
 
             foreach (var corner in shape.Deck) vertices[corner] = transform.InverseTransformPoint(shape.Vertices[corner] + Vector3.up * MarkAboveDeck);
-            Fill(meshOfMark, vertices, shape.Walls.Concat(shape.Parapets[0]).Concat(shape.Parapets[1]).Concat(shape.Deck).ToArray());
+            Fill(meshOfMark, vertices, shape.Solid.Concat(shape.Deck).ToArray());
         }
 
         static void Fill(Mesh target, Vector3[] vertices, params int[][] triangles)

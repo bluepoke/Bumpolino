@@ -1,9 +1,9 @@
-// Shows nothing. Marks where a bridge is the foremost thing on the screen, for the silhouettes of what is behind it.
+// Shows nothing. Marks where a Bridge is the foremost thing on the screen, for the silhouettes of what is behind it.
 Shader "Bumpolino/Bridge Mark"
 {
     SubShader
     {
-        // After everything solid, so that a Vehicle on the bridge keeps its part of the screen unmarked.
+        // After everything solid, so that a Vehicle on the Bridge keeps its part of the screen unmarked.
         Tags { "RenderType" = "Opaque" "Queue" = "Geometry+40" "RenderPipeline" = "UniversalPipeline" }
 
         Pass

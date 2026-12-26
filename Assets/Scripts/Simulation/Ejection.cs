@@ -69,7 +69,8 @@ namespace Bumpolino.Simulation
             var target = IsInFrontOrBehind(out var corner) ? corner : door;
             var next = Vector3.MoveTowards(DriverPlace, new Vector3(target.x, DriverPlace.y, target.z), speed * deltaTime);
             Face(next - DriverPlace);
-            DriverPlace = GroundAt(next) ?? next;
+            // Doesn't fall off a Bridge.
+            DriverPlace = GroundAt(next) is { } ground && !Bridge.IsBetweenLevels(ground - DriverPlace) ? ground : next;
             return Distance(DriverPlace, door) < CloseEnough;
         }
 
@@ -84,10 +85,11 @@ namespace Bumpolino.Simulation
         Vector3 PlaceToLand()
         {
             var rolling = WayWhileFlying();
+            var below = GroundAt(body.position) ?? body.position;
             foreach (var metres in LandingPlaces)
-                if (GroundAt(InWorld(new Vector2(0f, metres)) + rolling) is { } place) return place;
+                if (GroundAt(InWorld(new Vector2(0f, metres)) + rolling) is { } place && !Bridge.IsBetweenLevels(place - below)) return place;
             foreach (var metres in LandingPlaces)
-                if (GroundAt(InWorld(new Vector2(0f, metres))) is { } place) return place;
+                if (GroundAt(InWorld(new Vector2(0f, metres))) is { } place && !Bridge.IsBetweenLevels(place - below)) return place;
             return body.position;
         }
 

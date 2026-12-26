@@ -57,11 +57,12 @@ namespace Bumpolino.Presentation
         void Lay(Vector3 middle, Vector3 beginning, float radius)
         {
             transform.SetPositionAndRotation(middle, Quaternion.identity);
+            var below = Ground.At(middle);
             for (var corner = 0; corner <= Corners; corner++)
             {
                 var outwards = Quaternion.Euler(0f, corner * 360f / Corners, 0f) * beginning;
                 var place = middle + outwards * radius;
-                var (ground, up) = Ground.At(place) is { } hit ? (hit.point, hit.normal) : (place, Vector3.up);
+                var (ground, up) = Ground.Beside(below, place);
                 var half = Vector3.ProjectOnPlane(outwards, up).normalized * (Width / 2f);
                 var above = ground - middle + up * HeightAboveGround;
                 vertices[2 * corner] = above - half;

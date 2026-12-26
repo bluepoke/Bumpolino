@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 namespace Bumpolino.Simulation
@@ -22,6 +23,9 @@ namespace Bumpolino.Simulation
 
         /// <summary>Corners of triangles, for the stripes in one colour and for those in the other.</summary>
         public readonly List<int>[] Parapets = { new List<int>(), new List<int>() };
+
+        /// <summary>Corners of triangles. All that Vehicles can hit.</summary>
+        public IEnumerable<int> Solid => Walls.Concat(Parapets[0]).Concat(Parapets[1]);
 
         /// <summary>Corners of triangles. What the road covers, from one parapet to the other.</summary>
         public readonly List<int> Deck = new List<int>();

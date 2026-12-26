@@ -177,13 +177,16 @@ namespace Bumpolino.Simulation
             return nearest != (from + length) % CentreLine.Count && IsNear(nearest, place);
         }
 
-        /// <summary>Whether a place is on or close to the road at a point of the centre line, and not beneath a Bridge there.</summary>
-        bool IsNear(int point, Vector3 place) => Vector3.Distance(CentreLine[point], place) < roadWidth && !IsBeneath(point, place);
+        /// <summary>Whether a place is on or close to the road at a point of the centre line.</summary>
+        bool IsNear(int point, Vector3 place) => Vector3.Distance(CentreLine[point], place) < roadWidth && IsOnLevelOf(point, place);
 
-        /// <summary>Whether a place is on another road that passes beneath a point of the centre line.</summary>
-        public bool IsBeneath(int point, Vector3 place) => RiseAt(point) > 0f && HeightAbove(point, place) < -Bridge.LevelApart;
-
-        float HeightAbove(int point, Vector3 place) => Vector3.Dot(place - CentreLine[point], UpAt(point));
+        /// <summary>Whether a place is not on another road that passes above or beneath a point of the centre line. Without Bridges there is none.</summary>
+        public bool IsOnLevelOf(int point, Vector3 place)
+        {
+            if (bridges.Length == 0) return true;
+            var height = Vector3.Dot(place - CentreLine[point], UpAt(point));
+            return height < Bridge.LeastAbove && (RiseAt(point) <= 0f || height > -Bridge.LeastBelow);
+        }
 
         /// <summary>The point of the centre line at which a Checkpoint lies. Counts on after the last one.</summary>
         public int PointOf(int checkpoint) => checkpoint * CentreLine.Count / checkpointCount;
@@ -198,7 +201,7 @@ namespace Bumpolino.Simulation
                 var distance = (CentreLine[point] - place).sqrMagnitude;
                 if (distance >= smallest) continue;
                 // A road above or below is further away than the edge of the one that it belongs to.
-                if (bridges.Length > 0 && Mathf.Abs(HeightAbove(point, place)) > Bridge.LevelApart) distance += roadWidth * roadWidth;
+                if (!IsOnLevelOf(point, place)) distance += roadWidth * roadWidth;
                 if (distance >= smallest) continue;
                 smallest = distance;
                 nearest = point;
@@ -388,7 +391,7 @@ namespace Bumpolino.Simulation
             for (var i = 0; i < spread.Length; i++)
             {
                 var point = PointOf(i);
-                spread[i] = new Checkpoint(CentreLine[point], ForwardAt(point), RightAt(point), LeftEdgeAt(point), roadWidth / 2f);
+                spread[i] = new Checkpoint(CentreLine[point], ForwardAt(point), RightAt(point), LeftEdgeAt(point), roadWidth / 2f, RiseAt(point) > 0f);
             }
             return spread;
         }

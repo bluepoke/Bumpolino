@@ -219,7 +219,7 @@ namespace Bumpolino.Simulation
             var best = last;
             for (var i = last - PointsToSearch; i <= last + PointsToSearch; i++)
                 if (DistanceTo(track.CentreLine[Wrap(i)]) < DistanceTo(track.CentreLine[Wrap(best)])) best = i;
-            return DistanceTo(track.CentreLine[Wrap(best)]) < 2f * track.RoadWidth && !track.IsBeneath(Wrap(best), body.position) ? Wrap(best) : track.NearestPoint(body.position);
+            return DistanceTo(track.CentreLine[Wrap(best)]) < 2f * track.RoadWidth && track.IsOnLevelOf(Wrap(best), body.position) ? Wrap(best) : track.NearestPoint(body.position);
         }
 
         /// <summary>A place in front of the Checkpoint that it must not miss if it has got past that without passing it.</summary>
@@ -397,7 +397,7 @@ namespace Bumpolino.Simulation
                 var metres = Vector3.Dot(other.position - body.position, track.ForwardAt(nearest));
                 var othersPace = Vector3.Dot(other.linearVelocity, track.ForwardAt(point));
                 var isInTheWay = metres > -2f && metres < LeastDistanceToKeep + Mathf.Max(0f, pace - othersPace) * SecondsToLookAhead * 1.5f;
-                if (isInTheWay && Vector3.Distance(track.CentreLine[point], other.position) < track.RoadWidth)
+                if (isInTheWay && track.IsOnLevelOf(point, other.position) && Vector3.Distance(track.CentreLine[point], other.position) < track.RoadWidth)
                     blocked.Add(new InTheWay
                     {
                         Lane = track.LaneOf(other.position, point),

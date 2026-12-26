@@ -80,8 +80,9 @@ namespace Bumpolino.Presentation
         {
             Destroy(arch.sharedMesh);
             var forward = checkpoint.Forward * (number * MetresBetweenArches);
-            var left = OnGround(checkpoint.LeftEnd + forward);
-            var right = OnGround(checkpoint.RightEnd + forward);
+            var road = Ground.At(checkpoint.Position + forward);
+            var left = Ground.Beside(road, checkpoint.LeftEnd + forward, Bridge.LevelApart).point;
+            var right = Ground.Beside(road, checkpoint.RightEnd + forward, Bridge.LevelApart).point;
             arch.sharedMesh = Arch(left, right);
             var beside = (number - (count - 1) / 2f) * MetresBetweenSigns;
             sign.position = (left + right) / 2f + checkpoint.Right * beside + Vector3.up * (ArchHeight + SignAboveArch);
@@ -120,7 +121,5 @@ namespace Bumpolino.Presentation
             mesh.SetTriangles(triangles, 0);
             return mesh;
         }
-
-        static Vector3 OnGround(Vector3 place) => Ground.At(place)?.point ?? place;
     }
 }

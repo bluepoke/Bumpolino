@@ -39,26 +39,26 @@ namespace Bumpolino.Tests
         public void The_Track_crosses_above_itself()
         {
             var apart = track.CentreLine[OnBridge] - track.CentreLine[Beneath];
-            Assert.That(new Vector2(apart.x, apart.z).magnitude, Is.LessThan(1.5f));
+            Assert.That(Vector3.ProjectOnPlane(apart, Vector3.up).magnitude, Is.LessThan(1.5f));
             Assert.That(apart.y, Is.GreaterThan(5f));
         }
 
         [Test]
-        public void Vehicles_drive_over_and_beneath_the_bridge_at_the_same_time()
+        public void Vehicles_drive_over_and_beneath_the_Bridge_at_the_same_time()
         {
             var above = TestScene.Join();
             var below = TestScene.Join();
             TestScene.StartRace(race);
             Place(above, OnBridge - 25);
             Place(below, Beneath - 25);
-            var (pilotAbove, pilotBelow) = (new Autopilot(above, track.CentreLine, 0.6f), new Autopilot(below, track.CentreLine, 0.6f));
+            var (autopilotAbove, autopilotBelow) = (new Autopilot(above, track.CentreLine, 0.6f), new Autopilot(below, track.CentreLine, 0.6f));
             var closest = float.MaxValue;
             for (var seconds = 0f; seconds < 5f; seconds += TestScene.DeltaTime)
             {
-                TestScene.Simulate(TestScene.DeltaTime, (above, pilotAbove.Input()), (below, pilotBelow.Input()));
+                TestScene.Simulate(TestScene.DeltaTime, (above, autopilotAbove.Input()), (below, autopilotBelow.Input()));
                 race.Step(TestScene.DeltaTime);
                 var apart = above.transform.position - below.transform.position;
-                closest = Mathf.Min(closest, new Vector2(apart.x, apart.z).magnitude);
+                closest = Mathf.Min(closest, Vector3.ProjectOnPlane(apart, Vector3.up).magnitude);
             }
             Assert.That(closest, Is.LessThan(3f), "one above the other");
             AssertIsOnRoadPast(above, OnBridge + 15);
@@ -70,13 +70,13 @@ namespace Bumpolino.Tests
         {
             var vehicle = TestScene.Join();
             TestScene.StartRace(race);
-            var pilot = new Autopilot(vehicle, track.CentreLine);
+            var autopilot = new Autopilot(vehicle, track.CentreLine);
             var passed = race.ProgressOf(vehicle).CheckpointsPassed;
-            var goal = pilot.Nearest + 2 * track.CentreLine.Count;
-            for (var seconds = 0f; pilot.Nearest < goal; seconds += TestScene.DeltaTime)
+            var goal = autopilot.Nearest + 2 * track.CentreLine.Count;
+            for (var seconds = 0f; autopilot.Nearest < goal; seconds += TestScene.DeltaTime)
             {
                 Assert.That(seconds, Is.LessThan(90f), "gets stuck");
-                TestScene.Simulate(TestScene.DeltaTime, (vehicle, pilot.Input()));
+                TestScene.Simulate(TestScene.DeltaTime, (vehicle, autopilot.Input()));
                 race.Step(TestScene.DeltaTime);
                 var progress = race.ProgressOf(vehicle);
                 Assert.That(progress.CheckpointsPassed, Is.InRange(passed, passed + 1), "none left out");
@@ -91,10 +91,10 @@ namespace Bumpolino.Tests
         {
             foreach (var (checkpoint, otherLevel) in new[] { (CheckpointBeneath, OnBridge), (CheckpointOnBridge, Beneath) })
             {
-                var gate = track.Checkpoints[checkpoint];
-                var height = track.CentreLine[otherLevel].y - gate.Position.y + RideHeight;
-                var place = gate.Position + gate.Right * beside + Vector3.up * height;
-                Assert.That(gate.IsPassed(place - gate.Forward, place + gate.Forward, out _, out _), Is.False);
+                var mark = track.Checkpoints[checkpoint];
+                var height = track.CentreLine[otherLevel].y - mark.Position.y + RideHeight;
+                var place = mark.Position + mark.Right * beside + Vector3.up * height;
+                Assert.That(mark.IsPassed(place - mark.Forward, place + mark.Forward, out _, out _), Is.False);
             }
         }
 
@@ -104,18 +104,18 @@ namespace Bumpolino.Tests
             var behind = TestScene.Join();
             var ahead = TestScene.Join();
             TestScene.StartRace(race);
-            var pilots = new[] { behind, ahead }.Select(vehicle => new Autopilot(vehicle, track.CentreLine)).ToArray();
+            var autopilots = new[] { behind, ahead }.Select(vehicle => new Autopilot(vehicle, track.CentreLine)).ToArray();
             // The first one waits, so that the other one is above it half a lap later.
             var steps = 0;
             for (; race.ProgressOf(behind).CheckpointsPassed < CheckpointBeneath + 1 || race.ProgressOf(ahead).CheckpointsPassed < CheckpointOnBridge + 1; steps++)
             {
                 Assert.That(steps, Is.LessThan(60 * 60), "gets stuck");
                 var isWaiting = race.ProgressOf(behind).CheckpointsPassed > CheckpointBeneath;
-                TestScene.Simulate(TestScene.DeltaTime, (behind, isWaiting ? new VehicleInput { Handbrake = true } : pilots[0].Input()), (ahead, pilots[1].Input()));
+                TestScene.Simulate(TestScene.DeltaTime, (behind, isWaiting ? new VehicleInput { Handbrake = true } : autopilots[0].Input()), (ahead, autopilots[1].Input()));
                 race.Step(TestScene.DeltaTime);
             }
             var apart = ahead.transform.position - behind.transform.position;
-            Assert.That(new Vector2(apart.x, apart.z).magnitude, Is.LessThan(25f));
+            Assert.That(Vector3.ProjectOnPlane(apart, Vector3.up).magnitude, Is.LessThan(25f));
             Assert.That(race.PositionOf(ahead), Is.EqualTo(1));
             Assert.That(race.MetresToFinish(behind) - race.MetresToFinish(ahead), Is.EqualTo(track.Length / 2f).Within(25f));
         }
@@ -126,10 +126,10 @@ namespace Bumpolino.Tests
             var vehicle = TestScene.Join();
             TestScene.StartRace(race);
             var checkpoint = isOnBridge ? CheckpointOnBridge : CheckpointBeneath;
-            var pilot = new Autopilot(vehicle, track.CentreLine);
+            var autopilot = new Autopilot(vehicle, track.CentreLine);
             while (race.ProgressOf(vehicle).CheckpointsPassed < checkpoint + 1)
             {
-                TestScene.Simulate(TestScene.DeltaTime, (vehicle, pilot.Input()));
+                TestScene.Simulate(TestScene.DeltaTime, (vehicle, autopilot.Input()));
                 race.Step(TestScene.DeltaTime);
             }
             var body = vehicle.GetComponent<Rigidbody>();
@@ -164,7 +164,7 @@ namespace Bumpolino.Tests
         }
 
         [Test]
-        public void The_parapet_keeps_Vehicles_on_the_bridge([Values(-1f, 1f)] float side)
+        public void The_parapet_keeps_Vehicles_on_the_Bridge([Values(-1f, 1f)] float side)
         {
             var vehicle = TestScene.Join();
             TestScene.StartRace(race);
@@ -178,14 +178,54 @@ namespace Bumpolino.Tests
         }
 
         [Test]
-        public void Whoever_has_fallen_off_the_bridge_belongs_to_the_road_beneath()
+        public void Whoever_has_fallen_off_the_Bridge_belongs_to_the_road_beneath()
         {
             var place = track.CentreLine[Beneath] + Vector3.up * RideHeight;
             Assert.That(track.NearestPoint(place, last: OnBridge), Is.EqualTo(Beneath).Within(1));
         }
 
         [Test]
-        public void Bots_race_over_and_beneath_the_bridge()
+        public void Whoever_is_put_back_on_the_Bridge_belongs_to_the_road_there()
+        {
+            var place = track.CentreLine[OnBridge] + Vector3.up * RideHeight;
+            Assert.That(track.NearestPoint(place, last: Beneath), Is.EqualTo(OnBridge).Within(1));
+        }
+
+        [Test]
+        public void Whoever_hops_beneath_the_Bridge_stays_on_the_road_there([Values(1f, 2.5f, 4f)] float height)
+        {
+            var place = track.CentreLine[Beneath] + Vector3.up * height;
+            Assert.That(track.NearestPoint(place), Is.EqualTo(Beneath).Within(1));
+            var checkpoint = track.Checkpoints[CheckpointOnBridge];
+            Assert.That(checkpoint.IsPassed(place - checkpoint.Forward, place + checkpoint.Forward, out _, out _), Is.False);
+        }
+
+        [Test]
+        public void What_is_laid_around_a_Vehicle_does_not_fall_off_the_Bridge([Values(-8f, -6.7f, 6.7f, 8f)] float beside)
+        {
+            var middle = Ground.At(track.PointBeside(OnBridge, beside / 2f) + Vector3.up * RideHeight);
+            var place = track.PointBeside(OnBridge, beside);
+            Assert.That(Ground.Beside(middle, place + Vector3.up * RideHeight).point.y, Is.EqualTo(place.y).Within(0.2f));
+        }
+
+        [Test]
+        public void A_Driver_who_is_ejected_at_the_parapet_stays_on_the_Bridge([Values(-1f, 1f)] float side)
+        {
+            var vehicle = TestScene.Join();
+            TestScene.StartRace(race);
+            Place(vehicle, OnBridge, turnedBy: side * 90f, beside: side * 4f);
+            var ejection = vehicle.GetComponent<Ejection>();
+            Assert.That(ejection.TryBegin(new Rules.Impact(30f, 0f, 1f)), Is.True);
+            for (var seconds = 0f; ejection.State.IsDriverOut; seconds += TestScene.DeltaTime)
+            {
+                Assert.That(seconds, Is.LessThan(15f), "never gets back in");
+                Assert.That(ejection.DriverPlace.y, Is.GreaterThan(track.CentreLine[OnBridge].y - 0.5f));
+                ejection.Step(TestScene.DeltaTime);
+            }
+        }
+
+        [Test]
+        public void Bots_race_over_and_beneath_the_Bridge()
         {
             var vehicles = Enumerable.Range(0, 4).Select(_ => TestScene.Join()).ToArray();
             TestScene.StartRace(race);
@@ -201,7 +241,7 @@ namespace Bumpolino.Tests
         }
 
         [Test]
-        public void A_bridge_can_be_placed_on_any_Track()
+        public void A_Bridge_can_be_placed_on_any_Track()
         {
             const int Middle = 330;
             JsonUtility.FromJsonOverwrite("{\"bridges\":[]}", track);
@@ -217,7 +257,7 @@ namespace Bumpolino.Tests
         }
 
         [UnityTest]
-        public IEnumerator A_Vehicle_beneath_the_bridge_shows_through_in_its_colour([Values] bool isHidden)
+        public IEnumerator A_Vehicle_beneath_the_Bridge_shows_through_in_its_colour([Values] bool isHidden)
         {
             if (SystemInfo.graphicsDeviceType == GraphicsDeviceType.Null) Assert.Ignore("Nothing is drawn without a graphics card.");
             var vehicle = TestScene.Join();
@@ -241,9 +281,9 @@ namespace Bumpolino.Tests
             Assert.That(share, isHidden ? Is.GreaterThan(0.8f) : Is.LessThan(0.6f));
         }
 
-        void Place(Vehicle vehicle, int point, float turnedBy = 0f)
+        void Place(Vehicle vehicle, int point, float turnedBy = 0f, float beside = 0f)
         {
-            var place = track.PoseAt(point, 0f);
+            var place = track.PoseAt(point, beside);
             vehicle.PlaceAt(place.position + place.up * RideHeight, place.rotation * Quaternion.Euler(0f, turnedBy, 0f));
             Physics.SyncTransforms();
         }

@@ -55,7 +55,7 @@ namespace Bumpolino.Presentation
                 if (progress.IsLimping) number.text = "";
                 number.EnableInClassList("empty", progress.IsLimping);
                 number.visible = !progress.IsLimping || FuelBlink.IsLit;
-                Put(number, numbers.layout.size, view.WorldToViewportPoint(OnGround(middle + beginning * radius)));
+                Put(number, numbers.layout.size, view.WorldToViewportPoint(Ground.Beside(Ground.At(middle), middle + beginning * radius).point));
             }
         }
 
@@ -86,7 +86,5 @@ namespace Bumpolino.Presentation
             number.style.left = Mathf.Clamp(place.x * screen.x, half.x, screen.x - half.x) - half.x;
             number.style.top = Mathf.Clamp((1f - place.y) * screen.y, half.y, screen.y - half.y) - half.y;
         }
-
-        static Vector3 OnGround(Vector3 place) => Ground.At(place)?.point ?? place;
     }
 }

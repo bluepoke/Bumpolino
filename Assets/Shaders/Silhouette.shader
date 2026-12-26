@@ -1,4 +1,4 @@
-// What a bridge hides, in one colour on top of it. Only where the bridge has left its mark.
+// What a Bridge hides, in one colour on top of it. Only where the Bridge has left its mark.
 Shader "Bumpolino/Silhouette"
 {
     Properties
