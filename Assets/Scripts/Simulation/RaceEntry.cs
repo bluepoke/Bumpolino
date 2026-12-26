@@ -65,7 +65,6 @@ namespace Bumpolino.Simulation
             Vehicle.IsHeld = !clock.IsRunning;
             Vehicle.IsBoosted = Progress.SecondsLeftOfStartBoost > 0f;
             Vehicle.IsLimping = Progress.IsLimping;
-            Vehicle.IsLowOnFuel = Progress.IsLowOnFuel;
             return events;
         }
 

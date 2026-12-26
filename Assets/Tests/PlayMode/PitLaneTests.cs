@@ -178,35 +178,6 @@ namespace Bumpolino.Tests
             Assert.That(points, Is.GreaterThan(40), "m long");
         }
 
-        [UnityTest]
-        public IEnumerator A_pump_symbol_blinks_above_a_Vehicle_that_is_low_on_fuel()
-        {
-            var symbol = vehicle.transform.Find("Fuel Warning").gameObject;
-            var changes = 0;
-            yield return Watch();
-            Assert.That(changes, Is.Zero);
-            Assert.That(symbol.activeInHierarchy, Is.False, "with a full tank");
-
-            Drive(track.RacingLine, track.CentreLine.Count * 2.9f);
-            Assert.That(Progress.IsLimping, Is.False);
-            yield return Watch();
-            Assert.That(changes, Is.InRange(4, 12), "in two seconds, not faster than three times a second");
-
-            IEnumerator Watch()
-            {
-                Time.captureDeltaTime = 0.05f;
-                yield return null;
-                var wasShown = symbol.activeInHierarchy;
-                for (var i = 0; i < 40; i++)
-                {
-                    yield return null;
-                    if (symbol.activeInHierarchy != wasShown) changes++;
-                    wasShown = symbol.activeInHierarchy;
-                }
-                Time.captureDeltaTime = 0f;
-            }
-        }
-
         [Test]
         public void Without_refuelling_no_fuel_is_used()
         {

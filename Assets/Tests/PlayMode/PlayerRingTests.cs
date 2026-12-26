@@ -89,7 +89,6 @@ namespace Bumpolino.Tests
             Assert.That(badge.resolvedStyle.backgroundImage.texture.name, Is.EqualTo("Fuel Pump"));
             Assert.That(TestScene.Shown("message"), Is.Empty);
 
-            var above = vehicle.transform.Find("Fuel Warning").gameObject;
             var changes = 0;
             var wasShown = badge.visible;
             for (var i = 0; i < 40; i++)
@@ -97,7 +96,6 @@ namespace Bumpolino.Tests
                 yield return null;
                 if (badge.visible != wasShown) changes++;
                 wasShown = badge.visible;
-                Assert.That(above.activeSelf, Is.False, "one symbol is enough");
             }
             Assert.That(changes, Is.InRange(4, 12), "in two seconds");
         }

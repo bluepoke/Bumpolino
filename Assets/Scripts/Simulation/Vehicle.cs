@@ -119,9 +119,6 @@ namespace Bumpolino.Simulation
         /// <summary>Is in Limp Mode.</summary>
         public bool IsLimping { get; set; }
 
-        /// <summary>Has to refuel soon.</summary>
-        public bool IsLowOnFuel { get; set; }
-
         /// <summary>How an oil slick steers the Vehicle, first to one side and then to the other.</summary>
         float Swerve => Mathf.Sin((PowerUpRules.SecondsOfSlipping - powerUps.State.SecondsLeftOfSlipping) * SwervesPerSecond * 2f * Mathf.PI);
 
