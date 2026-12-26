@@ -40,7 +40,7 @@ namespace Bumpolino.Simulation
         bool somebodyEntered;
         double secondsSinceGreen;
 
-        public RaceConfiguration Configuration => ConfigurationWith(hasRefuelling);
+        public RaceConfiguration Configuration => new RaceConfiguration(laps, track.Checkpoints.Count, track.Length, hasRefuelling);
 
         /// <summary>To be settled before the start.</summary>
         public int Laps { get => laps; set => laps = value; }
@@ -71,16 +71,30 @@ namespace Bumpolino.Simulation
         public int? DueCheckpointOf(Vehicle vehicle) =>
             ProgressOf(vehicle) is { HasFinished: false } progress ? progress.DueCheckpoint(Configuration) : (int?)null;
 
+        /// <summary>m of road that a Vehicle still has to cover up to the finish. 0 once it is there.</summary>
+        public float MetresToFinish(Vehicle vehicle)
+        {
+            var entry = entries.First(other => other.Vehicle == vehicle);
+            if (entry.Progress.HasFinished) return 0f;
+            var checkpoints = laps * track.Checkpoints.Count + 1 - entry.Progress.CheckpointsPassed;
+            return checkpoints * track.Length / track.Checkpoints.Count - entry.MetresGained(track, Configuration);
+        }
+
+        /// <summary>How far a Vehicle gets with what is in its tank. Any distance without refuelling.</summary>
+        public float MetresOfFuel(Vehicle vehicle) => hasRefuelling ? ProgressOf(vehicle).Fuel * Configuration.MetresPerTank : float.PositiveInfinity;
+
+        /// <summary>The Refuelling Bays that Bots are on the way to or stand in, so that no two go for the same one.</summary>
+        internal Dictionary<int, PitStop> ClaimedBays { get; } = new Dictionary<int, PitStop>();
+
         /// <summary>1 for the first one in the standings.</summary>
         public int PositionOf(Vehicle vehicle) => Standings.TakeWhile(other => other != vehicle).Count() + 1;
 
         /// <summary>Lets a Vehicle take part from the first lap on and places it behind the start line.</summary>
-        /// <param name="usesFuel">False if it never has to refuel, whatever the others have to do.</param>
         /// <param name="marker">The number of the Player Marker that it would like. It gets the first free one if that is taken.</param>
-        public void Enter(Vehicle vehicle, bool usesFuel = true, int? marker = null)
+        public void Enter(Vehicle vehicle, int? marker = null)
         {
             var free = Enumerable.Range(0, StartPlaces).Except(entries.Select(other => other.Marker)).ToArray();
-            var entry = new RaceEntry(vehicle, usesFuel, marker is { } wanted && free.Contains(wanted) ? wanted : free[0]);
+            var entry = new RaceEntry(vehicle, marker is { } wanted && free.Contains(wanted) ? wanted : free[0]);
             var place = PlaceWithMostRoom(Enumerable.Range(0, StartPlaces).Select(StartPlace), entry);
             var point = track.NearestPoint(place);
             entry.PlaceAt(place, track.ForwardAt(point), track.UpAt(point));
@@ -99,12 +113,9 @@ namespace Bumpolino.Simulation
             if (movingObstacle && movingObstacle.isActiveAndEnabled) movingObstacle.DriveTo(secondsSinceGreen);
             // In the order in which they have passed something, so that a close finish is decided fairly.
             foreach (var entry in entries.OrderBy(entry => entry.Observe(track)).ToArray())
-                if (entry.Step(ConfigurationWith(hasRefuelling && entry.UsesFuel), Clock, Finished, deltaTime).HasFlag(RaceEvents.Reset)) Reset(entry);
+                if (entry.Step(Configuration, Clock, Finished, deltaTime).HasFlag(RaceEvents.Reset)) Reset(entry);
             if (Clock.IsRunning) UpdateStandings();
         }
-
-        RaceConfiguration ConfigurationWith(bool refuelling) =>
-            new RaceConfiguration(laps, track.Checkpoints.Count, track.Length, refuelling);
 
         int Finished => entries.Count(entry => entry.Progress.HasFinished);
 

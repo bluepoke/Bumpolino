@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using System.Linq;
 using Bumpolino.Controls;
 using Bumpolino.Presentation;
@@ -86,6 +87,162 @@ namespace Bumpolino.Tests
             Assert.That(bots.Vehicles.Count(vehicle => race.ProgressOf(vehicle).HasFinished), Is.EqualTo(7));
             Assert.That(TestScene.Results().Take(7), Has.All.Contains("Bot, Finished!"));
             Assert.That(bumps, Is.InRange(1, 80), "now and then");
+        }
+
+        [UnityTest]
+        public IEnumerator Bots_refuel_in_time_and_use_Power_Ups_in_a_whole_Race([Values(BotLevel.Medium, BotLevel.Hard)] BotLevel level)
+        {
+            bots.Level = level;
+            race.HasRefuelling = true;
+            var limping = new HashSet<Vehicle>();
+            var refuelled = new HashSet<Vehicle>();
+            var carried = new Dictionary<Vehicle, PowerUp>();
+            var used = 0;
+            yield return RaceToTheEnd(() =>
+            {
+                foreach (var vehicle in bots.Vehicles)
+                {
+                    if (race.ProgressOf(vehicle).IsLimping) limping.Add(vehicle);
+                    if (track.IsInRefuellingBay(vehicle.transform.position)) refuelled.Add(vehicle);
+                    var now = vehicle.GetComponent<PowerUps>().State.Carried;
+                    if (now == PowerUp.None && carried.GetValueOrDefault(vehicle) != PowerUp.None) used++;
+                    carried[vehicle] = now;
+                }
+            });
+            TestContext.WriteLine($"{level}: {limping.Count} limped, {used} Power-Ups used");
+            Assert.That(bots.Vehicles.Count(vehicle => race.ProgressOf(vehicle).HasFinished), Is.EqualTo(7));
+            Assert.That(refuelled.Count, Is.EqualTo(7));
+            Assert.That(limping.Count, Is.LessThanOrEqualTo(level == BotLevel.Hard ? 0 : 1));
+            Assert.That(used, Is.GreaterThan(3));
+        }
+
+        [UnityTest]
+        public IEnumerator Bots_finish_without_a_stop_when_refuelling_is_switched_off()
+        {
+            race.HasRefuelling = false;
+            var stopped = false;
+            yield return RaceToTheEnd(() => stopped |= bots.Vehicles.Any(vehicle => track.IsInRefuellingBay(vehicle.transform.position)));
+            Assert.That(bots.Vehicles.Count(vehicle => race.ProgressOf(vehicle).HasFinished), Is.EqualTo(7));
+            Assert.That(stopped, Is.False);
+        }
+
+        IEnumerator RaceToTheEnd(System.Action observe)
+        {
+            players.Join(new ScriptedControls());
+            yield return WaitUntil(() => race.Clock.IsRunning, 10f);
+            var giveUp = Time.time + 330f;
+            while (race.Clock.Phase != RacePhase.Over)
+            {
+                Assert.That(Time.time, Is.LessThan(giveUp), "takes too long");
+                observe();
+                yield return null;
+            }
+        }
+
+        [Test]
+        public void A_Bot_leaves_a_Refuelling_Bay_to_the_Player_who_stands_in_it([Values(0, 3, 4, 7)] int number)
+        {
+            var bay = track.RefuellingBays[number];
+            var vehicle = DriveAlone(BotLevel.Hard, out var bot, hasRefuelling: true);
+            var player = TestScene.Join();
+            // In the way of nobody until it is needed.
+            TestScene.Place(player, bay.position + Vector3.up * 0.75f, bay.rotation.eulerAngles.y);
+            for (var seconds = 0f; !IsRefuelled(); seconds += 0.5f)
+            {
+                Assert.That(seconds, Is.LessThan(110f), "never refuels");
+                Drive(vehicle, bot, 0.5f);
+            }
+            Assert.That(player.GetComponent<BumpCounter>().BumpsTaken, Is.Zero);
+
+            bool IsRefuelled() => track.IsInRefuellingBay(vehicle.transform.position) && race.ProgressOf(vehicle).Fuel > 0.6f && race.ProgressOf(vehicle).CheckpointsPassed > 30;
+        }
+
+        [Test]
+        public void Two_Bots_that_were_pushed_into_the_Pit_Lane_find_the_way_out([Values(0, 3)] int number)
+        {
+            var first = DriveAlone(BotLevel.Hard, out var bot);
+            var second = TestScene.Join();
+            var others = new Bot(second, track, BotLevel.Hard, 1, race);
+            Drive(first, bot, 1f);
+            foreach (var (vehicle, bay) in new[] { (first, number), (second, number + 4) })
+                TestScene.Place(vehicle, track.RefuellingBays[bay].position + Vector3.up * 0.75f, track.RefuellingBays[bay].rotation.eulerAngles.y);
+            for (var step = 0; step < 12f / TestScene.DeltaTime; step++)
+            {
+                TestScene.Simulate(TestScene.DeltaTime, (first, bot.ReadInput()), (second, others.ReadInput()));
+                race.Step(TestScene.DeltaTime);
+            }
+            foreach (var vehicle in new[] { first, second })
+            {
+                Assert.That(track.IsInPitLane(vehicle.transform.position), Is.False);
+                Assert.That(track.NearestPoint(vehicle.transform.position), Is.InRange(40, 300), "m past the line");
+            }
+        }
+
+        [Test]
+        public void A_Bot_keeps_a_Power_Up_until_somebody_is_where_it_is_of_use(
+            [Values(PowerUp.OilSlick, PowerUp.Shield, PowerUp.GiantCar, PowerUp.BoxingGlove)] PowerUp kind)
+        {
+            var vehicle = DriveAlone(BotLevel.Hard, out var bot);
+            var other = TestScene.Join();
+            Drive(vehicle, bot, 2f);
+            var powerUps = vehicle.GetComponent<PowerUps>();
+            powerUps.TryCollect(kind);
+            TestScene.Place(other, track.PointBeside(track.CentreLine.Count / 2, 0f) + Vector3.up * 0.75f, 0f);
+            Drive(vehicle, bot, 2f);
+            Assert.That(powerUps.State.Carried, Is.EqualTo(kind), "nobody is there");
+
+            var (metres, faster) = kind switch
+            {
+                PowerUp.OilSlick => (-10f, 0f),
+                PowerUp.Shield => (-7f, 6f),
+                _ => (10f, 0f)
+            };
+            TestScene.Place(other, vehicle.transform.TransformPoint(0f, 0.3f, metres), vehicle.transform.eulerAngles.y);
+            other.GetComponent<Rigidbody>().linearVelocity = vehicle.GetComponent<Rigidbody>().linearVelocity + vehicle.transform.forward * faster;
+            Drive(vehicle, bot, 0.6f);
+            Assert.That(powerUps.State.Carried, Is.EqualTo(PowerUp.None));
+        }
+
+        [Test]
+        public void A_Bot_saves_the_Turbo_for_a_straight()
+        {
+            var vehicle = DriveAlone(BotLevel.Hard, out _);
+            var powerUps = vehicle.GetComponent<PowerUps>();
+            powerUps.TryCollect(PowerUp.Turbo);
+            var bot = PutBefore(track.CentreLine.Count, 0, vehicle);
+            var from = Vector3.zero;
+            for (var seconds = 0f; powerUps.State.Carried == PowerUp.Turbo; seconds += TestScene.DeltaTime)
+            {
+                Assert.That(seconds, Is.LessThan(30f), "never uses it");
+                from = vehicle.transform.forward;
+                Drive(vehicle, bot, TestScene.DeltaTime);
+            }
+            var turned = 0f;
+            for (var step = 0; step < 10; step++)
+            {
+                Drive(vehicle, bot, 0.1f);
+                turned = Mathf.Max(turned, Vector3.Angle(from, vehicle.transform.forward));
+            }
+            Assert.That(turned, Is.LessThan(30f), "degrees");
+        }
+
+        [Test]
+        public void A_Bot_hops_over_a_puddle_with_the_Jump_Spring()
+        {
+            var vehicle = DriveAlone(BotLevel.Hard, out _);
+            var puddle = track.Puddles[0];
+            var bot = PutBefore(Mathf.RoundToInt(puddle.metres), 40, vehicle);
+            vehicle.GetComponent<PowerUps>().TryCollect(PowerUp.JumpSpring);
+            var highest = 0f;
+            for (var seconds = 0f; seconds < 20f && highest < 1.5f; seconds += TestScene.DeltaTime)
+            {
+                Drive(vehicle, bot, TestScene.DeltaTime);
+                var place = vehicle.transform.position;
+                var point = track.NearestPoint(place);
+                var height = Vector3.Dot(place - track.CentreLine[point], track.UpAt(point));
+                if (track.IsInPuddle(place - track.UpAt(point) * height)) highest = Mathf.Max(highest, height);
+            }
+            Assert.That(highest, Is.GreaterThan(1.5f), "m above a puddle");
         }
 
         [Test]
@@ -213,6 +370,37 @@ namespace Bumpolino.Tests
             Assert.That(track.IsBesideRoad(vehicle.transform.position), Is.False, $"at {vehicle.transform.position}, the road is at {track.CentreLine[point]}");
         }
 
+        [Test]
+        public void A_Bot_drives_through_a_Power_Up_Crate_on_the_road([Values(150, 296, 405, 520)] int point, [Values(-4.5f, 0f, 4.5f)] float beside)
+        {
+            var crate = Object.FindAnyObjectByType<PowerUpCrate>();
+            var vehicle = DriveAlone(BotLevel.Medium, out _);
+            crate.gameObject.SetActive(true);
+            Object.FindAnyObjectByType<MovingObstacle>().gameObject.SetActive(false);
+            var bot = PutBefore(point, 60, vehicle);
+            // It chooses a place of its own first.
+            crate.Step(TestScene.DeltaTime);
+            crate.transform.position = track.PointBeside(point, beside) + Vector3.up;
+            var powerUps = vehicle.GetComponent<PowerUps>();
+            var nearest = 99f;
+            for (var seconds = 0f; seconds < 6f && powerUps.State.Carried == PowerUp.None; seconds += TestScene.DeltaTime)
+            {
+                Drive(vehicle, bot, TestScene.DeltaTime);
+                nearest = Mathf.Min(nearest, Vector3.Distance(vehicle.transform.position, crate.transform.position));
+                crate.Step(TestScene.DeltaTime);
+            }
+            Assert.That(powerUps.State.Carried, Is.Not.EqualTo(PowerUp.None), $"never closer than {nearest:F1} m");
+        }
+
+        /// <summary>Without Checkpoints that it would have to go back for.</summary>
+        Bot PutBefore(int point, int metres, Vehicle vehicle)
+        {
+            var from = (point - metres + track.CentreLine.Count) % track.CentreLine.Count;
+            TestScene.Place(vehicle, track.RacingLine[from] + Vector3.up * 0.75f, Quaternion.LookRotation(track.ForwardAt(from)).eulerAngles.y);
+            vehicle.GetComponent<Rigidbody>().linearVelocity = track.ForwardAt(from) * 12f;
+            return new Bot(vehicle, track, BotLevel.Medium, 0);
+        }
+
         /// <summary>At the end of the bend behind the hill, where Bots hit it most often.</summary>
         Rigidbody FindFixedObstacleBesideGrass() => Object.FindObjectsByType<Obstacle>()
             .Where(obstacle => obstacle.name.StartsWith("Concrete Block")).Select(obstacle => obstacle.GetComponent<Rigidbody>())
@@ -272,13 +460,14 @@ namespace Bumpolino.Tests
             }
         }
 
-        Vehicle DriveAlone(BotLevel level, out Bot bot)
+        Vehicle DriveAlone(BotLevel level, out Bot bot, bool hasRefuelling = false)
         {
             Physics.simulationMode = SimulationMode.Script;
-            race.HasRefuelling = false;
+            TestScene.LeaveOutPowerUpCrates();
+            race.HasRefuelling = hasRefuelling;
             var vehicle = TestScene.Join();
             TestScene.StartRace(race);
-            bot = new Bot(vehicle, track, level, 0, () => race.DueCheckpointOf(vehicle));
+            bot = new Bot(vehicle, track, level, 0, race);
             return vehicle;
         }
 

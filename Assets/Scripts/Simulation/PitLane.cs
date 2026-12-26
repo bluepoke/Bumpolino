@@ -26,6 +26,10 @@ namespace Bumpolino.Simulation
         /// <summary>Of each bay in m, across and along the road.</summary>
         public Vector2 BaySize => new Vector2(bayWidth, (length - 2f * MetresToLeadOff) / BaysPerRow);
 
+        /// <summary>The middle of the way between the rows, in m from the middle of the road.</summary>
+        /// <param name="edge">m from the middle of the road to its edge.</param>
+        public float WayBetweenRows(float edge) => -edge - gap - bayWidth - aisle / 2f;
+
         /// <summary>The middle of each bay, in m along the road from the start line and from the middle of the road.</summary>
         /// <param name="edge">m from the middle of the road to its edge.</param>
         public IEnumerable<(float metres, float beside)> Bays(float edge)

@@ -21,7 +21,8 @@ namespace Bumpolino.Simulation
         const float ReachOfGlove = 18f;
         const float AngleOfReach = 35f;
 
-        static readonly List<PowerUps> All = new List<PowerUps>();
+        /// <summary>Of all Vehicles that are there.</summary>
+        internal static readonly List<PowerUps> All = new List<PowerUps>();
         static readonly RaycastHit[] Between = new RaycastHit[16];
 
         [SerializeField, Tooltip("Dropped behind the Vehicle")] OilSlick oilSlick;
@@ -32,9 +33,6 @@ namespace Bumpolino.Simulation
         bool isDecidedByHost;
 
         public PowerUpState State { get; private set; }
-
-        /// <summary>False for whoever does not know how to use them.</summary>
-        public bool CanCollect { get; set; } = true;
 
         void Awake()
         {
@@ -62,7 +60,7 @@ namespace Bumpolino.Simulation
         /// <returns>False if there is no room for it or nobody to take it.</returns>
         public bool TryCollect(PowerUp found)
         {
-            if (!CanCollect || ejection.State.IsDriverOut || !PowerUpRules.HasRoom(State)) return false;
+            if (ejection.State.IsDriverOut || !PowerUpRules.HasRoom(State)) return false;
             State = PowerUpRules.Collect(State, found);
             return true;
         }
@@ -96,7 +94,7 @@ namespace Bumpolino.Simulation
         void Hop() => body.AddForce(Vector3.up * (SpeedOfHop - body.linearVelocity.y), ForceMode.VelocityChange);
 
         /// <summary>The nearest one in front that has a Driver, whatever its position in the Race. None if it is out of reach or behind a wall.</summary>
-        PowerUps VehicleAhead()
+        internal PowerUps VehicleAhead()
         {
             PowerUps nearest = null;
             var least = ReachOfGlove;

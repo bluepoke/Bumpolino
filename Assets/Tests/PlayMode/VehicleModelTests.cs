@@ -113,6 +113,7 @@ namespace Bumpolino.Tests
             for (var i = 0; i < seconds.Length; i++)
             {
                 yield return TestScene.Load("RaceCircuit");
+                TestScene.LeaveOutPowerUpCrates();
                 var race = Object.FindAnyObjectByType<Race>();
                 var vehicle = TestScene.Join();
                 vehicle.Model = models.All[i];

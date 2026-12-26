@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using UnityEngine;
 using Random = System.Random;
@@ -7,7 +6,7 @@ namespace Bumpolino.Simulation
 {
     /// <summary>
     /// Drives a Vehicle along the Racing Line with the same input as a Player. Gives way to what is in front of it,
-    /// except when it feels like a Bump, and backs out of where it is stuck.
+    /// except when it feels like a Bump, and backs out of where it is stuck. Refuels in time and uses Power-Ups.
     /// </summary>
     public sealed class Bot : IVehicleControls
     {
@@ -54,6 +53,9 @@ namespace Bumpolino.Simulation
         const float MetresToSeeOncoming = 12f;
         const float MetresToSeeFixed = 20f;
 
+        // m across the road.
+        const float CloseToCrate = 1f;
+
         const float ShareOfSpeedBesideLine = 0.88f;
 
         const float SecondsOfBumping = 2.5f;
@@ -64,11 +66,15 @@ namespace Bumpolino.Simulation
         readonly Vehicle vehicle;
         readonly Rigidbody body;
         readonly Track track;
-        readonly Func<int?> dueCheckpoint;
+        readonly Race race;
+        readonly PitStop pitStop;
+        readonly PowerUpSense powerUpSense;
         readonly Random random;
         readonly float reaction;
         readonly float secondsBetweenBumps;
+        readonly int pointsToSeeCrate;
         readonly float[] speeds;
+        readonly float[] speedsWithTurbo;
         readonly HashSet<Rigidbody> others = new HashSet<Rigidbody>();
         readonly List<Collider> scenery = new List<Collider>();
 
@@ -85,25 +91,30 @@ namespace Bumpolino.Simulation
         bool seesImmovable;
 
         /// <param name="seed">Makes Bots of the same level differ a little.</param>
-        /// <param name="dueCheckpoint">Tells which one it must not miss in a Race, if any, so that it doesn't leave out a part of the Track.</param>
-        public Bot(Vehicle vehicle, Track track, BotLevel level, int seed, Func<int?> dueCheckpoint = null)
+        /// <param name="race">If it takes part in one, so that it leaves out no part of the Track and refuels.</param>
+        public Bot(Vehicle vehicle, Track track, BotLevel level, int seed, Race race = null)
         {
             this.vehicle = vehicle;
             this.track = track;
-            this.dueCheckpoint = dueCheckpoint;
+            this.race = race;
             sideToGoAround = seed % 2 == 0 ? 1f : -1f;
             body = vehicle.GetComponent<Rigidbody>();
             random = new Random(seed);
-            var (pace, slowestReaction, bumping) = level switch
+            var (pace, slowestReaction, bumping, seesCrate) = level switch
             {
-                BotLevel.Easy => (0.7f, 1f, 18f),
-                BotLevel.Medium => (0.84f, 0.7f, 12f),
-                _ => (1f, 0.45f, 8f)
+                BotLevel.Easy => (0.7f, 1f, 18f, 20),
+                BotLevel.Medium => (0.84f, 0.7f, 12f, 30),
+                _ => (1f, 0.45f, 8f, 40)
             };
             reaction = slowestReaction * Between(0.5f, 1f);
             secondsBetweenBumps = bumping;
             secondsUntilBumping = bumping * Between(0.5f, 1.5f);
-            speeds = SpeedsAlong(pace * Between(0.97f, 1f));
+            pointsToSeeCrate = seesCrate;
+            pace *= Between(0.97f, 1f);
+            speeds = SpeedsAlong(pace, vehicle.Stats.topSpeed);
+            speedsWithTurbo = SpeedsAlong(pace, vehicle.Stats.topSpeed * Vehicle.TurboSpeedFactor);
+            if (race && track.RefuellingBays.Count > 0) pitStop = new PitStop(vehicle, race, random);
+            powerUpSense = new PowerUpSense(vehicle, track, reaction);
             nearest = track.NearestPoint(body.position);
             secondsUntilLettingGo = Patience();
         }
@@ -116,11 +127,30 @@ namespace Bumpolino.Simulation
             secondsSinceGreen += seconds;
             secondsLeftToGoAround -= seconds;
             if (secondsSinceGreen < reaction) return default;
-            if (IsBackingOut(seconds)) return new VehicleInput { Throttle = -1f, Steer = -Mathf.Sign(AngleTo(PlaceAhead(4))) };
+            var wayBack = WayBack();
+            if (wayBack != null) pitStop?.CallOff();
+            else pitStop?.Plan(nearest, seconds);
+            if (pitStop is { IsStanding: true })
+            {
+                secondsStuck = 0f;
+                return new VehicleInput { Handbrake = true };
+            }
+            var isRefuelling = pitStop is { IsUnderway: true };
+            if (IsBackingOut(seconds)) return new VehicleInput { Throttle = -1f, Steer = -Mathf.Sign(AngleTo(isRefuelling ? pitStop.PlaceAhead(nearest) : PlaceAhead(4))) };
 
-            var input = WayBack() is { } place ? DriveBackTo(place) : FollowRacingLine(seconds);
+            var input = wayBack is { } place ? DriveBackTo(place) : isRefuelling ? DriveThroughPitLane() : FollowRacingLine(seconds);
             if (LetsGo(input.Steer, seconds)) input.Throttle = -1f;
+            input.UsePowerUp = wayBack == null && !isRefuelling && powerUpSense.WantsToUse(StraightAhead(), seconds);
             return input;
+        }
+
+        VehicleInput DriveThroughPitLane()
+        {
+            var speed = Mathf.Min(SpeedAhead(), pitStop.SpeedAt());
+            GetClear(ref speed);
+            // Goes on from there when it is back on the road.
+            shift = LaneOf(body.position, nearest) - LaneOf(track.RacingLine[nearest], nearest);
+            return DriveTowards(pitStop.PlaceAhead(nearest), speed);
         }
 
         VehicleInput FollowRacingLine(float seconds)
@@ -129,13 +159,38 @@ namespace Bumpolino.Simulation
             var isBumping = Bumps(seconds, out var target);
             if (isBumping) return DriveTowards(target, speed);
 
-            var wanted = GiveWay(ref speed);
+            var crate = CrateAhead();
+            var wanted = GiveWay(ref speed, ref crate);
             GetClear(ref speed);
             if (secondsLeftToGoAround > 0f && !seesImmovable) wanted = sideToGoAround * WidestLane - LaneOf(track.RacingLine[nearest], nearest);
             // The corners are tighter there.
             if (Mathf.Abs(shift) > 1f) speed *= ShareOfSpeedBesideLine;
             shift = Mathf.MoveTowards(shift, wanted, LaneChangeSpeed * seconds);
-            return DriveTowards(AroundWhatStands(PlaceAhead(5 + (int)(Mathf.Max(0f, vehicle.ForwardSpeed) * 0.2f))), speed);
+            var points = 5 + (int)(Mathf.Max(0f, vehicle.ForwardSpeed) * 0.2f);
+            // The road beyond it may already lead elsewhere.
+            var isClose = crate && Wrap(track.NearestPoint(crate.transform.position, nearest) - nearest) <= points;
+            return DriveTowards(AroundWhatStands(isClose ? crate.transform.position : PlaceAhead(points)), speed);
+        }
+
+        /// <summary>The Power-Up Crate that it can get next, or null if it sees none or has no room for it.</summary>
+        PowerUpCrate CrateAhead()
+        {
+            if (!powerUpSense.HasRoom) return null;
+            foreach (var crate in PowerUpCrate.All)
+            {
+                var points = Wrap(track.NearestPoint(crate.transform.position) - nearest);
+                // Not when it is beside it already.
+                if (crate.IsThere && points > 0 && points <= pointsToSeeCrate) return crate;
+            }
+            return null;
+        }
+
+        /// <summary>m that it could drive at full speed from here on.</summary>
+        int StraightAhead()
+        {
+            var points = 0;
+            while (points < speeds.Length && speedsWithTurbo[Wrap(nearest + points)] > vehicle.Stats.topSpeed) points++;
+            return points;
         }
 
         VehicleInput DriveTowards(Vector3 place, float speed)
@@ -163,7 +218,7 @@ namespace Bumpolino.Simulation
         /// <summary>A place in front of the Checkpoint that it must not miss if it has got past that without passing it.</summary>
         Vector3? WayBack()
         {
-            if (!(dueCheckpoint?.Invoke() is { } due)) return null;
+            if (!race || !(race.DueCheckpointOf(vehicle) is { } due)) return null;
 
             var checkpoint = track.PointOf(due);
             var pointsPast = Wrap(nearest - checkpoint);
@@ -316,8 +371,11 @@ namespace Bumpolino.Simulation
         }
 
         /// <summary>How far beside the Racing Line there is room. Slows down if there is none.</summary>
-        float GiveWay(ref float speed)
+        /// <param name="crate">Where it would like to go. None afterwards if something is in the way there.</param>
+        float GiveWay(ref float speed, ref PowerUpCrate crate)
         {
+            var pointOfCrate = crate ? track.NearestPoint(crate.transform.position) : nearest;
+            var laneOfCrate = crate ? LaneOf(crate.transform.position, pointOfCrate) : 0f;
             var pace = Mathf.Max(0f, vehicle.ForwardSpeed);
             var reach = LeastDistanceToKeep + pace * SecondsToLookAhead;
             LookAround(reach);
@@ -325,6 +383,9 @@ namespace Bumpolino.Simulation
             var blocked = new List<InTheWay>();
             foreach (var other in others)
             {
+                var isLoose = (bool)other.GetComponent<LooseObstacle>();
+                // There is time enough to steer around it after that.
+                if (crate && isLoose && IsBeyond(other.position, pointOfCrate)) continue;
                 var point = track.NearestPoint(other.position, nearest);
                 var metres = Vector3.Dot(other.position - body.position, track.ForwardAt(nearest));
                 var othersPace = Vector3.Dot(other.linearVelocity, track.ForwardAt(point));
@@ -335,24 +396,29 @@ namespace Bumpolino.Simulation
                         Lane = LaneOf(other.position, point),
                         Metres = metres,
                         Pace = othersPace,
-                        IsLoose = other.GetComponent<LooseObstacle>(),
+                        IsLoose = isLoose,
                         IsImmovable = other.isKinematic
                     });
             }
             seesImmovable = blocked.Exists(other => other.IsImmovable);
 
-            if (blocked.Count == 0) return 0f;
+            if (blocked.Count == 0) return crate ? laneOfCrate - LaneOf(track.RacingLine[pointOfCrate], pointOfCrate) : 0f;
 
             var here = LaneOf(body.position, nearest);
-            if (FreeLane(blocked) is { } lane) return lane - line;
+            var goal = crate ? laneOfCrate : line;
+            var free = FreeLane(blocked, goal);
+            if (!(free is { } there) || Mathf.Abs(there - laneOfCrate) > CloseToCrate) crate = null;
+            if (free is { } lane) return lane - line;
             // Better to push something loose away than to wait behind it.
             blocked.RemoveAll(other => other.IsLoose);
-            if (FreeLane(blocked) is { } laneOverLoose) return laneOverLoose - line;
+            if (FreeLane(blocked, line) is { } laneOverLoose) return laneOverLoose - line;
 
             foreach (var other in blocked)
                 if (other.Metres > 0f && Mathf.Abs(other.Lane - here) < RoomToPass) speed = Mathf.Min(speed, Mathf.Max(2f, other.Pace));
             return shift;
         }
+
+        bool IsBeyond(Vector3 place, int point) => Vector3.Dot(place - track.CentreLine[point], track.ForwardAt(point)) > 0f;
 
         /// <summary>
         /// Brakes in time for what is slower and right in front of it, and then falls back a little. Whoever pushes against
@@ -375,9 +441,9 @@ namespace Bumpolino.Simulation
         }
 
         /// <summary>The one that is the shortest detour, or null if all are blocked.</summary>
-        float? FreeLane(List<InTheWay> blocked)
+        /// <param name="goal">The lane that it would take if nothing were in the way.</param>
+        float? FreeLane(List<InTheWay> blocked, float goal)
         {
-            var line = LaneOf(track.RacingLine[nearest], nearest);
             var here = LaneOf(body.position, nearest);
             float? best = null;
             var cost = float.MaxValue;
@@ -385,7 +451,7 @@ namespace Bumpolino.Simulation
             {
                 var isFree = true;
                 foreach (var other in blocked) isFree &= Mathf.Abs(other.Lane - lane) >= (other.IsLoose ? RoomToPassLoose : RoomToPass);
-                var detour = Mathf.Abs(lane - line) + 0.5f * Mathf.Abs(lane - here);
+                var detour = Mathf.Abs(lane - goal) + 0.5f * Mathf.Abs(lane - here);
                 if (!isFree || detour >= cost) continue;
                 (best, cost) = (lane, detour);
             }
@@ -421,10 +487,11 @@ namespace Bumpolino.Simulation
             return track.PointBeside(point, Mathf.Clamp(LaneOf(track.RacingLine[point], point) + shift, -WidestLane, WidestLane));
         }
 
-        float SpeedAhead() => speeds[Wrap(nearest + 1)];
+        float SpeedAhead() => (powerUpSense.HasTurbo ? speedsWithTurbo : speeds)[Wrap(nearest + 1)];
 
         /// <summary>How fast it takes each point of the Racing Line, braking early enough for the corners.</summary>
-        float[] SpeedsAlong(float pace)
+        /// <param name="topSpeed">m/s that the Vehicle can do on a straight.</param>
+        float[] SpeedsAlong(float pace, float topSpeed)
         {
             var line = track.RacingLine;
             var along = new float[line.Count];
@@ -434,7 +501,7 @@ namespace Bumpolino.Simulation
                 var after = Vector3.ProjectOnPlane(line[Wrap(i + PointsAcrossBend)] - line[i], Vector3.up);
                 var bend = Vector3.Angle(before, after) * Mathf.Deg2Rad / ((before.magnitude + after.magnitude) / 2f);
                 var holdable = Mathf.Sqrt(vehicle.Stats.grip * SafeShareOfGrip / Mathf.Max(bend, 0.001f));
-                along[i] = pace * Mathf.Clamp(holdable, SlowestCorner, vehicle.Stats.topSpeed);
+                along[i] = pace * Mathf.Clamp(holdable, SlowestCorner, topSpeed);
             }
             for (var i = 2 * along.Length - 1; i >= 0; i--)
             {

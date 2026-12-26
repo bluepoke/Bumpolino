@@ -117,7 +117,7 @@ namespace Bumpolino.Tests
             TestScene.Join();
             var bot = Object.Instantiate(AssetDatabase.LoadAssetAtPath<Vehicle>("Assets/Prefabs/Vehicle.prefab"));
             bot.GetComponent<PlayerControls>().enabled = false;
-            race.Enter(bot, usesFuel: false);
+            race.Enter(bot);
             yield return null;
             Assert.That(Rings.Length, Is.EqualTo(2));
             Assert.That(TestScene.AllShown("place"), Is.EqualTo(new[] { "1", "2" }));

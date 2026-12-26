@@ -91,6 +91,13 @@ namespace Bumpolino.Simulation
         public bool HasPitLaneAt(int point, out float left, out float right) =>
             pitLane.IsThere(point * MetresBetweenPoints, Length, roadWidth / 2f, out left, out right);
 
+        /// <summary>The point of the centre line where the Pit Lane begins, and how many points further on it ends. No points without one.</summary>
+        public (int point, int count) PitLaneStretch =>
+            (Mathf.RoundToInt(Mathf.Repeat(pitLane.from, Length) / MetresBetweenPoints), Mathf.RoundToInt(pitLane.length / MetresBetweenPoints));
+
+        /// <summary>Where Vehicles drive between the Refuelling Bays, in m from the middle of the road.</summary>
+        public float WayThroughPitLane => pitLane.WayBetweenRows(roadWidth / 2f);
+
         /// <summary>The middle of each Refuelling Bay, looking along the road. None without a Pit Lane.</summary>
         public IReadOnlyList<Pose> RefuellingBays => refuellingBays ??= pitLane.Bays(roadWidth / 2f).Select(bay => PoseAt(Mathf.Repeat(bay.metres, Length), bay.beside)).ToArray();
 
@@ -100,12 +107,17 @@ namespace Bumpolino.Simulation
         /// <summary>Whether a place is in one of the Refuelling Bays, on the ground or a little above it.</summary>
         public bool IsInRefuellingBay(Vector3 place)
         {
-            foreach (var bay in RefuellingBays)
-            {
-                var offset = Quaternion.Inverse(bay.rotation) * (place - bay.position);
-                if (Mathf.Abs(offset.x) <= RefuellingBaySize.x / 2f && Mathf.Abs(offset.z) <= RefuellingBaySize.y / 2f && Mathf.Abs(offset.y) < HeightTolerance) return true;
-            }
+            for (var bay = 0; bay < RefuellingBays.Count; bay++)
+                if (IsInRefuellingBay(bay, place)) return true;
             return false;
+        }
+
+        /// <param name="number">Counts from 0 through the Refuelling Bays.</param>
+        public bool IsInRefuellingBay(int number, Vector3 place)
+        {
+            var bay = RefuellingBays[number];
+            var offset = Quaternion.Inverse(bay.rotation) * (place - bay.position);
+            return Mathf.Abs(offset.x) <= RefuellingBaySize.x / 2f && Mathf.Abs(offset.z) <= RefuellingBaySize.y / 2f && Mathf.Abs(offset.y) < HeightTolerance;
         }
 
         /// <summary>Whether a place is in the Pit Lane, on the ground or a little above it.</summary>

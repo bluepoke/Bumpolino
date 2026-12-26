@@ -69,6 +69,7 @@ namespace Bumpolino.Tests
         public IEnumerator A_display_shows_the_Power_Up_that_its_Vehicle_carries(
             [Values(PowerUp.Turbo, PowerUp.OilSlick, PowerUp.Shield, PowerUp.GiantCar, PowerUp.JumpSpring, PowerUp.BoxingGlove)] PowerUp carried)
         {
+            TestScene.LeaveOutPowerUpCrates();
             var vehicle = TestScene.Join();
             TestScene.Join();
             yield return null;

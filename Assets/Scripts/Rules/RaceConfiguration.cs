@@ -19,7 +19,7 @@ namespace Bumpolino.Rules
         public readonly bool HasRefuelling;
 
         /// <summary>How far a full tank lasts.</summary>
-        internal readonly float MetresPerTank;
+        public readonly float MetresPerTank;
 
         /// <summary>Without refuelling.</summary>
         public RaceConfiguration(int laps, int checkpoints) : this(laps, checkpoints, 0f, false)

@@ -96,8 +96,6 @@ namespace Bumpolino.Networking
         {
             Assign(newPlace, default, 0);
             bot = newBot;
-            // They do not know yet how to use them.
-            powerUps.CanCollect = false;
         }
 
         public override void PredictionGatherInput(PredictionGatherInputContext context) =>

@@ -34,6 +34,12 @@ namespace Bumpolino.Tests
             foreach (var bots in Object.FindObjectsByType<Bots>()) bots.enabled = false;
         }
 
+        /// <summary>Nobody finds a Power-Up by chance or takes a detour for one.</summary>
+        public static void LeaveOutPowerUpCrates()
+        {
+            foreach (var crate in Object.FindObjectsByType<PowerUpCrate>()) crate.gameObject.SetActive(false);
+        }
+
         public static void RestorePhysics() => Physics.simulationMode = SimulationMode.FixedUpdate;
 
         /// <summary>The only Vehicle in the scene, ignoring the keyboard and gamepads.</summary>

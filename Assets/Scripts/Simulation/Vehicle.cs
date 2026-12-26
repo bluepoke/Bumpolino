@@ -34,7 +34,7 @@ namespace Bumpolino.Simulation
         const float LeastThrottleToDrive = 0.25f;
         const float BoostedSpeedFactor = 1.25f;
         const float BoostedAccelerationFactor = 1.6f;
-        const float TurboSpeedFactor = 1.35f;
+        internal const float TurboSpeedFactor = 1.35f;
         const float TurboAccelerationFactor = 2f;
         const float ShieldedWeightFactor = 8f;
         const float GiantWeightFactor = 2.5f;

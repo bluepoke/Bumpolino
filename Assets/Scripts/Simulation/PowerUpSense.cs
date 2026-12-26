@@ -1,0 +1,136 @@
+using Bumpolino.Rules;
+using UnityEngine;
+
+namespace Bumpolino.Simulation
+{
+    /// <summary>Tells a Bot when the Power-Up that it carries is of use.</summary>
+    sealed class PowerUpSense
+    {
+        // All in m unless they are named otherwise.
+        const int StraightForTurbo = 60;
+        const float ClearForTurbo = 15f;
+        const float ClosestForOil = 5f;
+        const float FarthestForOil = 18f;
+        const float WidthOfOil = 3f;
+        const float ReachOfThreat = 9f;
+        const float SpeedOfThreat = 3f;
+        const float ReachOfGiant = 18f;
+        const float WidthOfGiant = 4f;
+        const float ClosestForGlove = 4f;
+
+        // As long as it flies, and the part of that in which it is high enough.
+        const float SecondsOfHop = 1.05f;
+        const float EarliestOverhead = 0.3f;
+        const float LatestOverhead = 0.75f;
+        const float SlowestForHop = 12f;
+        const float WidthInTheWay = 2.2f;
+        const float RoomToLand = 2f;
+        const float WidestTurnWhileFlying = 15f;
+
+        static readonly Collider[] Found = new Collider[64];
+
+        readonly Vehicle vehicle;
+        readonly Rigidbody body;
+        readonly PowerUps powerUps;
+        readonly Track track;
+        readonly float reaction;
+
+        float secondsSuitable;
+
+        /// <param name="reaction">s until it uses an opportunity.</param>
+        public PowerUpSense(Vehicle vehicle, Track track, float reaction)
+        {
+            this.vehicle = vehicle;
+            this.track = track;
+            this.reaction = reaction / 2f;
+            body = vehicle.GetComponent<Rigidbody>();
+            powerUps = vehicle.GetComponent<PowerUps>();
+        }
+
+        public bool HasRoom => PowerUpRules.HasRoom(powerUps.State);
+
+        public bool HasTurbo => powerUps.State.HasTurbo;
+
+        /// <param name="straightAhead">m that it could drive at full speed.</param>
+        public bool WantsToUse(int straightAhead, float seconds)
+        {
+            secondsSuitable = IsSuitable(straightAhead) ? secondsSuitable + seconds : 0f;
+            // Has to press the button anew each time.
+            return secondsSuitable >= reaction && !powerUps.State.IsButtonDown;
+        }
+
+        bool IsSuitable(int straightAhead) => powerUps.State.Carried switch
+        {
+            PowerUp.Turbo => straightAhead >= StraightForTurbo && !IsAnybodyWithin(-1f, ClearForTurbo, WidthOfOil),
+            PowerUp.OilSlick => IsAnybodyWithin(-FarthestForOil, -ClosestForOil, WidthOfOil),
+            PowerUp.Shield => IsThreatened(),
+            PowerUp.GiantCar => IsAnybodyWithin(0f, ReachOfGiant, WidthOfGiant),
+            PowerUp.JumpSpring => CanHopOverSomething(),
+            PowerUp.BoxingGlove => powerUps.VehicleAhead() is { } target && !target.State.IsShielded && OffsetOf(target).z > ClosestForGlove,
+            _ => false
+        };
+
+        /// <param name="from">m in front of the Vehicle, negative behind it.</param>
+        /// <param name="width">m to either side.</param>
+        bool IsAnybodyWithin(float from, float to, float width)
+        {
+            foreach (var other in PowerUps.All)
+            {
+                if (other == powerUps) continue;
+                var offset = OffsetOf(other);
+                if (offset.z > from && offset.z < to && Mathf.Abs(offset.x) < width) return true;
+            }
+            return false;
+        }
+
+        /// <summary>Somebody comes closer fast, or is large.</summary>
+        bool IsThreatened()
+        {
+            foreach (var other in PowerUps.All)
+            {
+                if (other == powerUps) continue;
+                var way = body.position - other.transform.position;
+                if (way.magnitude > ReachOfThreat) continue;
+                var approach = Vector3.Dot(other.GetComponent<Rigidbody>().linearVelocity - body.linearVelocity, way.normalized);
+                if (approach > SpeedOfThreat || PowerUpRules.ShareOfGiant(other.State) > 0f) return true;
+            }
+            return false;
+        }
+
+        /// <summary>A puddle or something slower is right in front of it and there is road to land on behind that.</summary>
+        bool CanHopOverSomething()
+        {
+            var pace = vehicle.ForwardSpeed;
+            if (pace < SlowestForHop) return false;
+
+            var ahead = body.rotation * Vector3.forward;
+            var landing = body.position + ahead * (pace * SecondsOfHop);
+            var point = track.NearestPoint(landing);
+            var beside = Mathf.Abs(Vector3.Dot(landing - track.CentreLine[point], track.RightAt(point)));
+            if (beside > track.RoadWidth / 2f - RoomToLand || Vector3.Angle(track.ForwardAt(point), ahead) > WidestTurnWhileFlying) return false;
+
+            var isInTheWay = IsPuddleBelow((EarliestOverhead + LatestOverhead) / 2f * SecondsOfHop * pace);
+            var count = Physics.OverlapSphereNonAlloc(body.position, pace * SecondsOfHop + RoomToLand, Found, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+            for (var i = 0; i < count; i++)
+            {
+                if (!(Found[i].attachedRigidbody is { } other) || other == body) continue;
+                var offset = Quaternion.Inverse(body.rotation) * (other.position - body.position);
+                if (Mathf.Abs(offset.x) > WidthInTheWay) continue;
+                var secondsUntil = offset.z / Mathf.Max(1f, pace - Vector3.Dot(other.linearVelocity, ahead));
+                isInTheWay |= secondsUntil > EarliestOverhead * SecondsOfHop && secondsUntil < LatestOverhead * SecondsOfHop;
+            }
+            return isInTheWay;
+        }
+
+        /// <param name="metres">In front of the Vehicle.</param>
+        bool IsPuddleBelow(float metres)
+        {
+            var place = body.position + body.rotation * Vector3.forward * metres;
+            var point = track.NearestPoint(place);
+            return track.IsInPuddle(place - Vector3.Project(place - track.CentreLine[point], track.UpAt(point)));
+        }
+
+        /// <summary>Where another one is, as seen from this Vehicle.</summary>
+        Vector3 OffsetOf(PowerUps other) => Quaternion.Inverse(body.rotation) * (other.transform.position - body.position);
+    }
+}

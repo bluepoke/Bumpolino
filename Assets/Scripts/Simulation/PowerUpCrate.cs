@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Bumpolino.Rules;
 using UnityEngine;
 
@@ -20,6 +21,7 @@ namespace Bumpolino.Simulation
         // Leaves enough time for it to burst before, and for the other PCs to know the new place before it is there.
         const float SecondsBeforeToMove = 2f;
 
+        static readonly List<PowerUpCrate> AllThere = new List<PowerUpCrate>();
         static readonly Collider[] Found = new Collider[16];
 
         [SerializeField, Tooltip("Takes its place in a network game")] GameObject networkVersion;
@@ -32,6 +34,9 @@ namespace Bumpolino.Simulation
 
         public GameObject NetworkVersion => networkVersion;
 
+        /// <summary>Whether they are taken at the moment or not.</summary>
+        internal static IReadOnlyList<PowerUpCrate> All => AllThere;
+
         /// <summary>Not taken at the moment.</summary>
         public bool IsThere => secondsUntilBack == 0f;
 
@@ -40,6 +45,14 @@ namespace Bumpolino.Simulation
             track = FindAnyObjectByType<Track>();
             race = FindAnyObjectByType<Race>();
         }
+
+        // The Editor keeps them from one start of the game to the next.
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void Forget() => AllThere.Clear();
+
+        void OnEnable() => AllThere.Add(this);
+
+        void OnDisable() => AllThere.Remove(this);
 
         /// <summary>Takes over what the Host has decided. From then on nobody takes it on this PC alone.</summary>
         public void Accept(bool isThere)
