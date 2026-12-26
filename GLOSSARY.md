@@ -73,7 +73,7 @@ A series of **Races** on different **Tracks** in which points decide the overall
 _Avoid_: Tournament, championship, season
 
 **Checkpoint**:
-A mark across the **Track**, shown by a stroke at the edges of the road, that must be passed in the right order for a lap to count. A single one may be left out, but not two in a row. On the way back to a missed one it counts in either direction.
+An invisible mark across the **Track** that must be passed in the right order for a lap to count. A single one may be left out, but not two in a row. On the way back to a missed one it counts in either direction.
 _Avoid_: Waypoint, gate
 
 **Checkpoint Guide**:
@@ -135,6 +135,14 @@ _Avoid_: Decoration, prop
 **Puddle**:
 A wet place on the road that is slippery and slows a **Vehicle** down a little. It is not an **Obstacle**, because nothing collides with it.
 _Avoid_: Water, wet patch
+
+**Scenery**:
+What stands around a **Track** to make its **Setting** come alive, such as grandstands, buildings and trucks. **Vehicles** cannot drive through it, but it is too far from the road to be an **Obstacle**.
+_Avoid_: Decoration, prop
+
+**Tyre Mark**:
+What the tyres of a **Vehicle** leave behind: rubber where it drifts on the road, and a rut where it drives on the grass. It changes nothing about how others drive.
+_Avoid_: Skid mark, track
 
 **Power-Up**:
 A single-use ability from a **Power-Up Crate**. A **Vehicle** carries at most one.
