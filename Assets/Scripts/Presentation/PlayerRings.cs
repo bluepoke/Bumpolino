@@ -10,7 +10,8 @@ namespace Bumpolino.Presentation
 {
     /// <summary>
     /// Shows the Players on this PC their position and their fuel where they look anyway: with a Fuel Ring around
-    /// their Vehicle and a number on it, or a blinking pump symbol once the tank is empty.
+    /// their Vehicle and a number on it, or a blinking pump symbol once the tank is empty. In the finish
+    /// the number becomes a large badge.
     /// </summary>
     [RequireComponent(typeof(UIDocument))]
     // After the camera has moved, so that the numbers don't lag behind.
@@ -19,6 +20,8 @@ namespace Bumpolino.Presentation
     {
         const float SecondsToGrow = 0.6f;
         const float LargestWhenChanged = 1.8f;
+
+        static readonly string[] Medals = { "gold", "silver", "bronze" };
 
         [SerializeField] Race race;
         [SerializeField] LocalPlayers players;
@@ -45,8 +48,9 @@ namespace Bumpolino.Presentation
                 if (rings[i].gameObject.activeSelf) rings[i].Show(middle, beginning, progress.Fuel, progress.IsLowOnFuel);
 
                 var number = (Label)numbers[i];
-                Show(number, !isOver);
-                ShowPosition(number, i);
+                // Whoever finishes last would never see the badge otherwise.
+                Show(number, !isOver || progress.HasFinished);
+                ShowPosition(number, i, progress.HasFinished);
                 if (progress.IsLimping) number.text = "";
                 number.EnableInClassList("empty", progress.IsLimping);
                 number.visible = !progress.IsLimping || FuelBlink.IsLit;
@@ -60,11 +64,13 @@ namespace Bumpolino.Presentation
             shown.Add((race.PositionOf(vehicle), float.NegativeInfinity));
         }
 
-        void ShowPosition(Label number, int player)
+        void ShowPosition(Label number, int player, bool hasFinished)
         {
             var position = race.PositionOf(players.Vehicles[player]);
-            if (position != shown[player].position) shown[player] = (position, Time.time);
-            number.text = position.ToString();
+            if (position != shown[player].position || hasFinished != number.ClassListContains("finished")) shown[player] = (position, Time.time);
+            number.text = hasFinished ? Texts.Get($"position.{position}") : position.ToString();
+            number.EnableInClassList("finished", hasFinished);
+            for (var i = 0; i < Medals.Length; i++) number.EnableInClassList(Medals[i], hasFinished && position == i + 1);
             number.EnableInClassList("first", position == 1);
             var share = Mathf.Clamp01((Time.time - shown[player].changedAt) / SecondsToGrow);
             number.style.scale = Vector2.one * Mathf.Lerp(LargestWhenChanged, 1f, share);

@@ -17,6 +17,7 @@ namespace Bumpolino.Presentation
 
         [SerializeField] Race race;
         [SerializeField] LocalPlayers players;
+        [SerializeField, Tooltip("The results wait until it is over. None if there is no such view")] FinishView finishView;
 
         readonly List<Label> laps = new List<Label>();
         readonly List<VisualElement> powerUps = new List<VisualElement>();
@@ -56,7 +57,8 @@ namespace Bumpolino.Presentation
             }
             ShowLights(race.Clock);
             Show(clock, TextFor(race.Clock));
-            if (isOver && results.childCount == 0) ListResults();
+            var isStillShown = finishView && finishView.IsShowing;
+            if (isOver && !isStillShown && results.childCount == 0) ListResults();
         }
 
         void AddPlayer(Vehicle vehicle)

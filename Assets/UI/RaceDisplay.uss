@@ -49,6 +49,29 @@
     background-image: url("project://database/Assets/Textures/Symbols/Fuel%20Pump.png");
 }
 
+/* In the finish: a badge with a chequered rim, in gold, silver or bronze for the first three. */
+.finished {
+    width: 84px;
+    height: 84px;
+    border-width: 0;
+    border-radius: 42px;
+    font-size: 28px;
+    background-color: white;
+    background-image: url("project://database/Assets/Textures/Symbols/Finish%20Badge.png");
+}
+
+.gold {
+    background-color: rgb(255, 204, 64);
+}
+
+.silver {
+    background-color: rgb(205, 214, 224);
+}
+
+.bronze {
+    background-color: rgb(226, 150, 92);
+}
+
 /* Flat enough to stay beside the part of the Track that Shared Zoom keeps in view, which leaves 6 % free. */
 .player-displays {
     flex-direction: row;
