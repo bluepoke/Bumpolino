@@ -52,6 +52,7 @@ track.City = City
 track.Desert = Desert
 track.Beach = Beach
 track.Mountains = Mountains
+track.Forest = Forest
 
 bots.none = None
 bots.Easy = Easy

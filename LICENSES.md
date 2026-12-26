@@ -2,7 +2,7 @@
 
 | Asset | Used for | Source | Author | Licence |
 | --- | --- | --- | --- | --- |
-| `Grass005_1K-JPG_Color`, `Grass005_1K-JPG_NormalGL` | Grass, mountain meadows and leaves | https://ambientcg.com/view?id=Grass005 | ambientCG | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| `Grass005_1K-JPG_Color`, `Grass005_1K-JPG_NormalGL` | Grass, mountain meadows, forest floor and leaves | https://ambientcg.com/view?id=Grass005 | ambientCG | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | `Asphalt031_1K-JPG_Color`, `Asphalt031_1K-JPG_NormalGL` | Road | https://ambientcg.com/view?id=Asphalt031 | ambientCG | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | `Concrete042A_1K-JPG_Color`, `Concrete042A_1K-JPG_NormalGL` | Concrete walls, grandstands, rocks, stone and clay | https://ambientcg.com/view?id=Concrete042A | ambientCG | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | `Planks023A_1K-JPG_Color`, `Planks023A_1K-JPG_NormalGL` | Crates and other wood | https://ambientcg.com/view?id=Planks023A | ambientCG | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
@@ -15,6 +15,7 @@
 | `Paving`, `Paving Normal` | Ground of the city | made for this game | | |
 | `Sand`, `Sand Normal` | Ground of the desert and the beach | made for this game | | |
 | `Gravel`, `Gravel Normal` | Road of the beach | made for this game | | |
+| `Earth`, `Earth Normal` | Road of the forest | made for this game | | |
 | `Banner Bumpolino`, `Banner Bump`, `Banner Vroom` | Boards beside the road | made for this game | | |
 
 All models that are not listed here were made for this game.
@@ -41,7 +42,7 @@ All were mixed for this game, from the recordings named here and from synthesise
 | `Wheels Grass` | Wheels on grass | https://opengameart.org/content/fantozzis-footsteps-grasssand-stone<br>https://opengameart.org/content/different-steps-on-wood-stone-leaves-gravel-and-mud | Fantozzi, TinyWorlds | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | `Wheels Gravel` | Wheels on gravel | https://opengameart.org/content/different-steps-on-wood-stone-leaves-gravel-and-mud<br>https://opengameart.org/content/42-snow-and-gravel-footsteps<br>https://opengameart.org/content/fantozzis-footsteps-grasssand-stone | TinyWorlds, Corsica_S, Fantozzi | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | `Wheels Snow` | Wheels on snow | https://opengameart.org/content/42-snow-and-gravel-footsteps | Corsica_S | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
-| `Wheels Wood` | Wheels on a Pier | https://opengameart.org/content/different-steps-on-wood-stone-leaves-gravel-and-mud<br>https://opengameart.org/content/100-cc0-metal-and-wood-sfx | TinyWorlds, rubberduck | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| `Wheels Wood` | Wheels on a Pier and a Plank Bridge | https://opengameart.org/content/different-steps-on-wood-stone-leaves-gravel-and-mud<br>https://opengameart.org/content/100-cc0-metal-and-wood-sfx | TinyWorlds, rubberduck | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | `Wheels Water`, `Refuelling` | Wheels in Puddles and the Sea, refuelling | https://opengameart.org/content/40-cc0-water-splash-slime-sfx | rubberduck | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | `Red Light`, `Green Light` | Traffic lights of the start | https://opengameart.org/content/point-bell | Brandon75689 | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | `Skid` | Squealing tyres | https://freesound.org/people/craigsmith/sounds/481699/ | craigsmith | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |

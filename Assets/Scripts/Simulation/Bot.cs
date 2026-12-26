@@ -559,7 +559,7 @@ namespace Bumpolino.Simulation
                 var before = Vector3.ProjectOnPlane(line[i] - line[Wrap(i - PointsAcrossBend)], Vector3.up);
                 var after = Vector3.ProjectOnPlane(line[Wrap(i + PointsAcrossBend)] - line[i], Vector3.up);
                 var bend = Vector3.Angle(before, after) * Mathf.Deg2Rad / ((before.magnitude + after.magnitude) / 2f);
-                var holdable = Mathf.Sqrt(vehicle.Stats.grip * SafeShareOfGrip / Mathf.Max(bend, 0.001f));
+                var holdable = Mathf.Sqrt(vehicle.Stats.grip * track.Grip * SafeShareOfGrip / Mathf.Max(bend, 0.001f));
                 along[i] = pace * Mathf.Clamp(holdable, SlowestCorner, fastest);
             }
             for (var i = 2 * along.Length - 1; i >= 0; i--)

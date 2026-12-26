@@ -157,19 +157,19 @@ namespace Bumpolino.Tests
 
         [UnityTest]
         public IEnumerator The_wheels_sound_like_what_they_roll_on(
-            [Values("RaceCircuit", "City", "Desert", "Beach", "Mountains")] string scene)
+            [Values("RaceCircuit", "City", "Desert", "Beach", "Mountains", "Forest")] string scene)
         {
             yield return Load(scene);
             var wheels = Object.FindAnyObjectByType<WheelSounds>();
             var land = scene switch
             {
-                "RaceCircuit" => WheelGround.Grass,
+                "RaceCircuit" or "Forest" => WheelGround.Grass,
                 "City" => WheelGround.Paving,
                 "Mountains" => WheelGround.Gravel,
                 _ => WheelGround.Sand
             };
             yield return Roll(50f, beside: 0f);
-            AssertOnlyHeard(wheels, scene == "Beach" ? WheelGround.Gravel : WheelGround.Asphalt);
+            AssertOnlyHeard(wheels, scene is "Beach" or "Forest" ? WheelGround.Gravel : WheelGround.Asphalt);
             yield return Roll(50f, beside: race.Track.RoadWidth / 2f + 4f);
             AssertOnlyHeard(wheels, land);
         }

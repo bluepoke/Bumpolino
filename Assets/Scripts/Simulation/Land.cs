@@ -34,6 +34,9 @@ namespace Bumpolino.Simulation
 
         const int PiecesBetweenRoughChecks = 8;
 
+        // m beside the edge where the bed of a River begins that the road leads through, and until it is as deep as elsewhere.
+        const float MetresToRiverbed = 5f;
+
         public readonly Vector3[] Vertices;
         public readonly int[] Triangles;
 
@@ -56,8 +59,18 @@ namespace Bumpolino.Simulation
                     vertices[row * across + column] = place;
                 }
 
+            // Other threads must not ask for them.
+            var level = track.transform.position.y;
+            if (track.River.IsThere) _ = track.River.Line;
+
             // By far the most work, but every place is on its own.
-            Parallel.For(0, vertices.Length, i => vertices[i].y = LeadOverToRoad(road, vertices[i]));
+            Parallel.For(0, vertices.Length, i =>
+            {
+                var (height, metresFromRoad) = LeadOverToRoad(road, vertices[i]);
+                // The road pulls the land beside it up or down. Neither may fill up the River nor let it run out.
+                var shaped = level + track.River.ShapeLand(vertices[i].x, vertices[i].z, height - level);
+                vertices[i].y = Mathf.Lerp(height, shaped, Mathf.SmoothStep(0f, 1f, (metresFromRoad - LevelWithRoad) / MetresToRiverbed));
+            });
 
             var triangles = new int[Size.x * Size.y * 6];
             var next = 0;
@@ -132,11 +145,12 @@ namespace Bumpolino.Simulation
         static float LeanAt(Track track, int point) => track.RightAt(point).y / Level(track.RightAt(point)).magnitude;
 
         /// <param name="place">On the land as it would be without the road.</param>
-        static float LeadOverToRoad(Piece[] road, Vector3 place)
+        /// <returns>The height there and the m from the edge of the road, as far as it stands on the land.</returns>
+        static (float height, float metresFromRoad) LeadOverToRoad(Piece[] road, Vector3 place)
         {
             var land = place.y;
             var spot = Level(place);
-            if (!IsNearRoad(road, spot, MetresToLeadOver + PiecesBetweenRoughChecks)) return land;
+            if (!IsNearRoad(road, spot, MetresToLeadOver + PiecesBetweenRoughChecks)) return (land, float.MaxValue);
 
             // Every metre of road pulls, the nearer the harder, so that there is no step halfway between two parts.
             var nearest = float.MaxValue;
@@ -171,15 +185,15 @@ namespace Bumpolino.Simulation
                 pulled += pull * height;
             }
 
-            if (nearestCovered < BesideCoveredRoad && nearestCovered < nearest) return heightOfNearestCovered - BelowRoad;
+            if (nearestCovered < BesideCoveredRoad && nearestCovered < nearest) return (heightOfNearestCovered - BelowRoad, 0f);
 
             // Only a Pier is near.
-            if (nearest == float.MaxValue) return Mathf.Min(land, highest);
+            if (nearest == float.MaxValue) return (Mathf.Min(land, highest), float.MaxValue);
 
             var fromRoad = Mathf.Max(0f, nearest);
             // Next to the road only its nearest piece counts. Otherwise the grass could rise above the edge.
             var next = Mathf.Lerp(heightOfNearest, pulled / pulls, Mathf.SmoothStep(0f, 1f, (fromRoad - LevelWithRoad) / LevelWithRoad));
-            return Mathf.Min(highest, Mathf.Lerp(next - BelowRoad, land, Mathf.SmoothStep(0f, 1f, (fromRoad - LevelWithRoad) / MetresToLeadOver)));
+            return (Mathf.Min(highest, Mathf.Lerp(next - BelowRoad, land, Mathf.SmoothStep(0f, 1f, (fromRoad - LevelWithRoad) / MetresToLeadOver))), fromRoad);
         }
 
         static bool IsNearRoad(Piece[] road, Vector2 spot, float metres)

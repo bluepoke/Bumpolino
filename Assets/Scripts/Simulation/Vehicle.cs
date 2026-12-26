@@ -196,13 +196,13 @@ namespace Bumpolino.Simulation
             // So heavy that others bounce off.
             body.mass = Weight * (powerUps.State.IsShielded ? ShieldedWeightFactor : 1f);
 
-            var groundNormal = ApplySuspension(out var groundedShare, out var roughShare, out var wetShare);
+            var groundNormal = ApplySuspension(out var groundedShare, out var roughShare, out var wetShare, out var groundGrip);
             IsGrounded = groundedShare > 0f;
             LevelOut(1f - groundedShare, deltaTime);
             if (!IsGrounded) return;
 
             var topSpeed = TopSpeedOnRoad * Mathf.Lerp(1f, Stats.roughGround, roughShare) * Mathf.Lerp(1f, PuddleSpeedFactor, wetShare);
-            var grip = Stats.grip * Mathf.Lerp(1f, PuddleGripFactor, wetShare) * (powerUps.State.IsSlipping ? SlippingGripFactor : 1f);
+            var grip = Stats.grip * groundGrip * Mathf.Lerp(1f, PuddleGripFactor, wetShare) * (powerUps.State.IsSlipping ? SlippingGripFactor : 1f);
             ApplySlowingGround(topSpeed, groundNormal, Mathf.Max(roughShare, wetShare), deltaTime);
             if (input.Handbrake) ApplyHandbrake(groundNormal, groundedShare, deltaTime);
             else ApplyDrive(Mathf.Clamp(input.Throttle, -1f, 1f), topSpeed, groundNormal, groundedShare, deltaTime);
@@ -229,7 +229,8 @@ namespace Bumpolino.Simulation
         /// <param name="groundedShare">0 with all wheels in the air, 1 with all of them on the ground.</param>
         /// <param name="roughShare">0 with no wheel on rough ground, 1 with all of them on it.</param>
         /// <param name="wetShare">0 with no wheel on wet ground, 1 with all of them in one.</param>
-        Vector3 ApplySuspension(out float groundedShare, out float roughShare, out float wetShare)
+        /// <param name="groundGrip">Share of the grip that the ground leaves.</param>
+        Vector3 ApplySuspension(out float groundedShare, out float roughShare, out float wetShare, out float groundGrip)
         {
             var weightPerWheel = body.mass * Physics.gravity.magnitude / wheelMounts.Length;
             var normalSum = Vector3.zero;
@@ -237,6 +238,7 @@ namespace Bumpolino.Simulation
             var onRoughGround = 0;
             var onWetGround = 0;
             var isInOil = false;
+            groundGrip = 1f;
             for (var i = 0; i < wheelMounts.Length; i++)
             {
                 var mount = wheelMounts[i].localPosition;
@@ -252,6 +254,7 @@ namespace Bumpolino.Simulation
                     isInOil |= OilSlick.IsAt(hit.point);
                     if (hit.collider.TryGetComponent<TrackSurface>(out var ground))
                     {
+                        groundGrip = ground.Grip;
                         if (ground.IsRoughAt(hit.point)) onRoughGround++;
                         if (ground.IsWetAt(hit.point)) onWetGround++;
                     }

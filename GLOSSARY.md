@@ -53,7 +53,7 @@ A closed circuit that is completely visible in the **Full Track View**.
 _Avoid_: Level, map, course
 
 **Setting**:
-The themed world of a **Track**: race circuit, desert, beach, city or mountains.
+The themed world of a **Track**: race circuit, desert, beach, city, mountains or forest.
 _Avoid_: Theme, environment, biome
 
 ### View
@@ -107,6 +107,18 @@ _Avoid_: Ocean, lake
 **Pier**:
 A part of the road on wooden posts that leads over the **Sea**, with railings on both sides. It is no **Bridge**, because no other part of the road passes beneath it.
 _Avoid_: Jetty, boardwalk
+
+**River**:
+Water that winds through the land of a **Track** from its spring on. It is slippery and slows a **Vehicle** down, but nobody can get too deep into it.
+_Avoid_: Stream, brook, creek
+
+**Ford**:
+Where the road leads through a **River**. The water is shallow there. It is no **Puddle**, which only lies on the road.
+_Avoid_: Water crossing, passage
+
+**Plank Bridge**:
+A part of the road on wooden posts that leads over a **River**, with railings on both sides. It is no **Bridge**, because no other part of the road passes beneath it, and no **Pier**, because it does not lead over the **Sea**.
+_Avoid_: Wooden bridge, footbridge
 
 **Pit Lane**:
 The section of a **Track** beside the road where **Vehicles** refuel. Walls separate it from the road and from the land.

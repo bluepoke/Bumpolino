@@ -249,6 +249,7 @@ MonoBehaviour:
   - Desert
   - Beach
   - Mountains
+  - Forest
   example: {fileID: 903981781}
 --- !u!114 &903981779
 MonoBehaviour:
@@ -1078,6 +1079,7 @@ MonoBehaviour:
   - {fileID: 1608272042318453613, guid: 6178e3de46546794f9f8ec52012d1d9e, type: 3}
   - {fileID: 9022704227403870854, guid: 44fa548acd26e6647ae68b10d07644b9, type: 3}
   - {fileID: 2909132586577087890, guid: 343a65a4b54ca6344b1af5214d7f9aa6, type: 3}
+  - {fileID: 3863140121385354229, guid: e8b0d88d52f786c4a9d2bcc9f2d0f313, type: 3}
 --- !u!4 &2017305185
 Transform:
   m_ObjectHideFlags: 0

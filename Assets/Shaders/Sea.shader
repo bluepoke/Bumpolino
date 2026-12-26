@@ -1,5 +1,6 @@
-// The Sea. Turquoise and clear where it is shallow, blue where it is deep. Foam comes and goes at the shore, small
-// waves catch the sun. The depth in m comes with the mesh.
+// The Sea and Rivers. Turquoise and clear where it is shallow, blue where it is deep. Foam comes and goes at the shore, small
+// waves catch the sun. The depth in m comes with the
+// mesh, and for a River also where along and across its course a place is, so that the waves run down it.
 Shader "Bumpolino/Sea"
 {
     Properties
@@ -11,6 +12,7 @@ Shader "Bumpolino/Sea"
         _DeepAt("Depth with the full Colour (m)", Float) = 2.6
         _WaveSteepness("Steepness of the Waves", Range(0, 0.6)) = 0.22
         _FoamDepth("Depth that the Foam reaches (m)", Float) = 0.42
+        _Flow("Speed of a River (m/s), 0 for the Sea", Float) = 0
     }
 
     SubShader
@@ -42,12 +44,14 @@ Shader "Bumpolino/Sea"
                 float _DeepAt;
                 half _WaveSteepness;
                 float _FoamDepth;
+                float _Flow;
             CBUFFER_END
 
             struct Attributes
             {
                 float4 positionOS : POSITION;
                 float2 uv : TEXCOORD0;
+                float2 course : TEXCOORD1;
             };
 
             struct Varyings
@@ -55,6 +59,7 @@ Shader "Bumpolino/Sea"
                 float4 positionCS : SV_POSITION;
                 float3 positionWS : TEXCOORD0;
                 float depth : TEXCOORD1;
+                float2 course : TEXCOORD2;
             };
 
             float Hash(float2 cell)
@@ -87,12 +92,15 @@ Shader "Bumpolino/Sea"
                 output.positionWS = TransformObjectToWorld(input.positionOS.xyz);
                 output.positionCS = TransformWorldToHClip(output.positionWS);
                 output.depth = input.uv.x;
+                output.course = input.course;
                 return output;
             }
 
             half4 Fragment(Varyings input) : SV_Target
             {
                 float2 place = input.positionWS.xz;
+                // Drawn out along the course and faster in the middle, where it is deeper.
+                if (_Flow > 0) place = 1.5 * float2(input.course.x, 0.55 * (input.course.y - _Flow * _Time.y));
                 float height = Height(place);
                 float2 slope = float2(Height(place + float2(0.3, 0)), Height(place + float2(0, 0.3))) - height;
                 half3 normal = normalize(half3(-slope.x, _WaveSteepness > 0 ? 0.3 / (_WaveSteepness * 4) : 1, -slope.y));
@@ -104,11 +112,11 @@ Shader "Bumpolino/Sea"
                 colour = lerp(colour, _SkyColor.rgb, mirrored);
 
                 // Washes up and down the shore.
-                float wash = _FoamDepth * (0.75 + 0.35 * sin(_Time.y * 0.9 + 5 * Noise(place * 0.08))) + 0.22 * (Noise(place * 1.6 + _Time.y * 0.25) - 0.5);
+                float wash = _FoamDepth * (0.75 + 0.35 * sin(_Time.y * 0.9 + 5 * Noise(place * 0.08))) + 0.52 * _FoamDepth * (Noise(place * 1.6 + _Time.y * 0.25) - 0.5);
                 half edge = 1 - smoothstep(wash * 0.45, wash, input.depth);
                 half second = smoothstep(0.12, 0, abs(input.depth - wash * 2.1)) * smoothstep(0.35, 0.7, Noise(place * 0.7 - _Time.y * 0.15));
-                half crests = smoothstep(0.8, 0.9, height) * 0.35 * deep;
-                half foam = saturate(max(edge, 0.75 * second) + crests);
+                half crests = smoothstep(0.8, 0.9, height) * (_Flow > 0 ? 0.12 : 0.35) * deep;
+                half foam = saturate(max(edge, (_Flow > 0 ? 0.3 : 0.75) * second) + crests);
                 colour = lerp(colour, _FoamColor.rgb, foam);
 
                 Light light = GetMainLight(TransformWorldToShadowCoord(input.positionWS));

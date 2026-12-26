@@ -69,7 +69,7 @@ namespace Bumpolino.Presentation
             var place = wheel.Body.transform.TransformPoint(local);
             if (!track.IsWet(place)) return;
 
-            var surface = new Vector3(place.x, Mathf.Max(place.y, track.WaterLevel), place.z);
+            var surface = new Vector3(place.x, Mathf.Max(place.y, track.WaterLevelAt(place)), place.z);
             var velocity = wheel.Body.GetPointVelocity(place);
             var speed = velocity.magnitude;
             if (speed < SpeedForWaves) return;

@@ -10,6 +10,9 @@ namespace Bumpolino.Simulation
 
         public bool IsRoughAt(Vector3 place) => track.IsBesideRoad(place);
 
+        /// <summary>Share of their grip that Vehicles have here.</summary>
+        public float Grip => track.Grip;
+
         public bool IsWetAt(Vector3 place) => track.IsWet(place);
     }
 }

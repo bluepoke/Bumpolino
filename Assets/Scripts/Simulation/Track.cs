@@ -24,6 +24,11 @@ namespace Bumpolino.Simulation
         const float HeightOfCheckpoints = 9f;
         const float DepthOfCheckpoints = 4f;
         const float MetresToSmoothTheRoadOver = 10f;
+
+        // m that the road is beneath the water of a River in a Ford, and how far before and behind it leads down.
+        const float DepthOfFords = 0.25f;
+        const float MetresToFord = 20f;
+        const float MetresToBank = 5f;
         const float MetresBetweenRolls = 36.4f;
         const int SizesOfRolls = 3;
         const float SmallerRollsWeight = 0.5f;
@@ -32,6 +37,7 @@ namespace Bumpolino.Simulation
 
         [SerializeField, Min(4f), Tooltip("m")] float roadWidth = 13f;
         [SerializeField, Tooltip("Of gravel or earth. It has no painted edges and runs out softly into the land")] bool isUnpaved;
+        [SerializeField, Range(0.3f, 1f), Tooltip("Share of their grip that Vehicles have on this Track. 1 on asphalt")] float grip = 1f;
         [SerializeField, Min(3)] int checkpointCount = 20;
         [SerializeField, Min(0f), Tooltip("m from the dips to the crests of the gentle rolls of the land")] float rollingHeight;
         [SerializeField] Mound[] mounds = { };
@@ -40,8 +46,9 @@ namespace Bumpolino.Simulation
         [SerializeField] Banking[] bankings = { };
         [SerializeField] Bridge[] bridges = { };
         [SerializeField] Roof[] roofs = { };
-        [SerializeField, Tooltip("Where the road leads over the Sea")] Stretch[] piers = { };
+        [SerializeField, Tooltip("Where the road leads on planks over the Sea or a River")] Stretch[] piers = { };
         [SerializeField] Sea sea;
+        [SerializeField] River river;
         [SerializeField] Puddle[] puddles = { };
         [SerializeField] PitLane pitLane;
         [SerializeField, Tooltip("Ways that moving Obstacles take apart from the road")] Route[] routes = { };
@@ -60,6 +67,9 @@ namespace Bumpolino.Simulation
 
         /// <summary>Whether the road is of gravel or earth instead of asphalt.</summary>
         public bool IsUnpaved => isUnpaved;
+
+        /// <summary>Share of their grip that Vehicles have on this Track.</summary>
+        public float Grip => grip;
 
         /// <summary>The middle of the road, about every metre, from the start line all the way round.</summary>
         public IReadOnlyList<Vector3> CentreLine => centreLine ??= DeriveCentreLine();
@@ -92,7 +102,12 @@ namespace Bumpolino.Simulation
         /// <summary>How high the Sea reaches. Below everything without one.</summary>
         public float WaterLevel => sea.IsThere ? transform.position.y - sea.level : float.MinValue;
 
-        /// <summary>Whether the road stands on a Pier from this point of the centre line to the next.</summary>
+        public River River => river;
+
+        /// <summary>How high the water reaches at a place, in the River or the Sea. Below everything where there is none.</summary>
+        public float WaterLevelAt(Vector3 place) => Mathf.Max(WaterLevel, transform.position.y + river.LevelAt(place.x, place.z));
+
+        /// <summary>Whether the road stands on a Pier or a Plank Bridge from this point of the centre line to the next.</summary>
         public bool IsPier(int point)
         {
             foreach (var pier in piers)
@@ -292,11 +307,12 @@ namespace Bumpolino.Simulation
         /// <summary>The ground all around and below the road.</summary>
         public Land Land => land ??= Land.Around(this);
 
-        /// <summary>How high the land would be without the road. Only the bottom of the Sea is below the Track itself.</summary>
-        public float LandHeightAt(Vector3 place) => LandHeightWithoutSea(place) - sea.depth * sea.ShareAt(place.x, place.z);
+        /// <summary>How high the land would be without the road. Only the ground beneath water is below the Track itself.</summary>
+        public float LandHeightAt(Vector3 place) =>
+            transform.position.y + river.ShapeLand(place.x, place.z, LandHeightWithoutWater(place) - transform.position.y) - sea.depth * sea.ShareAt(place.x, place.z);
 
-        /// <summary>The same as if the Sea were level with the Track.</summary>
-        float LandHeightWithoutSea(Vector3 place, bool withoutMoundsAboveRoad = false)
+        /// <summary>The same without a River and as if the Sea were level with the Track.</summary>
+        float LandHeightWithoutWater(Vector3 place, bool withoutMoundsAboveRoad = false)
         {
             // Level along the start and finish straight, so that nobody rolls away before the start.
             var (start, across) = startLine ??= DeriveStartLine();
@@ -334,8 +350,8 @@ namespace Bumpolino.Simulation
             return (Mathf.Abs(height) > HeightTolerance || across > roadWidth / 2f) && !IsInPitLane(place);
         }
 
-        /// <summary>Whether a place on the ground is in a Puddle or in the Sea.</summary>
-        public bool IsWet(Vector3 place) => place.y < WaterLevel || IsInPuddle(place);
+        /// <summary>Whether a place on the ground is in a Puddle, in the River or in the Sea.</summary>
+        public bool IsWet(Vector3 place) => place.y < WaterLevelAt(place) || IsInPuddle(place);
 
         /// <summary>Whether a place on the ground is in a puddle.</summary>
         public bool IsInPuddle(Vector3 place)
@@ -362,8 +378,8 @@ namespace Bumpolino.Simulation
             return place - Vector3.Project(place - CentreLine[point], UpAt(point));
         }
 
-        /// <summary>Whether the middle of a Vehicle is so far below the ground or in the Sea that nothing leads back up.</summary>
-        public bool IsTooDeep(Vector3 place) => transform.position.y - place.y > DeepestWayBack || place.y < WaterLevel - DeepestToWade;
+        /// <summary>Whether the middle of a Vehicle is so far below the ground or in water that nothing leads back up.</summary>
+        public bool IsTooDeep(Vector3 place) => transform.position.y - place.y > DeepestWayBack || place.y < WaterLevelAt(place) - DeepestToWade;
 
         /// <summary>Has to be called after the curve was changed.</summary>
         public void Refresh()
@@ -373,6 +389,7 @@ namespace Bumpolino.Simulation
             isOpenBelow = null;
             land = null;
             startLine = null;
+            river.Refresh();
             checkpoints = null;
             refuellingBays = null;
         }
@@ -403,7 +420,7 @@ namespace Bumpolino.Simulation
 
             // The road follows the land, but smoother, and then gets its own shape.
             var heights = new float[points.Length];
-            for (var i = 0; i < points.Length; i++) heights[i] = LandHeightWithoutSea(points[i], withoutMoundsAboveRoad: true) - transform.position.y;
+            for (var i = 0; i < points.Length; i++) heights[i] = LandHeightWithoutWater(points[i], withoutMoundsAboveRoad: true) - transform.position.y;
             var reach = Mathf.RoundToInt(MetresToSmoothTheRoadOver / MetresBetweenPoints);
             for (var i = 0; i < points.Length; i++)
             {
@@ -411,6 +428,7 @@ namespace Bumpolino.Simulation
                 for (var near = -reach; near <= reach; near++) sum += heights[(i + near + points.Length) % points.Length];
                 points[i].y += sum / (2 * reach + 1) + HeightAt(length * i / points.Length);
             }
+            LeadThroughRiver(points);
 
             rises = new float[points.Length];
             isOpenBelow = new bool[points.Length];
@@ -423,6 +441,32 @@ namespace Bumpolino.Simulation
                     points[i].y += bridge.RiseAt(metres);
                 }
             return points;
+        }
+
+        /// <summary>Leads the road down into the River and out of it again wherever there are no planks across it.</summary>
+        void LeadThroughRiver(Vector3[] points)
+        {
+            if (!river.IsThere) return;
+            var isInFord = new bool[points.Length];
+            for (var i = 0; i < points.Length; i++) isInFord[i] = river.Covers(points[i].x, points[i].z) && !IsPier(i);
+
+            var reach = Mathf.RoundToInt(MetresToFord / MetresBetweenPoints);
+            for (var i = 0; i < points.Length; i++)
+                for (var away = 0; away <= reach; away++)
+                {
+                    var ahead = (i + away) % points.Length;
+                    var behind = (i - away + points.Length) % points.Length;
+                    if (!isInFord[ahead] && !isInFord[behind]) continue;
+                    var ford = points[isInFord[ahead] ? ahead : behind];
+                    var bank = transform.position.y + river.NearestTo(ford.x, ford.z).level + River.HeightOfBanks;
+                    var ground = bank - River.HeightOfBanks - DepthOfFords;
+                    // Lower land must not be flooded.
+                    var metres = away * MetresBetweenPoints;
+                    var dry = Mathf.Max(points[i].y, Mathf.Lerp(bank, points[i].y, Mathf.SmoothStep(0f, 1f, (metres - MetresToBank) / (MetresToFord - MetresToBank))));
+                    var least = Mathf.Lerp(ground, Mathf.Min(bank, dry), Mathf.SmoothStep(0f, 1f, metres / MetresToBank));
+                    points[i].y = Mathf.Max(least, Mathf.Lerp(ground, dry, Mathf.SmoothStep(0f, 1f, metres / MetresToFord)));
+                    break;
+                }
         }
 
         /// <summary>Above the land. A leaning road is raised so far that its lower edge stays where it was.</summary>

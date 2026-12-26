@@ -52,6 +52,7 @@ track.City = Stadt
 track.Desert = Wüste
 track.Beach = Strand
 track.Mountains = Gebirge
+track.Forest = Wald
 
 bots.none = Keine
 bots.Easy = Leicht
