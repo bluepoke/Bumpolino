@@ -4,6 +4,7 @@ player = Spieler {0}
 bot = Bot
 
 menu.join = Drücke Leertaste, Enter oder A
+menu.no-place = Das Spiel ist voll
 menu.how-to-join = Mitspielen: Leertaste (WASD), Enter (Pfeile) oder A (Gamepad)
 menu.how-to-choose = Links/rechts: Fahrzeug   Hoch/runter: Symbol   Leertaste, Enter, A: bereit   Esc, Rücktaste, B: zurück
 menu.how-to-set = Hoch/runter: auswählen   Links/rechts: ändern   Esc, Rücktaste, B: zurück

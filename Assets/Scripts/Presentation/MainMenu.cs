@@ -31,6 +31,7 @@ namespace Bumpolino.Presentation
 
         readonly List<PlayerCard> cards = new List<PlayerCard>();
         readonly List<MenuRow> rows = new List<MenuRow>();
+        readonly List<MenuRow> gameRows = new List<MenuRow>();
         GameOptions options;
         PlayerChoices choices;
         VisualElement playerPage;
@@ -41,6 +42,7 @@ namespace Bumpolino.Presentation
         MenuRow start;
         MenuRow open;
         MenuRow selected;
+        LanGame selectedGame;
         bool isSettingUpRace;
         bool isLookingForGames;
         bool isTooFull;
@@ -54,8 +56,8 @@ namespace Bumpolino.Presentation
         /// <summary>What the Race will be like. Only the Host decides that.</summary>
         GameOptions Settled => IsGuest ? Play.Options : options;
 
-        /// <summary>The page on which the Race is set up, not the list of games.</summary>
-        bool IsOnRacePage => !isLookingForGames;
+        /// <summary>What the Race will be like, and not the list of games.</summary>
+        bool ShowsOptions => !isLookingForGames;
 
         void Start()
         {
@@ -76,6 +78,8 @@ namespace Bumpolino.Presentation
 
         void Update()
         {
+            // What has been chosen counts now.
+            if (Play && Play.IsTravelling) return;
             choices.LeaveOutDisconnected();
             if (isSettingUpRace) SetUpRace();
             else choices.Update();
@@ -91,7 +95,7 @@ namespace Bumpolino.Presentation
             }
             isSettingUpRace = choices.AreAllReady;
             if (!isSettingUpRace || !IsAlone) isLookingForGames = false;
-            if (isLookingForGames) Play.LookForLanGames();
+            if (isLookingForGames) LookForGames();
             if (!selected.CanBeSelected) selected = isLookingForGames ? open : start.CanBeSelected ? start : rows.Find(row => row.CanBeSelected);
             Display();
         }
@@ -99,23 +103,24 @@ namespace Bumpolino.Presentation
         void AddRows()
         {
             var page = racePage.Q("rows");
-            AddOption("track", () => IsOnRacePage, () => Texts.Get($"track.{Settled.Track}"), steps => options.Track = Next(tracks, options.Track, steps));
-            AddOption("laps", () => IsOnRacePage, () => Settled.Laps.ToString(), steps => options.Laps += steps);
-            AddOption("bots", () => IsOnRacePage, () => Texts.Get($"bots.{Settled.Bots?.ToString() ?? "none"}"), steps => options.Bots = Next(BotChoices, options.Bots, steps));
-            AddOption("refuelling", () => IsOnRacePage, () => Texts.Get(Settled.HasRefuelling ? "menu.on" : "menu.off"), _ => options.HasRefuelling = !options.HasRefuelling);
-            AddOption("language", () => IsOnRacePage && IsAlone, () => Texts.Get("language"), steps => Texts.Language = options.Language = Next(Texts.Languages, Texts.Language, steps));
-            rows.Add(start = new MenuRow(page, "start", () => IsOnRacePage && !IsGuest, StartRace));
-            rows.Add(new MenuRow(page, "lan", () => IsOnRacePage && IsAlone && Play, LookForGames));
-            rows.Add(new MenuRow(page, "quit", () => IsOnRacePage && IsAlone, () => Quit()));
+            AddOption("track", () => ShowsOptions, () => Texts.Get($"track.{Settled.Track}"), steps => options.Track = Next(tracks, options.Track, steps));
+            AddOption("laps", () => ShowsOptions, () => Settled.Laps.ToString(), steps => options.Laps += steps);
+            AddOption("bots", () => ShowsOptions, () => Texts.Get($"bots.{Settled.Bots?.ToString() ?? "none"}"), steps => options.Bots = Next(BotChoices, options.Bots, steps));
+            AddOption("refuelling", () => ShowsOptions, () => Texts.Get(Settled.HasRefuelling ? "menu.on" : "menu.off"), _ => options.HasRefuelling = !options.HasRefuelling);
+            AddOption("language", () => ShowsOptions && IsAlone, () => Texts.Get("language"), steps => Texts.Language = options.Language = Next(Texts.Languages, Texts.Language, steps));
+            rows.Add(start = new MenuRow(page, "start", () => ShowsOptions && !IsGuest, StartRace));
+            rows.Add(new MenuRow(page, "lan", () => ShowsOptions && IsAlone && Play, ShowGames));
+            rows.Add(new MenuRow(page, "quit", () => ShowsOptions && IsAlone, () => Quit()));
             rows.Add(new MenuRow(page, "close-game", () => !IsAlone && !IsGuest, () => Play.Leave()));
             rows.Add(new MenuRow(page, "leave-game", () => IsGuest, () => Play.Leave()));
 
             for (var i = 0; i < MostGamesShown; i++)
             {
                 var number = i;
-                rows.Add(new MenuRow(page, () => Play.LanGames[number].Name, () => TextFor(Play.LanGames[number]),
+                gameRows.Add(new MenuRow(page, () => Play.LanGames[number].Name, () => TextFor(Play.LanGames[number]),
                     () => isLookingForGames && number < Play.LanGames.Count, () => Join(Play.LanGames[number])));
             }
+            rows.AddRange(gameRows);
             rows.Add(open = new MenuRow(page, "open-game", () => isLookingForGames, () => Play.Open(choices, options)));
             rows.Add(new MenuRow(page, "back", () => isLookingForGames, GoBack));
             selected = start;
@@ -127,10 +132,19 @@ namespace Bumpolino.Presentation
         static string TextFor(LanGame game) => $"{game.Players}/{Lobby.MostPlayers}"
             + (!game.HasRoomFor(1) ? $", {Texts.Get("menu.full")}" : game.IsRaceRunning ? $", {Texts.Get("menu.racing")}" : "");
 
-        void LookForGames()
+        void ShowGames()
         {
             isLookingForGames = true;
             isTooFull = false;
+        }
+
+        /// <summary>The same game stays selected, even if one above it is gone.</summary>
+        void LookForGames()
+        {
+            Play.LookForLanGames();
+            if (!gameRows.Contains(selected)) return;
+            var place = Play.LanGames.Take(MostGamesShown).ToList().FindIndex(game => game.IsSameAs(selectedGame));
+            selected = place < 0 ? open : gameRows[place];
         }
 
         void Join(LanGame game)
@@ -182,6 +196,7 @@ namespace Bumpolino.Presentation
         {
             var offered = rows.Where(row => row.CanBeSelected).ToArray();
             selected = Next(offered, selected, steps);
+            if (gameRows.Contains(selected)) selectedGame = Play.LanGames[gameRows.IndexOf(selected)];
         }
 
         void Change(int steps)
@@ -214,7 +229,7 @@ namespace Bumpolino.Presentation
         {
             Show(playerPage, !isSettingUpRace);
             Show(racePage, isSettingUpRace);
-            for (var i = 0; i < cards.Count; i++) cards[i].Display(i, i < choices.Players.Count ? choices.Players[i] : null, markers);
+            for (var i = 0; i < cards.Count; i++) cards[i].Display(i, i < choices.Players.Count ? choices.Players[i] : null, choices.HasRoom, markers);
             for (var i = 0; i < rows.Count; i++) rows[i].Display(rows[i] == selected);
             show.Display(choices.Players);
             lobby.Display(NetworkPlay.Together?.Players);

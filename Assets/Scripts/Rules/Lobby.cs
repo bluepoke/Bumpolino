@@ -20,10 +20,6 @@ namespace Bumpolino.Rules
         /// <summary>Those where nobody is choosing any more.</summary>
         public IEnumerable<int> ReadyPCs => pcs.Where(pc => pc.players.All(player => player.IsReady)).Select(pc => pc.pc);
 
-        public bool AreAllReady => pcs.Count > 0 && ReadyPCs.Count() == pcs.Count;
-
-        public IEnumerable<LobbyPlayer> PlayersOf(int pc) => pcs.Where(other => other.pc == pc).SelectMany(other => other.players);
-
         /// <summary>
         /// Lets the Players of a PC in, or takes note of what they have changed. Those who want a Player Marker that is
         /// taken get the next free one.

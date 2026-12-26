@@ -32,7 +32,7 @@ _Avoid_: Skin, number, logo
 
 **Lobby**:
 Where the **Players** of all **PCs** in a network game come together before and between **Races**.
-_Avoid_: Waiting room, session
+_Avoid_: Waiting room
 
 **Join Code**:
 The short code a **PC** uses to join a **Host** over the internet.

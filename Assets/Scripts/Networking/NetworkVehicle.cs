@@ -99,7 +99,7 @@ namespace Bumpolino.Networking
             if (!race) return;
             isInRace = true;
             if (IsServer) return;
-            vehicle.Model = models.All[Mathf.Clamp(model.Value, 0, models.All.Count - 1)];
+            vehicle.Model = models.Numbered(model.Value);
             race.Follow(vehicle, Place, playerNumber.Value > 0 ? playerNumber.Value : null);
         }
 
@@ -122,7 +122,7 @@ namespace Bumpolino.Networking
         /// <param name="newPlayerNumber">Null for a Bot.</param>
         public void DescribeForRace(int? newPlayerNumber)
         {
-            model.Value = models.All.ToList().IndexOf(vehicle.Model);
+            model.Value = models.NumberOf(vehicle.Model);
             playerNumber.Value = newPlayerNumber ?? 0;
         }
 

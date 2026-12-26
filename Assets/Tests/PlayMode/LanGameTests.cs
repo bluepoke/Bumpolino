@@ -83,8 +83,8 @@ namespace Bumpolino.Tests
         {
             yield return OpenGame();
             Assert.That(NetworkPlay.Together.IsHost, Is.True);
-            Assert.That(TestScene.AllShown("participant-name"), Is.EqualTo(new[] { "Player 1", "Player 2" }));
-            Assert.That(TestScene.AllShown("participant-state"), Is.All.EqualTo("Ready!"));
+            Assert.That(TestScene.AllShown("lobby-player-name"), Is.EqualTo(new[] { "Player 1", "Player 2" }));
+            Assert.That(TestScene.AllShown("lobby-player-state"), Is.All.EqualTo("Ready!"));
             Assert.That(Rows().Select(row => row.Split(':')[0]), Is.EqualTo(new[] { "Track", "Laps", "Bots", "Refuelling", "Start the Race", "Close the LAN game" }));
             Assert.That(Selected, Is.EqualTo("Start the Race"));
 
@@ -100,7 +100,7 @@ namespace Bumpolino.Tests
         }
 
         [UnityTest]
-        public IEnumerator A_Host_that_does_not_answer_is_given_up()
+        public IEnumerator Nobody_has_to_wait_for_a_Host_that_does_not_answer()
         {
             yield return LookForGames();
             otherHost = LanBeacon.TryOpen();
@@ -109,7 +109,7 @@ namespace Bumpolino.Tests
             yield return Tap(gamepads[0].dpad.up, gamepads[0].buttonSouth);
             Assert.That(TestScene.Shown("notice"), Does.StartWith("Connecting"));
             yield return Tap(gamepads[0].buttonEast);
-            Assert.That(NetworkPlay.Current.IsJoining, Is.False, "nobody has to wait for it");
+            Assert.That(NetworkPlay.Current.IsJoining, Is.False);
         }
 
         [UnityTest]
@@ -126,6 +126,7 @@ namespace Bumpolino.Tests
             Assert.That(players.Select(race.MarkerOf), Is.EqualTo(chosen));
             Assert.That(race.Standings.Select(vehicle => vehicle.GetComponent<MarkerBearer>().Marker).Distinct().Count(), Is.EqualTo(8));
             Assert.That(race.Configuration.Laps, Is.EqualTo(2));
+            Assert.That(NetworkPlay.Current.AreAllReady, Is.True);
             Assert.That(TestScene.AllShown("lap"), Is.EqualTo(new[] { "Lap 1/2", "Lap 1/2" }));
             Assert.That(TestScene.Shown("clock"), Does.StartWith("The Race starts in"));
 
@@ -198,7 +199,8 @@ namespace Bumpolino.Tests
 
         IEnumerator StartRace()
         {
-            yield return Tap(gamepads[0].buttonSouth);
+            // Too late to change something, and once is enough.
+            yield return Tap(gamepads[0].buttonSouth, gamepads[0].buttonSouth, gamepads[0].dpad.down, gamepads[1].buttonEast);
             yield return WaitUntil(() => Object.FindAnyObjectByType<LocalPlayers>() is { } players && players.Vehicles.Count == 2, 15f);
             yield return null;
         }

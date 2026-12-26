@@ -99,12 +99,14 @@ namespace Bumpolino.Controls
             if (share.Pressed(MenuButton.Confirm)) player.IsReady = true;
         }
 
-        /// <summary>The first Player Marker from there on that nobody else has.</summary>
+        /// <summary>The first Player Marker from there on that nobody else has. Any if others were faster and none is left.</summary>
         int NextFree(int marker, int step, PlayerChoice asking = null)
         {
             marker = (marker + markers) % markers;
-            while (takenByOthers.Contains(marker) || players.Any(player => player != asking && player.Marker == marker)) marker = (marker + step + markers) % markers;
+            for (var i = 0; i < markers && IsTaken(); i++) marker = (marker + step + markers) % markers;
             return marker;
+
+            bool IsTaken() => takenByOthers.Contains(marker) || players.Any(player => player != asking && player.Marker == marker);
         }
     }
 }

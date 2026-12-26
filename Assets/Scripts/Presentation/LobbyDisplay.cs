@@ -18,11 +18,11 @@ namespace Bumpolino.Presentation
             this.markers = markers;
             for (var i = 0; i < Lobby.MostPlayers; i++)
             {
-                var plate = Add(page, new VisualElement(), "participant");
+                var plate = Add(page, new VisualElement(), "lobby-player");
                 plate.AddToClassList("plate");
                 var symbol = Add(plate, new VisualElement(), "symbol");
                 var texts = Add(plate, new VisualElement(), "texts");
-                places.Add((plate, symbol, Add(texts, new Label(), "participant-name"), Add(texts, new Label(), "participant-state")));
+                places.Add((plate, symbol, Add(texts, new Label(), "lobby-player-name"), Add(texts, new Label(), "lobby-player-state")));
             }
         }
 

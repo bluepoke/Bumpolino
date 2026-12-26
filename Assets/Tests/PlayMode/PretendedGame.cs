@@ -26,6 +26,7 @@ namespace Bumpolino.Tests
         public override bool IsJoining => false;
         public override bool IsInLobby => IsIn;
         public override bool IsHost => IsHere;
+        public override bool IsTravelling => false;
         public override bool IsMissingRace => IsRaceOn;
         public override IReadOnlyList<LobbyPlayer> Players => Others.Concat(here).ToArray();
         public override bool AreAllReady => Players.All(player => player.IsReady);

@@ -66,7 +66,7 @@ namespace Bumpolino.Tests
             lobby.TrySettle(2, Wish(4), Wish(5), Wish(6));
             lobby.TrySettle(3, Wish(7));
             Assert.That(lobby.TrySettle(3, Wish(7), Wish(0)), Is.True, "the PC stays");
-            Assert.That(lobby.PlayersOf(3).Count(), Is.EqualTo(1));
+            Assert.That(lobby.Players.Count(player => player.PC == 3), Is.EqualTo(1));
         }
 
         [Test]
@@ -82,14 +82,11 @@ namespace Bumpolino.Tests
         }
 
         [Test]
-        public void The_Race_waits_until_everybody_on_all_PCs_is_ready()
+        public void A_PC_is_ready_once_all_of_its_Players_are()
         {
             var lobby = new Lobby();
-            Assert.That(lobby.AreAllReady, Is.False, "nobody is there");
             lobby.TrySettle(1, Wish(0, isReady: true));
-            Assert.That(lobby.AreAllReady, Is.True);
             lobby.TrySettle(2, Wish(1, isReady: true), Wish(2));
-            Assert.That(lobby.AreAllReady, Is.False);
             Assert.That(lobby.ReadyPCs, Is.EqualTo(new[] { 1 }));
         }
 

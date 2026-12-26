@@ -406,7 +406,7 @@ namespace Bumpolino.Tests
             game.Others = Everybody(7);
             game.SetByHost = new GameOptions { Track = "RaceCircuit" };
             yield return Tap(gamepads[0].buttonSouth);
-            Assert.That(TestScene.AllShown("participant-name").Length, Is.EqualTo(8));
+            Assert.That(TestScene.AllShown("lobby-player-name").Length, Is.EqualTo(8));
             yield return AssertReadable(screenShape);
             (game.IsHere, game.IsRaceOn) = (false, true);
             yield return AssertReadable(screenShape);
@@ -460,10 +460,26 @@ namespace Bumpolino.Tests
             yield return null;
             yield return Tap(gamepads[0].buttonSouth, gamepads[1].buttonSouth, gamepads[2].buttonSouth);
             Assert.That(Joined, Is.EqualTo(2), "eight in all");
+            Assert.That(TestScene.AllShown("join"), Is.EqualTo(new[] { "The game is full", "The game is full" }));
             Assert.That(game.Players.Select(player => player.Marker), Is.EquivalentTo(Enumerable.Range(0, 8)));
             var before = game.Players[6].Marker;
             yield return Tap(gamepads[0].dpad.down);
             Assert.That(game.Players[6].Marker, Is.EqualTo(before), "no other one is free");
+        }
+
+        [UnityTest]
+        public IEnumerator The_same_LAN_game_stays_selected_when_another_one_is_gone()
+        {
+            var game = PretendedGame.Begin();
+            game.Games = new[] { new LanGame("Attic", "10.0.0.1", 7979, 1, false), new LanGame("Kitchen", "10.0.0.2", 7979, 1, false) };
+            yield return Tap(gamepads[0].buttonSouth, gamepads[0].buttonSouth, gamepads[0].dpad.down, gamepads[0].buttonSouth, gamepads[0].dpad.up);
+            Assert.That(Selected, Is.EqualTo("Kitchen"));
+            game.Games = game.Games.Skip(1).ToArray();
+            yield return null;
+            Assert.That(Selected, Is.EqualTo("Kitchen"));
+            game.Games = new LanGame[0];
+            yield return null;
+            Assert.That(Selected, Is.EqualTo("Open a new game"));
         }
 
         /// <summary>They are ready, two on each PC.</summary>

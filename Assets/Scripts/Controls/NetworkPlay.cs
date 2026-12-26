@@ -24,6 +24,9 @@ namespace Bumpolino.Controls
         /// <summary>Whether there is a Race now in which nobody on this PC takes part, so that they wait for the next one.</summary>
         public abstract bool IsMissingRace { get; }
 
+        /// <summary>On the way to the Track or back. Until it is there nobody can change or start anything.</summary>
+        public abstract bool IsTravelling { get; }
+
         /// <summary>Those on all PCs.</summary>
         public abstract IReadOnlyList<LobbyPlayer> Players { get; }
 

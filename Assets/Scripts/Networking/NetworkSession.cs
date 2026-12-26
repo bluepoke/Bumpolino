@@ -59,7 +59,7 @@ namespace Bumpolino.Networking
         int messagesSent;
         int raceNumber;
         int raceShown;
-        bool isTravelling;
+        bool isOnTheWay;
         int vehiclesFollowed;
         NetworkGameEnd? endOnNextUpdate;
         NetworkGameEnd? lastEnd;
@@ -74,6 +74,8 @@ namespace Bumpolino.Networking
 
         public override bool IsMissingRace => !isHost && news.IsRaceRunning && news.Race == 0;
 
+        public override bool IsTravelling => isRunning && (isOnTheWay || RaceHere != raceShown);
+
         public override IReadOnlyList<LobbyPlayer> Players => players;
 
         public override bool AreAllReady => players.Length > 0 && players.All(player => player.IsReady);
@@ -83,6 +85,9 @@ namespace Bumpolino.Networking
         public override NetworkGameEnd? LastEnd => lastEnd;
 
         public override IReadOnlyList<LanGame> LanGames => search?.Games ?? new LanGame[0];
+
+        /// <summary>The number of the Race that this PC should take part in. 0 for the menu.</summary>
+        int RaceHere => !isHost ? news.Race : racing.Count > 0 ? raceNumber : 0;
 
         /// <summary>The number of this PC in the lobby.</summary>
         static int Here => Netcode.LocalConnection.NetworkId.Value;
@@ -158,7 +163,7 @@ namespace Bumpolino.Networking
 
         public override void Leave()
         {
-            var wasOnTrack = raceShown != 0 || isTravelling;
+            var wasOnTrack = raceShown != 0 || isOnTheWay;
             if (wasOnTrack) HideTrack();
             Close();
             if (wasOnTrack) RaceSetup.GoToMenu();
@@ -168,7 +173,7 @@ namespace Bumpolino.Networking
         {
             if (!isRunning) return;
             StopAllCoroutines();
-            isRunning = isHost = isAdmitted = isTravelling = false;
+            isRunning = isHost = isAdmitted = isOnTheWay = false;
             Netcode.Shutdown();
             beacon?.Dispose();
             beacon = null;
@@ -216,7 +221,7 @@ namespace Bumpolino.Networking
 
         public override void StartRace()
         {
-            if (!IsHost || lobby.Players.Count == 0) return;
+            if (!IsHost || IsTravelling || lobby.Players.Count == 0) return;
             racing.Clear();
             racing.UnionWith(lobby.ReadyPCs);
             onTrack.Clear();
@@ -232,7 +237,7 @@ namespace Bumpolino.Networking
         }
 
         LobbyPlayer Describe(PlayerChoice player) =>
-            new LobbyPlayer { Model = models.All.ToList().IndexOf(player.Model), Marker = player.Marker, IsReady = player.IsReady };
+            new LobbyPlayer { Model = models.NumberOf(player.Model), Marker = player.Marker, IsReady = player.IsReady };
 
         void Update()
         {
@@ -252,9 +257,8 @@ namespace Bumpolino.Networking
             if (isHost) KeepLobby();
             else ReadNews();
             if (!isRunning) return;
-            var race = isHost ? racing.Count > 0 ? raceNumber : 0 : news.Race;
-            if (!isTravelling && race != raceShown) StartCoroutine(race == 0 ? GoToMenu() : GoToTrack(race));
-            if (raceShown != 0 && !isTravelling && vehiclesFollowed < devices.Length) FollowNextVehicle();
+            if (!isOnTheWay && RaceHere != raceShown) StartCoroutine(RaceHere == 0 ? GoToMenu() : GoToTrack(RaceHere));
+            if (raceShown != 0 && !isOnTheWay && vehiclesFollowed < devices.Length) FollowNextVehicle();
         }
 
         void KeepLobby()
@@ -265,6 +269,8 @@ namespace Bumpolino.Networking
                 if (pc == Here) continue;
                 foreach (var message in Netcode.RPC.Query<PlayersMessage>(connection))
                 {
+                    // It was changed too late. The PC says it again when it is back in the menu.
+                    if (racing.Contains(pc)) continue;
                     if (!lobby.TrySettle(pc, message.Players.ToPlayers()))
                     {
                         if (!answered.ContainsKey(pc))
@@ -355,12 +361,13 @@ namespace Bumpolino.Networking
 
         IEnumerator GoToMenu()
         {
-            isTravelling = true;
+            isOnTheWay = true;
             yield return LetVehiclesGo();
             yield return SceneManager.LoadSceneAsync(RaceSetup.Menu);
             ReleaseDevices();
+            told = null;
             raceShown = 0;
-            isTravelling = false;
+            isOnTheWay = false;
         }
 
         IEnumerator GoToTrack(int race)
@@ -370,7 +377,7 @@ namespace Bumpolino.Networking
                 endOnNextUpdate = NetworkGameEnd.DifferentVersion;
                 yield break;
             }
-            isTravelling = true;
+            isOnTheWay = true;
             vehiclesFollowed = 0;
             yield return LetVehiclesGo();
             RaceSetup.Current = new RaceSetup(playersHere.ToArray(), options, isShared: true);
@@ -393,7 +400,7 @@ namespace Bumpolino.Networking
                 Netcode.RPC.Invoke(new TrackLoadedMessage { Race = race }, Netcode.LocalConnection);
             }
             raceShown = race;
-            isTravelling = false;
+            isOnTheWay = false;
         }
 
         /// <summary>The Host still has them until it leaves the Track, but the other PCs may not remove them on their own.</summary>
@@ -420,37 +427,9 @@ namespace Bumpolino.Networking
             things.Share();
             race.LookForObstacles();
             Instantiate(racePrefab);
-
-            var everybody = lobby.Players;
-            for (var i = 0; i < everybody.Count; i++)
-            {
-                var player = everybody[i];
-                if (!racing.Contains(player.PC)) continue;
-                var vehicle = LetIn(race, models.All[Mathf.Clamp(player.Model, 0, models.All.Count - 1)], player.Marker, i + 1);
-                var numberAtPC = everybody.Take(i).Count(other => other.PC == player.PC);
-                vehicle.Assign(player.Marker, new NetworkId { Value = player.PC }, numberAtPC);
-            }
-            if (options.Bots is not { } level) return;
-
-            // The front of the grid does not always look the same.
-            var model = models.All[UnityEngine.Random.Range(0, models.All.Count)];
-            while (race.HasRoom)
-            {
-                var vehicle = LetIn(race, model, null, null);
-                var driven = vehicle.GetComponent<Vehicle>();
-                vehicle.AssignToBot(race.MarkerOf(driven), new Bot(driven, race.Track, level, UnityEngine.Random.Range(0, int.MaxValue), race));
-                model = models.After(model, 1);
-            }
-        }
-
-        NetworkVehicle LetIn(Race race, VehicleModel model, int? marker, int? playerNumber)
-        {
-            var vehicle = Instantiate(vehiclePrefab);
-            var driven = vehicle.GetComponent<Vehicle>();
-            driven.Model = model;
-            race.Enter(driven, marker, playerNumber);
-            vehicle.DescribeForRace(playerNumber);
-            return vehicle;
+            var grid = new NetworkGrid(race, vehiclePrefab, models);
+            grid.LetIn(lobby.Players, racing);
+            if (options.Bots is { } level) grid.FillWithBots(level);
         }
 
         /// <summary>Shows the Players here their Vehicles as they arrive, but in the same order as in the menu.</summary>

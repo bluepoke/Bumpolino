@@ -32,11 +32,12 @@ namespace Bumpolino.Presentation
         }
 
         /// <param name="choiceHere">Null if nobody has joined here.</param>
-        public void Display(int place, PlayerChoice choiceHere, PlayerMarkers markers)
+        /// <param name="hasRoom">Whether somebody still can.</param>
+        public void Display(int place, PlayerChoice choiceHere, bool hasRoom, PlayerMarkers markers)
         {
             player.text = Texts.Get("player", place + 1);
             card.EnableInClassList("taken", choiceHere != null);
-            Show(join, choiceHere == null ? Texts.Get("menu.join") : "");
+            Show(join, choiceHere == null ? Texts.Get(hasRoom ? "menu.join" : "menu.no-place") : "");
             Show(choice, choiceHere != null);
             Show(ready, choiceHere is { IsReady: true } ? Texts.Get("menu.ready") : "");
             if (choiceHere == null) return;

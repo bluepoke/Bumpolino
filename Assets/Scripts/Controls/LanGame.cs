@@ -25,6 +25,9 @@ namespace Bumpolino.Controls
             IsRaceRunning = isRaceRunning;
         }
 
+        /// <summary>However many Players it has by now.</summary>
+        public bool IsSameAs(LanGame other) => Address == other.Address && Port == other.Port;
+
         public bool HasRoomFor(int players) => Players + players <= Lobby.MostPlayers;
     }
 }
