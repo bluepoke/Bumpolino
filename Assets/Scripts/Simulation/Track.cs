@@ -34,6 +34,8 @@ namespace Bumpolino.Simulation
         [SerializeField] Banking[] bankings = { };
         [SerializeField] Bridge[] bridges = { };
         [SerializeField] Roof[] roofs = { };
+        [SerializeField, Tooltip("Where the road leads over the Sea")] Stretch[] piers = { };
+        [SerializeField] Sea sea;
         [SerializeField] Puddle[] puddles = { };
         [SerializeField] PitLane pitLane;
 
@@ -63,6 +65,28 @@ namespace Bumpolino.Simulation
         public IReadOnlyList<Jump> Jumps => jumps;
 
         public IReadOnlyList<Roof> Roofs => roofs;
+
+        /// <summary>Whether fast Vehicles are in the air behind a Jump there.</summary>
+        public bool IsFlownOver(float metres)
+        {
+            foreach (var jump in jumps)
+                if (jump.IsFlownOver(metres)) return true;
+            return false;
+        }
+
+        /// <summary>Null if there is none.</summary>
+        public Sea? Sea => sea.IsThere ? sea : (Sea?)null;
+
+        /// <summary>How high the Sea reaches. Below everything without one.</summary>
+        public float WaterLevel => sea.IsThere ? transform.position.y - sea.level : float.MinValue;
+
+        /// <summary>Whether the road stands on a Pier from this point of the centre line to the next.</summary>
+        public bool IsPier(int point)
+        {
+            foreach (var pier in piers)
+                if (pier.Has(point * MetresBetweenPoints) && pier.Has((point + 1) * MetresBetweenPoints)) return true;
+            return false;
+        }
 
         /// <summary>Whether there is a Roof above this point of the centre line.</summary>
         public bool IsCovered(int point)
@@ -253,8 +277,11 @@ namespace Bumpolino.Simulation
         /// <summary>The ground all around and below the road.</summary>
         public Land Land => land ??= Land.Around(this);
 
-        /// <summary>How high the land would be without the road. Never below the Track itself.</summary>
-        public float LandHeightAt(Vector3 place)
+        /// <summary>How high the land would be without the road. Only the bottom of the Sea is below the Track itself.</summary>
+        public float LandHeightAt(Vector3 place) => HeightAboveSea(place) - sea.depth * sea.ShareAt(place.x, place.z);
+
+        /// <summary>The same as if the Sea were level with the Track.</summary>
+        float HeightAboveSea(Vector3 place)
         {
             // Level along the start and finish straight, so that nobody rolls away before the start.
             var (start, across) = startLine ??= DeriveStartLine();
@@ -263,7 +290,7 @@ namespace Bumpolino.Simulation
 
             var height = rollingHeight * rolling * FractalNoise(place.x / MetresBetweenRolls, place.z / MetresBetweenRolls);
             foreach (var mound in mounds) height += mound.HeightAt(place.x, place.z);
-            return transform.position.y + Mathf.Max(0f, height);
+            return transform.position.y + Mathf.Max(0f, height) * (1f - sea.ShareAt(place.x, place.z));
         }
 
         /// <summary>Large rolls with ever smaller ones on top, as in nature. About 0 to 1.</summary>
@@ -290,6 +317,9 @@ namespace Bumpolino.Simulation
             var across = Vector3.ProjectOnPlane(offset, UpAt(point)).magnitude;
             return (Mathf.Abs(height) > HeightTolerance || across > roadWidth / 2f) && !IsInPitLane(place);
         }
+
+        /// <summary>Whether a place on the ground is in a puddle or in the Sea.</summary>
+        public bool IsWet(Vector3 place) => place.y < WaterLevel || IsInPuddle(place);
 
         /// <summary>Whether a place on the ground is in a puddle.</summary>
         public bool IsInPuddle(Vector3 place)
@@ -357,7 +387,7 @@ namespace Bumpolino.Simulation
 
             // The road follows the land, but smoother, and then gets its own shape.
             var heights = new float[points.Length];
-            for (var i = 0; i < points.Length; i++) heights[i] = LandHeightAt(points[i]) - transform.position.y;
+            for (var i = 0; i < points.Length; i++) heights[i] = HeightAboveSea(points[i]) - transform.position.y;
             var reach = Mathf.RoundToInt(MetresToSmoothTheRoadOver / MetresBetweenPoints);
             for (var i = 0; i < points.Length; i++)
             {
@@ -433,7 +463,7 @@ namespace Bumpolino.Simulation
             for (var i = 0; i < spread.Length; i++)
             {
                 var point = PointOf(i);
-                spread[i] = new Checkpoint(CentreLine[point], ForwardAt(point), RightAt(point), LeftEdgeAt(point), roadWidth / 2f, RiseAt(point) > 0f);
+                spread[i] = new Checkpoint(CentreLine[point], ForwardAt(point), RightAt(point), LeftEdgeAt(point), roadWidth / 2f, RiseAt(point) > 0f, bridges.Length > 0);
             }
             return spread;
         }

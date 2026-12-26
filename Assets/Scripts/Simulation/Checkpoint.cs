@@ -6,7 +6,11 @@ namespace Bumpolino.Simulation
     public readonly struct Checkpoint
     {
         const float RoomBesideRoad = 2f;
-        const float Height = 4f;
+        const float Depth = 4f;
+
+        // m. Vehicles fly high over a Jump with a Turbo, but must not count on a Bridge above it.
+        const float Height = 9f;
+        const float HeightWithBridges = 4f;
 
         public readonly Vector3 Position;
 
@@ -27,18 +31,21 @@ namespace Bumpolino.Simulation
         readonly float left;
         readonly float right;
         readonly float depth;
+        readonly float height;
 
         /// <param name="leftEdge">m from the middle of the road, negative.</param>
         /// <param name="rightEdge">m from the middle of the road.</param>
         /// <param name="isOnBridge">Whoever passes beneath it is on another part of the road then.</param>
-        public Checkpoint(Vector3 position, Vector3 forward, Vector3 right, float leftEdge, float rightEdge, bool isOnBridge)
+        /// <param name="hasBridges">Whether the Track has any.</param>
+        public Checkpoint(Vector3 position, Vector3 forward, Vector3 right, float leftEdge, float rightEdge, bool isOnBridge, bool hasBridges)
         {
             Position = position;
             Forward = forward;
             Right = right;
             left = leftEdge - RoomBesideRoad;
             this.right = rightEdge + RoomBesideRoad;
-            depth = isOnBridge ? Bridge.LeastBelow : Height;
+            depth = isOnBridge ? Bridge.LeastBelow : Depth;
+            height = hasBridges ? HeightWithBridges : Height;
         }
 
         /// <summary>Whether a movement leads through it, in either direction.</summary>
@@ -54,8 +61,8 @@ namespace Bumpolino.Simulation
             share = before / (before - after);
             var offset = Vector3.Lerp(from, to, share) - Position;
             var beside = Vector3.ProjectOnPlane(offset, Vector3.up).magnitude * Mathf.Sign(Vector3.Dot(offset, Right));
-            var height = Vector3.Dot(offset, Up);
-            return height < Height && height > -depth && beside > left && beside < right;
+            var above = Vector3.Dot(offset, Up);
+            return above < height && above > -depth && beside > left && beside < right;
         }
     }
 }

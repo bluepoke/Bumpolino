@@ -50,11 +50,17 @@ namespace Bumpolino.Simulation
         // How much of it leads up.
         const float ShareUp = 0.44f;
 
+        // m that a fast Vehicle flies.
+        const float Flight = 26f;
+
         public Stretch stretch;
         [Min(0f), Tooltip("m")] public float height;
 
         /// <summary>m along the road from the start line to where Vehicles take off.</summary>
         public float Lip => Mathf.Lerp(stretch.from, stretch.to, ShareUp);
+
+        /// <summary>Whether fast Vehicles are in the air there.</summary>
+        public bool IsFlownOver(float metres) => metres > Lip && metres < Lip + Flight;
 
         public float HeightAt(float metres)
         {

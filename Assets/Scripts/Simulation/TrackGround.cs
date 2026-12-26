@@ -4,7 +4,7 @@ using UnityEngine.Rendering;
 
 namespace Bumpolino.Simulation
 {
-    /// <summary>What Vehicles drive on: the road with its Bridges and Roofs and the land around it.</summary>
+    /// <summary>What Vehicles drive on: the road with its Bridges, Piers and Roofs and the land around it.</summary>
     [RequireComponent(typeof(Track), typeof(MeshCollider))]
     public sealed class TrackGround : MonoBehaviour
     {
@@ -27,15 +27,9 @@ namespace Bumpolino.Simulation
                     vertices.Add(corner);
                 triangles.AddRange(new[] { first, first + 2, first + 1, first + 1, first + 2, first + 3 });
             }
-            var bridges = new BridgeShape(track);
-            foreach (var corner in bridges.Solid) triangles.Add(vertices.Count + corner);
-            vertices.AddRange(bridges.Vertices);
-            foreach (var roof in track.Roofs)
-            {
-                var shape = new RoofShape(track, roof);
-                foreach (var corner in shape.Solid) triangles.Add(vertices.Count + corner);
-                vertices.AddRange(shape.Vertices);
-            }
+            Add(new BridgeShape(track));
+            Add(new PierShape(track));
+            foreach (var roof in track.Roofs) Add(new RoofShape(track, roof));
             var firstOfLand = vertices.Count;
             vertices.AddRange(track.Land.Vertices);
             foreach (var index in track.Land.Triangles) triangles.Add(firstOfLand + index);
@@ -45,6 +39,12 @@ namespace Bumpolino.Simulation
             mesh.SetVertices(vertices);
             mesh.SetTriangles(triangles, 0);
             GetComponent<MeshCollider>().sharedMesh = mesh;
+
+            void Add(TrackShape shape)
+            {
+                foreach (var corner in shape.Solid) triangles.Add(vertices.Count + corner);
+                vertices.AddRange(shape.Vertices);
+            }
         }
 
         void OnDestroy() => Destroy(mesh);

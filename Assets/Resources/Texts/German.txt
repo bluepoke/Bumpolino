@@ -48,6 +48,7 @@ vehicle.Sports Car = Sportwagen
 track.RaceCircuit = Rennstrecke
 track.City = Stadt
 track.Desert = Wüste
+track.Beach = Strand
 
 bots.none = Keine
 bots.Easy = Leicht

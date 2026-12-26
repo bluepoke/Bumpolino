@@ -133,7 +133,7 @@ namespace Bumpolino.Presentation
             var velocity = trail.Body.GetPointVelocity(place);
             if (isRut) return velocity.magnitude > SpeedForRuts ? StrengthOfRuts : 0f;
             var slide = Mathf.Abs(Vector3.Dot(velocity, trail.Vehicle.transform.right));
-            if (slide < SlideToMark || track.IsInPuddle(place)) return 0f;
+            if (slide < SlideToMark || track.IsWet(place)) return 0f;
             return Mathf.Lerp(LeastStrength, 1f, Mathf.InverseLerp(SlideToMark, SlideForDarkest, slide));
         }
 

@@ -83,7 +83,10 @@ namespace Bumpolino.Simulation
             for (var attempt = 0; attempt < MostAttempts; attempt++)
             {
                 var room = track.RoadWidth / 2f - RoomToEdge;
-                var place = track.PoseAt(Random.Range(0f, track.Length), Random.Range(-room, room));
+                var metres = Random.Range(0f, track.Length);
+                // Fast Vehicles would fly over it.
+                if (track.IsFlownOver(metres)) continue;
+                var place = track.PoseAt(metres, Random.Range(-room, room));
                 transform.SetPositionAndRotation(place.position + place.rotation * Vector3.up * HeightAboveRoad, place.rotation);
                 if (IsFree(transform.position)) return;
             }

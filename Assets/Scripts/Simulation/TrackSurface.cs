@@ -10,6 +10,6 @@ namespace Bumpolino.Simulation
 
         public bool IsRoughAt(Vector3 place) => track.IsBesideRoad(place);
 
-        public bool IsWetAt(Vector3 place) => track.IsInPuddle(place);
+        public bool IsWetAt(Vector3 place) => track.IsWet(place);
     }
 }

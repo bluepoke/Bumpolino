@@ -1,0 +1,137 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1001 &8157253746709387077
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 865665985242523075, guid: 3014ff715cd0e934dbcac4749069ed19, type: 3}
+      propertyPath: m_Name
+      value: Network Crab
+      objectReference: {fileID: 0}
+    - target: {fileID: 3364519201158099016, guid: 3014ff715cd0e934dbcac4749069ed19, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3364519201158099016, guid: 3014ff715cd0e934dbcac4749069ed19, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3364519201158099016, guid: 3014ff715cd0e934dbcac4749069ed19, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3364519201158099016, guid: 3014ff715cd0e934dbcac4749069ed19, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3364519201158099016, guid: 3014ff715cd0e934dbcac4749069ed19, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3364519201158099016, guid: 3014ff715cd0e934dbcac4749069ed19, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3364519201158099016, guid: 3014ff715cd0e934dbcac4749069ed19, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3364519201158099016, guid: 3014ff715cd0e934dbcac4749069ed19, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3364519201158099016, guid: 3014ff715cd0e934dbcac4749069ed19, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3364519201158099016, guid: 3014ff715cd0e934dbcac4749069ed19, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3374060573471909781, guid: 3014ff715cd0e934dbcac4749069ed19, type: 3}
+      propertyPath: m_Interpolate
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 865665985242523075, guid: 3014ff715cd0e934dbcac4749069ed19, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 6167171450397936570}
+    - targetCorrespondingSourceObject: {fileID: 865665985242523075, guid: 3014ff715cd0e934dbcac4749069ed19, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 277296375807537037}
+    - targetCorrespondingSourceObject: {fileID: 865665985242523075, guid: 3014ff715cd0e934dbcac4749069ed19, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 5620144196421089984}
+  m_SourcePrefab: {fileID: 100100000, guid: 3014ff715cd0e934dbcac4749069ed19, type: 3}
+--- !u!1 &9022704227403870854 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 865665985242523075, guid: 3014ff715cd0e934dbcac4749069ed19, type: 3}
+  m_PrefabInstance: {fileID: 8157253746709387077}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &6167171450397936570
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9022704227403870854}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e8f668e4690f4a86838c7135ee10c69a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.NetCode::Unity.Netcode.GhostObject
+  HasOwner: 0
+  SupportAutoCommandTarget: 0
+  TrackInterpolationDelay: 0
+  GhostGroup: 0
+  UsePreSerialization: 0
+  UseSingleBaseline: 0
+  RollbackPredictedSpawnedGhostState: 0
+  RollbackPredictionOnStructuralChanges: 1
+  DefaultGhostMode: 1
+  SupportedGhostModes: 2
+  OptimizationMode: 0
+  Importance: 10
+  MaxSendRate: 0
+  SnapshotHistorySize: 0
+  FullTickSmoothing: 1
+  prefabId: f82d36396b5fe8f4fab1acb47fcf1549
+  prefabReference: {fileID: -323883732256556066, guid: f82d36396b5fe8f4fab1acb47fcf1549, type: 3}
+  SkipAutomaticPrefabRegistration: 0
+  UseUniformScale: 1
+  <DelaySpawning>k__BackingField: 0
+  m_AllBehaviours: []
+  <ParentReplication>k__BackingField: 0
+--- !u!114 &277296375807537037
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9022704227403870854}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e50d1b9d7ae9441195dfa2380a414d8c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.NetCode::Unity.Netcode.GhostRigidbody
+  <Ghost>k__BackingField: {fileID: 0}
+--- !u!114 &5620144196421089984
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9022704227403870854}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 16e4516ec21cb2b459f3e8aca3b1ae34, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Bumpolino.Networking::Bumpolino.Networking.NetworkMovingObstacle
+  <Ghost>k__BackingField: {fileID: 0}

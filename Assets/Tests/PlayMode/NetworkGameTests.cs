@@ -284,7 +284,7 @@ namespace Bumpolino.Tests
         }
 
         [UnityTest]
-        public IEnumerator The_moving_Obstacle_is_where_the_tick_says([Values("Road Sweeper", "Tram", "Tumbleweed")] string kind)
+        public IEnumerator The_moving_Obstacle_is_where_the_tick_says([Values("Road Sweeper", "Tram", "Tumbleweed", "Crab")] string kind)
         {
             NetworkMeasurement.LayOutOval();
             Object.Instantiate(UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/Prefabs/{kind}.prefab"));
@@ -299,7 +299,7 @@ namespace Bumpolino.Tests
 
             var tick = Netcode.Tick.TickIndexForValidTick;
             // About 5 or 6 m/s, a little more on the outside of the bends.
-            Assert.That(Vector3.Distance(shared[0].transform.position, start) / ((tick - startTick) / 60f), Is.InRange(3f, 8f), "m/s");
+            Assert.That(Vector3.Distance(shared[0].transform.position, start) / ((tick - startTick) / 60f), Is.InRange(2f, 8f), "m/s");
             var expected = shared[0].PoseAt(tick / 60d).position;
             // Shown up to a tick or two late.
             Assert.That(Vector3.Distance(shared[0].transform.position, expected), Is.LessThan(0.3f));

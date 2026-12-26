@@ -5,7 +5,7 @@ using UnityEngine;
 namespace Bumpolino.Presentation
 {
     /// <summary>
-    /// Lets the wheels of whoever drives through a puddle make waves, and at a higher speed throw up drops. The
+    /// Lets the wheels of whoever drives through a puddle or into the Sea make waves, and at a higher speed throw up drops. The
     /// faster, the more of them and the farther they fly.
     /// </summary>
     [RequireComponent(typeof(Track), typeof(PuddleSurfaces))]
@@ -67,8 +67,9 @@ namespace Bumpolino.Presentation
             if (wheel.Vehicle && !wheel.Vehicle.IsGrounded) return;
             var local = wheel.Vehicle ? wheel.Vehicle.WheelContactPoint(wheel.Index) : ObstacleWheels[wheel.Index];
             var place = wheel.Body.transform.TransformPoint(local);
-            if (!track.IsInPuddle(place)) return;
+            if (!track.IsWet(place)) return;
 
+            var surface = new Vector3(place.x, Mathf.Max(place.y, track.WaterLevel), place.z);
             var velocity = wheel.Body.GetPointVelocity(place);
             var speed = velocity.magnitude;
             if (speed < SpeedForWaves) return;
@@ -84,7 +85,7 @@ namespace Bumpolino.Presentation
             var force = Mathf.InverseLerp(SpeedForDrops, SpeedForMostDrops, speed);
             wheel.DropsDue += DropsPerMetre * force * metres;
             var outwards = wheel.Body.rotation * (local.x < 0f ? Vector3.left : Vector3.right);
-            for (; wheel.DropsDue >= 1f; wheel.DropsDue--) Throw(place - velocity * (Random.value * Time.deltaTime), outwards, velocity, force);
+            for (; wheel.DropsDue >= 1f; wheel.DropsDue--) Throw(surface - velocity * (Random.value * Time.deltaTime), outwards, velocity, force);
         }
 
         void Throw(Vector3 place, Vector3 outwards, Vector3 velocity, float force)

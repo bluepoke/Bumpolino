@@ -1,0 +1,114 @@
+using System.Collections;
+using System.Linq;
+using Bumpolino.Simulation;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.TestTools;
+
+namespace Bumpolino.Tests
+{
+    /// <summary>The beach Track with its puddles, the Pier over the Sea and the crabs.</summary>
+    public class BeachTests
+    {
+        Track track;
+        Race race;
+
+        [UnitySetUp]
+        public IEnumerator LoadBeach()
+        {
+            yield return TestScene.Load("Beach", withObstacles: true);
+            track = Object.FindAnyObjectByType<Track>();
+            race = Object.FindAnyObjectByType<Race>();
+            GameObject.Find("Scenery").SetActive(false);
+            foreach (var obstacle in Object.FindObjectsByType<LooseObstacle>()) obstacle.gameObject.SetActive(false);
+            Physics.SyncTransforms();
+        }
+
+        [TearDown]
+        public void RestorePhysics() => TestScene.RestorePhysics();
+
+        int[] Pier => Enumerable.Range(0, track.CentreLine.Count).Where(track.IsPier).ToArray();
+
+        [Test]
+        public void There_are_many_puddles_but_none_on_the_Pier()
+        {
+            Assert.That(track.Puddles.Count, Is.GreaterThanOrEqualTo(8));
+            foreach (var puddle in track.Puddles)
+                for (var metres = -puddle.length / 2f; metres <= puddle.length / 2f; metres++)
+                    Assert.That(track.IsPier(Mathf.RoundToInt(puddle.metres + metres)), Is.False, $"{puddle.metres} m after the start");
+        }
+
+        [Test]
+        public void The_Pier_leads_far_over_the_Sea_and_stays_dry()
+        {
+            var overWater = Pier.Where(point => track.LandHeightAt(track.CentreLine[point]) < track.WaterLevel - 0.5f).ToArray();
+            Assert.That(overWater.Length, Is.GreaterThan(50));
+            foreach (var point in Pier) Assert.That(track.IsWet(track.CentreLine[point]), Is.False);
+            foreach (var point in Enumerable.Range(0, track.CentreLine.Count).Except(Pier))
+                Assert.That(track.Land.HeightNear(track.CentreLine[point].x, track.CentreLine[point].z), Is.GreaterThan(track.WaterLevel), $"{point} m after the start");
+        }
+
+        [Test]
+        public void The_railing_keeps_a_fast_Vehicle_on_the_Pier([Values(-1f, 1f)] float side)
+        {
+            var vehicle = TestScene.Join();
+            TestScene.StartRace(race);
+            var middle = Pier[Pier.Length / 2];
+            TestScene.Place(vehicle, track.CentreLine[middle] + Vector3.up * 0.75f, Quaternion.LookRotation(track.RightAt(middle) * side + track.ForwardAt(middle)).eulerAngles.y);
+            vehicle.GetComponent<Rigidbody>().linearVelocity = vehicle.transform.forward * vehicle.Stats.topSpeed;
+            TestScene.Simulate(2f, (vehicle, new VehicleInput { Throttle = 1f }));
+            var place = vehicle.transform.position;
+            Assert.That(Mathf.Abs(track.LaneOf(place, track.NearestPoint(place))), Is.LessThan(track.RoadWidth / 2f));
+            Assert.That(place.y, Is.GreaterThan(track.CentreLine[middle].y));
+        }
+
+        [Test]
+        public void Whoever_drives_into_the_Sea_gets_wet_and_is_brought_back()
+        {
+            var vehicle = TestScene.Join();
+            TestScene.StartRace(race);
+            // On the sand to the west of the Pier.
+            var place = new Vector3(-60f, 0f, 36f);
+            TestScene.Place(vehicle, Ground.At(place).Value.point + Vector3.up * 0.75f, 0f);
+            var (wasWet, deepest) = (false, 0f);
+            for (var second = 0; second < 15; second++)
+            {
+                TestScene.Simulate(1f, (vehicle, new VehicleInput { Throttle = 1f }));
+                for (var step = 0; step < 60; step++) race.Step(TestScene.DeltaTime);
+                wasWet |= track.IsWet(vehicle.transform.position + Vector3.down * 0.7f);
+                deepest = Mathf.Min(deepest, vehicle.transform.position.y);
+                if (deepest < -3f && !track.IsBesideRoad(vehicle.transform.position + Vector3.down * 0.7f)) break;
+            }
+            Assert.That(wasWet, Is.True);
+            Assert.That(deepest, Is.LessThan(-3f));
+            Assert.That(track.IsBesideRoad(vehicle.transform.position + Vector3.down * 0.7f), Is.False, $"at {vehicle.transform.position}");
+        }
+
+        [UnityTest]
+        public IEnumerator Crabs_walk_across_the_road_and_back()
+        {
+            var crabs = Object.FindObjectsByType<MovingObstacle>();
+            Assert.That(crabs.Length, Is.GreaterThanOrEqualTo(3));
+            TestScene.Join();
+            TestScene.WaitForGreen(race);
+            var crab = crabs[0].GetComponent<Rigidbody>();
+            var point = track.NearestPoint(crab.position);
+            var (left, right) = (0f, 0f);
+            for (var frame = 0; frame < 20 * 12; frame++)
+            {
+                for (var step = 0; step < 3; step++)
+                {
+                    race.Step(TestScene.DeltaTime);
+                    Physics.Simulate(TestScene.DeltaTime);
+                }
+                yield return null;
+                Assert.That(track.NearestPoint(crab.position), Is.EqualTo(point).Within(1));
+                var lane = track.LaneOf(crab.position, point);
+                (left, right) = (Mathf.Min(left, lane), Mathf.Max(right, lane));
+            }
+            Assert.That(left, Is.LessThan(-3f));
+            Assert.That(right, Is.GreaterThan(3f));
+            Assert.That(right, Is.LessThan(track.RoadWidth / 2f));
+        }
+    }
+}

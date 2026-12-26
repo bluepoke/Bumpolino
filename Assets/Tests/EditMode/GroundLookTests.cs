@@ -10,7 +10,7 @@ namespace Bumpolino.Tests
     public class GroundLookTests
     {
         [Test]
-        public void The_ground_has_a_texture_and_a_shader_that_works([Values("Grass", "Asphalt", "Paving", "Roof", "Sand", "Desert Road")] string name)
+        public void The_ground_has_a_texture_and_a_shader_that_works([Values("Grass", "Asphalt", "Paving", "Roof", "Sand", "Desert Road", "Beach Sand", "Beach Road")] string name)
         {
             var material = AssetDatabase.LoadAssetAtPath<Material>($"Assets/Materials/{name}.mat");
             Assert.That(material.GetTexture("_BaseMap"), Is.Not.Null);

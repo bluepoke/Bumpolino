@@ -8,7 +8,8 @@ namespace Bumpolino.Presentation
 {
     /// <summary>
     /// Shows the road of a Track with its edges, the chequered start line, arrows on the way up to a Jump, the
-    /// Pit Lane with its Refuelling Bays and the land around it. Follows the curve while it is being drawn in the editor. Needs four materials: asphalt, white, black and grass.
+    /// Pit Lane with its Refuelling Bays and the land around it. Follows the curve while it is being drawn in
+    /// the editor. Needs four materials: road, white, black and land.
     /// </summary>
     [ExecuteAlways, RequireComponent(typeof(Track), typeof(MeshFilter), typeof(MeshRenderer))]
     public sealed class RoadSurface : MonoBehaviour
@@ -16,7 +17,7 @@ namespace Bumpolino.Presentation
         const int Asphalt = 0;
         const int White = 1;
         const int Black = 2;
-        const int Grass = 3;
+        const int Land = 3;
 
         const float HeightAboveGround = 0.04f;
         const float PaintHeight = 0.02f;
@@ -25,7 +26,7 @@ namespace Bumpolino.Presentation
         const int ChequersAcross = 10;
         const int ChequerRows = 2;
 
-        // m before the lip of a Jump, and what the arrows there measure.
+        // Where the feet of the arrows are, in m before the lip of a Jump.
         static readonly float[] ArrowsBeforeLip = { 3f, 6.5f, 10f };
         const float HalfArrowWidth = 3.2f;
         const float ArrowLength = 1.8f;
@@ -66,7 +67,7 @@ namespace Bumpolino.Presentation
 
             var half = track.RoadWidth / 2f;
             AddLand();
-            AddBand(triangles[Asphalt], -half, half, 0f);
+            AddAsphalt(half);
             AddLeftEdge(half);
             AddPitLane();
             AddRefuellingBays();
@@ -89,7 +90,15 @@ namespace Bumpolino.Presentation
         {
             var first = vertices.Count;
             foreach (var vertex in track.Land.Vertices) vertices.Add(transform.InverseTransformPoint(vertex));
-            foreach (var index in track.Land.Triangles) triangles[Grass].Add(first + index);
+            foreach (var index in track.Land.Triangles) triangles[Land].Add(first + index);
+        }
+
+        /// <summary>Not where planks take its place.</summary>
+        void AddAsphalt(float half)
+        {
+            var count = track.CentreLine.Count;
+            for (var i = 0; i < count; i++)
+                if (!track.IsPier(i)) AddQuad(triangles[Asphalt], i, (i + 1) % count, -half, half, 0f);
         }
 
         void AddBand(List<int> target, float left, float right, float height)
@@ -167,8 +176,8 @@ namespace Bumpolino.Presentation
             foreach (var jump in track.Jumps)
                 foreach (var before in ArrowsBeforeLip)
                 {
-                    var tip = jump.Lip - before + ArrowLength;
                     var foot = jump.Lip - before;
+                    var tip = foot + ArrowLength;
                     AddQuad(triangles[White], PaintHeight, On(foot, -HalfArrowWidth), On(tip, 0f), On(foot + ArrowThickness, -HalfArrowWidth), On(tip + ArrowThickness, 0f));
                     AddQuad(triangles[White], PaintHeight, On(tip, 0f), On(foot, HalfArrowWidth), On(tip + ArrowThickness, 0f), On(foot + ArrowThickness, HalfArrowWidth));
                 }

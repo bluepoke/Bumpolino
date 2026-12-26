@@ -100,8 +100,16 @@ _Avoid_: Kicker, launch pad
 What covers the road in an underpass or a tunnel. It turns transparent while a **Vehicle** is beneath it.
 _Avoid_: Ceiling, lid
 
+**Sea**:
+Water along one side of a **Track**. Its shallow edge is slippery, and whoever gets too deep is brought back by a **Reset**.
+_Avoid_: Ocean, lake
+
+**Pier**:
+A part of the road on wooden posts that leads over the **Sea**, with railings on both sides. It is no **Bridge**, because no other part of the road passes beneath it.
+_Avoid_: Jetty, boardwalk
+
 **Pit Lane**:
-The section of a **Track** beside the road where **Vehicles** refuel. Walls separate it from the road and from the grass.
+The section of a **Track** beside the road where **Vehicles** refuel. Walls separate it from the road and from the land.
 _Avoid_: Petrol station, pit stop
 
 **Refuelling Bay**:
@@ -157,7 +165,7 @@ What stands around a **Track** to make its **Setting** come alive, such as grand
 _Avoid_: Decoration, prop
 
 **Tyre Mark**:
-What the tyres of a **Vehicle** leave behind: rubber where it drifts on the road, and a rut where it drives on the grass. Paved ground takes no ruts. It changes nothing about how others drive.
+What the tyres of a **Vehicle** leave behind: rubber where it drifts on the road, and a rut where it drives on the grass or on sand. Paved ground takes no ruts. It changes nothing about how others drive.
 _Avoid_: Skid mark, track
 
 **Power-Up**:

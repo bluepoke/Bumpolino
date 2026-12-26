@@ -206,11 +206,11 @@ namespace Bumpolino.Simulation
             return null;
         }
 
-        /// <summary>m from here on in which it could drive faster than without a Turbo.</summary>
+        /// <summary>m from here on in which it could drive faster than without a Turbo. A Jump ends them, because it would fly too far.</summary>
         int StraightAhead()
         {
             var points = 0;
-            while (points < speeds.Length && speedsWithTurbo[Wrap(nearest + points)] > topSpeed) points++;
+            while (points < speeds.Length && speedsWithTurbo[Wrap(nearest + points)] > topSpeed && !track.IsFlownOver(Wrap(nearest + points))) points++;
             return points;
         }
 
@@ -439,7 +439,7 @@ namespace Bumpolino.Simulation
                 if (isInTheWay && track.IsOnLevelOf(point, other.position) && Vector3.Distance(track.CentreLine[point], other.position) < track.RoadWidth)
                     blocked.Add(new InTheWay
                     {
-                        Lane = track.LaneOf(other.position, point),
+                        Lane = other.TryGetComponent<MovingObstacle>(out var moving) ? moving.LaneIn(SecondsTo(metres, othersPace)) : track.LaneOf(other.position, point),
                         Metres = metres,
                         Pace = othersPace,
                         IsLoose = isLoose,
@@ -447,6 +447,8 @@ namespace Bumpolino.Simulation
                     });
             }
             seesImmovable = blocked.Exists(other => other.IsImmovable);
+
+            float SecondsTo(float metres, float othersPace) => Mathf.Clamp(metres / Mathf.Max(1f, pace - othersPace), 0f, SecondsToLookAhead * 1.5f);
 
             if (blocked.Count == 0) return crate ? laneOfCrate - track.LaneOf(track.RacingLine[pointOfCrate], pointOfCrate) : 0f;
 

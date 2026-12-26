@@ -9,7 +9,7 @@ using UnityEngine.TestTools;
 namespace Bumpolino.Tests
 {
     /// <summary>What holds for every Track.</summary>
-    [TestFixture("RaceCircuit"), TestFixture("City"), TestFixture("Desert")]
+    [TestFixture("RaceCircuit"), TestFixture("City"), TestFixture("Desert"), TestFixture("Beach")]
     public class EveryTrackTests
     {
         const float RideHeight = 0.75f;
@@ -110,8 +110,8 @@ namespace Bumpolino.Tests
                 for (var beside = -track.RoadWidth / 2f; beside <= track.RoadWidth / 2f; beside += Step)
                 {
                     var pose = track.PoseAt(i, beside);
-                    // The moving Obstacle can be beside any fixed one.
-                    var isBlocked = moving.Any(obstacle => ComesAlong(obstacle, i) && Mathf.Abs(beside - obstacle.Beside - swing * obstacle.Swing) < obstacle.GetComponent<BoxCollider>().size.x / 2f)
+                    // A moving Obstacle can be beside any fixed one.
+                    var isBlocked = moving.Any(obstacle => IsInTheWay(obstacle, i, beside, swing))
                         || Physics.OverlapBox(pose.position + pose.up * RideHeight, new Vector3(Step / 2f, 0.3f, 2f), pose.rotation).Any(found => found.attachedRigidbody);
                     room = isBlocked ? 0f : room + Step;
                     widest = Mathf.Max(widest, room);
@@ -119,7 +119,12 @@ namespace Bumpolino.Tests
                 Assert.That(widest, Is.GreaterThan(VehicleWidth + 0.5f), $"{i} m after the start");
             }
 
-            bool ComesAlong(MovingObstacle obstacle, int point) => obstacle.Speed > 0f || Mathf.Abs(point - obstacle.StartsAt) < obstacle.Length;
+            // swing: -1 while it is as far to the left as it gets, 1 to the right
+            static bool IsInTheWay(MovingObstacle obstacle, int point, float beside, float swing)
+            {
+                var comesAlong = obstacle.Speed > 0f || Mathf.Abs(point - obstacle.StartsAt) < obstacle.Length;
+                return comesAlong && Mathf.Abs(beside - obstacle.Beside - swing * obstacle.Swing) < obstacle.GetComponent<BoxCollider>().size.x / 2f;
+            }
         }
     }
 }

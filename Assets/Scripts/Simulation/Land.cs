@@ -6,7 +6,7 @@ namespace Bumpolino.Simulation
 {
     /// <summary>
     /// A grid of ground around a Track. Under the road it keeps just below it, beside it it leads over gently to
-    /// the shape of the land. Beneath a Bridge it stays where it is, and beside a Roof it comes up to the walls.
+    /// the shape of the land. Beneath a Bridge or a Pier it stays where it is, as long as it is low enough, and beside a Roof it comes up to the walls.
     /// </summary>
     public sealed class Land
     {
@@ -26,6 +26,10 @@ namespace Bumpolino.Simulation
 
         // m beside the edge, within the walls of a Roof. The land rises behind it.
         const float BesideCoveredRoad = Roof.WallWidth - 0.15f;
+
+        // m beside the edge and down from a Pier, so that nothing shows between the planks.
+        const float BesidePier = 0.5f;
+        const float BelowPier = 0.4f;
 
         const int PiecesBetweenRoughChecks = 8;
 
@@ -65,6 +69,14 @@ namespace Bumpolino.Simulation
             return new Land(vertices, triangles);
         }
 
+        /// <summary>Of the corner of the grid that is nearest to a place.</summary>
+        public float HeightNear(float x, float z)
+        {
+            var column = Mathf.Clamp(Mathf.RoundToInt(x - Middle.x + Size.x / 2f), 0, Size.x);
+            var row = Mathf.Clamp(Mathf.RoundToInt(z - Middle.y + Size.y / 2f), 0, Size.y);
+            return Vertices[row * (Size.x + 1) + column].y;
+        }
+
         /// <summary>One metre of road, seen from above.</summary>
         struct Piece
         {
@@ -77,6 +89,9 @@ namespace Bumpolino.Simulation
             // The walls beside it hold back the land.
             public bool IsCovered;
 
+            // Stands on posts and leaves the land alone.
+            public bool IsPier;
+
             // m that the road rises for every m to the right, and by how much that changes until the next piece.
             public float Lean, LeanChange;
         }
@@ -88,13 +103,13 @@ namespace Bumpolino.Simulation
             for (var i = 0; i < line.Count; i++)
             {
                 var next = (i + 1) % line.Count;
-                if (track.RiseAt(i) > HiddenUnderRamp) continue;
+                if (track.RiseAt(i) > HiddenUnderRamp ) continue;
                 var way = line[next] - line[i];
                 var right = track.RightAt(i);
                 var lean = LeanAt(track, i);
                 pieces.Add(new Piece
                 {
-                    LeftEdge = track.LeftEdgeAt(i), RightEdge = track.RoadWidth / 2f, IsCovered = track.IsCovered(i),
+                    LeftEdge = track.LeftEdgeAt(i), RightEdge = track.RoadWidth / 2f, IsCovered = track.IsCovered(i), IsPier = track.IsPier(i),
                     From = Level(line[i]), Way = Level(way), WayLength = Level(way).sqrMagnitude,
                     Height = line[i].y - track.RiseAt(i), Climb = way.y - track.RiseAt(next) + track.RiseAt(i),
                     Right = Level(right).normalized, Lean = lean, LeanChange = LeanAt(track, next) - lean
@@ -117,6 +132,7 @@ namespace Bumpolino.Simulation
             var heightOfNearest = 0f;
             var nearestCovered = float.MaxValue;
             var heightOfNearestCovered = 0f;
+            var highest = float.MaxValue;
             var pulls = 0f;
             var pulled = 0f;
             foreach (var piece in road)
@@ -127,6 +143,11 @@ namespace Bumpolino.Simulation
                 var height = piece.Height + piece.Climb * share + Mathf.Clamp(beside, piece.LeftEdge, piece.RightEdge) * (piece.Lean + piece.LeanChange * share);
                 // Negative on the road.
                 var distance = offset.magnitude - (beside < 0f ? -piece.LeftEdge : piece.RightEdge);
+                if (piece.IsPier)
+                {
+                    if (distance < BesidePier) highest = Mathf.Min(highest, height - BelowPier);
+                    continue;
+                }
                 if (piece.IsCovered)
                 {
                     if (distance < nearestCovered) (nearestCovered, heightOfNearestCovered) = (distance, height);
@@ -141,10 +162,13 @@ namespace Bumpolino.Simulation
 
             if (nearestCovered < BesideCoveredRoad && nearestCovered < nearest) return heightOfNearestCovered - BelowRoad;
 
+            // Only a Pier is near.
+            if (nearest == float.MaxValue) return Mathf.Min(land, highest);
+
             var fromRoad = Mathf.Max(0f, nearest);
             // Next to the road only its nearest piece counts. Otherwise the grass could rise above the edge.
             var next = Mathf.Lerp(heightOfNearest, pulled / pulls, Mathf.SmoothStep(0f, 1f, (fromRoad - LevelWithRoad) / LevelWithRoad));
-            return Mathf.Lerp(next - BelowRoad, land, Mathf.SmoothStep(0f, 1f, (fromRoad - LevelWithRoad) / MetresToLeadOver));
+            return Mathf.Min(highest, Mathf.Lerp(next - BelowRoad, land, Mathf.SmoothStep(0f, 1f, (fromRoad - LevelWithRoad) / MetresToLeadOver)));
         }
 
         static bool IsNearRoad(Piece[] road, Vector2 spot, float metres)

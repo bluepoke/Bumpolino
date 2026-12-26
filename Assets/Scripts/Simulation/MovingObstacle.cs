@@ -22,6 +22,7 @@ namespace Bumpolino.Simulation
         [SerializeField, Min(0.1f), Tooltip("From one side to the other and back")] float secondsOfSwing = 8f;
 
         Rigidbody body;
+        double secondsOnTheWay;
 
         /// <summary>m from the middle of the road, positive to the right. In the middle of its swing.</summary>
         public float Beside => beside;
@@ -57,6 +58,7 @@ namespace Bumpolino.Simulation
         public void DriveTo(double seconds)
         {
             StartFromBefore(seconds);
+            secondsOnTheWay = seconds;
             var now = PoseAt(seconds);
             body.Move(now.position, now.rotation);
         }
@@ -71,10 +73,18 @@ namespace Bumpolino.Simulation
             body.rotation = before.rotation;
         }
 
-        /// <param name="seconds">Since it set off.</param>
-        public Pose PoseAt(double seconds) => track.PoseAt(startsAt + speed * seconds, beside + swing * SwingAt(seconds));
+        /// <summary>m from the middle of the road where it will be then, positive to the right.</summary>
+        /// <param name="seconds">From now on.</param>
+        public float LaneIn(float seconds) => LaneAt(secondsOnTheWay + seconds);
 
-        /// <summary>-1 on the left, 1 on the right. Those that start at different places are not in step.</summary>
-        float SwingAt(double seconds) => Mathf.Sin((float)(seconds / secondsOfSwing % 1d) * 2f * Mathf.PI + startsAt);
+        /// <param name="seconds">Since it set off.</param>
+        public Pose PoseAt(double seconds) => track.PoseAt(startsAt + speed * seconds, LaneAt(seconds));
+
+        float LaneAt(double seconds)
+        {
+            // Those that are spread around the Track are not in step.
+            var swings = seconds / secondsOfSwing + startsAt / track.Length;
+            return beside + swing * Mathf.Sin((float)(swings % 1d) * 2f * Mathf.PI);
+        }
     }
 }
