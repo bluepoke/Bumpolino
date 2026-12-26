@@ -25,8 +25,8 @@ namespace Bumpolino.Tests
         [OneTimeTearDown]
         public void CleanUp()
         {
-            PlayerPrefs.DeleteKey(Key);
-            PlayerPrefs.DeleteKey(Key + " of this PC");
+            GameOptions.Key = Key;
+            GameOptions.Forget();
             GameOptions.Key = usual;
         }
 

@@ -75,24 +75,26 @@ namespace Bumpolino.Simulation
         public void LookForObstacles() => obstacles = FindObjectsByType<Obstacle>().Select(obstacle => obstacle.GetComponent<Rigidbody>()).ToArray();
 
         /// <summary>How far a Vehicle has got.</summary>
-        public RaceProgress ProgressOf(Vehicle vehicle) => entries.First(entry => entry.Vehicle == vehicle).Progress;
+        public RaceProgress ProgressOf(Vehicle vehicle) => EntryOf(vehicle).Progress;
 
         /// <summary>The number of the Player Marker that a Vehicle has got.</summary>
-        public int MarkerOf(Vehicle vehicle) => entries.First(entry => entry.Vehicle == vehicle).Marker;
+        public int MarkerOf(Vehicle vehicle) => EntryOf(vehicle).Marker;
 
         /// <summary>Counted from 1 through all Players. Null for a Bot.</summary>
-        public int? PlayerNumberOf(Vehicle vehicle) => entries.First(entry => entry.Vehicle == vehicle).PlayerNumber;
+        public int? PlayerNumberOf(Vehicle vehicle) => EntryOf(vehicle).PlayerNumber;
 
         /// <summary>The points that a Vehicle brings along from the Races before in a Cup.</summary>
-        public int CupPointsOf(Vehicle vehicle) => entries.First(entry => entry.Vehicle == vehicle).Entrant?.Points ?? 0;
+        public int CupPointsOf(Vehicle vehicle) => EntryOf(vehicle).CupPoints;
 
         /// <summary>The overall standings of a Cup, in which the positions here already count.</summary>
         public IReadOnlyList<(Vehicle vehicle, int points)> CupStandings => Cup
             .Order(Standings.Select((vehicle, i) => (CupPointsOf(vehicle), i + 1)).ToArray())
-            .Select(i => (Standings[i], CupPointsOf(Standings[i]) + Cup.PointsFor(i + 1))).ToArray();
+            .Select(entry => (Standings[entry.racer], entry.points)).ToArray();
 
-        /// <summary>By what a Cup recognises whoever drives a Vehicle. Null in a single Race.</summary>
-        public string RacerOf(Vehicle vehicle) => entries.First(entry => entry.Vehicle == vehicle).Entrant?.Racer;
+        /// <summary>By what a Cup recognises whoever drives a Vehicle. Null in a single Race, and on a PC that follows the Host.</summary>
+        public string RacerOf(Vehicle vehicle) => EntryOf(vehicle).Racer;
+
+        RaceEntry EntryOf(Vehicle vehicle) => entries.First(entry => entry.Vehicle == vehicle);
 
         /// <summary>The Checkpoint that a Vehicle must not miss, and has to go back to if it did. The one before it may be left out. Null once it has finished.</summary>
         public int? DueCheckpointOf(Vehicle vehicle) =>
@@ -101,7 +103,7 @@ namespace Bumpolino.Simulation
         /// <summary>m of road that a Vehicle still has to cover up to the finish. 0 once it is there.</summary>
         public float MetresToFinish(Vehicle vehicle)
         {
-            var entry = entries.First(other => other.Vehicle == vehicle);
+            var entry = EntryOf(vehicle);
             if (entry.Progress.HasFinished) return 0f;
             var checkpoints = laps * track.Checkpoints.Count + 1 - entry.Progress.CheckpointsPassed;
             return checkpoints * track.Length / track.Checkpoints.Count - entry.MetresGained(track, Configuration);
@@ -123,7 +125,7 @@ namespace Bumpolino.Simulation
         public void Enter(Vehicle vehicle, int? marker = null, int? playerNumber = null, CupEntrant? entrant = null)
         {
             var free = Enumerable.Range(0, StartPlaces).Except(entries.Select(other => other.Marker)).ToArray();
-            var entry = new RaceEntry(vehicle, marker is { } wanted && free.Contains(wanted) ? wanted : free[0], playerNumber, entrant);
+            var entry = new RaceEntry(vehicle, marker is { } wanted && free.Contains(wanted) ? wanted : free[0], playerNumber, entrant?.Racer, entrant?.Points ?? 0);
             var place = entrant is { } placed ? StartPlace(placed.StartPlace) : PlaceWithMostRoom(Enumerable.Range(0, StartPlaces).Select(StartPlace), entry);
             var point = track.NearestPoint(place);
             entry.PlaceAt(place, track.ForwardAt(point), track.UpAt(point));
@@ -132,13 +134,13 @@ namespace Bumpolino.Simulation
         }
 
         /// <summary>Takes note of a Vehicle that takes part on the Host, who has placed it already.</summary>
-        /// <param name="entrant">Only in a Cup.</param>
-        public void Follow(Vehicle vehicle, int marker, int? playerNumber, CupEntrant? entrant = null) => Add(new RaceEntry(vehicle, marker, playerNumber, entrant));
+        /// <param name="cupPoints">Those from the Races before in a Cup.</param>
+        public void Follow(Vehicle vehicle, int marker, int? playerNumber, int cupPoints = 0) => Add(new RaceEntry(vehicle, marker, playerNumber, null, cupPoints));
 
         /// <summary>Takes over how far a Vehicle has got for the Host.</summary>
         public void Accept(Vehicle vehicle, RaceProgress progress, int position)
         {
-            var entry = entries.First(other => other.Vehicle == vehicle);
+            var entry = EntryOf(vehicle);
             entry.Accept(progress, Clock);
             if (entry.Position == position) return;
             entry.Position = position;

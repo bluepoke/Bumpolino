@@ -8,8 +8,8 @@ using static Bumpolino.Presentation.Elements;
 namespace Bumpolino.Presentation
 {
     /// <summary>
-    /// Asks below the results whether to race again, or to go on with the Cup, or to go back to the menu. Anyone on this PC may answer. In a network
-    /// game that is up to the Host, and the others can only wait or leave.
+    /// Asks below the results whether to race on or to go back to the menu. Anyone on this PC may answer. In a network game
+    /// that is up to the Host, and the others can only wait or leave.
     /// </summary>
     [RequireComponent(typeof(UIDocument))]
     public sealed class WhatNext : MonoBehaviour
@@ -67,8 +67,13 @@ namespace Bumpolino.Presentation
 
         void LeadOn(NetworkPlay together)
         {
-            if (isMenuSelected) together.EndRace();
-            else together.StartRace(RaceSetup.CupAfter(race));
+            if (isMenuSelected)
+            {
+                together.EndRace();
+                return;
+            }
+            var cup = RaceSetup.CountRace(race);
+            together.StartRace(cup);
         }
     }
 }

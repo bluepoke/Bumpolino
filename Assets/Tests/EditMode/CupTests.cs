@@ -42,14 +42,14 @@ namespace Bumpolino.Tests
         public void Whoever_has_more_points_is_ahead_in_the_overall_standings()
         {
             // 10 + 5, 8 + 8 and 0 + 10.
-            Assert.That(Cup.Order(new[] { (10, 4), (8, 2), (0, 1) }), Is.EqualTo(new[] { 1, 0, 2 }));
+            Assert.That(Cup.Order(new[] { (10, 4), (8, 2), (0, 1) }), Is.EqualTo(new[] { (1, 16), (0, 15), (2, 10) }));
         }
 
         [Test]
         public void The_last_Race_decides_a_tie()
         {
             // Both have 18 afterwards, and the other two 10.
-            Assert.That(Cup.Order(new[] { (10, 2), (8, 1), (4, 3), (5, 4) }), Is.EqualTo(new[] { 1, 0, 2, 3 }));
+            Assert.That(Cup.Order(new[] { (10, 2), (8, 1), (4, 3), (5, 4) }), Is.EqualTo(new[] { (1, 18), (0, 18), (2, 10), (3, 10) }));
         }
 
         [Test]

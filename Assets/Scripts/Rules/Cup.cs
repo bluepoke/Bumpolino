@@ -39,10 +39,11 @@ namespace Bumpolino.Rules
 
         /// <summary>The overall standings after a Race, in which that Race decides ties. Counts through the given ones from 0.</summary>
         /// <param name="racers">The points from before the Race, and the position in it.</param>
-        public static IReadOnlyList<int> Order(IReadOnlyList<(int pointsBefore, int position)> racers) =>
-            Enumerable.Range(0, racers.Count)
-                .OrderByDescending(i => racers[i].pointsBefore + PointsFor(racers[i].position))
-                .ThenBy(i => racers[i].position)
+        /// <returns>With the points from this Race.</returns>
+        public static IReadOnlyList<(int racer, int points)> Order(IReadOnlyList<(int pointsBefore, int position)> racers) =>
+            racers.Select((racer, i) => (racer: i, points: racer.pointsBefore + PointsFor(racer.position)))
+                .OrderByDescending(entry => entry.points)
+                .ThenBy(entry => racers[entry.racer].position)
                 .ToArray();
 
         /// <summary>

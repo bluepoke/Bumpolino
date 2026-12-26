@@ -228,13 +228,13 @@
     text-shadow: 0 3px 6px rgba(0, 0, 0, 0.7);
 }
 
-.result > .symbol {
+.result > .symbol, .standing > .symbol {
     width: 72px;
     height: 72px;
     margin: 2px 24px 2px -16px;
 }
 
-.result {
+.result, .standing {
     margin-bottom: 8px;
     flex-direction: row;
     align-items: center;
@@ -242,7 +242,7 @@
     -unity-text-align: middle-left;
 }
 
-.result > .position {
+.result > .position, .standing > .position {
     width: 110px;
 }
 
@@ -252,24 +252,6 @@
 
 .result > .lap {
     width: 280px;
-}
-
-.standing {
-    margin-bottom: 8px;
-    flex-direction: row;
-    align-items: center;
-    font-size: 52px;
-    -unity-text-align: middle-left;
-}
-
-.standing > .symbol {
-    width: 72px;
-    height: 72px;
-    margin: 2px 24px 2px -16px;
-}
-
-.standing > .position {
-    width: 110px;
 }
 
 .gained {
@@ -289,23 +271,13 @@
     font-size: 42px;
 }
 
-.side-by-side .result > .symbol {
+.side-by-side .result > .symbol, .side-by-side .standing > .symbol {
     width: 60px;
     height: 60px;
     margin-right: 14px;
 }
 
-.side-by-side .result > .position {
-    width: 86px;
-}
-
-.side-by-side .standing > .symbol {
-    width: 60px;
-    height: 60px;
-    margin-right: 14px;
-}
-
-.side-by-side .standing > .position {
+.side-by-side .result > .position, .side-by-side .standing > .position {
     width: 86px;
 }
 

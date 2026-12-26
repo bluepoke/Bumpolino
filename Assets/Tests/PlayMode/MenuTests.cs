@@ -350,6 +350,15 @@ namespace Bumpolino.Tests
             yield return WaitForQuestion();
             Assert.That(TestScene.Shown("again"), Is.EqualTo("Next Race"));
 
+            // The last Race is set up while this Track is still there.
+            yield return WaitForQuestion();
+            var current = RaceSetup.Current;
+            RaceSetup.Current = new RaceSetup(current.Players, current.Options, new Cup(new[] { "City" }, 1));
+            yield return null;
+            yield return null;
+            Assert.That(Object.FindAnyObjectByType<CupCeremony>().IsShowing, Is.False, "nobody has won yet");
+            RaceSetup.Current = current;
+
             yield return Tap(gamepads[0].buttonSouth);
             yield return null;
             Assert.That(SceneManager.GetActiveScene().name, Is.EqualTo("City"));

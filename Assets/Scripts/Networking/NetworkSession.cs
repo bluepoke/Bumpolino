@@ -44,7 +44,7 @@ namespace Bumpolino.Networking
         readonly Dictionary<int, LobbyMessage> lastNews = new Dictionary<int, LobbyMessage>();
         readonly HashSet<int> racing = new HashSet<int>();
         readonly HashSet<int> onTrack = new HashSet<int>();
-        readonly Dictionary<int, string> namesOfPCs = new Dictionary<int, string>();
+        readonly Dictionary<int, string> idsOfPCs = new Dictionary<int, string>();
         Lobby lobby;
         Cup cup;
         LanBeacon beacon;
@@ -94,6 +94,9 @@ namespace Bumpolino.Networking
         /// <summary>The number of the Race that this PC should take part in. 0 for the menu.</summary>
         int RaceHere => !isHost ? news.Race : racing.Count > 0 ? raceNumber : 0;
 
+        /// <summary>The Host tells the others that of the Cup as an option.</summary>
+        string NextTrack => cup?.Track ?? options.Track;
+
         /// <summary>The number of this PC in the lobby.</summary>
         static int Here => Netcode.LocalConnection.NetworkId.Value;
 
@@ -142,7 +145,7 @@ namespace Bumpolino.Networking
                 own.EnableGhostReplication(true);
                 isRunning = isHost = isAdmitted = true;
                 lobby = new Lobby();
-                namesOfPCs[Here] = GameOptions.NameOfPC;
+                idsOfPCs[Here] = GameOptions.IdOfPC;
                 options = newOptions;
                 beacon = LanBeacon.TryOpen();
                 if (beacon == null) Debug.LogWarning("Others on the LAN can't find this game");
@@ -191,7 +194,7 @@ namespace Bumpolino.Networking
             lastNews.Clear();
             racing.Clear();
             onTrack.Clear();
-            namesOfPCs.Clear();
+            idsOfPCs.Clear();
             cup = null;
             messagesSent = raceNumber = raceShown = 0;
             endOnNextUpdate = null;
@@ -213,7 +216,7 @@ namespace Bumpolino.Networking
             {
                 told = wishes;
                 messagesSent++;
-                if (!isHost) Netcode.RPC.Invoke(new PlayersMessage { Number = messagesSent, Players = wishes.ToMessage(), PC = GameOptions.NameOfPC }, Netcode.LocalConnection);
+                if (!isHost) Netcode.RPC.Invoke(new PlayersMessage { Number = messagesSent, Players = wishes.ToMessage(), IdOfPC = GameOptions.IdOfPC }, Netcode.LocalConnection);
                 // Stays the Host even if nobody plays there for the moment.
                 else if (!lobby.TrySettle(Here, wishes)) lobby.Leave(Here);
             }
@@ -292,7 +295,7 @@ namespace Bumpolino.Networking
                         lobby.Leave(pc);
                     }
                     answered[pc] = message.Number;
-                    Recognise(pc, message.PC.ToString());
+                    Recognise(pc, message.IdOfPC.ToString());
                 }
                 foreach (var message in Netcode.RPC.Query<TrackLoadedMessage>(connection))
                 {
@@ -306,14 +309,16 @@ namespace Bumpolino.Networking
         }
 
         /// <summary>
-        /// Whoever returns may still seem to be here from before. The one that came last gets the name then, and with it
+        /// Whoever returns may still seem to be here from before. The one that came last gets the id then, and with it
         /// the points in the Cup.
         /// </summary>
-        void Recognise(int pc, string nameOfPC)
+        void Recognise(int pc, string idOfPC)
         {
-            foreach (var other in namesOfPCs.Where(other => other.Key != pc && other.Value == nameOfPC).Select(other => other.Key).ToArray())
-                namesOfPCs[other] = $"{nameOfPC} {other}";
-            namesOfPCs[pc] = nameOfPC;
+            // The Host was never gone, so this is a second game on the same PC.
+            if (idOfPC == idsOfPCs[Here]) idOfPC += $" {pc}";
+            foreach (var other in idsOfPCs.Where(other => other.Key != pc && other.Value == idOfPC).Select(other => other.Key).ToArray())
+                idsOfPCs[other] = $"{idOfPC} {other}";
+            idsOfPCs[pc] = idOfPC;
         }
 
         /// <summary>Tells each PC in the lobby what has changed.</summary>
@@ -321,7 +326,6 @@ namespace Bumpolino.Networking
         {
             newsAt = Time.realtimeSinceStartup + SecondsBetweenNews;
             players = lobby.Players.ToArray();
-            var stage = cup?.Stage ?? default;
             foreach (var connection in Netcode.AllConnections)
             {
                 var pc = connection.NetworkId.Value;
@@ -331,9 +335,8 @@ namespace Bumpolino.Networking
                     Answered = number,
                     Players = players.ToMessage(),
                     IsCup = options.IsCup,
-                    Track = cup?.Track ?? options.Track,
-                    CupRace = stage.Race,
-                    CupRaces = stage.Races,
+                    Track = NextTrack,
+                    Stage = cup?.Stage,
                     Laps = options.Laps,
                     Bots = (int?)options.Bots ?? -1,
                     HasRefuelling = options.HasRefuelling,
@@ -383,7 +386,7 @@ namespace Bumpolino.Networking
                 lastNews.Remove(pc);
                 racing.Remove(pc);
                 onTrack.Remove(pc);
-                namesOfPCs.Remove(pc);
+                idsOfPCs.Remove(pc);
             }
         }
 
@@ -400,8 +403,8 @@ namespace Bumpolino.Networking
 
         IEnumerator GoToTrack(int race)
         {
-            var track = cup?.Track ?? options.Track;
-            CupStage? stage = isHost ? cup?.Stage : news.CupRace > 0 ? new CupStage(news.CupRace, news.CupRaces) : null;
+            var track = NextTrack;
+            var stage = isHost ? cup?.Stage : news.Stage;
             if (!Application.CanStreamedLevelBeLoaded(track))
             {
                 endOnNextUpdate = NetworkGameEnd.DifferentVersion;
@@ -458,7 +461,7 @@ namespace Bumpolino.Networking
             race.LookForObstacles();
             Instantiate(racePrefab);
             var grid = new NetworkGrid(race, vehiclePrefab, models);
-            grid.LetIn(lobby.Players, racing, options.Bots, options.Bots ?? StandInsWithoutBots, cup, namesOfPCs);
+            grid.Fill(lobby.Players, racing, options.Bots, options.Bots ?? StandInsWithoutBots, cup, idsOfPCs);
         }
 
         /// <summary>Shows the Players here their Vehicles as they arrive, but in the same order as in the menu.</summary>

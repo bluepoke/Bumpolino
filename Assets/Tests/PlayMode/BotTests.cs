@@ -110,7 +110,9 @@ namespace Bumpolino.Tests
                 }
             });
             TestContext.WriteLine($"{level}: {limping.Count} limped, {used} Power-Ups used");
-            Assert.That(bots.Vehicles.Count(vehicle => race.ProgressOf(vehicle).HasFinished), Is.EqualTo(7));
+            // The Race may end just before one that was bumped again and again gets there.
+            Assert.That(bots.Vehicles.Count(vehicle => race.ProgressOf(vehicle).HasFinished), Is.GreaterThanOrEqualTo(6));
+            Assert.That(bots.Vehicles.Select(vehicle => race.ProgressOf(vehicle).LapOf(race.Configuration)), Is.All.EqualTo(race.Configuration.Laps), "all are at least in their last lap");
             Assert.That(refuelled.Count, Is.EqualTo(7));
             Assert.That(limping.Count, Is.LessThanOrEqualTo(level == BotLevel.Hard ? 0 : 1));
             Assert.That(used, Is.GreaterThan(3));

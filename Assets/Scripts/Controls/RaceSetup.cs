@@ -65,13 +65,13 @@ namespace Bumpolino.Controls
         /// <param name="race">The one that is over.</param>
         public static void RaceOn(Race race)
         {
-            if (CupAfter(race) is { } cup) new RaceSetup(Current.Players, Current.Options, cup).StartRace();
+            if (CountRace(race) is { } cup) new RaceSetup(Current.Players, Current.Options, cup).StartRace();
             else SceneManager.LoadScene(SceneManager.GetActiveScene().name);
         }
 
-        /// <summary>Counts a Race that is over.</summary>
+        /// <summary>Gives the points for a Race that is over. To be called only once for each.</summary>
         /// <returns>The Cup to go on with, which is a new one after the last Race. Null in a single Race.</returns>
-        public static Cup CupAfter(Race race)
+        public static Cup CountRace(Race race)
         {
             if (Current?.Cup is not { } cup) return null;
             cup.CountRace(race.Standings.Select(race.RacerOf).ToArray());

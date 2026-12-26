@@ -44,22 +44,26 @@ namespace Bumpolino.Presentation
         float seconds;
         float nextBurst;
 
-        /// <summary>Whether this is the last Race of a Cup.</summary>
-        static bool IsExpected => RaceSetup.Current is { Stage: { IsLastRace: true } };
+        // Settled at the start, because the next Race is set up while this one is still shown.
+        bool isLastRace;
 
         /// <summary>Whether it still has to begin after the Race.</summary>
-        public bool IsAwaited => IsExpected && !IsShowing;
+        public bool IsAwaited => isLastRace && !IsShowing;
 
         public bool IsShowing { get; private set; }
 
         /// <summary>The Vehicle that has won the Cup. Only while this is showing.</summary>
         public Vehicle Winner { get; private set; }
 
-        void Awake() => podium.SetActive(false);
+        void Awake()
+        {
+            isLastRace = RaceSetup.Current is { Stage: { IsLastRace: true } };
+            podium.SetActive(false);
+        }
 
         void LateUpdate()
         {
-            if (!IsShowing && !(IsExpected && IsTimeToBegin)) return;
+            if (!IsShowing && !(isLastRace && IsTimeToBegin)) return;
             if (!IsShowing) Begin();
             seconds += Time.deltaTime;
             Move();
@@ -87,6 +91,8 @@ namespace Bumpolino.Presentation
             vehicle.GetComponent<WheelVisuals>().enabled = false;
             var body = vehicle.GetComponent<Rigidbody>();
             body.isKinematic = true;
+            // Only there to be looked at.
+            body.detectCollisions = false;
             body.interpolation = RigidbodyInterpolation.None;
             return vehicle;
         }

@@ -27,17 +27,17 @@ namespace Bumpolino.Networking
         /// <param name="bots">How well the Bots drive that fill the free places. Null if there are none.</param>
         /// <param name="standIns">How well those drive that take over from a PC that is gone.</param>
         /// <param name="cup">The one that the Race belongs to, or null.</param>
-        /// <param name="namesOfPCs">By which the Cup recognises them.</param>
-        public void LetIn(IReadOnlyList<LobbyPlayer> everybody, ICollection<int> racing, BotLevel? bots, BotLevel standIns, Cup cup, IReadOnlyDictionary<int, string> namesOfPCs)
+        /// <param name="idsOfPCs">By which the Cup recognises them.</param>
+        public void Fill(IReadOnlyList<LobbyPlayer> everybody, ICollection<int> racing, BotLevel? bots, BotLevel standIns, Cup cup, IReadOnlyDictionary<int, string> idsOfPCs)
         {
             var players = Enumerable.Range(0, everybody.Count).Where(i => racing.Contains(everybody[i].PC)).ToArray();
-            var grid = cup == null ? null : new CupGrid(cup, players.Select(i => CupGrid.Player(namesOfPCs[everybody[i].PC], NumberAtPC(i))), bots != null);
-            for (var i = 0; i < players.Length; i++) LetIn(players[i], grid?.Players[i]);
+            var grid = cup == null ? null : new CupGrid(cup, players.Select(i => CupGrid.RacerAt(idsOfPCs[everybody[i].PC], NumberAtPC(i))), bots != null);
+            for (var i = 0; i < players.Length; i++) LetInPlayer(players[i], grid?.Players[i]);
             if (bots is { } level) FillWithBots(level, grid);
 
             int NumberAtPC(int i) => everybody.Take(i).Count(other => other.PC == everybody[i].PC);
 
-            void LetIn(int number, CupEntrant? entrant)
+            void LetInPlayer(int number, CupEntrant? entrant)
             {
                 var player = everybody[number];
                 var vehicle = Add(models.Numbered(player.Model), player.Marker, number + 1, entrant);

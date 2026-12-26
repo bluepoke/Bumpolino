@@ -50,6 +50,9 @@ namespace Bumpolino.Tests
         }
 
         [Test]
+        public void A_Cup_can_end_here() => Assert.That(Object.FindAnyObjectByType<CupCeremony>(), Is.Not.Null, "its winner is celebrated on the last Track");
+
+        [Test]
         public void The_ground_is_where_the_road_is_shown()
         {
             for (var i = 0; i < track.CentreLine.Count; i++)

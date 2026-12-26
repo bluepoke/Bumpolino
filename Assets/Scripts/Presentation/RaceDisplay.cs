@@ -29,6 +29,7 @@ namespace Bumpolino.Presentation
         List<VisualElement> lamps;
         VisualElement results;
         VisualElement standings;
+        (Vehicle vehicle, string howFar)[] listed = new (Vehicle, string)[0];
         VisualElement places;
         VisualElement champion;
         Label clock;
@@ -65,11 +66,13 @@ namespace Bumpolino.Presentation
             ShowLights(race.Clock);
             Show(clock, TextFor(race.Clock));
             var isStillShown = finishView && finishView.IsShowing;
-            if (isOver && !isStillShown && results.childCount == 0)
+            if (isOver && !isStillShown && champion.childCount == 0 && HaveResultsChanged())
             {
+                results.Clear();
+                standings.Clear();
                 if (Stage is { } stage)
                 {
-                    Add(results, new Label(Texts.Get("cup.race", stage.Race, stage.Races)), "heading");
+                    Add(results, new Label(TextFor(stage)), "heading");
                     results.parent.AddToClassList("side-by-side");
                     ListCupStandings();
                 }
@@ -115,11 +118,22 @@ namespace Bumpolino.Presentation
         string TextFor(RaceClock now) => now.Phase switch
         {
             RacePhase.Gathering when players.Vehicles.Count > 0 =>
-                (Stage is { } stage ? Texts.Get("cup.race", stage.Race, stage.Races) + "\n" : "") + Texts.Get("race.starts-in", Mathf.CeilToInt(now.SecondsLeft)),
+                (Stage is { } stage ? TextFor(stage) + "\n" : "") + Texts.Get("race.starts-in", Mathf.CeilToInt(now.SecondsLeft)),
             RacePhase.Underway when IsGreenShown(now) => Texts.Get("race.go"),
             RacePhase.LastChance => Texts.Get("race.ends-in", Mathf.CeilToInt(now.SecondsLeft)),
             _ => ""
         };
+
+        /// <summary>Whether they are not listed like that yet. On a PC that follows the Host the last news of them can come a little late.</summary>
+        bool HaveResultsChanged()
+        {
+            var now = race.Standings.Select(vehicle => (vehicle, HowFar(race.ProgressOf(vehicle)))).ToArray();
+            if (now.SequenceEqual(listed)) return false;
+            listed = now;
+            return true;
+        }
+
+        static string TextFor(CupStage stage) => Texts.Get("cup.race", stage.Race, stage.Races);
 
         void ListResults()
         {

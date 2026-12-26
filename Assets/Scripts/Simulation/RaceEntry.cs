@@ -22,8 +22,11 @@ namespace Bumpolino.Simulation
         /// <summary>Counted from 1 through all Players. Null for a Bot.</summary>
         public readonly int? PlayerNumber;
 
-        /// <summary>None in a single Race.</summary>
-        public readonly CupEntrant? Entrant;
+        /// <summary>By what a Cup recognises whoever drives it. Null in a single Race, and on a PC that follows the Host.</summary>
+        public readonly string Racer;
+
+        /// <summary>Those from the Races before in a Cup.</summary>
+        public readonly int CupPoints;
 
         /// <summary>1 for the first one. Only known on a PC that follows the Host.</summary>
         public int Position { get; set; }
@@ -32,9 +35,10 @@ namespace Bumpolino.Simulation
 
         Vector3 Place => Body.position;
 
-        public RaceEntry(Vehicle vehicle, int marker, int? playerNumber, CupEntrant? entrant)
+        public RaceEntry(Vehicle vehicle, int marker, int? playerNumber, string racer, int cupPoints)
         {
-            Entrant = entrant;
+            Racer = racer;
+            CupPoints = cupPoints;
             Marker = marker;
             PlayerNumber = playerNumber;
             Vehicle = vehicle;

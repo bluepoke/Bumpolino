@@ -12,7 +12,7 @@ namespace Bumpolino.Controls
     {
         public const int MostLaps = 9;
 
-        const string NameOfPCKey = " of this PC";
+        const string EndOfIdKey = " of this PC";
 
         [SerializeField] bool isCup;
         [SerializeField] string track = "";
@@ -48,11 +48,11 @@ namespace Bumpolino.Controls
         public string Language { get => language; set => language = value; }
 
         /// <summary>Tells this PC apart from others, even after it was switched off. It is random and says nothing else about it.</summary>
-        public static string NameOfPC
+        public static string IdOfPC
         {
             get
             {
-                var key = Key + NameOfPCKey;
+                var key = Key + EndOfIdKey;
                 if (!PlayerPrefs.HasKey(key))
                 {
                     PlayerPrefs.SetString(key, Guid.NewGuid().ToString("N"));
@@ -60,6 +60,13 @@ namespace Bumpolino.Controls
                 }
                 return PlayerPrefs.GetString(key);
             }
+        }
+
+        /// <summary>As if the game had never been started on this PC.</summary>
+        public static void Forget()
+        {
+            PlayerPrefs.DeleteKey(Key);
+            PlayerPrefs.DeleteKey(Key + EndOfIdKey);
         }
 
         public static GameOptions Load() => JsonUtility.FromJson<GameOptions>(PlayerPrefs.GetString(Key, "{}"));

@@ -106,7 +106,7 @@ namespace Bumpolino.Networking
             isInRace = true;
             if (IsServer) return;
             vehicle.Model = models.Numbered(model.Value);
-            race.Follow(vehicle, Place, playerNumber.Value > 0 ? playerNumber.Value : null, new CupEntrant(null, 0, cupPoints.Value));
+            race.Follow(vehicle, Place, playerNumber.Value > 0 ? playerNumber.Value : null, cupPoints.Value);
         }
 
         void Update() => AcceptBumps();
