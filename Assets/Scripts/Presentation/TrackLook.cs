@@ -47,9 +47,9 @@ namespace Bumpolino.Presentation
         /// <summary>Gives something a new shape.</summary>
         /// <param name="vertices">In the world.</param>
         /// <param name="triangles">One list for each material.</param>
-        protected void Show(MeshFilter filter, string shape, IEnumerable<Vector3> vertices, params IEnumerable<int>[] triangles)
+        protected void Show(MeshFilter filter, string name, IEnumerable<Vector3> vertices, params IEnumerable<int>[] triangles)
         {
-            var mesh = new Mesh { name = shape, hideFlags = HideFlags.DontSave };
+            var mesh = new Mesh { name = name, hideFlags = HideFlags.DontSave };
             mesh.SetVertices(vertices.Select(filter.transform.InverseTransformPoint).ToArray());
             mesh.subMeshCount = triangles.Length;
             for (var i = 0; i < triangles.Length; i++) mesh.SetTriangles(triangles[i].ToArray(), i);

@@ -28,8 +28,6 @@ namespace Bumpolino.Simulation
 
         // m from the middle of a Vehicle to that of what it is about to touch, and how much slower it gets then.
         const float TooClose = 4.9f;
-        // m that anything is long for which that holds.
-        const float UsualLength = 5f;
         const float SlowerToGetClear = 1.5f;
         const float WidthToGetClear = 2.2f;
         const float MetresToBrake = 18f;
@@ -56,11 +54,14 @@ namespace Bumpolino.Simulation
         const float MetresToSeeOncoming = 12f;
         const float MetresToSeeFixed = 20f;
 
-        // m before a Roof and past it.
-        const int MetresToEntrance = 14;
+        // m along the road where the walls beneath a Roof keep it from the road.
         const float MetresToSeeWall = 10f;
         const float MetresPastExit = 3f;
-        const int MetresClearOfWall = 4;
+        // Where it gets back onto the road before the entrance.
+        const int MetresBeforeEntrance = 14;
+        // Where it is past the walls. Farther beyond the exit, because it goes on from there at full speed.
+        const int MetresClearOfEntrance = 4;
+        const int MetresClearOfExit = 8;
         // m that it can still get back towards the road for each m along it.
         const float SteepestWayIn = 0.4f;
 
@@ -288,15 +289,15 @@ namespace Bumpolino.Simulation
             var beside = Mathf.Sign(lane) * (edge + Roof.WallWidth + RoomBesideWall);
             foreach (var roof in track.Roofs)
             {
-                var (from, to) = (Mathf.RoundToInt(roof.stretch.from), Mathf.RoundToInt(roof.stretch.to));
-                var metresBefore = from - nearest;
-                if (metresBefore > MetresToSeeWall || nearest > to + MetresPastExit) continue;
-                if (metresBefore > 0)
-                {
-                    if (Mathf.Abs(lane) > edge - RoomToEdge / 2f + SteepestWayIn * metresBefore) return track.CentreLine[Wrap(from - MetresToEntrance)];
-                }
-                else if (Mathf.Abs(lane) > edge)
-                    return track.PointBeside(Wrap(nearest < (from + to) / 2 ? from - MetresClearOfWall : to + 2 * MetresClearOfWall), beside);
+                var (entrance, exit) = track.EndsOf(roof);
+                var metresBefore = (entrance - nearest) * Track.MetresBetweenPoints;
+                if (metresBefore > MetresToSeeWall || (nearest - exit) * Track.MetresBetweenPoints > MetresPastExit) continue;
+                var isBeforeEntrance = metresBefore > 0f;
+                var farthestOut = isBeforeEntrance ? edge - RoomToEdge / 2f + SteepestWayIn * metresBefore : edge;
+                if (Mathf.Abs(lane) <= farthestOut) continue;
+                if (isBeforeEntrance) return track.CentreLine[Wrap(entrance - MetresBeforeEntrance)];
+                var isEntranceNearer = nearest < (entrance + exit) / 2;
+                return track.PointBeside(Wrap(isEntranceNearer ? entrance - MetresClearOfEntrance : exit + MetresClearOfExit), beside);
             }
             return null;
         }
@@ -522,8 +523,7 @@ namespace Bumpolino.Simulation
         }
 
         /// <summary>m between the middles, more for something long such as a tram.</summary>
-        static float TooCloseTo(Rigidbody other) =>
-            TooClose + (other.TryGetComponent<MovingObstacle>(out var moving) ? Mathf.Max(0f, moving.Length - UsualLength) / 2f : 0f);
+        static float TooCloseTo(Rigidbody other) => TooClose + MovingObstacle.ReachBeyondVehicle(other);
 
         /// <summary>Where another one is, as seen from this Vehicle.</summary>
         Vector3 OffsetOf(Rigidbody other) => Quaternion.Inverse(body.rotation) * (other.position - body.position);

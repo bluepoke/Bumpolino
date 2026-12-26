@@ -5,18 +5,15 @@ using UnityEngine;
 namespace Bumpolino.Simulation
 {
     /// <summary>The walls, the underside and the parapets of all Bridges of a Track. The road on top does not belong to it.</summary>
-    public sealed class BridgeShape
+    public sealed class BridgeShape : TrackShape
     {
         const float ParapetWidth = 0.4f;
         const float ParapetHeight = 1f;
         const float RiseWithFullParapet = 0.6f;
         const float DeckThickness = 0.6f;
-        const float DepthOfWalls = 2f;
         const int MetresPerStripe = 2;
 
         readonly Track track;
-
-        public readonly List<Vector3> Vertices = new List<Vector3>();
 
         /// <summary>Corners of triangles.</summary>
         public readonly List<int> Walls = new List<int>();
@@ -24,8 +21,7 @@ namespace Bumpolino.Simulation
         /// <summary>Corners of triangles, for the stripes in one colour and for those in the other.</summary>
         public readonly List<int>[] Parapets = { new List<int>(), new List<int>() };
 
-        /// <summary>Corners of triangles. All that Vehicles can hit.</summary>
-        public IEnumerable<int> Solid => Walls.Concat(Parapets[0]).Concat(Parapets[1]);
+        public override IEnumerable<int> Solid => Walls.Concat(Parapets[0]).Concat(Parapets[1]);
 
         /// <summary>Corners of triangles. What the road covers, from one parapet to the other.</summary>
         public readonly List<int> Deck = new List<int>();
@@ -75,17 +71,5 @@ namespace Bumpolino.Simulation
         /// <summary>The bottom of the deck or of the walls, which reach into the ground.</summary>
         Vector3 Below(int point, float beside, bool isOpen) =>
             At(point, beside) + Vector3.down * (isOpen ? DeckThickness : track.RiseAt(point) + DepthOfWalls);
-
-        /// <param name="facing">Roughly where it can be seen from.</param>
-        void AddFace(List<int> triangles, Vector3 facing, Vector3 a, Vector3 b, Vector3 c, Vector3 d)
-        {
-            var first = Vertices.Count;
-            Vertices.AddRange(new[] { a, b, c, d });
-            // At the foot of a ramp one side has no length.
-            var normal = Vector3.Cross(b - a, c - a) + Vector3.Cross(d - b, c - b);
-            triangles.AddRange(Vector3.Dot(normal, facing) > 0f
-                ? new[] { first, first + 1, first + 2, first + 2, first + 1, first + 3 }
-                : new[] { first, first + 2, first + 1, first + 1, first + 2, first + 3 });
-        }
     }
 }

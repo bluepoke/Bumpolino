@@ -15,13 +15,13 @@ namespace Bumpolino.Simulation
 
         internal const float Thickness = 0.5f;
 
-        // m from the middle of a Vehicle to its ends.
-        const float HalfVehicle = 2f;
+        // m from the middle of a Vehicle to where it is out of sight. The edge above an entrance also hides what is right before it.
+        const float MetresHiddenBefore = 5f;
 
         public Stretch stretch;
-        [Min(4.6f), Tooltip("m from the road to the roof. Obstacles have to fit through")] public float height;
+        [Min(Bridge.LeastAbove), Tooltip("m from the road to the roof. Obstacles have to fit through")] public float height;
 
-        /// <summary>Whether a Vehicle in the middle of the road there is beneath it, even if only with one end.</summary>
-        internal bool Reaches(float metres) => metres > stretch.from - HalfVehicle && metres < stretch.to + HalfVehicle;
+        /// <summary>Whether a Vehicle in the middle of the road there is beneath it or hidden by its edge.</summary>
+        internal bool Reaches(float metres) => metres > stretch.from - MetresHiddenBefore && metres < stretch.to + MetresHiddenBefore;
     }
 }

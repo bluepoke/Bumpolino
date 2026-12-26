@@ -5,10 +5,8 @@ using UnityEngine;
 namespace Bumpolino.Simulation
 {
     /// <summary>The walls and the top of one Roof of a Track.</summary>
-    public sealed class RoofShape
+    public sealed class RoofShape : TrackShape
     {
-        const float DepthOfWalls = 2f;
-
         // m that the edge above either entrance stands out over the top.
         const float EdgeHeight = 0.5f;
         const float EdgeWidth = 0.5f;
@@ -16,16 +14,13 @@ namespace Bumpolino.Simulation
         readonly Track track;
         readonly float height;
 
-        public readonly List<Vector3> Vertices = new List<Vector3>();
-
         /// <summary>Corners of triangles. What can be seen from the road beneath.</summary>
         public readonly List<int> Inside = new List<int>();
 
         /// <summary>Corners of triangles. What hides the road from above.</summary>
         public readonly List<int> Outside = new List<int>();
 
-        /// <summary>Corners of triangles. All that Vehicles can hit.</summary>
-        public IEnumerable<int> Solid => Inside.Concat(Outside);
+        public override IEnumerable<int> Solid => Inside.Concat(Outside);
 
         public RoofShape(Track track, Roof roof)
         {
@@ -71,15 +66,5 @@ namespace Bumpolino.Simulation
         float Top => height + Roof.Thickness;
 
         Vector3 At(int point, float beside, float above) => track.PointBeside(point, beside) + Vector3.up * above;
-
-        /// <param name="facing">Roughly where it can be seen from.</param>
-        void AddFace(List<int> triangles, Vector3 facing, Vector3 a, Vector3 b, Vector3 c, Vector3 d)
-        {
-            var first = Vertices.Count;
-            Vertices.AddRange(new[] { a, b, c, d });
-            triangles.AddRange(Vector3.Dot(Vector3.Cross(b - a, c - a), facing) > 0f
-                ? new[] { first, first + 1, first + 2, first + 2, first + 1, first + 3 }
-                : new[] { first, first + 2, first + 1, first + 1, first + 2, first + 3 });
-        }
     }
 }

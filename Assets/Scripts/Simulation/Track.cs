@@ -12,7 +12,7 @@ namespace Bumpolino.Simulation
     [RequireComponent(typeof(SplineContainer))]
     public sealed class Track : MonoBehaviour
     {
-        const float MetresBetweenPoints = 1f;
+        internal const float MetresBetweenPoints = 1f;
         const int PointsToSearch = 15;
         const float RacingLineRoomToEdge = 2f;
         const int RacingLineSmoothing = 500;
@@ -69,9 +69,21 @@ namespace Bumpolino.Simulation
             return false;
         }
 
+        /// <summary>m from the road to the Roof above this point of the centre line. Null if there is none.</summary>
+        public float? RoomBeneathRoof(int point)
+        {
+            foreach (var roof in roofs)
+                if (IsCoveredBy(roof, point)) return roof.height;
+            return null;
+        }
+
         internal bool IsCoveredBy(Roof roof, int point) => roof.stretch.Has(point * MetresBetweenPoints);
 
-        /// <summary>Whether a Vehicle at this place is beneath a Roof, even if only with one end.</summary>
+        /// <summary>The points of the centre line where a Roof begins and ends.</summary>
+        internal (int entrance, int exit) EndsOf(Roof roof) =>
+            (Mathf.RoundToInt(roof.stretch.from / MetresBetweenPoints), Mathf.RoundToInt(roof.stretch.to / MetresBetweenPoints));
+
+        /// <summary>Whether a Vehicle at this place is beneath a Roof or hidden by its edge.</summary>
         /// <param name="number">Counts from 0 through the Roofs.</param>
         public bool IsBeneathRoof(int number, Vector3 place)
         {

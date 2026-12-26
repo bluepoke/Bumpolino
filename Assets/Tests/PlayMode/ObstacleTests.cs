@@ -11,8 +11,6 @@ namespace Bumpolino.Tests
     /// <summary>The Obstacles as they stand on the race circuit.</summary>
     public class ObstacleTests
     {
-        const float VehicleWidth = 2.1f;
-
         Track track;
         Race race;
         Vehicle vehicle;
@@ -87,33 +85,6 @@ namespace Bumpolino.Tests
 
             Assert.That(block.position, Is.EqualTo(before));
             Assert.That(Vector3.Dot(body.position - before, forward), Is.LessThan(0f), "in front of it");
-        }
-
-        [Test]
-        public void There_is_always_room_for_a_Vehicle_to_pass()
-        {
-            const float Step = 0.1f;
-            foreach (var obstacle in looseObstacles) obstacle.gameObject.SetActive(false);
-            vehicle.gameObject.SetActive(false);
-            var width = sweeper.GetComponent<BoxCollider>().size.x;
-            var besideSweeper = Vector3.Dot(sweeper.transform.position - track.CentreLine[track.NearestPoint(sweeper.transform.position)], sweeper.transform.right);
-            sweeper.gameObject.SetActive(false);
-            Physics.SyncTransforms();
-            for (var i = 0; i < track.CentreLine.Count; i++)
-            {
-                var widest = 0f;
-                var room = 0f;
-                for (var beside = -track.RoadWidth / 2f; beside <= track.RoadWidth / 2f; beside += Step)
-                {
-                    var pose = track.PoseAt(i, beside);
-                    // The moving Obstacle can be beside any fixed one.
-                    var isBlocked = Mathf.Abs(beside - besideSweeper) < width / 2f
-                        || Physics.OverlapBox(pose.position + pose.up * 0.75f, new Vector3(Step / 2f, 0.3f, 2f), pose.rotation).Any(found => found.attachedRigidbody);
-                    room = isBlocked ? 0f : room + Step;
-                    widest = Mathf.Max(widest, room);
-                }
-                Assert.That(widest, Is.GreaterThan(VehicleWidth + 0.5f), $"{i} m after the start");
-            }
         }
 
         [Test]

@@ -109,7 +109,7 @@ MonoBehaviour:
   number: 0
   cover: {fileID: 7735877445279225876}
   leastOpacity: 0.12
-  secondsToFade: 0.35
+  secondsToFade: 0.25
 --- !u!1 &5298980684100594321
 GameObject:
   m_ObjectHideFlags: 0

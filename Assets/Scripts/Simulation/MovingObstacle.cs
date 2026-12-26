@@ -11,6 +11,9 @@ namespace Bumpolino.Simulation
         // More than rounding, less than it drives in a step.
         const float Tolerance = 0.01f;
 
+        // m that anything is long that needs no more room than a Vehicle.
+        const float UsualLength = 5f;
+
         [SerializeField, Tooltip("The one in the scene if empty")] Track track;
         [SerializeField, Min(0f), Tooltip("m/s")] float speed = 5f;
         [SerializeField, Min(0f), Tooltip("m along the road from the start line")] float startsAt = 266f;
@@ -23,6 +26,10 @@ namespace Bumpolino.Simulation
 
         /// <summary>m from the front to the back.</summary>
         public float Length { get; private set; }
+
+        /// <summary>m that something reaches further from its middle than a Vehicle does, such as a tram.</summary>
+        internal static float ReachBeyondVehicle(Rigidbody body) =>
+            body.TryGetComponent<MovingObstacle>(out var moving) ? Mathf.Max(0f, moving.Length - UsualLength) / 2f : 0f;
 
         protected override void Awake()
         {

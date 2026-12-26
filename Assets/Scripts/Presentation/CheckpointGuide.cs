@@ -46,7 +46,7 @@ namespace Bumpolino.Presentation
             {
                 shown = (checkpoint, number, count);
                 Wear(vehicle.GetComponent<MarkerBearer>().Marker);
-                Build(track.Checkpoints[checkpoint], number, count);
+                Build(track, checkpoint, number, count);
             }
             if (Camera.main) sign.rotation = Camera.main.transform.rotation;
             PointTo(track.Checkpoints[checkpoint], vehicle.transform.position);
@@ -76,27 +76,36 @@ namespace Bumpolino.Presentation
             symbol.SetPropertyBlock(picture);
         }
 
-        void Build(Checkpoint checkpoint, int number, int count)
+        void Build(Track track, int missed, int number, int count)
         {
+            var checkpoint = track.Checkpoints[missed];
             Destroy(arch.sharedMesh);
             var forward = checkpoint.Forward * (number * MetresBetweenArches);
             var road = Ground.At(checkpoint.Position + forward);
             var left = Ground.Beside(road, checkpoint.LeftEnd + forward, Bridge.LevelApart).point;
             var right = Ground.Beside(road, checkpoint.RightEnd + forward, Bridge.LevelApart).point;
-            arch.sharedMesh = Arch(left, right);
+            var height = ArchHeight;
+            if (track.RoomBeneathRoof(track.PointOf(missed)) is { } room)
+            {
+                // Between the walls and below the Roof.
+                var foot = checkpoint.Right * (track.RoadWidth / 2f - ArchThickness);
+                (left, right) = (checkpoint.Position + forward - foot, checkpoint.Position + forward + foot);
+                height = room - 2f * ArchThickness;
+            }
+            arch.sharedMesh = Arch(left, right, height);
             var beside = (number - (count - 1) / 2f) * MetresBetweenSigns;
             sign.position = (left + right) / 2f + checkpoint.Right * beside + Vector3.up * (ArchHeight + SignAboveArch);
         }
 
         /// <summary>A bent tube from one foot to the other, steep at the sides and flat on top.</summary>
-        static Mesh Arch(Vector3 left, Vector3 right)
+        static Mesh Arch(Vector3 left, Vector3 right, float height)
         {
             var middle = new Vector3[PiecesOfArch + 1];
             for (var i = 0; i <= PiecesOfArch; i++)
             {
                 var angle = i * Mathf.PI / PiecesOfArch;
                 var across = -Mathf.Sign(Mathf.Cos(angle)) * Mathf.Pow(Mathf.Abs(Mathf.Cos(angle)), 0.6f);
-                middle[i] = Vector3.Lerp(left, right, (across + 1f) / 2f) + Vector3.up * (ArchHeight * Mathf.Pow(Mathf.Max(0f, Mathf.Sin(angle)), 0.6f));
+                middle[i] = Vector3.Lerp(left, right, (across + 1f) / 2f) + Vector3.up * (height * Mathf.Pow(Mathf.Max(0f, Mathf.Sin(angle)), 0.6f));
             }
 
             var along = Vector3.Cross(right - left, Vector3.up).normalized;

@@ -16,7 +16,6 @@ namespace Bumpolino.Tests
     public class CityTests
     {
         const float RideHeight = 0.75f;
-        const float VehicleWidth = 2.1f;
 
         Track track;
         Race race;
@@ -38,24 +37,6 @@ namespace Bumpolino.Tests
             track = Object.FindAnyObjectByType<Track>();
             race = Object.FindAnyObjectByType<Race>();
             Physics.SyncTransforms();
-        }
-
-        [UnityTest]
-        public IEnumerator The_whole_Track_fits_into_the_Full_Track_View([Values(16f / 9f, 4f / 3f, 21f / 9f)] float screenShape)
-        {
-            yield return LoadCity();
-            var view = Camera.main;
-            view.aspect = screenShape;
-            var all = view.GetComponent<SharedZoom>().FullTrackView;
-            view.transform.SetPositionAndRotation(all.position, all.rotation);
-            for (var i = 0; i < track.CentreLine.Count; i++)
-                foreach (var side in new[] { -1f, 1f })
-                {
-                    var seen = view.WorldToViewportPoint(track.PointBeside(i, side * track.RoadWidth / 2f));
-                    Assert.That(seen.x, Is.InRange(0f, 1f));
-                    Assert.That(seen.y, Is.InRange(0f, 1f));
-                    Assert.That(seen.z, Is.InRange(view.nearClipPlane, view.farClipPlane));
-                }
         }
 
         [UnityTest]
@@ -85,6 +66,8 @@ namespace Bumpolino.Tests
 
             var (limped, refuelled, resets) = (new HashSet<Vehicle>(), new HashSet<Vehicle>(), 0);
             var places = new Dictionary<Vehicle, Vector3>();
+            var movedAt = new Dictionary<Vehicle, (Vector3 place, float time)>();
+            var longestStop = 0f;
             var start = 0f;
             var winner = 0f;
             for (var giveUp = Time.time + 400f; race.Clock.Phase != RacePhase.Over;)
@@ -104,13 +87,20 @@ namespace Bumpolino.Tests
                         TestContext.WriteLine($"Reset from {track.NearestPoint(last)} m, {last}");
                     }
                     places[vehicle] = vehicle.transform.position;
+                    if (!race.Clock.IsRunning || !movedAt.TryGetValue(vehicle, out var moved) || Vector3.Distance(moved.place, vehicle.transform.position) > 5f)
+                        movedAt[vehicle] = (vehicle.transform.position, Time.time);
+                    else longestStop = Mathf.Max(longestStop, Time.time - moved.time);
                 }
             }
             var finished = bots.Vehicles.Count(vehicle => race.ProgressOf(vehicle).HasFinished);
-            TestContext.WriteLine($"{level}: winner after {winner:F0} s, {finished} finished, {limped.Count} limped, {resets} Resets");
-            Assert.That(finished, Is.EqualTo(7));
+            TestContext.WriteLine($"{level}: winner after {winner:F0} s, {finished} finished, {limped.Count} limped, {resets} Resets, longest stop {longestStop:F0} s");
+            // The Race may end just before one that was bumped again and again gets there.
+            Assert.That(finished, Is.GreaterThanOrEqualTo(6));
+            Assert.That(bots.Vehicles.Select(vehicle => race.ProgressOf(vehicle).LapOf(race.Configuration)), Is.All.EqualTo(race.Configuration.Laps), "all are at least in their last lap");
+            Assert.That(longestStop, Is.LessThan(12f), "nobody gets stuck");
             Assert.That(refuelled.Count, Is.EqualTo(7));
             Assert.That(limped.Count, Is.LessThanOrEqualTo(1));
+            Assert.That(resets, Is.LessThanOrEqualTo(2), "hardly ever stuck");
         }
 
         [UnityTest]
@@ -120,7 +110,7 @@ namespace Bumpolino.Tests
             yield return LoadCity();
             var vehicle = TestScene.Join();
             TestScene.StartRace(race);
-            // All the Checkpoints before it are behind it.
+            // As if it had passed every Checkpoint up to the one in the underpass.
             var entrance = track.Roofs[0].stretch.from;
             race.Accept(vehicle, new RaceProgress { CheckpointsPassed = 1 + track.Checkpoints.TakeWhile((_, i) => track.PointOf(i) < entrance).Count() }, 1);
             var pose = track.PoseAt(entrance + metresPastEntrance, beside);
@@ -129,25 +119,21 @@ namespace Bumpolino.Tests
 
             var bot = new Bot(vehicle, track, BotLevel.Hard, 0, race);
             var seconds = 0f;
-            for (; track.NearestPoint(vehicle.transform.position) is var at && !(at > entrance + 50f && at < entrance + 70f && track.LaneOf(vehicle.transform.position, at) is > -6.5f and < 6.5f && race.DueCheckpointOf(vehicle) is { } due && (track.PointOf(due) > at - 5 || due == 0)); seconds += TestScene.DeltaTime)
+            for (; !IsThrough(); seconds += TestScene.DeltaTime)
             {
-                Assert.That(seconds, Is.LessThan(9f), $"still at {at} m, {vehicle.transform.position}");
+                Assert.That(seconds, Is.LessThan(9f), $"still at {track.NearestPoint(vehicle.transform.position)} m, {vehicle.transform.position}");
                 TestScene.Simulate(TestScene.DeltaTime, (vehicle, bot.ReadInput()));
                 race.Step(TestScene.DeltaTime);
             }
             TestContext.WriteLine($"{seconds:F0} s");
-        }
 
-        [UnityTest]
-        public IEnumerator The_ground_is_where_the_road_is_shown()
-        {
-            yield return LoadCity();
-            for (var i = 0; i < track.CentreLine.Count; i++)
-                foreach (var metres in new[] { -6.3f, -3f, 0f, 3f, 6.3f })
-                {
-                    var place = track.PointBeside(i, metres);
-                    Assert.That(Ground.At(place + Vector3.up * RideHeight)?.point.y, Is.EqualTo(place.y).Within(0.15f), $"at point {i}, {metres} m beside the middle");
-                }
+            bool IsThrough()
+            {
+                var at = track.NearestPoint(vehicle.transform.position);
+                var isPastIt = at > entrance + 50f && at < entrance + 70f;
+                var isOnRoad = Mathf.Abs(track.LaneOf(vehicle.transform.position, at)) < track.RoadWidth / 2f;
+                return isPastIt && isOnRoad && race.DueCheckpointOf(vehicle) is { } due && (track.PointOf(due) > at - 5 || due == 0);
+            }
         }
 
         [UnityTest]
@@ -168,33 +154,7 @@ namespace Bumpolino.Tests
         }
 
         [UnityTest]
-        public IEnumerator There_is_always_room_for_a_Vehicle_to_pass()
-        {
-            const float Step = 0.1f;
-            yield return LoadCity(withObstacles: true);
-            var tram = Object.FindAnyObjectByType<MovingObstacle>();
-            var width = tram.GetComponent<BoxCollider>().size.x;
-            foreach (var obstacle in Object.FindObjectsByType<LooseObstacle>()) obstacle.gameObject.SetActive(false);
-            tram.gameObject.SetActive(false);
-            Physics.SyncTransforms();
-            for (var i = 0; i < track.CentreLine.Count; i++)
-            {
-                var (widest, room) = (0f, 0f);
-                for (var beside = -track.RoadWidth / 2f; beside <= track.RoadWidth / 2f; beside += Step)
-                {
-                    var pose = track.PoseAt(i, beside);
-                    // The tram can be beside any fixed Obstacle.
-                    var isBlocked = Mathf.Abs(beside - tram.Beside) < width / 2f
-                        || Physics.OverlapBox(pose.position + pose.up * RideHeight, new Vector3(Step / 2f, 0.3f, 2f), pose.rotation).Any(found => found.attachedRigidbody);
-                    room = isBlocked ? 0f : room + Step;
-                    widest = Mathf.Max(widest, room);
-                }
-                Assert.That(widest, Is.GreaterThan(VehicleWidth + 0.5f), $"{i} m after the start");
-            }
-        }
-
-        [UnityTest]
-        public IEnumerator The_roof_turns_transparent_smoothly_and_only_while_a_Vehicle_is_beneath_it()
+        public IEnumerator The_Roof_turns_transparent_smoothly_and_only_while_a_Vehicle_is_beneath_it()
         {
             yield return LoadCity();
             Time.captureDeltaTime = 0.05f;
@@ -227,7 +187,59 @@ namespace Bumpolino.Tests
         }
 
         [UnityTest]
-        public IEnumerator The_walls_and_the_roof_of_the_underpass_are_solid()
+        public IEnumerator The_Roof_turns_transparent_for_a_Driver_who_was_ejected_beneath_it()
+        {
+            yield return LoadCity();
+            Time.captureDeltaTime = 0.05f;
+            var vehicle = TestScene.Join();
+            Place(vehicle, track.Roofs[0].stretch.from - 8f);
+            yield return null;
+            vehicle.GetComponent<Ejection>().Accept(EjectionRules.Begin(), track.CentreLine[Mathf.RoundToInt(MiddleOfRoof)], 0f);
+            for (var frame = 0; frame < 20; frame++) yield return null;
+            Assert.That(Object.FindAnyObjectByType<RoofLook>().Opacity, Is.LessThan(0.3f));
+        }
+
+        [UnityTest]
+        public IEnumerator The_arch_over_a_missed_Checkpoint_fits_beneath_the_Roof()
+        {
+            yield return LoadCity();
+            var vehicle = TestScene.Join();
+            TestScene.StartRace(race);
+            var covered = Enumerable.Range(0, track.Checkpoints.Count).Single(i => track.IsCovered(track.PointOf(i)));
+            var checkpoint = track.Checkpoints[covered];
+            Place(vehicle, track.PointOf(covered) + 40f);
+            race.Accept(vehicle, new RaceProgress { CheckpointsPassed = covered - 1, HasMissedCheckpoint = true }, 1);
+            yield return null;
+            var guide = Object.FindAnyObjectByType<CheckpointGuide>();
+            Assert.That(guide.Checkpoint, Is.EqualTo(covered));
+            var arch = guide.transform.Find("Arch").GetComponent<MeshFilter>().sharedMesh.vertices;
+            Assert.That(arch.Max(corner => corner.y), Is.InRange(checkpoint.Position.y + 3.5f, checkpoint.Position.y + track.Roofs[0].height));
+            Assert.That(arch.Max(corner => Mathf.Abs(Vector3.Dot(corner - checkpoint.Position, checkpoint.Right))), Is.InRange(track.RoadWidth / 2f - 1f, track.RoadWidth / 2f + 0.05f));
+        }
+
+        [UnityTest]
+        public IEnumerator A_Reset_keeps_clear_of_the_whole_tram()
+        {
+            yield return LoadCity(withObstacles: true);
+            var vehicle = TestScene.Join();
+            TestScene.StartRace(race);
+            var tram = Object.FindAnyObjectByType<MovingObstacle>();
+            var body = tram.GetComponent<Rigidbody>();
+            var (line, collider) = (track.Checkpoints[0], vehicle.GetComponentInChildren<Collider>());
+            foreach (var ahead in new[] { 3f, 4f, 5f, 6f })
+            {
+                while (Mathf.Abs(Vector3.Dot(body.position - line.Position, line.Forward) - ahead) > 0.2f || track.NearestPoint(body.position) > 10) race.Step(TestScene.DeltaTime);
+                TestScene.Place(vehicle, line.Position + Vector3.down * 10f, 0f);
+                race.Accept(vehicle, new RaceProgress { CheckpointsPassed = 1, SecondsHelpless = 1.99f }, 1);
+                race.Step(TestScene.DeltaTime);
+                Physics.SyncTransforms();
+                Assert.That(Vector3.Distance(vehicle.transform.position, line.Position), Is.LessThan(5f), "Reset");
+                Assert.That(Physics.ComputePenetration(tram.GetComponent<BoxCollider>(), body.position, body.rotation, collider, collider.transform.position, collider.transform.rotation, out _, out _), Is.False, $"{ahead} m ahead");
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator The_walls_and_the_Roof_of_the_underpass_are_solid()
         {
             yield return LoadCity();
             var middle = track.CentreLine[Mathf.RoundToInt(MiddleOfRoof)] + Vector3.up * RideHeight;

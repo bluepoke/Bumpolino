@@ -200,7 +200,7 @@ namespace Bumpolino.Simulation
         {
             var way = body.linearVelocity * SecondsToReact;
             var share = way == Vector3.zero ? 0f : Mathf.Clamp01(Vector3.Dot(place - body.position, way) / way.sqrMagnitude);
-            return Vector3.Distance(body.position + way * share, place);
+            return Vector3.Distance(body.position + way * share, place) - MovingObstacle.ReachBeyondVehicle(body);
         }
     }
 }

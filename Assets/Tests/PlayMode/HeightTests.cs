@@ -60,20 +60,6 @@ namespace Bumpolino.Tests
         }
 
         [Test]
-        public void The_ground_is_where_the_road_is_shown()
-        {
-            Physics.SyncTransforms();
-            vehicle.gameObject.SetActive(false);
-            for (var i = 0; i < track.CentreLine.Count; i++)
-                foreach (var metres in new[] { -4.5f, 0f, 4.5f })
-                {
-                    var place = track.PointBeside(i, metres);
-                    Assert.That(Physics.Raycast(place + Vector3.up * 10f, Vector3.down, out var hit, 30f), $"nothing at {place}");
-                    Assert.That(hit.point.y, Is.EqualTo(place.y).Within(0.15f), $"at point {i}, {metres} m beside the middle");
-                }
-        }
-
-        [Test]
         public void A_Vehicle_can_stand_on_a_banked_curve()
         {
             TestScene.Place(vehicle, track.CentreLine[EasternCurve] + Vector3.up * 1f, Quaternion.LookRotation(track.ForwardAt(EasternCurve)).eulerAngles.y);

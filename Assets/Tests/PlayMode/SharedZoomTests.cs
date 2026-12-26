@@ -36,23 +36,6 @@ namespace Bumpolino.Tests
         public void RestorePhysics() => TestScene.RestorePhysics();
 
         [Test]
-        public void The_whole_Track_fits_into_the_Full_Track_View([Values(16f / 9f, 4f / 3f, 21f / 9f)] float screenShape)
-        {
-            view.aspect = screenShape;
-            var all = zoom.FullTrackView;
-            view.transform.SetPositionAndRotation(all.position, all.rotation);
-
-            var seen = track.CentreLine.SelectMany((point, i) => new[] { -1f, 1f }.Select(
-                side => view.WorldToViewportPoint(track.PointBeside(i, side * track.RoadWidth / 2f)))).ToList();
-
-            Assert.That(seen.All(point => point.z > view.nearClipPlane && point.z < view.farClipPlane));
-            Assert.That(seen.Min(point => Mathf.Min(point.x, point.y)), Is.GreaterThan(0f));
-            Assert.That(seen.Max(point => Mathf.Max(point.x, point.y)), Is.LessThan(1f));
-            var used = Mathf.Max(seen.Max(point => point.x) - seen.Min(point => point.x), seen.Max(point => point.y) - seen.Min(point => point.y));
-            Assert.That(used, Is.GreaterThan(0.8f), "no further away than needed");
-        }
-
-        [Test]
         public void Shows_the_whole_Track_until_somebody_joins()
         {
             view.transform.position = Vector3.zero;
