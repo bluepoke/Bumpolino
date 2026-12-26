@@ -169,7 +169,7 @@ namespace Bumpolino.Tests
                 _ => WheelGround.Sand
             };
             yield return Roll(50f, beside: 0f);
-            AssertOnlyHeard(wheels, WheelGround.Asphalt);
+            AssertOnlyHeard(wheels, scene == "Beach" ? WheelGround.Gravel : WheelGround.Asphalt);
             yield return Roll(50f, beside: race.Track.RoadWidth / 2f + 4f);
             AssertOnlyHeard(wheels, land);
         }

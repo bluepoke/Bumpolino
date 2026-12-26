@@ -7,7 +7,7 @@ namespace Bumpolino.Presentation
 {
     /// <summary>
     /// Lets the tyres leave rubber on the road where a Vehicle drifts, and ruts wherever it drives on soft ground beside the
-    /// road. The marks stay until so many new ones were made that the oldest have to go, which fade out before.
+    /// road. An unpaved road is scraped open instead. The marks stay until so many new ones were made that the oldest have to go, which fade out before.
     /// </summary>
     [RequireComponent(typeof(Track))]
     public sealed class TyreMarks : MonoBehaviour
@@ -15,6 +15,7 @@ namespace Bumpolino.Presentation
         const int MostPieces = 12000;
         const float LengthOfPiece = 0.45f;
         const float Width = 0.34f;
+        const float WidthOfFurrows = 0.62f;
         const float HeightAboveGround = 0.08f;
 
         // m/s that a wheel slides to the side.
@@ -33,6 +34,7 @@ namespace Bumpolino.Presentation
 
         [SerializeField, Tooltip("Colours what is below")] Material material;
         [SerializeField, Tooltip("The land around the road is paved, so that no ruts are left there")] bool isLandPaved;
+        [SerializeField, Tooltip("Ruts are furrows with a bank on either side, which takes a material that shows them")] bool hasFurrows;
 
         readonly List<Trail> trails = new List<Trail>();
         readonly Corner[] corners = new Corner[MostPieces * 4];
@@ -109,8 +111,9 @@ namespace Bumpolino.Presentation
         void Draw(Trail trail)
         {
             var place = trail.Vehicle.transform.TransformPoint(trail.Vehicle.WheelContactPoint(trail.Wheel));
-            var isRut = !isLandPaved && track.IsBesideRoad(place);
-            var strength = trail.Vehicle.IsGrounded ? StrengthAt(trail, place, isRut) : 0f;
+            var isSoft = !isLandPaved && track.IsBesideRoad(place);
+            var isRut = isSoft || track.IsUnpaved && !track.IsPier(track.NearestPoint(place));
+            var strength = trail.Vehicle.IsGrounded ? StrengthAt(trail, place, isSoft) : 0f;
             var step = place - trail.Last;
             if (strength <= 0f || trail.IsRut != isRut || step.magnitude > LongestPiece) trail.IsDrawing = false;
             if (strength <= 0f) return;
@@ -118,7 +121,7 @@ namespace Bumpolino.Presentation
 
             var up = trail.Vehicle.transform.up;
             var along = trail.IsDrawing ? step : trail.Body.GetPointVelocity(place);
-            var side = Vector3.Cross(up, along).normalized * (Width * trail.Vehicle.Size / 2f);
+            var side = Vector3.Cross(up, along).normalized * ((isRut && hasFurrows ? WidthOfFurrows : Width) * trail.Vehicle.Size / 2f);
             var end = new Edge { Left = place - side + up * HeightAboveGround, Right = place + side + up * HeightAboveGround, Strength = strength, Along = trail.IsDrawing ? trail.End.Along + step.magnitude : 0f };
             if (trail.IsDrawing) Add(trail.End, end, isRut);
             trail.End = end;
@@ -128,10 +131,10 @@ namespace Bumpolino.Presentation
         }
 
         /// <returns>0 for no mark at all.</returns>
-        float StrengthAt(Trail trail, Vector3 place, bool isRut)
+        float StrengthAt(Trail trail, Vector3 place, bool isSoft)
         {
             var velocity = trail.Body.GetPointVelocity(place);
-            if (isRut) return velocity.magnitude > SpeedForRuts ? StrengthOfRuts : 0f;
+            if (isSoft) return velocity.magnitude > SpeedForRuts ? StrengthOfRuts : 0f;
             var slide = Mathf.Abs(Vector3.Dot(velocity, trail.Vehicle.transform.right));
             if (slide < SlideToMark || track.IsWet(place)) return 0f;
             return Mathf.Lerp(LeastStrength, 1f, Mathf.InverseLerp(SlideToMark, SlideForDarkest, slide));

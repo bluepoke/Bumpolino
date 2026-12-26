@@ -7,7 +7,7 @@ using UnityEngine.Splines;
 namespace Bumpolino.Presentation
 {
     /// <summary>
-    /// Shows the road of a Track with its edges, the chequered start line, arrows on the way up to a Jump, the
+    /// Shows the road of a Track with its edges, painted or running out softly if it is unpaved, the chequered start line, arrows on the way up to a Jump, the
     /// Pit Lane with its Refuelling Bays and the land around it. Follows the curve while it is being drawn in
     /// the editor. Needs four materials: road, white, black and land.
     /// </summary>
@@ -23,6 +23,9 @@ namespace Bumpolino.Presentation
         const float PaintHeight = 0.02f;
         const float EdgeWidth = 0.5f;
         const float BayLineWidth = 0.2f;
+
+        // m to a soft edge where there is none.
+        const float NoEdge = 1000f;
         const int ChequersAcross = 10;
         const int ChequerRows = 2;
 
@@ -35,6 +38,9 @@ namespace Bumpolino.Presentation
         Track track;
         Mesh mesh;
         readonly List<Vector3> vertices = new List<Vector3>();
+
+        // m to the soft edges on the left and on the right, for the shader.
+        readonly List<Vector2> toEdges = new List<Vector2>();
         readonly List<int>[] triangles = { new List<int>(), new List<int>(), new List<int>(), new List<int>() };
 
         void OnEnable()
@@ -63,16 +69,20 @@ namespace Bumpolino.Presentation
         void Build()
         {
             vertices.Clear();
+            toEdges.Clear();
             foreach (var list in triangles) list.Clear();
 
             var half = track.RoadWidth / 2f;
             AddLand();
             AddRoad(half);
-            AddLeftEdge(half);
             AddPitLane();
             AddRefuellingBays();
             AddJumpArrows();
-            AddBand(triangles[White], half - EdgeWidth, half, PaintHeight);
+            if (!track.IsUnpaved)
+            {
+                AddLeftEdge(half);
+                AddBand(triangles[White], half - EdgeWidth, half, PaintHeight);
+            }
             AddStartLine(EdgeWidth - half, half - EdgeWidth, PaintHeight);
             // Above the lines of the bays.
             if (track.HasPitLaneAt(0, out var left, out var right)) AddStartLine(left + EdgeWidth, right - EdgeWidth, PaintHeight + 0.01f);
@@ -80,6 +90,7 @@ namespace Bumpolino.Presentation
             mesh.Clear();
             mesh.indexFormat = IndexFormat.UInt32;
             mesh.SetVertices(vertices);
+            mesh.SetUVs(0, toEdges);
             mesh.subMeshCount = triangles.Length;
             for (var i = 0; i < triangles.Length; i++) mesh.SetTriangles(triangles[i], i);
             mesh.RecalculateNormals();
@@ -89,7 +100,7 @@ namespace Bumpolino.Presentation
         void AddLand()
         {
             var first = vertices.Count;
-            foreach (var vertex in track.Land.Vertices) vertices.Add(transform.InverseTransformPoint(vertex));
+            foreach (var vertex in track.Land.Vertices) AddVertex(vertex, Vector2.one * NoEdge);
             foreach (var index in track.Land.Triangles) triangles[Land].Add(first + index);
         }
 
@@ -98,8 +109,30 @@ namespace Bumpolino.Presentation
         {
             var count = track.CentreLine.Count;
             for (var i = 0; i < count; i++)
-                if (!track.IsPier(i)) AddQuad(triangles[Road], i, (i + 1) % count, -half, half, 0f);
+            {
+                if (track.IsPier(i)) continue;
+                var next = (i + 1) % count;
+                AddQuad(triangles[Road], 0f, i, next, -half, half, -half, half);
+                SetSoftEdges(HasPitLaneAt(i), false, HasPitLaneAt(next), false);
+            }
         }
+
+        /// <summary>Of the quad that was added last.</summary>
+        void SetSoftEdges(bool isLeftOpen, bool isRightOpen, bool isNextLeftOpen, bool isNextRightOpen)
+        {
+            var first = vertices.Count - 4;
+            Set(first, isLeftOpen, isRightOpen);
+            Set(first + 2, isNextLeftOpen, isNextRightOpen);
+
+            void Set(int left, bool isLeft, bool isRight)
+            {
+                var width = Vector3.Distance(vertices[left], vertices[left + 1]);
+                toEdges[left] = new Vector2(isLeft ? NoEdge : 0f, isRight ? NoEdge : width);
+                toEdges[left + 1] = new Vector2(isLeft ? NoEdge : width, isRight ? NoEdge : 0f);
+            }
+        }
+
+        bool HasPitLaneAt(int point) => track.HasPitLaneAt(point, out _, out _);
 
         void AddBand(List<int> target, float left, float right, float height)
         {
@@ -117,7 +150,7 @@ namespace Bumpolino.Presentation
 
         bool IsLeftEdgeClosedBetween(int point, int next)
         {
-            var isBesideLane = track.HasPitLaneAt(point, out _, out _) || track.HasPitLaneAt(next, out _, out _);
+            var isBesideLane = HasPitLaneAt(point) || HasPitLaneAt(next);
             return !isBesideLane || IsWalledOffAt(point) || IsWalledOffAt(next);
         }
 
@@ -143,6 +176,8 @@ namespace Bumpolino.Presentation
                 if (!isHere && !isNext) continue;
 
                 AddQuad(triangles[Road], 0f, i, next, left, right, nextLeft, nextRight);
+                SetSoftEdges(false, true, false, true);
+                if (track.IsUnpaved) continue;
                 AddQuad(triangles[White], PaintHeight, i, next, left, left + LaneEdgeWidthAt(i), nextLeft, nextLeft + LaneEdgeWidthAt(next));
                 if (IsWalledOffAt(i) && IsWalledOffAt(next))
                     AddQuad(triangles[White], PaintHeight, i, next, right - EdgeWidth, right, nextRight - EdgeWidth, nextRight);
@@ -202,8 +237,14 @@ namespace Bumpolino.Presentation
         void AddQuad(List<int> target, float height, params Vector3[] corners)
         {
             var first = vertices.Count;
-            foreach (var corner in corners) vertices.Add(transform.InverseTransformPoint(corner + Vector3.up * (HeightAboveGround + height)));
+            foreach (var corner in corners) AddVertex(corner + Vector3.up * (HeightAboveGround + height), Vector2.one * NoEdge);
             target.AddRange(new[] { first, first + 2, first + 1, first + 1, first + 2, first + 3 });
+        }
+
+        void AddVertex(Vector3 place, Vector2 toEdge)
+        {
+            vertices.Add(transform.InverseTransformPoint(place));
+            toEdges.Add(toEdge);
         }
     }
 }

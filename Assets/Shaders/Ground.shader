@@ -1,6 +1,7 @@
 // Grass, sand, asphalt and paving, and on request rock and snow. The textures are laid on the world from above, so that
 // meshes need no texture coordinates. They only bring structure, the colours come from the material. Procedural noise hides
-// that the textures repeat and makes lighter and darker patches that can still be seen from high above.
+// that the textures repeat and makes lighter and darker patches that can still be seen from high above. An unpaved road
+// runs out softly into the land that was drawn before.
 Shader "Bumpolino/Ground"
 {
     Properties
@@ -20,6 +21,9 @@ Shader "Bumpolino/Ground"
         _RockColor("Colour of the Rock", Color) = (0.5, 0.48, 0.45, 1)
         _SnowFrom("Snow from this Height on (m)", Float) = 1000
         _SnowColor("Colour of the Snow", Color) = (0.84, 0.88, 0.93, 1)
+        _SoftEdge("Width of soft Edges (m), 0 for none. Needs blending", Float) = 0
+        [Enum(UnityEngine.Rendering.BlendMode)] _SourceBlend("Blending of the Ground", Float) = 1
+        [Enum(UnityEngine.Rendering.BlendMode)] _TargetBlend("Blending of what is below", Float) = 0
     }
 
     SubShader
@@ -44,6 +48,7 @@ Shader "Bumpolino/Ground"
             half4 _RockColor;
             float _SnowFrom;
             half4 _SnowColor;
+            float _SoftEdge;
         CBUFFER_END
 
         struct Attributes
@@ -57,10 +62,11 @@ Shader "Bumpolino/Ground"
         {
             Name "ForwardLit"
             Tags { "LightMode" = "UniversalForward" }
+            Blend [_SourceBlend] [_TargetBlend]
 
             HLSLPROGRAM
             #pragma target 3.0
-            #pragma vertex Vertex
+            #pragma vertex RoadVertex
             #pragma fragment Fragment
 
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
@@ -73,7 +79,40 @@ Shader "Bumpolino/Ground"
 
             #include "GroundSurface.hlsl"
 
-            half4 Fragment(Varyings input) : SV_Target { return half4(LitGround(input), 1); }
+            struct RoadAttributes
+            {
+                Attributes ground;
+                // m to the left and to the right edge
+                float2 toEdges : TEXCOORD0;
+            };
+
+            struct RoadVaryings
+            {
+                Varyings ground;
+                float2 toEdges : TEXCOORD2;
+            };
+
+            RoadVaryings RoadVertex(RoadAttributes input)
+            {
+                RoadVaryings output;
+                output.ground = Vertex(input.ground);
+                output.toEdges = input.toEdges;
+                return output;
+            }
+
+            // Frayed, with a few stones lying apart.
+            half Opacity(float metresToEdge, float2 place)
+            {
+                half share = saturate(metresToEdge / _SoftEdge);
+                half fray = 0.6 * FractalNoise(place / 2.3 + 3.1) + 0.4 * Noise(place * 5) - 0.5;
+                return smoothstep(0.2, 0.8, share + fray * 5 * share * (1 - share));
+            }
+
+            half4 Fragment(RoadVaryings input) : SV_Target
+            {
+                half opacity = _SoftEdge > 0 ? Opacity(min(input.toEdges.x, input.toEdges.y), input.ground.positionWS.xz) : 1;
+                return half4(LitGround(input.ground), opacity);
+            }
             ENDHLSL
         }
 

@@ -82,7 +82,8 @@ namespace Bumpolino.Presentation
             var track = race.Track;
             if (track.IsWet(place)) return WheelGround.Water;
             if (track.IsBesideRoad(place)) return place.y > snowFrom ? WheelGround.Snow : land;
-            return track.IsPier(track.NearestPoint(place)) ? WheelGround.Wood : WheelGround.Asphalt;
+            if (track.IsPier(track.NearestPoint(place))) return WheelGround.Wood;
+            return track.IsUnpaved ? WheelGround.Gravel : WheelGround.Asphalt;
         }
 
         static bool IsHard(WheelGround ground) => ground is WheelGround.Asphalt or WheelGround.Paving;

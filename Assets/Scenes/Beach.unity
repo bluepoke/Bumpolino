@@ -8344,6 +8344,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Bumpolino.Simulation::Bumpolino.Simulation.Track
   roadWidth: 13
+  isUnpaved: 1
   checkpointCount: 20
   rollingHeight: 1.7
   mounds:
@@ -8436,6 +8437,7 @@ MonoBehaviour:
     gap: 0.6
     aisle: 3.8
     bayWidth: 3
+  routes: []
 --- !u!114 &706475751
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -9069,8 +9071,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 51e3d1fefb5989d4b9c2a2b31bf8973a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Bumpolino.Presentation::Bumpolino.Presentation.TyreMarks
-  material: {fileID: 2100000, guid: 825aac1c0b15f9342bd6bc335ee47c2d, type: 2}
+  material: {fileID: 2100000, guid: e01afd23828b41f43b59eebf657a114a, type: 2}
   isLandPaved: 0
+  hasFurrows: 1
 --- !u!1001 &709494946
 PrefabInstance:
   m_ObjectHideFlags: 0

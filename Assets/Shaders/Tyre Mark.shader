@@ -1,5 +1,5 @@
 // Rubber on the road and ruts in the grass, with the tread of the tyre. Only changes the colour of what is below, so
-// that light and shadows stay as they are.
+// that light and shadows stay as they are. In sand and gravel a rut can be a furrow, which is lit like one.
 Shader "Bumpolino/Tyre Mark"
 {
     Properties
@@ -10,6 +10,8 @@ Shader "Bumpolino/Tyre Mark"
         _EarthSize("Size of the Earth (m)", Float) = 1.5
         _Rubber("What Rubber leaves of the Road", Color) = (0.28, 0.28, 0.3, 1)
         _Rut("What a Rut makes of the Grass, half is unchanged", Color) = (0.62, 0.3, 0.45, 1)
+        _Furrow("Depth of Furrows (m), 0 for flat Ruts", Range(0, 0.2)) = 0
+        _Crumbs("How rough Furrows are", Range(0, 1)) = 0.3
         _FadingPieces("Oldest Pieces that fade out", Float) = 1500
     }
 
@@ -39,6 +41,8 @@ Shader "Bumpolino/Tyre Mark"
                 float _TreadLength;
                 float _EarthSize;
                 float _Oldest;
+                half _Furrow;
+                half _Crumbs;
             CBUFFER_END
 
             TEXTURE2D(_Tread); SAMPLER(sampler_Tread);
@@ -85,6 +89,36 @@ Shader "Bumpolino/Tyre Mark"
                     lerp(Hash(cell + float2(0, 1)), Hash(cell + float2(1, 1)), share.x), share.y);
             }
 
+            // Low in the middle and with a bank on either side, from -1 to about 0.5.
+            float Profile(float across)
+            {
+                float side = abs(across);
+                return 0.5 * smoothstep(0.35, 0.72, side) * smoothstep(1, 0.76, side) - smoothstep(0.62, 0.1, side);
+            }
+
+            // How much brighter or darker the sides of a furrow are than level ground.
+            half3 Furrow(Varyings input)
+            {
+                float2 place = input.place.xy;
+                float crumbs = Noise(place * 7) + 0.5 * Noise(place * 17) - 0.75;
+                float across = input.mark.x * 2 - 1 + crumbs * _Crumbs * 0.5;
+                float slope = (Profile(across + 0.04) - Profile(across - 0.04)) / 0.08;
+
+                // Which way across the furrow leads on the ground.
+                float2 right = ddx(place);
+                float2 up = ddy(place);
+                float2 change = float2(ddx(input.mark.x), ddy(input.mark.x)) * 2;
+                float2 sideways = (change.x * float2(up.y, -up.x) + change.y * float2(-right.y, right.x)) / (right.x * up.y - right.y * up.x + 1e-7);
+
+                float2 rough = float2(Noise(place * 11 + 0.4) - Noise(place * 11 - 0.4), Noise(place * 13 + 7.3) - Noise(place * 13 + 6.5)) * _Crumbs * 0.9;
+                float3 normal = normalize(float3(-sideways * slope * _Furrow - rough, 1).xzy);
+                float3 light = _MainLightPosition.xyz;
+                half lit = max(0, dot(normal, light)) / max(0.2, light.y);
+                // The sky lights the shady side too.
+                half brightness = lerp(1, lit, 0.55) * lerp(1, 0.93, saturate(-Profile(across)));
+                return _Rut.rgb * clamp(brightness, 0.66, 1.4);
+            }
+
             half4 Fragment(Varyings input) : SV_Target
             {
                 // Soft at the sides, and patchy like the ground that takes the mark.
@@ -99,6 +133,11 @@ Shader "Bumpolino/Tyre Mark"
                 half3 average = SAMPLE_TEXTURE2D_LOD(_Earth, sampler_Earth, 0.5, 16).rgb;
                 half3 earth = SAMPLE_TEXTURE2D(_Earth, sampler_Earth, input.place.xy / _EarthSize).rgb / max(average, 0.01);
                 half3 rut = _Rut.rgb * earth * lerp(1, 0.6, pressed);
+                if (_Furrow > 0)
+                {
+                    rut = Furrow(input);
+                    strength = input.mark.y * smoothstep(0, 0.12, edge);
+                }
 
                 half3 change = input.mark.z > 0.5 ? lerp(0.5, rut, saturate(strength)) : lerp(0.5, _Rubber.rgb * 0.5, saturate(rubber));
                 return half4(change, 1);

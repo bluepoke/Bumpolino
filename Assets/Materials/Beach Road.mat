@@ -16,7 +16,7 @@ Material:
   m_LightmapFlags: 4
   m_EnableInstancingVariants: 0
   m_DoubleSidedGI: 0
-  m_CustomRenderQueue: -1
+  m_CustomRenderQueue: 2100
   stringTagMap: {}
   disabledShaderPasses: []
   m_LockedProperties: 
@@ -24,25 +24,32 @@ Material:
     serializedVersion: 3
     m_TexEnvs:
     - _BaseMap:
-        m_Texture: {fileID: 2800000, guid: a838a1ea4f4315348bb79e81b0492b01, type: 3}
+        m_Texture: {fileID: 2800000, guid: 8c5012081d3187241814d2f2e14749ca, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _BumpMap:
-        m_Texture: {fileID: 2800000, guid: 21a727f4bbdc6e24c854605020cbf95d, type: 3}
+        m_Texture: {fileID: 2800000, guid: 78abb543654f7f648b4a455424e90bcc, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
-    - _BumpStrength: 0.6
+    - _BumpStrength: 0.9
     - _Cull: 2
     - _Mixing: 1
-    - _PatchSize: 11
-    - _PatchStrength: 0.75
-    - _Smoothness: 0.1
-    - _TextureSize: 5
-    - _TextureStrength: 0.9
+    - _PatchSize: 13
+    - _PatchStrength: 0.5
+    - _Rocks: 0
+    - _Smoothness: 0.04
+    - _SnowFrom: 1000
+    - _SoftEdge: 2.2
+    - _SourceBlend: 5
+    - _TargetBlend: 10
+    - _TextureSize: 3.2
+    - _TextureStrength: 0.85
     m_Colors:
-    - _BaseColor: {r: 0.54901963, g: 0.5411765, b: 0.5254902, a: 1}
-    - _PatchColor: {r: 0.7607843, g: 0.68235296, b: 0.53333336, a: 1}
+    - _BaseColor: {r: 0.7647059, g: 0.7411765, b: 0.69411767, a: 1}
+    - _PatchColor: {r: 0.8156863, g: 0.7607843, b: 0.63529414, a: 1}
+    - _RockColor: {r: 0.5, g: 0.47999996, b: 0.45, a: 1}
+    - _SnowColor: {r: 0.8399999, g: 0.88, b: 0.93, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

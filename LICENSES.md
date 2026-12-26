@@ -14,6 +14,7 @@
 | `Ground103_1K-JPG_Color` | Earth in the tyre marks on the grass | https://ambientcg.com/view?id=Ground103 | ambientCG | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | `Paving`, `Paving Normal` | Ground of the city | made for this game | | |
 | `Sand`, `Sand Normal` | Ground of the desert and the beach | made for this game | | |
+| `Gravel`, `Gravel Normal` | Road of the beach | made for this game | | |
 | `Banner Bumpolino`, `Banner Bump`, `Banner Vroom` | Boards beside the road | made for this game | | |
 
 All models that are not listed here were made for this game.

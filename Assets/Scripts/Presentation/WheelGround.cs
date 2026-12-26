@@ -8,7 +8,7 @@ namespace Bumpolino.Presentation
         Grass,
         Sand,
 
-        /// <summary>Of the rocky mountains.</summary>
+        /// <summary>Of the rocky mountains and of unpaved roads.</summary>
         Gravel,
         Snow,
 
