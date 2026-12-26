@@ -2,13 +2,15 @@ using UnityEngine;
 
 namespace Bumpolino.Presentation
 {
-    /// <summary>Shows a Player Marker on a Vehicle: paints it and puts the symbol on its bonnet.</summary>
+    /// <summary>Shows a Player Marker on a Vehicle: paints it, puts the symbol on its bonnet and dresses the Driver in the same colour.</summary>
     public sealed class MarkerBearer : MonoBehaviour
     {
         static readonly int SymbolId = Shader.PropertyToID("_SymbolMap");
+        static readonly int ColourId = Shader.PropertyToID("_BaseColor");
 
         [SerializeField] PlayerMarkers markers;
         [SerializeField, Tooltip("Needs a material that says where the symbol is")] Renderer bodywork;
+        [SerializeField, Tooltip("The helmet and the overalls of the Driver. Their first material gets the colour")] Renderer[] clothes;
 
         bool isPainted;
 
@@ -45,6 +47,10 @@ namespace Bumpolino.Presentation
             isPainted = true;
             bodywork.material.color = Marker.Colour;
             bodywork.material.SetTexture(SymbolId, Marker.Symbol);
+
+            var colour = new MaterialPropertyBlock();
+            colour.SetColor(ColourId, Marker.Colour);
+            foreach (var piece in clothes) piece.SetPropertyBlock(colour, 0);
         }
 
         void OnDestroy()

@@ -207,6 +207,22 @@ namespace Bumpolino.Tests
 
         static (Texture2D symbol, Color colour) LookOf(Vehicle vehicle) => (MarkerOf(vehicle).Symbol, MarkerOf(vehicle).Colour);
 
+        [UnityTest]
+        public IEnumerator Every_Driver_wears_a_helmet_and_overalls_in_the_colour_of_the_Vehicle()
+        {
+            yield return null;
+            foreach (var vehicle in new[] { TestScene.Join(), TestScene.Join() })
+            {
+                var driver = vehicle.transform.Find("Look/Driver");
+                foreach (var piece in new[] { "Head/Helmet", "Body", "Arm/Sleeve", "Right Leg/Trouser" })
+                {
+                    var properties = new MaterialPropertyBlock();
+                    driver.Find(piece).GetComponent<Renderer>().GetPropertyBlock(properties, 0);
+                    Assert.That((properties.GetColor("_BaseColor") - MarkerOf(vehicle).Colour).maxColorComponent, Is.EqualTo(0f).Within(0.01f), piece);
+                }
+            }
+        }
+
         static PlayerMarker MarkerOf(Vehicle vehicle) => vehicle.GetComponent<MarkerBearer>().Marker;
 
         static (Texture2D symbol, Color colour)[] ShownIn(string kind) => TestScene.Screen.Query(kind).ToList()
