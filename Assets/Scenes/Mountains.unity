@@ -3919,7 +3919,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5452837227875305928, guid: 36b96f57c9d31ef49b1feb9d1de53653, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -45.9635
+      value: -38.969063
       objectReference: {fileID: 0}
     - target: {fileID: 5452837227875305928, guid: 36b96f57c9d31ef49b1feb9d1de53653, type: 3}
       propertyPath: m_LocalPosition.y
@@ -3931,7 +3931,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5452837227875305928, guid: 36b96f57c9d31ef49b1feb9d1de53653, type: 3}
       propertyPath: m_LocalRotation.w
-      value: 0.26723838
+      value: 0.7071062
       objectReference: {fileID: 0}
     - target: {fileID: 5452837227875305928, guid: 36b96f57c9d31ef49b1feb9d1de53653, type: 3}
       propertyPath: m_LocalRotation.x
@@ -3939,7 +3939,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5452837227875305928, guid: 36b96f57c9d31ef49b1feb9d1de53653, type: 3}
       propertyPath: m_LocalRotation.y
-      value: 0.9636305
+      value: 0.7071075
       objectReference: {fileID: 0}
     - target: {fileID: 5452837227875305928, guid: 36b96f57c9d31ef49b1feb9d1de53653, type: 3}
       propertyPath: m_LocalRotation.z
@@ -6424,6 +6424,87 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 6915650421075597524, guid: 771528b695e67a34294252f10efa32fa, type: 3}
   m_PrefabInstance: {fileID: 381849380}
   m_PrefabAsset: {fileID: 0}
+--- !u!1001 &390618276
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 800762662}
+    m_Modifications:
+    - target: {fileID: 335189438514387885, guid: 16f28980066d9424080a766495c12a47, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 38.95652
+      objectReference: {fileID: 0}
+    - target: {fileID: 335189438514387885, guid: 16f28980066d9424080a766495c12a47, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 5.4039893
+      objectReference: {fileID: 0}
+    - target: {fileID: 335189438514387885, guid: 16f28980066d9424080a766495c12a47, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 23.647827
+      objectReference: {fileID: 0}
+    - target: {fileID: 335189438514387885, guid: 16f28980066d9424080a766495c12a47, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.04354354
+      objectReference: {fileID: 0}
+    - target: {fileID: 335189438514387885, guid: 16f28980066d9424080a766495c12a47, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 335189438514387885, guid: 16f28980066d9424080a766495c12a47, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0.9990516
+      objectReference: {fileID: 0}
+    - target: {fileID: 335189438514387885, guid: 16f28980066d9424080a766495c12a47, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 335189438514387885, guid: 16f28980066d9424080a766495c12a47, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 335189438514387885, guid: 16f28980066d9424080a766495c12a47, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 335189438514387885, guid: 16f28980066d9424080a766495c12a47, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3214009298923273385, guid: 16f28980066d9424080a766495c12a47, type: 3}
+      propertyPath: m_Name
+      value: Rolling Rock
+      objectReference: {fileID: 0}
+    - target: {fileID: 6626494518778944224, guid: 16f28980066d9424080a766495c12a47, type: 3}
+      propertyPath: route
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 6626494518778944224, guid: 16f28980066d9424080a766495c12a47, type: 3}
+      propertyPath: startsAt
+      value: 34
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 16f28980066d9424080a766495c12a47, type: 3}
+--- !u!4 &390618277 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 335189438514387885, guid: 16f28980066d9424080a766495c12a47, type: 3}
+  m_PrefabInstance: {fileID: 390618276}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &390618278 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 6626494518778944224, guid: 16f28980066d9424080a766495c12a47, type: 3}
+  m_PrefabInstance: {fileID: 390618276}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9cc2af8e962dc6247ab1bf5f6147d19a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Bumpolino.Simulation::Bumpolino.Simulation.MovingObstacle
 --- !u!1001 &400938373
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -7300,6 +7381,87 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 7991926782696654531, guid: 94ee59c0533e93641abb3a8c58eb51a6, type: 3}
   m_PrefabInstance: {fileID: 483798293}
   m_PrefabAsset: {fileID: 0}
+--- !u!1001 &487230351
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 800762662}
+    m_Modifications:
+    - target: {fileID: 335189438514387885, guid: 16f28980066d9424080a766495c12a47, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -48.803493
+      objectReference: {fileID: 0}
+    - target: {fileID: 335189438514387885, guid: 16f28980066d9424080a766495c12a47, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 1.4996196
+      objectReference: {fileID: 0}
+    - target: {fileID: 335189438514387885, guid: 16f28980066d9424080a766495c12a47, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -3.500001
+      objectReference: {fileID: 0}
+    - target: {fileID: 335189438514387885, guid: 16f28980066d9424080a766495c12a47, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.02617238
+      objectReference: {fileID: 0}
+    - target: {fileID: 335189438514387885, guid: 16f28980066d9424080a766495c12a47, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 335189438514387885, guid: 16f28980066d9424080a766495c12a47, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0.99965745
+      objectReference: {fileID: 0}
+    - target: {fileID: 335189438514387885, guid: 16f28980066d9424080a766495c12a47, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 335189438514387885, guid: 16f28980066d9424080a766495c12a47, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 335189438514387885, guid: 16f28980066d9424080a766495c12a47, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 335189438514387885, guid: 16f28980066d9424080a766495c12a47, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3214009298923273385, guid: 16f28980066d9424080a766495c12a47, type: 3}
+      propertyPath: m_Name
+      value: Rolling Rock
+      objectReference: {fileID: 0}
+    - target: {fileID: 6626494518778944224, guid: 16f28980066d9424080a766495c12a47, type: 3}
+      propertyPath: route
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6626494518778944224, guid: 16f28980066d9424080a766495c12a47, type: 3}
+      propertyPath: startsAt
+      value: 61
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 16f28980066d9424080a766495c12a47, type: 3}
+--- !u!4 &487230352 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 335189438514387885, guid: 16f28980066d9424080a766495c12a47, type: 3}
+  m_PrefabInstance: {fileID: 487230351}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &487230353 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 6626494518778944224, guid: 16f28980066d9424080a766495c12a47, type: 3}
+  m_PrefabInstance: {fileID: 487230351}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9cc2af8e962dc6247ab1bf5f6147d19a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Bumpolino.Simulation::Bumpolino.Simulation.MovingObstacle
 --- !u!1001 &489468510
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -8472,83 +8634,6 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 1692463058846050149, guid: e86cab16e081b2b4697b9eb085fcc2d5, type: 3}
   m_PrefabInstance: {fileID: 596141966}
   m_PrefabAsset: {fileID: 0}
---- !u!1001 &613198684
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 800762662}
-    m_Modifications:
-    - target: {fileID: 335189438514387885, guid: 16f28980066d9424080a766495c12a47, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 49.960323
-      objectReference: {fileID: 0}
-    - target: {fileID: 335189438514387885, guid: 16f28980066d9424080a766495c12a47, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 335189438514387885, guid: 16f28980066d9424080a766495c12a47, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: -42
-      objectReference: {fileID: 0}
-    - target: {fileID: 335189438514387885, guid: 16f28980066d9424080a766495c12a47, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: 0.7071068
-      objectReference: {fileID: 0}
-    - target: {fileID: 335189438514387885, guid: 16f28980066d9424080a766495c12a47, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: -0
-      objectReference: {fileID: 0}
-    - target: {fileID: 335189438514387885, guid: 16f28980066d9424080a766495c12a47, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: 0.7071068
-      objectReference: {fileID: 0}
-    - target: {fileID: 335189438514387885, guid: 16f28980066d9424080a766495c12a47, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: -0
-      objectReference: {fileID: 0}
-    - target: {fileID: 335189438514387885, guid: 16f28980066d9424080a766495c12a47, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 335189438514387885, guid: 16f28980066d9424080a766495c12a47, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 335189438514387885, guid: 16f28980066d9424080a766495c12a47, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 3214009298923273385, guid: 16f28980066d9424080a766495c12a47, type: 3}
-      propertyPath: m_Name
-      value: Rolling Rock
-      objectReference: {fileID: 0}
-    - target: {fileID: 6626494518778944224, guid: 16f28980066d9424080a766495c12a47, type: 3}
-      propertyPath: startsAt
-      value: 50
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: 16f28980066d9424080a766495c12a47, type: 3}
---- !u!4 &613198685 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 335189438514387885, guid: 16f28980066d9424080a766495c12a47, type: 3}
-  m_PrefabInstance: {fileID: 613198684}
-  m_PrefabAsset: {fileID: 0}
---- !u!114 &613198686 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 6626494518778944224, guid: 16f28980066d9424080a766495c12a47, type: 3}
-  m_PrefabInstance: {fileID: 613198684}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 9cc2af8e962dc6247ab1bf5f6147d19a, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Bumpolino.Simulation::Bumpolino.Simulation.MovingObstacle
 --- !u!1001 &613422708
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -12180,6 +12265,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Bumpolino.Simulation::Bumpolino.Simulation.Track
   roadWidth: 13
+  isUnpaved: 0
   checkpointCount: 20
   rollingHeight: 1.2
   mounds:
@@ -12284,6 +12370,17 @@ MonoBehaviour:
     gap: 0.6
     aisle: 3.8
     bayWidth: 3
+  routes:
+  - corners:
+    - {x: -52, y: 57.5}
+    - {x: -46, y: -57}
+    radius: 0
+    isLoop: 0
+  - corners:
+    - {x: 36, y: 57.5}
+    - {x: 46, y: -57}
+    radius: 0
+    isLoop: 0
 --- !u!114 &706475751
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -14379,9 +14476,10 @@ Transform:
   - {fileID: 636512813}
   - {fileID: 2009700667}
   - {fileID: 320066313}
-  - {fileID: 613198685}
-  - {fileID: 874307322}
-  - {fileID: 1705596336}
+  - {fileID: 1071056893}
+  - {fileID: 390618277}
+  - {fileID: 487230352}
+  - {fileID: 2097429960}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &805125237
@@ -15190,83 +15288,6 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 2118269682543930749, guid: 1662140d068e69f45958d3953442f324, type: 3}
   m_PrefabInstance: {fileID: 873553849}
   m_PrefabAsset: {fileID: 0}
---- !u!1001 &874307321
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 800762662}
-    m_Modifications:
-    - target: {fileID: 335189438514387885, guid: 16f28980066d9424080a766495c12a47, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 33.611084
-      objectReference: {fileID: 0}
-    - target: {fileID: 335189438514387885, guid: 16f28980066d9424080a766495c12a47, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 11.57387
-      objectReference: {fileID: 0}
-    - target: {fileID: 335189438514387885, guid: 16f28980066d9424080a766495c12a47, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 48
-      objectReference: {fileID: 0}
-    - target: {fileID: 335189438514387885, guid: 16f28980066d9424080a766495c12a47, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: 0.70709586
-      objectReference: {fileID: 0}
-    - target: {fileID: 335189438514387885, guid: 16f28980066d9424080a766495c12a47, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: -0.003943515
-      objectReference: {fileID: 0}
-    - target: {fileID: 335189438514387885, guid: 16f28980066d9424080a766495c12a47, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: -0.7070958
-      objectReference: {fileID: 0}
-    - target: {fileID: 335189438514387885, guid: 16f28980066d9424080a766495c12a47, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: -0.003943515
-      objectReference: {fileID: 0}
-    - target: {fileID: 335189438514387885, guid: 16f28980066d9424080a766495c12a47, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 335189438514387885, guid: 16f28980066d9424080a766495c12a47, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 335189438514387885, guid: 16f28980066d9424080a766495c12a47, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 3214009298923273385, guid: 16f28980066d9424080a766495c12a47, type: 3}
-      propertyPath: m_Name
-      value: Rolling Rock
-      objectReference: {fileID: 0}
-    - target: {fileID: 6626494518778944224, guid: 16f28980066d9424080a766495c12a47, type: 3}
-      propertyPath: startsAt
-      value: 241
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: 16f28980066d9424080a766495c12a47, type: 3}
---- !u!4 &874307322 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 335189438514387885, guid: 16f28980066d9424080a766495c12a47, type: 3}
-  m_PrefabInstance: {fileID: 874307321}
-  m_PrefabAsset: {fileID: 0}
---- !u!114 &874307323 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 6626494518778944224, guid: 16f28980066d9424080a766495c12a47, type: 3}
-  m_PrefabInstance: {fileID: 874307321}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 9cc2af8e962dc6247ab1bf5f6147d19a, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Bumpolino.Simulation::Bumpolino.Simulation.MovingObstacle
 --- !u!1001 &875167893
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -15731,31 +15752,31 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5452837227875305928, guid: 36b96f57c9d31ef49b1feb9d1de53653, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 35.609497
+      value: 28.615063
       objectReference: {fileID: 0}
     - target: {fileID: 5452837227875305928, guid: 36b96f57c9d31ef49b1feb9d1de53653, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 11.555438
+      value: 11.668937
       objectReference: {fileID: 0}
     - target: {fileID: 5452837227875305928, guid: 36b96f57c9d31ef49b1feb9d1de53653, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 43.399998
+      value: 43.4
       objectReference: {fileID: 0}
     - target: {fileID: 5452837227875305928, guid: 36b96f57c9d31ef49b1feb9d1de53653, type: 3}
       propertyPath: m_LocalRotation.w
-      value: 0.5519333
+      value: 0.7070359
       objectReference: {fileID: 0}
     - target: {fileID: 5452837227875305928, guid: 36b96f57c9d31ef49b1feb9d1de53653, type: 3}
       propertyPath: m_LocalRotation.x
-      value: 0.0030706623
+      value: -0.009965898
       objectReference: {fileID: 0}
     - target: {fileID: 5452837227875305928, guid: 36b96f57c9d31ef49b1feb9d1de53653, type: 3}
       propertyPath: m_LocalRotation.y
-      value: 0.83388025
+      value: -0.70703727
       objectReference: {fileID: 0}
     - target: {fileID: 5452837227875305928, guid: 36b96f57c9d31ef49b1feb9d1de53653, type: 3}
       propertyPath: m_LocalRotation.z
-      value: -0.0020324274
+      value: -0.009965916
       objectReference: {fileID: 0}
     - target: {fileID: 5452837227875305928, guid: 36b96f57c9d31ef49b1feb9d1de53653, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -18105,6 +18126,87 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 6915650421075597524, guid: 771528b695e67a34294252f10efa32fa, type: 3}
   m_PrefabInstance: {fileID: 1067395374}
   m_PrefabAsset: {fileID: 0}
+--- !u!1001 &1071056892
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 800762662}
+    m_Modifications:
+    - target: {fileID: 335189438514387885, guid: 16f28980066d9424080a766495c12a47, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -51.790394
+      objectReference: {fileID: 0}
+    - target: {fileID: 335189438514387885, guid: 16f28980066d9424080a766495c12a47, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 12.135531
+      objectReference: {fileID: 0}
+    - target: {fileID: 335189438514387885, guid: 16f28980066d9424080a766495c12a47, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 53.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 335189438514387885, guid: 16f28980066d9424080a766495c12a47, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.026174314
+      objectReference: {fileID: 0}
+    - target: {fileID: 335189438514387885, guid: 16f28980066d9424080a766495c12a47, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 335189438514387885, guid: 16f28980066d9424080a766495c12a47, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0.99965745
+      objectReference: {fileID: 0}
+    - target: {fileID: 335189438514387885, guid: 16f28980066d9424080a766495c12a47, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 335189438514387885, guid: 16f28980066d9424080a766495c12a47, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 335189438514387885, guid: 16f28980066d9424080a766495c12a47, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 335189438514387885, guid: 16f28980066d9424080a766495c12a47, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3214009298923273385, guid: 16f28980066d9424080a766495c12a47, type: 3}
+      propertyPath: m_Name
+      value: Rolling Rock
+      objectReference: {fileID: 0}
+    - target: {fileID: 6626494518778944224, guid: 16f28980066d9424080a766495c12a47, type: 3}
+      propertyPath: route
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6626494518778944224, guid: 16f28980066d9424080a766495c12a47, type: 3}
+      propertyPath: startsAt
+      value: 4
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 16f28980066d9424080a766495c12a47, type: 3}
+--- !u!4 &1071056893 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 335189438514387885, guid: 16f28980066d9424080a766495c12a47, type: 3}
+  m_PrefabInstance: {fileID: 1071056892}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1071056894 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 6626494518778944224, guid: 16f28980066d9424080a766495c12a47, type: 3}
+  m_PrefabInstance: {fileID: 1071056892}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9cc2af8e962dc6247ab1bf5f6147d19a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Bumpolino.Simulation::Bumpolino.Simulation.MovingObstacle
 --- !u!1 &1074184299
 GameObject:
   m_ObjectHideFlags: 0
@@ -28378,83 +28480,6 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 1394539448827456429, guid: 079d6ccf85ad6e942877be713e4572b6, type: 3}
   m_PrefabInstance: {fileID: 1701542454}
   m_PrefabAsset: {fileID: 0}
---- !u!1001 &1705596334
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 800762662}
-    m_Modifications:
-    - target: {fileID: 335189438514387885, guid: 16f28980066d9424080a766495c12a47, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: -27.053196
-      objectReference: {fileID: 0}
-    - target: {fileID: 335189438514387885, guid: 16f28980066d9424080a766495c12a47, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 0.8829425
-      objectReference: {fileID: 0}
-    - target: {fileID: 335189438514387885, guid: 16f28980066d9424080a766495c12a47, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: -9.524208
-      objectReference: {fileID: 0}
-    - target: {fileID: 335189438514387885, guid: 16f28980066d9424080a766495c12a47, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: -0.35883346
-      objectReference: {fileID: 0}
-    - target: {fileID: 335189438514387885, guid: 16f28980066d9424080a766495c12a47, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: -0.014466115
-      objectReference: {fileID: 0}
-    - target: {fileID: 335189438514387885, guid: 16f28980066d9424080a766495c12a47, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: 0.932532
-      objectReference: {fileID: 0}
-    - target: {fileID: 335189438514387885, guid: 16f28980066d9424080a766495c12a47, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: -0.037594352
-      objectReference: {fileID: 0}
-    - target: {fileID: 335189438514387885, guid: 16f28980066d9424080a766495c12a47, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 335189438514387885, guid: 16f28980066d9424080a766495c12a47, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 335189438514387885, guid: 16f28980066d9424080a766495c12a47, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 3214009298923273385, guid: 16f28980066d9424080a766495c12a47, type: 3}
-      propertyPath: m_Name
-      value: Rolling Rock
-      objectReference: {fileID: 0}
-    - target: {fileID: 6626494518778944224, guid: 16f28980066d9424080a766495c12a47, type: 3}
-      propertyPath: startsAt
-      value: 432
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: 16f28980066d9424080a766495c12a47, type: 3}
---- !u!114 &1705596335 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 6626494518778944224, guid: 16f28980066d9424080a766495c12a47, type: 3}
-  m_PrefabInstance: {fileID: 1705596334}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 9cc2af8e962dc6247ab1bf5f6147d19a, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Bumpolino.Simulation::Bumpolino.Simulation.MovingObstacle
---- !u!4 &1705596336 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 335189438514387885, guid: 16f28980066d9424080a766495c12a47, type: 3}
-  m_PrefabInstance: {fileID: 1705596334}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &1706838966
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -31835,9 +31860,10 @@ MonoBehaviour:
   laps: 5
   hasRefuelling: 1
   movingObstacles:
-  - {fileID: 613198686}
-  - {fileID: 874307323}
-  - {fileID: 1705596335}
+  - {fileID: 1071056894}
+  - {fileID: 390618278}
+  - {fileID: 487230353}
+  - {fileID: 2097429959}
 --- !u!4 &2037007817
 Transform:
   m_ObjectHideFlags: 0
@@ -32368,6 +32394,87 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2085733542}
   m_Mesh: {fileID: 10210, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1001 &2097429958
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 800762662}
+    m_Modifications:
+    - target: {fileID: 335189438514387885, guid: 16f28980066d9424080a766495c12a47, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 43.913044
+      objectReference: {fileID: 0}
+    - target: {fileID: 335189438514387885, guid: 16f28980066d9424080a766495c12a47, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.07707464
+      objectReference: {fileID: 0}
+    - target: {fileID: 335189438514387885, guid: 16f28980066d9424080a766495c12a47, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -33.10435
+      objectReference: {fileID: 0}
+    - target: {fileID: 335189438514387885, guid: 16f28980066d9424080a766495c12a47, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.043543458
+      objectReference: {fileID: 0}
+    - target: {fileID: 335189438514387885, guid: 16f28980066d9424080a766495c12a47, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 335189438514387885, guid: 16f28980066d9424080a766495c12a47, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0.9990516
+      objectReference: {fileID: 0}
+    - target: {fileID: 335189438514387885, guid: 16f28980066d9424080a766495c12a47, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 335189438514387885, guid: 16f28980066d9424080a766495c12a47, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 335189438514387885, guid: 16f28980066d9424080a766495c12a47, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 335189438514387885, guid: 16f28980066d9424080a766495c12a47, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3214009298923273385, guid: 16f28980066d9424080a766495c12a47, type: 3}
+      propertyPath: m_Name
+      value: Rolling Rock
+      objectReference: {fileID: 0}
+    - target: {fileID: 6626494518778944224, guid: 16f28980066d9424080a766495c12a47, type: 3}
+      propertyPath: route
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 6626494518778944224, guid: 16f28980066d9424080a766495c12a47, type: 3}
+      propertyPath: startsAt
+      value: 91
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 16f28980066d9424080a766495c12a47, type: 3}
+--- !u!114 &2097429959 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 6626494518778944224, guid: 16f28980066d9424080a766495c12a47, type: 3}
+  m_PrefabInstance: {fileID: 2097429958}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9cc2af8e962dc6247ab1bf5f6147d19a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Bumpolino.Simulation::Bumpolino.Simulation.MovingObstacle
+--- !u!4 &2097429960 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 335189438514387885, guid: 16f28980066d9424080a766495c12a47, type: 3}
+  m_PrefabInstance: {fileID: 2097429958}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &2105157537
 PrefabInstance:
   m_ObjectHideFlags: 0

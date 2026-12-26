@@ -3,7 +3,7 @@ using UnityEngine;
 namespace Bumpolino.Simulation
 {
     /// <summary>
-    /// An Obstacle that moves around the Track or across the road and lets nobody stop it. Where it is depends on nothing but
+    /// An Obstacle that moves around the Track, across the road or along a Route and lets nobody stop it. Where it is depends on nothing but
     /// the time, so that it is at the same place on all PCs.
     /// </summary>
     public sealed class MovingObstacle : Obstacle
@@ -16,10 +16,12 @@ namespace Bumpolino.Simulation
 
         [SerializeField, Tooltip("The one in the scene if empty")] Track track;
         [SerializeField, Min(0f), Tooltip("m/s")] float speed = 5f;
-        [SerializeField, Min(0f), Tooltip("m along the road from the start line")] float startsAt = 266f;
+        [SerializeField, Min(0f), Tooltip("m along the road from the start line, or of the Route")] float startsAt = 266f;
         [SerializeField, Tooltip("m from the middle of the road, positive to the right")] float beside = -3.1f;
         [SerializeField, Min(0f), Tooltip("m that it swings to either side of that")] float swing;
         [SerializeField, Min(0.1f), Tooltip("From one side to the other and back")] float secondsOfSwing = 8f;
+
+        [SerializeField, Min(0), Tooltip("Of the Track, counting from 1. Along the road if 0")] int route;
 
         Rigidbody body;
         double secondsOnTheWay;
@@ -33,8 +35,13 @@ namespace Bumpolino.Simulation
         /// <summary>m/s along the road.</summary>
         public float Speed => speed;
 
-        /// <summary>m along the road from the start line. Several of a kind differ in it.</summary>
+        /// <summary>m along the road from the start line, or of the Route. Several of a kind differ in it.</summary>
         public float StartsAt { get => startsAt; set => startsAt = value; }
+
+        /// <summary>Which Route of the Track it takes, counting from 1, or 0 for along the road. Several of a kind can have different ones.</summary>
+        public int RouteNumber { get => route; set => route = value; }
+
+        Route Route => route > 0 ? track.Routes[route - 1] : null;
 
         /// <summary>m from the front to the back.</summary>
         public float Length { get; private set; }
@@ -67,7 +74,9 @@ namespace Bumpolino.Simulation
         {
             secondsOnTheWay = seconds;
             // Otherwise it would push others away much too fast after a jump in time.
-            var before = PoseAt(System.Math.Max(0d, seconds - Time.fixedDeltaTime));
+            var last = System.Math.Max(0d, seconds - Time.fixedDeltaTime);
+            // Nor may it sweep back to the beginning.
+            var before = PoseAt(Route?.JumpsBetween(MetresAt(last), MetresAt(seconds)) == true ? seconds : last);
             if (Vector3.Distance(body.position, before.position) <= Tolerance) return;
             body.position = before.position;
             body.rotation = before.rotation;
@@ -75,10 +84,14 @@ namespace Bumpolino.Simulation
 
         /// <summary>m from the middle of the road where it will be then, positive to the right.</summary>
         /// <param name="seconds">From now on.</param>
-        public float LaneIn(float seconds) => LaneAt(secondsOnTheWay + seconds);
+        /// <param name="point">Of the centre line, where it is now.</param>
+        public float LaneIn(float seconds, int point) =>
+            route > 0 ? track.LaneOf(PoseAt(secondsOnTheWay + seconds).position, point) : LaneAt(secondsOnTheWay + seconds);
 
         /// <param name="seconds">Since it set off.</param>
-        public Pose PoseAt(double seconds) => track.PoseAt(startsAt + speed * seconds, LaneAt(seconds));
+        public Pose PoseAt(double seconds) => Route is { } way ? track.PoseAlong(way, MetresAt(seconds)) : track.PoseAt(MetresAt(seconds), LaneAt(seconds));
+
+        double MetresAt(double seconds) => startsAt + speed * seconds;
 
         float LaneAt(double seconds)
         {

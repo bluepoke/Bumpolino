@@ -31,6 +31,7 @@ namespace Bumpolino.Simulation
         const float MetresToStartRolling = 21f;
 
         [SerializeField, Min(4f), Tooltip("m")] float roadWidth = 13f;
+        [SerializeField, Tooltip("Of gravel or earth. It has no painted edges and runs out softly into the land")] bool isUnpaved;
         [SerializeField, Min(3)] int checkpointCount = 20;
         [SerializeField, Min(0f), Tooltip("m from the dips to the crests of the gentle rolls of the land")] float rollingHeight;
         [SerializeField] Mound[] mounds = { };
@@ -43,6 +44,7 @@ namespace Bumpolino.Simulation
         [SerializeField] Sea sea;
         [SerializeField] Puddle[] puddles = { };
         [SerializeField] PitLane pitLane;
+        [SerializeField, Tooltip("Ways that moving Obstacles take apart from the road")] Route[] routes = { };
 
         Vector3[] centreLine;
         float[] rises;
@@ -56,6 +58,9 @@ namespace Bumpolino.Simulation
 
         public float RoadWidth => roadWidth;
 
+        /// <summary>Whether the road is of gravel or earth instead of asphalt.</summary>
+        public bool IsUnpaved => isUnpaved;
+
         /// <summary>The middle of the road, about every metre, from the start line all the way round.</summary>
         public IReadOnlyList<Vector3> CentreLine => centreLine ??= DeriveCentreLine();
 
@@ -68,6 +73,11 @@ namespace Bumpolino.Simulation
         public IReadOnlyList<Puddle> Puddles => puddles;
 
         public IReadOnlyList<Jump> Jumps => jumps;
+
+        public IReadOnlyList<Route> Routes => routes;
+
+        /// <summary>Upright on the ground and looking along a Route. Counts on after a whole round.</summary>
+        public Pose PoseAlong(Route route, double metres) => route.PoseAt(metres, Land);
 
         public IReadOnlyList<Roof> Roofs => roofs;
 

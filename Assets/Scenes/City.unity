@@ -3790,33 +3790,37 @@ PrefabInstance:
       propertyPath: m_Name
       value: Tram
       objectReference: {fileID: 0}
+    - target: {fileID: 3979091419595613368, guid: 973582b17c4e5c74eb8f736264c49823, type: 3}
+      propertyPath: route
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 8506466128075859752, guid: 973582b17c4e5c74eb8f736264c49823, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 39.70661
+      value: -0.8336258
       objectReference: {fileID: 0}
     - target: {fileID: 8506466128075859752, guid: 973582b17c4e5c74eb8f736264c49823, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 3.8571517
+      value: 0.37939638
       objectReference: {fileID: 0}
     - target: {fileID: 8506466128075859752, guid: 973582b17c4e5c74eb8f736264c49823, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 18.802038
+      value: 82.5
       objectReference: {fileID: 0}
     - target: {fileID: 8506466128075859752, guid: 973582b17c4e5c74eb8f736264c49823, type: 3}
       propertyPath: m_LocalRotation.w
-      value: 0.75678253
+      value: 0.7071068
       objectReference: {fileID: 0}
     - target: {fileID: 8506466128075859752, guid: 973582b17c4e5c74eb8f736264c49823, type: 3}
       propertyPath: m_LocalRotation.x
-      value: -0.075778835
+      value: -0
       objectReference: {fileID: 0}
     - target: {fileID: 8506466128075859752, guid: 973582b17c4e5c74eb8f736264c49823, type: 3}
       propertyPath: m_LocalRotation.y
-      value: -0.64602876
+      value: -0.7071068
       objectReference: {fileID: 0}
     - target: {fileID: 8506466128075859752, guid: 973582b17c4e5c74eb8f736264c49823, type: 3}
       propertyPath: m_LocalRotation.z
-      value: -0.064688735
+      value: -0
       objectReference: {fileID: 0}
     - target: {fileID: 8506466128075859752, guid: 973582b17c4e5c74eb8f736264c49823, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -8729,6 +8733,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Bumpolino.Simulation::Bumpolino.Simulation.Track
   roadWidth: 13
+  isUnpaved: 0
   checkpointCount: 20
   rollingHeight: 0.8
   mounds:
@@ -8795,6 +8800,21 @@ MonoBehaviour:
     gap: 0.6
     aisle: 3.8
     bayWidth: 3
+  routes:
+  - corners:
+    - {x: -70, y: -37}
+    - {x: 75, y: -37}
+    - {x: 75, y: 38}
+    - {x: 41, y: 42.6}
+    - {x: 44.5, y: 82.5}
+    - {x: -43, y: 82.5}
+    - {x: -43.6, y: 44.5}
+    - {x: -115, y: 38}
+    - {x: -119, y: -46}
+    - {x: -88, y: -52}
+    - {x: -87, y: -38}
+    radius: 6
+    isLoop: 1
 --- !u!114 &706475751
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -10130,7 +10150,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5235132100603789356, guid: 186ca676759caa1419f5476b59c1ec1f, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 37
+      value: 31
       objectReference: {fileID: 0}
     - target: {fileID: 5235132100603789356, guid: 186ca676759caa1419f5476b59c1ec1f, type: 3}
       propertyPath: m_LocalRotation.w
@@ -18107,7 +18127,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8847838187593145234, guid: ed4d0771c08c42349aebf404d2649c2f, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 43.71145
+      value: 46.71145
       objectReference: {fileID: 0}
     - target: {fileID: 8847838187593145234, guid: ed4d0771c08c42349aebf404d2649c2f, type: 3}
       propertyPath: m_LocalPosition.y

@@ -78,6 +78,16 @@ namespace Bumpolino.Simulation
             return Vertices[row * (Size.x + 1) + column].y;
         }
 
+        /// <summary>Anywhere between the corners of the grid.</summary>
+        public float HeightAt(float x, float z)
+        {
+            var (column, row) = (Mathf.Clamp(x - Middle.x + Size.x / 2f, 0f, Size.x - 0.001f), Mathf.Clamp(z - Middle.y + Size.y / 2f, 0f, Size.y - 0.001f));
+            var corner = (int)row * (Size.x + 1) + (int)column;
+            return Mathf.Lerp(
+                Mathf.Lerp(Vertices[corner].y, Vertices[corner + 1].y, column % 1f),
+                Mathf.Lerp(Vertices[corner + Size.x + 1].y, Vertices[corner + Size.x + 2].y, column % 1f), row % 1f);
+        }
+
         /// <summary>One metre of road, seen from above.</summary>
         struct Piece
         {

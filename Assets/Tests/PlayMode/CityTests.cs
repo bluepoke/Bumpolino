@@ -76,20 +76,24 @@ namespace Bumpolino.Tests
         }
 
         [UnityTest]
-        public IEnumerator The_tram_has_room_all_the_way_round()
+        public IEnumerator The_tram_has_room_all_the_way_round_behind_houses_and_along_the_road()
         {
             yield return LoadCity(withObstacles: true);
             var tram = Object.FindAnyObjectByType<MovingObstacle>();
             var size = tram.GetComponent<BoxCollider>().size;
             foreach (var obstacle in Object.FindObjectsByType<LooseObstacle>()) obstacle.gameObject.SetActive(false);
             tram.gameObject.SetActive(false);
-            for (var i = 0; i < track.CentreLine.Count; i++)
+            var route = track.Routes[tram.RouteNumber - 1];
+            var metresOnRoad = 0;
+            for (var i = 0; i < route.Length; i++)
             {
-                var pose = track.PoseAt(i, tram.Beside);
+                var pose = track.PoseAlong(route, i);
+                if (!track.IsBesideRoad(pose.position)) metresOnRoad++;
                 // Above what the road rises and falls along its length.
                 var found = Physics.OverlapBox(pose.position + pose.up * 2.1f, new Vector3(size.x / 2f, 1.1f, size.z / 2f), pose.rotation);
                 Assert.That(found.Select(other => other.name), Is.Empty, $"{i} m after the start");
             }
+            Assert.That(metresOnRoad / route.Length, Is.InRange(0.3f, 0.7f));
         }
 
         [UnityTest]

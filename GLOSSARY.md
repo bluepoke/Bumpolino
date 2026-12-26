@@ -126,7 +126,7 @@ _Avoid_: Breakdown
 
 **Racing Line**:
 The path along the **Track** that **Bots** use for orientation.
-_Avoid_: Path, route
+_Avoid_: Path, Route
 
 **Start Boost**:
 The short burst of speed for a **Player** who accelerates at the right moment of the traffic-light start.
@@ -151,6 +151,10 @@ _Avoid_: Exit, knockout
 **Obstacle**:
 An object on the **Track** that **Vehicles** can collide with. It is either loose, fixed or moving.
 _Avoid_: Object, barrier
+
+**Route**:
+The way that a moving **Obstacle** takes apart from the road, such as the rails of the tram or the way of a rock down the mountain. It crosses the road or follows it for a while.
+_Avoid_: Path, rail line
 
 **Loose Obstacle**:
 A small **Obstacle** that can be pushed away and stays where it lands for the rest of the **Race**.

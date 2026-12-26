@@ -445,7 +445,7 @@ namespace Bumpolino.Simulation
                 if (isInTheWay && track.IsOnLevelOf(point, other.position) && Vector3.Distance(track.CentreLine[point], other.position) < track.RoadWidth)
                     blocked.Add(new InTheWay
                     {
-                        Lane = other.TryGetComponent<MovingObstacle>(out var moving) ? moving.LaneIn(SecondsTo(metres, othersPace)) : track.LaneOf(other.position, point),
+                        Lane = other.TryGetComponent<MovingObstacle>(out var moving) ? moving.LaneIn(SecondsTo(metres, othersPace), point) : track.LaneOf(other.position, point),
                         Metres = metres,
                         Pace = othersPace,
                         IsLoose = isLoose,
