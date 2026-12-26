@@ -1,0 +1,109 @@
+using System.Linq;
+using Bumpolino.Rules;
+using NUnit.Framework;
+
+namespace Bumpolino.Tests
+{
+    public class LobbyTests
+    {
+        [Test]
+        public void Several_PCs_bring_several_Players_each()
+        {
+            var lobby = new Lobby();
+            Assert.That(lobby.TrySettle(1, Wish(0), Wish(1)), Is.True);
+            Assert.That(lobby.TrySettle(2, Wish(2), Wish(3), Wish(4)), Is.True);
+            Assert.That(lobby.Players.Select(player => player.PC), Is.EqualTo(new[] { 1, 1, 2, 2, 2 }));
+            Assert.That(Markers(lobby), Is.EqualTo(new[] { 0, 1, 2, 3, 4 }));
+        }
+
+        [Test]
+        public void Whoever_asks_first_gets_the_Player_Marker_and_the_other_one_the_next_free_one()
+        {
+            var lobby = new Lobby();
+            lobby.TrySettle(1, Wish(3), Wish(4));
+            lobby.TrySettle(2, Wish(3), Wish(5));
+            Assert.That(Markers(lobby), Is.EqualTo(new[] { 3, 4, 5, 6 }), "the second Player of the second PC gives way to the first");
+
+            lobby.TrySettle(1, Wish(3), Wish(5));
+            Assert.That(Markers(lobby), Is.EqualTo(new[] { 3, 7, 5, 6 }), "nobody loses one they already have");
+        }
+
+        [Test]
+        public void The_last_free_Player_Marker_is_found_beyond_the_end()
+        {
+            var lobby = new Lobby();
+            lobby.TrySettle(1, Wish(4), Wish(5), Wish(6), Wish(7));
+            lobby.TrySettle(2, Wish(7), Wish(7), Wish(7), Wish(7));
+            Assert.That(Markers(lobby).Skip(4), Is.EqualTo(new[] { 0, 1, 2, 3 }));
+        }
+
+        [Test]
+        public void A_PC_only_comes_in_if_there_is_room_for_all_its_Players()
+        {
+            var lobby = new Lobby();
+            lobby.TrySettle(1, Wish(0), Wish(1), Wish(2), Wish(3));
+            lobby.TrySettle(2, Wish(4), Wish(5), Wish(6));
+            Assert.That(lobby.TrySettle(3, Wish(0), Wish(1)), Is.False);
+            Assert.That(lobby.Players.Count, Is.EqualTo(7));
+            Assert.That(lobby.TrySettle(3, Wish(0)), Is.True);
+            Assert.That(lobby.TrySettle(4, Wish(0)), Is.False, "eight are the most");
+        }
+
+        [Test]
+        public void No_PC_brings_nobody_or_more_than_four()
+        {
+            var lobby = new Lobby();
+            Assert.That(lobby.TrySettle(1), Is.False);
+            Assert.That(lobby.TrySettle(1, Wish(0), Wish(1), Wish(2), Wish(3), Wish(4)), Is.False);
+            Assert.That(lobby.Players, Is.Empty);
+        }
+
+        [Test]
+        public void Only_as_many_Players_join_later_as_there_is_room_for()
+        {
+            var lobby = new Lobby();
+            lobby.TrySettle(1, Wish(0), Wish(1), Wish(2), Wish(3));
+            lobby.TrySettle(2, Wish(4), Wish(5), Wish(6));
+            lobby.TrySettle(3, Wish(7));
+            Assert.That(lobby.TrySettle(3, Wish(7), Wish(0)), Is.True, "the PC stays");
+            Assert.That(lobby.PlayersOf(3).Count(), Is.EqualTo(1));
+        }
+
+        [Test]
+        public void Whoever_leaves_makes_room()
+        {
+            var lobby = new Lobby();
+            lobby.TrySettle(1, Wish(0));
+            lobby.TrySettle(2, Wish(1));
+            lobby.Leave(1);
+            Assert.That(lobby.Players.Select(player => player.PC), Is.EqualTo(new[] { 2 }));
+            lobby.TrySettle(3, Wish(0));
+            Assert.That(Markers(lobby), Is.EqualTo(new[] { 1, 0 }));
+        }
+
+        [Test]
+        public void The_Race_waits_until_everybody_on_all_PCs_is_ready()
+        {
+            var lobby = new Lobby();
+            Assert.That(lobby.AreAllReady, Is.False, "nobody is there");
+            lobby.TrySettle(1, Wish(0, isReady: true));
+            Assert.That(lobby.AreAllReady, Is.True);
+            lobby.TrySettle(2, Wish(1, isReady: true), Wish(2));
+            Assert.That(lobby.AreAllReady, Is.False);
+            Assert.That(lobby.ReadyPCs, Is.EqualTo(new[] { 1 }));
+        }
+
+        [Test]
+        public void A_Player_Marker_that_does_not_exist_becomes_one_that_does()
+        {
+            var lobby = new Lobby();
+            lobby.TrySettle(1, Wish(-3), Wish(int.MaxValue), Wish(int.MinValue));
+            Assert.That(Markers(lobby), Is.All.InRange(0, 7));
+            Assert.That(Markers(lobby).Distinct().Count(), Is.EqualTo(3));
+        }
+
+        static LobbyPlayer Wish(int marker, bool isReady = false) => new LobbyPlayer { Marker = marker, IsReady = isReady };
+
+        static int[] Markers(Lobby lobby) => lobby.Players.Select(player => player.Marker).ToArray();
+    }
+}

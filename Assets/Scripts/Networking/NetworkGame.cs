@@ -10,10 +10,8 @@ using UnityEngine;
 namespace Bumpolino.Networking
 {
     /// <summary>
-    /// Opens or joins a network game in this scene. The Host gives every Player their own Vehicle, no
-    /// matter how many of them share a PC, and shares the loose and moving Obstacles and the Power-Up Crates of the scene
-    /// with all PCs.
-    /// Outside of a network game one Vehicle can be driven alone.
+    /// Opens or joins a network game in the test area, without a lobby or a Race. The Host gives every Player their own
+    /// Vehicle, no matter how many of them share a PC. Outside of a network game one Vehicle can be driven alone.
     /// </summary>
     public sealed class NetworkGame : MonoBehaviour
     {
@@ -34,8 +32,8 @@ namespace Bumpolino.Networking
         readonly Dictionary<int, List<NetworkVehicle>> vehiclesByPC = new Dictionary<int, List<NetworkVehicle>>();
         readonly List<NetworkVehicle> botVehicles = new List<NetworkVehicle>();
         readonly List<Transform> sharedObstacles = new List<Transform>();
-        (GameObject thing, GameObject networkVersion, Pose pose)[] thingsForDrivingAlone = { };
-        IVehicleControls[] controlsHere = new IVehicleControls[0];
+        SharedThings sharedThings;
+        int playersHere;
         bool wasAdmitted;
         NetworkGameEnd? endOnNextUpdate;
         Track trackForBots;
@@ -68,17 +66,14 @@ namespace Bumpolino.Networking
         public bool Host(ushort port, params IVehicleControls[] controls)
         {
             Prepare(controls);
-            Netcode.StartAsHost(NetworkEndpoint.AnyIpv4.WithPort(port));
+            var own = Netcode.StartAsHost(NetworkEndpoint.AnyIpv4.WithPort(port));
             if (!Netcode.Listening())
             {
                 Leave();
                 return false;
             }
-            foreach (var (_, networkVersion, pose) in thingsForDrivingAlone)
-            {
-                var shared = Instantiate(networkVersion, pose.position, pose.rotation);
-                if (shared.GetComponent<Obstacle>()) sharedObstacles.Add(shared.transform);
-            }
+            own.EnableGhostReplication(true);
+            sharedObstacles.AddRange(sharedThings.Share());
             GiveVehicles(Netcode.LocalConnection.NetworkId, controls.Length);
             return true;
         }
@@ -115,18 +110,14 @@ namespace Bumpolino.Networking
             ShowWhatIsForDrivingAlone(true);
         }
 
-        public VehicleInput ReadInput(int player) => player < controlsHere.Length ? controlsHere[player].ReadInput() : default;
-
         void Prepare(IVehicleControls[] controls)
         {
             Leave();
-            controlsHere = controls;
+            NetworkVehicle.ControlsHere = controls;
+            playersHere = controls.Length;
             wasAdmitted = false;
             endOnNextUpdate = null;
-            thingsForDrivingAlone = FindObjectsByType<Obstacle>()
-                .Select(obstacle => (obstacle.gameObject, obstacle.NetworkVersion, obstacle.StartPose))
-                .Concat(FindObjectsByType<PowerUpCrate>().Select(crate => (crate.gameObject, crate.NetworkVersion, new Pose(crate.transform.position, crate.transform.rotation))))
-                .Where(thing => thing.NetworkVersion).ToArray();
+            sharedThings = new SharedThings();
             foreach (var slick in FindObjectsByType<OilSlick>()) Destroy(slick.gameObject);
             ShowWhatIsForDrivingAlone(false);
             IsRunning = true;
@@ -136,8 +127,7 @@ namespace Bumpolino.Networking
         {
             // They are gone already if the scene is being closed.
             if (vehicleForDrivingAlone) vehicleForDrivingAlone.SetActive(visible);
-            foreach (var (thing, _, _) in thingsForDrivingAlone)
-                if (thing) thing.SetActive(visible);
+            sharedThings.Show(visible);
         }
 
         void Update()
@@ -165,23 +155,18 @@ namespace Bumpolino.Networking
             if (!IsRunning) return;
             if (Netcode.IsServerRole)
             {
+                if (change.State == ConnectionState.State.Connected) connection.EnableGhostReplication(true);
                 if (change.State == ConnectionState.State.Disconnected) RemoveVehicles(change.Id.Value);
             }
             else if (change.State == ConnectionState.State.Connected)
-                Netcode.RPC.Invoke(new JoinRequest { PlayerCount = controlsHere.Length }, connection);
+            {
+                connection.EnableGhostReplication(true);
+                Netcode.RPC.Invoke(new JoinRequest { PlayerCount = playersHere }, connection);
+            }
             // The worlds can't be shut down from within their own event.
             else if (change.State == ConnectionState.State.Disconnected)
-                endOnNextUpdate = EndAfter(change.DisconnectReason);
+                endOnNextUpdate = Disconnection.Explain(change.DisconnectReason, wasAdmitted);
         }
-
-        NetworkGameEnd EndAfter(NetworkStreamDisconnectReason reason) => reason switch
-        {
-            NetworkStreamDisconnectReason.MaxConnectionAttempts => NetworkGameEnd.HostNotFound,
-            NetworkStreamDisconnectReason.BadProtocolVersion => NetworkGameEnd.DifferentVersion,
-            // The Host only turns away a PC whose Players don't fit in.
-            NetworkStreamDisconnectReason.ClosedByRemote when !wasAdmitted => NetworkGameEnd.NoRoom,
-            _ => NetworkGameEnd.ConnectionLost
-        };
 
         void Admit(Connection connection, int playerCount)
         {

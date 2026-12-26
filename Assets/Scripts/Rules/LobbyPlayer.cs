@@ -1,0 +1,17 @@
+namespace Bumpolino.Rules
+{
+    /// <summary>A Player in the lobby of a network game and what they have chosen.</summary>
+    public struct LobbyPlayer
+    {
+        /// <summary>The number of the PC they sit at.</summary>
+        public int PC;
+
+        /// <summary>The number of their Vehicle Model.</summary>
+        public int Model;
+
+        /// <summary>The number of their Player Marker, from 0.</summary>
+        public int Marker;
+
+        public bool IsReady;
+    }
+}

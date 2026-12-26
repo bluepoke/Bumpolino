@@ -16,7 +16,18 @@ namespace Bumpolino.Controls
                 return;
             }
             // Only in tests, which let them in themselves.
-            if (setup.Players.Count == 0) return;
+            if (setup.Players.Count == 0 && !setup.IsShared) return;
+
+            var race = GetComponent<Race>();
+            race.Laps = setup.Options.Laps;
+            race.HasRefuelling = setup.Options.HasRefuelling;
+            var bots = GetComponent<Bots>();
+            if (setup.IsShared)
+            {
+                // The Host does both for all PCs.
+                race.enabled = bots.enabled = false;
+                return;
+            }
 
             // A device can be unplugged by the time they race again.
             var players = setup.Players.Where(player => DeviceShare.Connected().Contains(player.Share)).ToArray();
@@ -26,10 +37,6 @@ namespace Bumpolino.Controls
                 return;
             }
 
-            var race = GetComponent<Race>();
-            race.Laps = setup.Options.Laps;
-            race.HasRefuelling = setup.Options.HasRefuelling;
-            var bots = GetComponent<Bots>();
             bots.enabled = setup.Options.Bots != null;
             if (setup.Options.Bots is { } level) bots.Level = level;
             foreach (var player in players) GetComponent<LocalPlayers>().Join(player);

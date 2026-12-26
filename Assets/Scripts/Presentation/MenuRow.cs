@@ -8,41 +8,66 @@ namespace Bumpolino.Presentation
     sealed class MenuRow
     {
         readonly VisualElement row;
-        readonly string what;
+        readonly Func<string> name;
         readonly Func<string> value;
-        readonly Label name;
+        readonly Func<bool> isOffered;
+        readonly Label nameLabel;
         readonly Label valueLabel;
-
-        /// <summary>Goes on by so many values. Null if there is nothing to set.</summary>
-        public readonly Action<int> Change;
-
-        /// <summary>What happens when it is confirmed. Null if there is something to set.</summary>
-        public readonly Action Do;
+        readonly Action<int> change;
 
         /// <param name="what">The end of the key of its text.</param>
-        public MenuRow(VisualElement page, string what, Action toDo) : this(page, what) => Do = toDo;
+        /// <param name="isOffered">Whether it belongs to what is on the screen now.</param>
+        public MenuRow(VisualElement page, string what, Func<bool> isOffered, Action toDo) : this(page, () => Texts.Get($"menu.{what}"), null, isOffered) => Do = toDo;
+
+        /// <param name="value">More about it. Can't be changed.</param>
+        public MenuRow(VisualElement page, Func<string> name, Func<string> value, Func<bool> isOffered, Action toDo) : this(page, name, value, isOffered) => Do = toDo;
 
         /// <param name="what">The end of the key of its text.</param>
-        public MenuRow(VisualElement page, string what, Func<string> value, Action<int> change) : this(page, what)
+        /// <param name="change">Goes on by so many values.</param>
+        /// <param name="canChange">Whether it is up to the Players here.</param>
+        public MenuRow(VisualElement page, string what, Func<bool> isOffered, Func<string> value, Action<int> change, Func<bool> canChange)
+            : this(page, () => Texts.Get($"menu.{what}"), () => canChange() ? $"< {value()} >" : value(), isOffered)
         {
-            this.value = value;
-            Change = change;
-            valueLabel = Add(row, new Label(), "value");
+            this.change = change;
+            CanChange = canChange;
         }
 
-        MenuRow(VisualElement page, string what)
+        MenuRow(VisualElement page, Func<string> name, Func<string> value, Func<bool> isOffered)
         {
-            this.what = what;
+            this.name = name;
+            this.value = value;
+            this.isOffered = isOffered;
             row = Add(page, new VisualElement(), "row");
             row.AddToClassList("plate");
-            name = Add(row, new Label(), "caption");
+            nameLabel = Add(row, new Label(), "caption");
+            if (value != null) valueLabel = Add(row, new Label(), "value");
+        }
+
+        /// <summary>What happens when it is confirmed. Null if there is something to set.</summary>
+        public Action Do { get; }
+
+        Func<bool> CanChange { get; } = () => false;
+
+        public bool IsOffered => isOffered();
+
+        public bool CanBeSelected => IsOffered && (Do != null || CanChange());
+
+        /// <returns>False if there is nothing to set.</returns>
+        public bool TryChange(int steps)
+        {
+            if (!CanChange()) return false;
+            change(steps);
+            return true;
         }
 
         public void Display(bool isSelected)
         {
+            Show(row, IsOffered);
             row.EnableInClassList("selected", isSelected);
-            name.text = Texts.Get($"menu.{what}");
-            if (value != null) valueLabel.text = $"< {value()} >";
+            if (!IsOffered) return;
+            row.EnableInClassList("settled", !CanBeSelected);
+            nameLabel.text = name();
+            if (value != null) valueLabel.text = value();
         }
     }
 }

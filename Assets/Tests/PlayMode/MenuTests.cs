@@ -216,8 +216,10 @@ namespace Bumpolino.Tests
             yield return Tap(confirm);
 
             var options = TestScene.AllShown("caption");
-            Assert.That(options, Is.EqualTo(new[] { "Track", "Laps", "Bots", "Refuelling", "Language", "Start the Race", "Quit" }));
+            Assert.That(options, Is.EqualTo(new[] { "Track", "Laps", "Bots", "Refuelling", "Language", "Start the Race", "LAN game", "Quit" }));
             Assert.That(Selected, Is.EqualTo("Start the Race"), "one more press is enough");
+            yield return Push(down);
+            Assert.That(Selected, Is.EqualTo("LAN game"));
             yield return Push(down);
             Assert.That(Selected, Is.EqualTo("Quit"));
             foreach (var option in options)
@@ -225,7 +227,7 @@ namespace Bumpolino.Tests
                 yield return Push(down);
                 Assert.That(Selected, Is.EqualTo(option));
             }
-            for (var i = 0; i < 5; i++) yield return Push(up);
+            for (var i = 0; i < 6; i++) yield return Push(up);
             Assert.That(Selected, Is.EqualTo("Laps"));
             yield return Push(right);
             Assert.That(ValueOf("Laps"), Is.EqualTo("< 6 >"));
@@ -264,6 +266,7 @@ namespace Bumpolino.Tests
             try
             {
                 yield return JoinAlone();
+                yield return Tap(keyboard.sKey);
                 yield return Tap(keyboard.sKey);
                 yield return Tap(keyboard.aKey, keyboard.dKey);
                 Assert.That(closed, Is.Zero, "only when it is confirmed");
@@ -388,6 +391,84 @@ namespace Bumpolino.Tests
             yield return Tap(gamepads[0].buttonSouth, gamepads[1].buttonSouth);
             yield return AssertReadable(screenShape);
         }
+
+        [UnityTest]
+        public IEnumerator Every_text_about_a_network_game_can_be_read_from_the_sofa(
+            [Values(16f / 9f, 4f / 3f, 21f / 9f)] float screenShape, [Values("English", "German")] string language)
+        {
+            var game = PretendedGame.Begin();
+            Texts.Language = language;
+            UseScreen(screenShape);
+            yield return Tap(gamepads[0].buttonSouth, gamepads[0].buttonSouth, gamepads[0].dpad.down, gamepads[0].buttonSouth);
+            game.Games = Enumerable.Range(1, 5).Select(i => new LanGame($"LIVING-ROOM-PC-{i}", "", 7979, 9 - i, true)).ToArray();
+            game.End = NetworkGameEnd.DifferentVersion;
+            yield return AssertReadable(screenShape);
+            game.Others = Everybody(7);
+            game.SetByHost = new GameOptions { Track = "RaceCircuit" };
+            yield return Tap(gamepads[0].buttonSouth);
+            Assert.That(TestScene.AllShown("participant-name").Length, Is.EqualTo(8));
+            yield return AssertReadable(screenShape);
+            (game.IsHere, game.IsRaceOn) = (false, true);
+            yield return AssertReadable(screenShape);
+        }
+
+        [UnityTest]
+        public IEnumerator A_guest_sees_what_the_Host_has_set_but_can_only_leave()
+        {
+            var game = PretendedGame.Begin();
+            game.Others = Everybody(2);
+            game.SetByHost = new GameOptions { Track = "RaceCircuit", Laps = 7, Bots = null };
+            game.IsIn = true;
+            yield return Tap(gamepads[0].buttonSouth, gamepads[0].buttonSouth);
+            Assert.That(ValueOf("Laps"), Is.EqualTo("7"));
+            Assert.That(ValueOf("Bots"), Is.EqualTo("None"));
+            Assert.That(TestScene.AllShown("caption"), Has.None.EqualTo("Start the Race"));
+            Assert.That(TestScene.Shown("notice"), Is.EqualTo("The Host starts the Race"));
+            Assert.That(Selected, Is.EqualTo("Leave the LAN game"));
+            yield return Tap(gamepads[0].dpad.up, gamepads[0].dpad.right);
+            Assert.That(ValueOf("Laps"), Is.EqualTo("7"));
+            game.IsRaceOn = true;
+            yield return null;
+            Assert.That(TestScene.Shown("notice"), Does.StartWith("The Race is still on"));
+            yield return Tap(gamepads[0].buttonSouth);
+            Assert.That(NetworkPlay.Together, Is.Null);
+            Assert.That(Selected, Is.EqualTo("Start the Race"));
+        }
+
+        [UnityTest]
+        public IEnumerator The_Host_only_starts_once_everybody_on_all_PCs_is_ready()
+        {
+            var game = PretendedGame.Begin();
+            game.Others = Everybody(3);
+            game.Others[1].IsReady = false;
+            game.Open(null, new GameOptions());
+            yield return Tap(gamepads[0].buttonSouth, gamepads[0].buttonSouth, gamepads[0].buttonSouth);
+            Assert.That(TestScene.Shown("notice"), Is.EqualTo("Not everybody is ready yet"));
+            Assert.That(game.StartedRaces, Is.EqualTo(0));
+            game.Others[1].IsReady = true;
+            yield return Tap(gamepads[0].buttonSouth);
+            Assert.That(game.StartedRaces, Is.EqualTo(1));
+        }
+
+        [UnityTest]
+        public IEnumerator Player_Markers_on_other_PCs_are_left_out_and_so_is_whoever_finds_no_room()
+        {
+            var game = PretendedGame.Begin();
+            game.Others = Everybody(6);
+            game.SetByHost = new GameOptions { Track = "RaceCircuit" };
+            game.IsIn = true;
+            yield return null;
+            yield return Tap(gamepads[0].buttonSouth, gamepads[1].buttonSouth, gamepads[2].buttonSouth);
+            Assert.That(Joined, Is.EqualTo(2), "eight in all");
+            Assert.That(game.Players.Select(player => player.Marker), Is.EquivalentTo(Enumerable.Range(0, 8)));
+            var before = game.Players[6].Marker;
+            yield return Tap(gamepads[0].dpad.down);
+            Assert.That(game.Players[6].Marker, Is.EqualTo(before), "no other one is free");
+        }
+
+        /// <summary>They are ready, two on each PC.</summary>
+        static LobbyPlayer[] Everybody(int count) =>
+            Enumerable.Range(0, count).Select(i => new LobbyPlayer { PC = i / 2 + 1, Marker = i, IsReady = true }).ToArray();
 
         IEnumerator AssertReadable(float screenShape)
         {

@@ -30,6 +30,10 @@ _Avoid_: Server
 The fixed pair of colour and symbol that shows which **Player** or **Bot** controls a **Vehicle**.
 _Avoid_: Skin, number, logo
 
+**Lobby**:
+Where the **Players** of all **PCs** in a network game come together before and between **Races**.
+_Avoid_: Waiting room, session
+
 **Join Code**:
 The short code a **PC** uses to join a **Host** over the internet.
 _Avoid_: Lobby ID, password

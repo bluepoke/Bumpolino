@@ -1,0 +1,260 @@
+using System.Collections;
+using System.Linq;
+using Bumpolino.Controls;
+using Bumpolino.Networking;
+using Bumpolino.Presentation;
+using Bumpolino.Rules;
+using Bumpolino.Simulation;
+using NUnit.Framework;
+using Unity.Netcode;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.Controls;
+using UnityEngine.SceneManagement;
+using UnityEngine.TestTools;
+using UnityEngine.UIElements;
+
+namespace Bumpolino.Tests
+{
+    /// <summary>
+    /// Opens and finds games on the LAN from the menu and races as the Host, in real time. There can't be a second PC in
+    /// the same process, so only what this one sees is tested here.
+    /// </summary>
+    public class LanGameTests
+    {
+        readonly InputTestFixture devices = new InputTestFixture();
+        Gamepad[] gamepads;
+        LanBeacon otherHost;
+
+        [UnitySetUp]
+        public IEnumerator OpenMenu()
+        {
+            devices.Setup();
+            gamepads = Enumerable.Range(0, 2).Select(_ => InputSystem.AddDevice<Gamepad>()).ToArray();
+            RaceSetup.Current = null;
+            yield return SceneManager.LoadSceneAsync("Menu");
+            yield return null;
+        }
+
+        [UnityTearDown]
+        public IEnumerator Leave()
+        {
+            otherHost?.Dispose();
+            otherHost = null;
+            NetworkPlay.Current.Leave();
+            yield return null;
+            devices.TearDown();
+            TestSetup.Reset();
+        }
+
+        [UnityTest]
+        public IEnumerator Games_on_the_LAN_appear_in_the_list_and_disappear_again()
+        {
+            yield return LookForGames();
+            Assert.That(TestScene.Shown("notice"), Does.StartWith("Looking for games"));
+            otherHost = LanBeacon.TryOpen();
+            yield return AnswerAs(new LanGame("Kitchen", "", 7979, 3, false), 1.5f);
+            Assert.That(Rows(), Does.Contain("Kitchen: 3/8"));
+            Assert.That(NetworkPlay.Current.LanGames.Count, Is.EqualTo(1), "once, however many ways there are to it");
+            yield return AnswerAs(new LanGame("Kitchen", "", 7979, 5, true), 1.5f);
+            Assert.That(Rows(), Does.Contain("Kitchen: 5/8, racing"));
+
+            otherHost.Dispose();
+            yield return new WaitForSeconds(4f);
+            Assert.That(NetworkPlay.Current.LanGames, Is.Empty);
+        }
+
+        [UnityTest]
+        public IEnumerator A_game_without_room_for_everybody_here_says_so_and_is_not_joined([Values(7, 8)] int players)
+        {
+            yield return LookForGames();
+            otherHost = LanBeacon.TryOpen();
+            yield return AnswerAs(new LanGame("Kitchen", "", 7979, players, false), 1.5f);
+            Assert.That(Rows()[0], players == 8 ? Does.EndWith(", full") : Does.Not.Contain("full"));
+            yield return Tap(gamepads[0].dpad.up);
+            Assert.That(Selected, Is.EqualTo("Kitchen"));
+            yield return Tap(gamepads[0].buttonSouth);
+            Assert.That(TestScene.Shown("notice"), Is.EqualTo("This game has no room for 2 Players"));
+            Assert.That(NetworkPlay.Current.IsJoining, Is.False);
+        }
+
+        [UnityTest]
+        public IEnumerator Whoever_opens_a_game_sees_everybody_in_it_and_can_close_it()
+        {
+            yield return OpenGame();
+            Assert.That(NetworkPlay.Together.IsHost, Is.True);
+            Assert.That(TestScene.AllShown("participant-name"), Is.EqualTo(new[] { "Player 1", "Player 2" }));
+            Assert.That(TestScene.AllShown("participant-state"), Is.All.EqualTo("Ready!"));
+            Assert.That(Rows().Select(row => row.Split(':')[0]), Is.EqualTo(new[] { "Track", "Laps", "Bots", "Refuelling", "Start the Race", "Close the LAN game" }));
+            Assert.That(Selected, Is.EqualTo("Start the Race"));
+
+            yield return Tap(gamepads[1].buttonEast);
+            Assert.That(NetworkPlay.Together, Is.Not.Null, "stays open while they choose again");
+            Assert.That(NetworkPlay.Current.AreAllReady, Is.False);
+            yield return Tap(gamepads[0].dpad.down);
+            Assert.That(NetworkPlay.Current.Players[0].Marker, Is.EqualTo(2), "the others see what is chosen");
+            yield return Tap(gamepads[0].buttonSouth, gamepads[1].buttonSouth);
+            yield return Tap(gamepads[0].dpad.down, gamepads[0].buttonSouth);
+            Assert.That(NetworkPlay.Together, Is.Null);
+            Assert.That(Rows().Last(), Is.EqualTo("Quit"));
+        }
+
+        [UnityTest]
+        public IEnumerator A_Host_that_does_not_answer_is_given_up()
+        {
+            yield return LookForGames();
+            otherHost = LanBeacon.TryOpen();
+            // Nobody listens there.
+            yield return AnswerAs(new LanGame("Kitchen", "", 9, 1, false), 1.5f);
+            yield return Tap(gamepads[0].dpad.up, gamepads[0].buttonSouth);
+            Assert.That(TestScene.Shown("notice"), Does.StartWith("Connecting"));
+            yield return Tap(gamepads[0].buttonEast);
+            Assert.That(NetworkPlay.Current.IsJoining, Is.False, "nobody has to wait for it");
+        }
+
+        [UnityTest]
+        public IEnumerator The_Host_races_with_Bots_over_the_network_and_everybody_comes_back_to_the_lobby()
+        {
+            yield return OpenGame(laps: 2);
+            var chosen = NetworkPlay.Current.Players.Select(player => player.Marker).ToArray();
+            yield return StartRace();
+            var race = Object.FindAnyObjectByType<Race>();
+            var players = Object.FindAnyObjectByType<LocalPlayers>().Vehicles;
+            Assert.That(race.Standings.Count, Is.EqualTo(8), "Bots fill the free places");
+            Assert.That(Object.FindObjectsByType<Vehicle>().All(vehicle => vehicle.GetComponent<GhostObject>()), Is.True, "all of them are shared");
+            Assert.That(Object.FindObjectsByType<Obstacle>().Where(obstacle => obstacle.NetworkVersion).All(obstacle => obstacle.GetComponent<GhostObject>()), Is.True, "and so is what they can push");
+            Assert.That(players.Select(race.MarkerOf), Is.EqualTo(chosen));
+            Assert.That(race.Standings.Select(vehicle => vehicle.GetComponent<MarkerBearer>().Marker).Distinct().Count(), Is.EqualTo(8));
+            Assert.That(race.Configuration.Laps, Is.EqualTo(2));
+            Assert.That(TestScene.AllShown("lap"), Is.EqualTo(new[] { "Lap 1/2", "Lap 1/2" }));
+            Assert.That(TestScene.Shown("clock"), Does.StartWith("The Race starts in"));
+
+            var starts = race.Standings.ToDictionary(vehicle => vehicle, vehicle => vehicle.transform.position);
+            devices.Set(gamepads[1].rightTrigger, 1f);
+            yield return WaitUntil(() => race.Clock.Phase == RacePhase.Lights, 6f);
+            Assert.That(starts.All(start => Vector3.Distance(start.Key.transform.position, start.Value) < 0.5f), Is.True, "nobody drives before the green light");
+            yield return WaitUntil(() => race.Clock.IsRunning, 6f);
+            yield return new WaitForSeconds(3f);
+            Assert.That(starts.Where(start => start.Key != players[0]).Count(start => Vector3.Distance(start.Key.transform.position, start.Value) > 10f), Is.GreaterThanOrEqualTo(6));
+            var driven = players.Select(vehicle => Vector3.Distance(vehicle.transform.position, starts[vehicle])).ToArray();
+            // A Bot may push the one who stands in its way.
+            Assert.That(driven[1], Is.GreaterThan(driven[0] + 5f), "only whoever accelerates");
+            Assert.That(race.ProgressOf(players[1]).Fuel, Is.LessThan(1f));
+
+            NetworkPlay.Current.EndRace();
+            yield return WaitUntil(() => SceneManager.GetActiveScene().name == "Menu", 10f);
+            yield return null;
+            yield return null;
+            Assert.That(NetworkPlay.Together, Is.Not.Null, "stays open");
+            Assert.That(NetworkPlay.Current.Players.Select(player => player.Marker), Is.EqualTo(chosen));
+            Assert.That(NetworkPlay.Current.AreAllReady, Is.False, "everybody can choose something else");
+
+            yield return Tap(gamepads[0].buttonSouth, gamepads[1].buttonSouth);
+            yield return Tap(gamepads[0].dpad.up, gamepads[0].dpad.up, gamepads[0].dpad.up, gamepads[0].dpad.right);
+            Assert.That(Rows(), Does.Contain("Laps: < 3 >"));
+            Assert.That(NetworkPlay.Current.Options.Laps, Is.EqualTo(3), "still counts for everybody");
+        }
+
+        [UnityTest]
+        public IEnumerator After_a_network_Race_the_Host_can_race_again()
+        {
+            yield return OpenGame(laps: 1, bots: false);
+            yield return StartRace();
+            var race = Object.FindAnyObjectByType<Race>();
+            yield return WaitUntil(() => race.Clock.IsRunning, 12f);
+            yield return FinishRace(race);
+            Assert.That(race.Clock.Phase, Is.EqualTo(RacePhase.Over));
+            yield return WaitUntil(() => TestScene.Shown("again") != "", 10f);
+            Assert.That(TestScene.Results(), Is.EqualTo(new[] { "1st, Player 1, Finished!", "2nd, Player 2, Finished!" }));
+            Assert.That(TestScene.Shown("menu"), Is.EqualTo("Back to the lobby"));
+
+            yield return Tap(gamepads[0].buttonSouth);
+            yield return WaitUntil(() => race == null && Object.FindAnyObjectByType<LocalPlayers>() is { } players && players.Vehicles.Count == 2, 15f);
+            var next = Object.FindAnyObjectByType<Race>();
+            Assert.That(next.Clock.Phase, Is.EqualTo(RacePhase.Gathering));
+            Assert.That(next.Standings.Count, Is.EqualTo(2));
+            Assert.That(Object.FindObjectsByType<NetworkVehicle>().Length, Is.EqualTo(2), "none are left over");
+        }
+
+        IEnumerator LookForGames()
+        {
+            yield return Tap(gamepads[0].buttonSouth, gamepads[1].buttonSouth);
+            yield return Tap(gamepads[0].buttonSouth, gamepads[1].buttonSouth);
+            Assert.That(Selected, Is.EqualTo("Start the Race"));
+            yield return Tap(gamepads[0].dpad.down, gamepads[0].buttonSouth);
+            Assert.That(Selected, Is.EqualTo("Open a new game"));
+        }
+
+        IEnumerator OpenGame(int laps = 5, bool bots = true)
+        {
+            var options = new GameOptions { Laps = laps, Bots = bots ? BotLevel.Medium : null };
+            options.Save();
+            yield return SceneManager.LoadSceneAsync("Menu");
+            yield return null;
+            yield return LookForGames();
+            yield return Tap(gamepads[0].buttonSouth);
+            Assert.That(NetworkPlay.Together, Is.Not.Null);
+        }
+
+        IEnumerator StartRace()
+        {
+            yield return Tap(gamepads[0].buttonSouth);
+            yield return WaitUntil(() => Object.FindAnyObjectByType<LocalPlayers>() is { } players && players.Vehicles.Count == 2, 15f);
+            yield return null;
+        }
+
+        /// <summary>Answers everybody who asks for a while, like a Host on another PC.</summary>
+        IEnumerator AnswerAs(LanGame game, float seconds)
+        {
+            for (var until = Time.realtimeSinceStartup + seconds; Time.realtimeSinceStartup < until;)
+            {
+                otherHost.Answer(game);
+                yield return null;
+            }
+        }
+
+        /// <summary>Carries both Players around the Track, one ahead of the other.</summary>
+        static IEnumerator FinishRace(Race race)
+        {
+            const int metresPerStep = 4;
+            var line = race.Track.CentreLine;
+            var players = Object.FindAnyObjectByType<LocalPlayers>().Vehicles;
+            for (var i = -2; i <= line.Count + 24; i += metresPerStep)
+            {
+                for (var player = 0; player < 2; player++)
+                {
+                    var place = Mathf.Min(i - player * 12, line.Count + 8 - player * 6);
+                    var point = (place + line.Count) % line.Count;
+                    players[player].PlaceAt(line[point] + Vector3.up * 0.75f, Quaternion.LookRotation(race.Track.ForwardAt(point)));
+                }
+                // A step has to see each place.
+                yield return new WaitForSeconds(1.5f / 60f);
+            }
+            yield return new WaitForSeconds(0.2f);
+        }
+
+        static IEnumerator WaitUntil(System.Func<bool> condition, float seconds)
+        {
+            var until = Time.realtimeSinceStartup + seconds;
+            yield return new WaitUntil(() => condition() || Time.realtimeSinceStartup > until);
+            Assert.That(condition(), Is.True, "takes too long");
+        }
+
+        IEnumerator Tap(params ButtonControl[] buttons)
+        {
+            foreach (var button in buttons)
+            {
+                devices.Press(button, queueEventOnly: true);
+                yield return null;
+                devices.Release(button, queueEventOnly: true);
+                yield return null;
+                yield return null;
+            }
+        }
+
+        static string Selected => TestScene.Screen.Query("row").Where(row => TestScene.IsShown(row) && row.ClassListContains("selected")).First()?.Q<Label>("caption").text;
+
+        static string[] Rows() => TestScene.Screen.Query("row").Where(TestScene.IsShown).ToList()
+            .Select(row => string.Join(": ", row.Query<Label>().ToList().Select(part => part.text))).ToArray();
+    }
+}

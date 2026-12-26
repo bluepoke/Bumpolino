@@ -787,6 +787,62 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &2017305183
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2017305185}
+  - component: {fileID: 2017305184}
+  m_Layer: 0
+  m_Name: Network Session
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &2017305184
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2017305183}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0975589b69292f348ac48cadd4337016, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Bumpolino.Networking::Bumpolino.Networking.NetworkSession
+  vehiclePrefab: {fileID: 7093385640884489576, guid: 042b9f5e9938cbf468e905dc69de91ab, type: 3}
+  racePrefab: {fileID: 8005188922340351153, guid: 146bb7ed29ff15d4a8bcd0e8af67141b, type: 3}
+  models: {fileID: 11400000, guid: 00eeef108d2ff374b90d13c7577220c6, type: 2}
+  actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
+  sharedPrefabs:
+  - {fileID: 10124798991917235, guid: 3056891d52849ba4488c7adad3527541, type: 3}
+  - {fileID: 3849457325183050716, guid: e0092760aceb7b146b7f669598238f4e, type: 3}
+  - {fileID: 739540852685501634, guid: 9c7e1c499f14b3c4e9aed4f0fb13387d, type: 3}
+  - {fileID: 5413234380419851297, guid: 6eac504e3624aee448dcb0c23cecdd6b, type: 3}
+  - {fileID: 2906080107420982880, guid: f82d36396b5fe8f4fab1acb47fcf1549, type: 3}
+  - {fileID: 2154263214428189776, guid: efe1e4944cefac04dbe0d3864f2195f3, type: 3}
+  - {fileID: 2963628709545922915, guid: 603b5a17a7819564891ac18dd8e67622, type: 3}
+--- !u!4 &2017305185
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2017305183}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -798,3 +854,4 @@ SceneRoots:
   - {fileID: 348457948}
   - {fileID: 1290000855}
   - {fileID: 903981780}
+  - {fileID: 2017305185}

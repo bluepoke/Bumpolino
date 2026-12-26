@@ -112,7 +112,7 @@ namespace Bumpolino.Presentation
         }
 
         string NameOf(Vehicle vehicle) =>
-            players.Vehicles.Contains(vehicle) ? Texts.Get("player", players.Vehicles.TakeWhile(other => other != vehicle).Count() + 1) : Texts.Get("bot");
+            race.PlayerNumberOf(vehicle) is { } number ? Texts.Get("player", number) : Texts.Get("bot");
 
         static string MessageFor(RaceProgress progress) =>
             progress.SecondsLeftOfStartBoost > 0f ? Texts.Get("race.boost") : "";

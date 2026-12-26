@@ -1,5 +1,7 @@
 using System.Collections.Generic;
+using System.Linq;
 using Bumpolino.Presentation;
+using Bumpolino.Rules;
 using Bumpolino.Simulation;
 using Unity.Netcode;
 using UnityEngine;
@@ -32,7 +34,17 @@ namespace Bumpolino.Networking
         // Only the Host knows what is in a crate and drops oil slicks. The effect of the button is predicted.
         GhostField<PowerUpSnapshot> powerUpSnapshot;
 
+        // Only the Host watches the Race.
+        GhostField<RaceProgress> progress;
+        GhostField<int> position;
+
+        // Counted from 1, or 0 for a Bot.
+        GhostField<int> playerNumber;
+        GhostField<int> model;
+
         static readonly List<NetworkVehicle> All = new List<NetworkVehicle>();
+
+        [SerializeField] VehicleModels models;
 
         GhostInput<VehicleCommand> command;
         Vehicle vehicle;
@@ -40,8 +52,13 @@ namespace Bumpolino.Networking
         Ejection ejection;
         PowerUps powerUps;
         IVehicleControls bot;
+        Race race;
+        bool isInRace;
 
-        /// <summary>Counts up from 0 through all Vehicles in the game. Assigned by the Host.</summary>
+        /// <summary>One entry for each Player on this PC.</summary>
+        public static IReadOnlyList<IVehicleControls> ControlsHere { get; set; } = new IVehicleControls[0];
+
+        /// <summary>Counts up from 0 through all Vehicles in the game, and is the number of its Player Marker. Assigned by the Host.</summary>
         public int Place => place.Value;
 
         /// <summary>Counts from 0 through the Players on the PC that drives this Vehicle.</summary>
@@ -60,11 +77,16 @@ namespace Bumpolino.Networking
             bumps = GetComponent<BumpCounter>();
             ejection = GetComponent<Ejection>();
             powerUps = GetComponent<PowerUps>();
+            race = FindAnyObjectByType<Race>();
         }
 
         // The Editor keeps it from one start of the game to the next.
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void Forget() => All.Clear();
+        static void Forget()
+        {
+            All.Clear();
+            ControlsHere = new IVehicleControls[0];
+        }
 
         void OnEnable() => All.Add(this);
 
@@ -74,6 +96,11 @@ namespace Bumpolino.Networking
         {
             GetComponent<MarkerBearer>().Wear(Place);
             AcceptBumps();
+            if (!race) return;
+            isInRace = true;
+            if (IsServer) return;
+            vehicle.Model = models.All[Mathf.Clamp(model.Value, 0, models.All.Count - 1)];
+            race.Follow(vehicle, Place, playerNumber.Value > 0 ? playerNumber.Value : null);
         }
 
         void Update() => AcceptBumps();
@@ -91,6 +118,14 @@ namespace Bumpolino.Networking
             localPlayer.Value = newLocalPlayer;
         }
 
+        /// <summary>Tells the other PCs what they have to know about a Vehicle that has entered the Race on the Host.</summary>
+        /// <param name="newPlayerNumber">Null for a Bot.</param>
+        public void DescribeForRace(int? newPlayerNumber)
+        {
+            model.Value = models.All.ToList().IndexOf(vehicle.Model);
+            playerNumber.Value = newPlayerNumber ?? 0;
+        }
+
         /// <summary>Lets a Bot on the Host drive. The other PCs treat it like a Player on another PC.</summary>
         public void AssignToBot(int newPlace, IVehicleControls newBot)
         {
@@ -99,7 +134,7 @@ namespace Bumpolino.Networking
         }
 
         public override void PredictionGatherInput(PredictionGatherInputContext context) =>
-            command.Capture(VehicleCommand.From(NetworkGame.Current.ReadInput(localPlayer.Value), Netcode.Tick));
+            command.Capture(VehicleCommand.From(localPlayer.Value < ControlsHere.Count ? ControlsHere[localPlayer.Value].ReadInput() : default, Netcode.Tick));
 
         public override void PredictionPhysicsUpdate(PredictionPhysicsUpdateContext context)
         {
@@ -116,13 +151,18 @@ namespace Bumpolino.Networking
             vehicle.Step(lastCommand.Value.ToInput(), context.TickedDeltaTime);
             ejectionSnapshot.Value = EjectionSnapshot.Of(ejection);
             powerUpSnapshot.Value = PowerUpSnapshot.Of(powerUps);
-            if (IsServer) bumpsTaken.Value = bumps.BumpsTaken;
+            if (!IsServer) return;
+            bumpsTaken.Value = bumps.BumpsTaken;
+            if (!isInRace) return;
+            progress.Value = race.ProgressOf(vehicle);
+            position.Value = race.PositionOf(vehicle);
         }
 
         void TakeOver()
         {
             ejectionSnapshot.Value.HandTo(ejection);
             powerUpSnapshot.Value.HandTo(powerUps);
+            if (isInRace) race.Accept(vehicle, progress.Value, position.Value);
         }
 
         static bool IsOutdated(VehicleCommand given) =>

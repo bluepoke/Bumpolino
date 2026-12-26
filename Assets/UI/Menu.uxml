@@ -5,6 +5,8 @@
         <ui:Label text="Bumpolino" name="title" class="title" picking-mode="Ignore" />
         <ui:VisualElement name="player-page" class="player-page" picking-mode="Ignore" />
         <ui:VisualElement name="race-page" class="race-page" picking-mode="Ignore">
+            <ui:Label name="notice" class="plate notice" picking-mode="Ignore" />
+            <ui:VisualElement name="lobby" class="lobby" picking-mode="Ignore" />
             <ui:VisualElement name="rows" class="rows" picking-mode="Ignore" />
         </ui:VisualElement>
         <ui:Label name="hint" class="plate hint" picking-mode="Ignore" />

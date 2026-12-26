@@ -140,3 +140,4 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Bumpolino.Networking::Bumpolino.Networking.NetworkVehicle
   <Ghost>k__BackingField: {fileID: 0}
+  models: {fileID: 11400000, guid: 00eeef108d2ff374b90d13c7577220c6, type: 2}

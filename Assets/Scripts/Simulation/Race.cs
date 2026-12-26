@@ -6,7 +6,10 @@ using UnityEngine;
 
 namespace Bumpolino.Simulation
 {
-    /// <summary>Watches the Vehicles on the Track and lets the race rules decide what counts.</summary>
+    /// <summary>
+    /// Watches the Vehicles on the Track and lets the race rules decide what counts. In a network game only the Host
+    /// does so, and the other PCs follow.
+    /// </summary>
     // Before the Vehicles, so that no forces are left over that would push one away after its Reset.
     [DefaultExecutionOrder(-10)]
     public sealed class Race : MonoBehaviour
@@ -38,7 +41,6 @@ namespace Bumpolino.Simulation
         readonly List<RaceEntry> entries = new List<RaceEntry>();
         Rigidbody[] obstacles;
         bool somebodyEntered;
-        double secondsSinceGreen;
 
         public RaceConfiguration Configuration => new RaceConfiguration(laps, track.Checkpoints.Count, track.Length, hasRefuelling);
 
@@ -51,6 +53,9 @@ namespace Bumpolino.Simulation
         /// <summary>From the first Vehicle that enters to the end of the Race.</summary>
         public RaceClock Clock { get; private set; }
 
+        /// <summary>0 until then. Goes on after the end of the Race.</summary>
+        public double SecondsSinceGreen { get; private set; }
+
         public Track Track => track;
 
         /// <summary>Whether there is a start place left.</summary>
@@ -62,10 +67,19 @@ namespace Bumpolino.Simulation
         /// <summary>A Vehicle takes part now, with the Player Marker of this number.</summary>
         public event Action<Vehicle, int> Entered;
 
-        void Awake() => obstacles = FindObjectsByType<Obstacle>().Select(obstacle => obstacle.GetComponent<Rigidbody>()).ToArray();
+        void Awake() => LookForObstacles();
+
+        /// <summary>Takes note of all Obstacles that are there now. Nobody is placed where one of them is in the way.</summary>
+        public void LookForObstacles() => obstacles = FindObjectsByType<Obstacle>().Select(obstacle => obstacle.GetComponent<Rigidbody>()).ToArray();
 
         /// <summary>How far a Vehicle has got.</summary>
         public RaceProgress ProgressOf(Vehicle vehicle) => entries.First(entry => entry.Vehicle == vehicle).Progress;
+
+        /// <summary>The number of the Player Marker that a Vehicle has got.</summary>
+        public int MarkerOf(Vehicle vehicle) => entries.First(entry => entry.Vehicle == vehicle).Marker;
+
+        /// <summary>Counted from 1 through all Players. Null for a Bot.</summary>
+        public int? PlayerNumberOf(Vehicle vehicle) => entries.First(entry => entry.Vehicle == vehicle).PlayerNumber;
 
         /// <summary>The Checkpoint that a Vehicle must not miss, and has to go back to if it did. The one before it may be left out. Null once it has finished.</summary>
         public int? DueCheckpointOf(Vehicle vehicle) =>
@@ -91,30 +105,65 @@ namespace Bumpolino.Simulation
 
         /// <summary>Lets a Vehicle take part from the first lap on and places it behind the start line.</summary>
         /// <param name="marker">The number of the Player Marker that it would like. It gets the first free one if that is taken.</param>
-        public void Enter(Vehicle vehicle, int? marker = null)
+        /// <param name="playerNumber">Counted from 1. None for a Bot.</param>
+        public void Enter(Vehicle vehicle, int? marker = null, int? playerNumber = null)
         {
             var free = Enumerable.Range(0, StartPlaces).Except(entries.Select(other => other.Marker)).ToArray();
-            var entry = new RaceEntry(vehicle, marker is { } wanted && free.Contains(wanted) ? wanted : free[0]);
+            var entry = new RaceEntry(vehicle, marker is { } wanted && free.Contains(wanted) ? wanted : free[0], playerNumber);
             var place = PlaceWithMostRoom(Enumerable.Range(0, StartPlaces).Select(StartPlace), entry);
             var point = track.NearestPoint(place);
             entry.PlaceAt(place, track.ForwardAt(point), track.UpAt(point));
-            entries.Add(entry);
+            Add(entry);
             somebodyEntered = true;
-            Standings = Standings.Append(vehicle).ToArray();
-            Entered?.Invoke(vehicle, entry.Marker);
+        }
+
+        /// <summary>Takes note of a Vehicle that takes part on the Host, who has placed it already.</summary>
+        public void Follow(Vehicle vehicle, int marker, int? playerNumber) => Add(new RaceEntry(vehicle, marker, playerNumber));
+
+        /// <summary>Takes over how far a Vehicle has got for the Host.</summary>
+        public void Accept(Vehicle vehicle, RaceProgress progress, int position)
+        {
+            var entry = entries.First(other => other.Vehicle == vehicle);
+            entry.Accept(progress, Clock);
+            if (entry.Position == position) return;
+            entry.Position = position;
+            Standings = entries.OrderBy(other => other.Position).Select(other => other.Vehicle).ToArray();
+        }
+
+        /// <summary>
+        /// Takes over the clock of the Host from one step ago and goes on from there, so that nobody notices the way
+        /// that the green light has to travel. Only the Host knows who finishes.
+        /// </summary>
+        public void Accept(RaceClock clock, double secondsSinceGreen, float deltaTime)
+        {
+            Clock = clock;
+            SecondsSinceGreen = secondsSinceGreen;
+            StepClock(new RaceFacts { Vehicles = 1 }, deltaTime);
+        }
+
+        void Add(RaceEntry entry)
+        {
+            entries.Add(entry);
+            Standings = Standings.Append(entry.Vehicle).ToArray();
+            Entered?.Invoke(entry.Vehicle, entry.Marker);
         }
 
         /// <summary>Looks at what has happened since the last step. Call it once per physics step.</summary>
         public void Step(float deltaTime)
         {
-            Clock = RaceRules.StepClock(Clock, new RaceFacts { Vehicles = entries.Count, Finished = Finished, SomebodyEntered = somebodyEntered }, deltaTime);
+            StepClock(new RaceFacts { Vehicles = entries.Count, Finished = Finished, SomebodyEntered = somebodyEntered }, deltaTime);
             somebodyEntered = false;
-            if (Clock.IsRunning || secondsSinceGreen > 0d) secondsSinceGreen += deltaTime;
-            if (movingObstacle && movingObstacle.isActiveAndEnabled) movingObstacle.DriveTo(secondsSinceGreen);
+            if (movingObstacle && movingObstacle.isActiveAndEnabled) movingObstacle.DriveTo(SecondsSinceGreen);
             // In the order in which they have passed something, so that a close finish is decided fairly.
             foreach (var entry in entries.OrderBy(entry => entry.Observe(track)).ToArray())
                 if (entry.Step(Configuration, Clock, Finished, deltaTime).HasFlag(RaceEvents.Reset)) Reset(entry);
             if (Clock.IsRunning) UpdateStandings();
+        }
+
+        void StepClock(RaceFacts facts, float deltaTime)
+        {
+            Clock = RaceRules.StepClock(Clock, facts, deltaTime);
+            if (Clock.IsRunning || SecondsSinceGreen > 0d) SecondsSinceGreen += deltaTime;
         }
 
         int Finished => entries.Count(entry => entry.Progress.HasFinished);

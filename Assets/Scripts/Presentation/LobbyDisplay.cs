@@ -1,0 +1,46 @@
+using System.Collections.Generic;
+using Bumpolino.Rules;
+using UnityEngine.UIElements;
+using static Bumpolino.Presentation.Elements;
+
+namespace Bumpolino.Presentation
+{
+    /// <summary>Shows the Players on all PCs of a network game with their Player Markers, and who is still choosing.</summary>
+    sealed class LobbyDisplay
+    {
+        readonly VisualElement page;
+        readonly PlayerMarkers markers;
+        readonly List<(VisualElement plate, VisualElement symbol, Label name, Label state)> places = new List<(VisualElement, VisualElement, Label, Label)>();
+
+        public LobbyDisplay(VisualElement page, PlayerMarkers markers)
+        {
+            this.page = page;
+            this.markers = markers;
+            for (var i = 0; i < Lobby.MostPlayers; i++)
+            {
+                var plate = Add(page, new VisualElement(), "participant");
+                plate.AddToClassList("plate");
+                var symbol = Add(plate, new VisualElement(), "symbol");
+                var texts = Add(plate, new VisualElement(), "texts");
+                places.Add((plate, symbol, Add(texts, new Label(), "participant-name"), Add(texts, new Label(), "participant-state")));
+            }
+        }
+
+        /// <param name="players">Null outside of a network game.</param>
+        public void Display(IReadOnlyList<LobbyPlayer> players)
+        {
+            Show(page, players != null);
+            if (players == null) return;
+            for (var i = 0; i < places.Count; i++)
+            {
+                var (plate, symbol, name, state) = places[i];
+                Show(plate, i < players.Count);
+                if (i >= players.Count) continue;
+                ShowMarker(symbol, markers.All[players[i].Marker]);
+                name.text = Texts.Get("player", i + 1);
+                state.text = Texts.Get(players[i].IsReady ? "menu.ready" : "menu.choosing");
+                plate.EnableInClassList("is-ready", players[i].IsReady);
+            }
+        }
+    }
+}

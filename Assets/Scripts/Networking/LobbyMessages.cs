@@ -1,0 +1,64 @@
+using System.Collections.Generic;
+using System.Linq;
+using Bumpolino.Rules;
+using Unity.Collections;
+using Unity.Netcode;
+
+namespace Bumpolino.Networking
+{
+    /// <summary>Tells the Host who sits at a PC and what they have chosen. Sent whenever that changes.</summary>
+    public struct PlayersMessage : ICustomMessage
+    {
+        /// <summary>Counts up from 1, so that the PC knows which answer belongs to it.</summary>
+        public int Number;
+
+        public FixedList512Bytes<LobbyPlayer> Players;
+    }
+
+    /// <summary>Tells a PC everything about the network game. Sent whenever something changes.</summary>
+    public struct LobbyMessage : ICustomMessage
+    {
+        /// <summary>The number of the last <see cref="PlayersMessage"/> of this PC that is considered here.</summary>
+        public int Answered;
+
+        public FixedList512Bytes<LobbyPlayer> Players;
+        public FixedString64Bytes Track;
+        public int Laps;
+
+        /// <summary>Their level, or -1 without Bots.</summary>
+        public int Bots;
+
+        public bool HasRefuelling;
+        public bool IsRaceRunning;
+
+        /// <summary>Counts up from 1 through the Races. 0 as long as this PC takes part in none.</summary>
+        public int Race;
+
+        public bool IsSameAs(LobbyMessage other) => Answered == other.Answered && Players.Equals(other.Players) && Track == other.Track && Laps == other.Laps
+            && Bots == other.Bots && HasRefuelling == other.HasRefuelling && IsRaceRunning == other.IsRaceRunning && Race == other.Race;
+    }
+
+    /// <summary>Tells the Host that a PC has loaded the Track and is ready for the Vehicles.</summary>
+    public struct TrackLoadedMessage : ICustomMessage
+    {
+        public int Race;
+    }
+
+    static class PlayerLists
+    {
+        /// <summary>There are never more of them than a message has room for.</summary>
+        public static FixedList512Bytes<LobbyPlayer> ToMessage(this IEnumerable<LobbyPlayer> players)
+        {
+            var list = new FixedList512Bytes<LobbyPlayer>();
+            foreach (var player in players.Take(Lobby.MostPlayers)) list.Add(player);
+            return list;
+        }
+
+        public static LobbyPlayer[] ToPlayers(this FixedList512Bytes<LobbyPlayer> list)
+        {
+            var players = new LobbyPlayer[list.Length];
+            for (var i = 0; i < players.Length; i++) players[i] = list[i];
+            return players;
+        }
+    }
+}

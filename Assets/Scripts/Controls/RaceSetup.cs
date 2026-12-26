@@ -7,15 +7,20 @@ namespace Bumpolino.Controls
     /// <summary>What the menu hands over to the Track, and how to get from one to the other.</summary>
     public sealed class RaceSetup
     {
-        const string Menu = "Menu";
+        /// <summary>The name of its scene.</summary>
+        public const string Menu = "Menu";
 
         public readonly IReadOnlyList<PlayerChoice> Players;
         public readonly GameOptions Options;
 
-        public RaceSetup(IReadOnlyList<PlayerChoice> players, GameOptions options)
+        /// <summary>Whether it is a network game, which lets in the Players of all PCs.</summary>
+        public readonly bool IsShared;
+
+        public RaceSetup(IReadOnlyList<PlayerChoice> players, GameOptions options, bool isShared = false)
         {
             Players = players;
             Options = options;
+            IsShared = isShared;
         }
 
         /// <summary>Of the Race that runs or has just ended. Null before the first one.</summary>

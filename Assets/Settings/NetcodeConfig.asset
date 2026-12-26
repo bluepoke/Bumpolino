@@ -18,7 +18,7 @@ MonoBehaviour:
   HostWorldModeSelection: 1
   PartialTickModeSelection: 1
   PhysicsRunMode: 2
-  AutomaticStateReplication: 1
+  AutomaticStateReplication: 0
   ClientServerTickRate:
     SimulationTickRate: 60
     PredictedFixedStepSimulationTickRatio: 1

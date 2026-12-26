@@ -1,4 +1,5 @@
 using Bumpolino.Controls;
+using Bumpolino.Networking;
 using Bumpolino.Presentation;
 using NUnit.Framework;
 using UnityEngine;
@@ -17,6 +18,7 @@ namespace Bumpolino.Tests
         public void StartAfresh()
         {
             usual = GameOptions.Key;
+            LanBeacon.Port = 20000 + System.Diagnostics.Process.GetCurrentProcess().Id % 20000;
             Reset();
         }
 

@@ -2575,7 +2575,6 @@ GameObject:
   m_Component:
   - component: {fileID: 1378617844}
   - component: {fileID: 1378617843}
-  - component: {fileID: 1378617842}
   m_Layer: 0
   m_Name: Network Game
   m_TagString: Untagged
@@ -2583,19 +2582,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &1378617842
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1378617841}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fb55cf995fbe1bd4ead9fce72bb52621, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Bumpolino.Networking::Bumpolino.Networking.NetworkGamePanel
-  actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
 --- !u!114 &1378617843
 MonoBehaviour:
   m_ObjectHideFlags: 0

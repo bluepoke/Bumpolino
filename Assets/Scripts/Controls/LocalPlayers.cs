@@ -39,9 +39,12 @@ namespace Bumpolino.Controls
             var vehicle = Instantiate(vehiclePrefab);
             if (model) vehicle.Model = model;
             vehicle.GetComponent<PlayerControls>().DriveWith(controls);
-            race.Enter(vehicle, marker: marker);
+            race.Enter(vehicle, marker, vehicles.Count + 1);
             vehicles.Add(vehicle);
             return vehicle;
         }
+
+        /// <summary>Shows a Player their Vehicle that the network game has let in and drives for them.</summary>
+        public void Follow(Vehicle vehicle) => vehicles.Add(vehicle);
     }
 }

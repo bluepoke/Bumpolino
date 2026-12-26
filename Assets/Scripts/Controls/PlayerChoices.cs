@@ -11,6 +11,7 @@ namespace Bumpolino.Controls
         readonly int markers;
         readonly GameOptions options;
         readonly List<PlayerChoice> players = new List<PlayerChoice>();
+        IReadOnlyCollection<int> takenByOthers = new int[0];
 
         /// <param name="markers">How many Player Markers there are.</param>
         /// <param name="options">Tell what was chosen the last time.</param>
@@ -26,7 +27,8 @@ namespace Bumpolino.Controls
         /// <summary>In the order in which they have joined.</summary>
         public IReadOnlyList<PlayerChoice> Players => players;
 
-        public bool HasRoom => players.Count < LocalPlayers.MostPlayers;
+        /// <summary>There are as many Player Markers as places in a Race.</summary>
+        public bool HasRoom => players.Count < LocalPlayers.MostPlayers && players.Count + takenByOthers.Count < markers;
 
         public bool AreAllReady => players.Count > 0 && players.All(player => player.IsReady);
 
@@ -58,6 +60,17 @@ namespace Bumpolino.Controls
             foreach (var player in players) player.IsReady = false;
         }
 
+        /// <summary>Takes over what was agreed with the other PCs.</summary>
+        /// <param name="agreed">The Player Markers of those here, only as many as have found room. Null if there is nothing new.</param>
+        /// <param name="others">The Player Markers of those on other PCs.</param>
+        public void Settle(IReadOnlyList<int> agreed, IReadOnlyCollection<int> others)
+        {
+            takenByOthers = others;
+            if (agreed == null) return;
+            if (players.Count > agreed.Count) players.RemoveRange(agreed.Count, players.Count - agreed.Count);
+            for (var i = 0; i < players.Count; i++) players[i].Marker = agreed[i];
+        }
+
         void Join(DeviceShare share)
         {
             var (model, marker) = options.ChoiceOf(players.Count);
@@ -81,16 +94,16 @@ namespace Bumpolino.Controls
 
             if (share.Pressed(MenuButton.Left)) player.Model = models.After(player.Model, -1);
             if (share.Pressed(MenuButton.Right)) player.Model = models.After(player.Model, 1);
-            if (share.Pressed(MenuButton.Up)) player.Marker = NextFree(player.Marker - 1, -1);
-            if (share.Pressed(MenuButton.Down)) player.Marker = NextFree(player.Marker + 1, 1);
+            if (share.Pressed(MenuButton.Up)) player.Marker = NextFree(player.Marker - 1, -1, player);
+            if (share.Pressed(MenuButton.Down)) player.Marker = NextFree(player.Marker + 1, 1, player);
             if (share.Pressed(MenuButton.Confirm)) player.IsReady = true;
         }
 
-        /// <summary>The first Player Marker from there on that nobody has. There are more of them than Players.</summary>
-        int NextFree(int marker, int step)
+        /// <summary>The first Player Marker from there on that nobody else has.</summary>
+        int NextFree(int marker, int step, PlayerChoice asking = null)
         {
             marker = (marker + markers) % markers;
-            while (players.Any(player => player.Marker == marker)) marker = (marker + step + markers) % markers;
+            while (takenByOthers.Contains(marker) || players.Any(player => player != asking && player.Marker == marker)) marker = (marker + step + markers) % markers;
             return marker;
         }
     }

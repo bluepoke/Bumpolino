@@ -117,15 +117,64 @@
 .row {
     flex-direction: row;
     justify-content: space-between;
-    margin-bottom: 14px;
-    padding: 12px 40px;
-    font-size: 48px;
+    margin-bottom: 10px;
+    padding: 8px 40px;
+    font-size: 44px;
     background-color: rgba(32, 44, 70, 0.9);
+}
+
+.row > .caption {
+    flex-shrink: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .row.selected {
     color: rgb(32, 44, 70);
     background-color: rgb(255, 214, 92);
+}
+
+.row.settled {
+    background-color: rgba(32, 44, 70, 0.6);
+}
+
+.notice {
+    max-width: 96%;
+    margin-bottom: 14px;
+    font-size: 36px;
+}
+
+.lobby {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    width: 1320px;
+    margin-bottom: 10px;
+}
+
+.participant {
+    flex-direction: row;
+    align-items: center;
+    width: 300px;
+    margin: 0 10px 10px 10px;
+    padding: 6px 14px;
+}
+
+.participant > .symbol {
+    width: 64px;
+    height: 64px;
+    margin: 0 14px 0 0;
+}
+
+.participant-name, .participant-state {
+    margin: 0;
+    padding: 0;
+    font-size: 28px;
+    -unity-text-align: middle-left;
+}
+
+.participant.is-ready .participant-state {
+    color: rgb(110, 214, 96);
 }
 
 .hint {
