@@ -11,6 +11,7 @@ namespace Bumpolino.Controls
     public sealed class GameOptions
     {
         public const int MostLaps = 9;
+        public const int LoudestVolume = 10;
 
         const string EndOfIdKey = " of this PC";
 
@@ -20,6 +21,8 @@ namespace Bumpolino.Controls
         [SerializeField] bool hasBots = true;
         [SerializeField] BotLevel botLevel = BotLevel.Medium;
         [SerializeField] bool hasRefuelling = true;
+        [SerializeField] int musicVolume = 8;
+        [SerializeField] int soundVolume = LoudestVolume;
         [SerializeField] string language = "";
         [SerializeField] List<Remembered> choices = new List<Remembered>();
 
@@ -43,6 +46,14 @@ namespace Bumpolino.Controls
         }
 
         public bool HasRefuelling { get => hasRefuelling; set => hasRefuelling = value; }
+
+        /// <summary>From 0, which is silent, to the loudest. Goes on at the other end.</summary>
+        public int MusicVolume { get => musicVolume; set => musicVolume = WrapVolume(value); }
+
+        /// <summary>That of everything but the music. From 0, which is silent, to the loudest. Goes on at the other end.</summary>
+        public int SoundVolume { get => soundVolume; set => soundVolume = WrapVolume(value); }
+
+        static int WrapVolume(int value) => (value + LoudestVolume + 1) % (LoudestVolume + 1);
 
         /// <summary>Empty as long as nobody has chosen one.</summary>
         public string Language { get => language; set => language = value; }

@@ -15,8 +15,12 @@ namespace Bumpolino.Simulation
         [SerializeField] Mesh rim;
         [SerializeField, Tooltip("m"), Min(0.1f)] float wheelRadius = 0.45f;
         [SerializeField, Tooltip("Where the Driver sits (m)")] Vector3 driverPlace = new(-0.3f, 0.3f, 0.02f);
+        [SerializeField, Tooltip("How high the engine sounds. 1 for a medium one, more for a small one"), Min(0.1f)] float enginePitch = 1f;
 
         public VehicleStats Stats => stats;
+
+        /// <summary>1 for a medium engine, more for a small one.</summary>
+        public float EnginePitch => enginePitch;
 
         public IReadOnlyList<Mesh> Parts => parts;
 

@@ -1,0 +1,114 @@
+using System;
+using System.Collections.Generic;
+using Bumpolino.Controls;
+using Bumpolino.Simulation;
+using UnityEngine;
+
+namespace Bumpolino.Presentation
+{
+    /// <summary>
+    /// Plays sounds as the Players on this PC hear them: from the side of the screen where they happen, those of their own
+    /// Vehicles louder than the others, and quieter the farther away from the screen.
+    /// </summary>
+    public sealed class Loudspeaker : MonoBehaviour
+    {
+        const int MostAtOnce = 20;
+
+        // The same one of the same Vehicle can't really happen again so soon. In a network game a wrong prediction takes it
+        // back and repeats it.
+        internal const float SecondsToRepeat = 0.3f;
+
+        const float VolumeOfOthers = 0.45f;
+        const float WidthOfStage = 0.7f;
+
+        // Shares of the screen beyond its edge.
+        const float HalfAsLoud = 0.35f;
+
+        [SerializeField] SoundSet sounds;
+        [SerializeField] LocalPlayers players;
+
+        readonly AudioSource[] sources = new AudioSource[MostAtOnce];
+        readonly float[] startedAt = new float[MostAtOnce];
+        readonly Dictionary<(Sound, Vehicle), float> lastTimes = new Dictionary<(Sound, Vehicle), float>();
+
+        /// <summary>Raised for each sound that is heard once. Without a Vehicle if it is for everybody.</summary>
+        public event Action<Sound, Vehicle> Played;
+
+        /// <summary>Unless it was only just heard.</summary>
+        /// <param name="vehicle">Where it comes from. None if it is for everybody.</param>
+        public void Play(Sound sound, Vehicle vehicle = null, float pitch = 1f)
+        {
+            if (lastTimes.TryGetValue((sound, vehicle), out var last) && Time.time - last < SecondsToRepeat) return;
+            lastTimes[(sound, vehicle)] = Time.time;
+            PlayAnyway(sound, vehicle, 1f, pitch);
+        }
+
+        /// <summary>Even if it was only just heard.</summary>
+        public void PlayAnyway(Sound sound, Vehicle vehicle, float volume, float pitch)
+        {
+            var source = NextSource();
+            source.clip = sounds.Choose(sound, out var usual);
+            var pan = 0f;
+            var heard = vehicle ? Hear(vehicle, out pan) : 1f;
+            source.volume = volume * usual * heard;
+            source.panStereo = pan;
+            source.pitch = pitch;
+            source.Play();
+            Played?.Invoke(sound, vehicle);
+        }
+
+        /// <param name="pan">From -1 on the left to 1 on the right.</param>
+        /// <returns>How loud, from 0 to 1.</returns>
+        public float Hear(Vehicle vehicle, out float pan)
+        {
+            pan = 0f;
+            var volume = IsOwn(vehicle) ? 1f : VolumeOfOthers;
+            if (!Camera.main) return volume;
+            var place = Camera.main.WorldToViewportPoint(vehicle.transform.position);
+            // Behind the camera it would be mirrored.
+            if (place.z <= 0f) return 0f;
+            pan = Mathf.Clamp(2f * place.x - 1f, -1f, 1f) * WidthOfStage;
+            var beyond = Mathf.Max(Mathf.Abs(place.x - 0.5f), Mathf.Abs(place.y - 0.5f)) - 0.5f;
+            return volume / (1f + Mathf.Pow(Mathf.Max(0f, beyond) / HalfAsLoud, 2f));
+        }
+
+        /// <summary>One for a sound that goes on.</summary>
+        public AudioSource AddLoop(AudioClip clip)
+        {
+            var source = gameObject.AddComponent<AudioSource>();
+            source.clip = clip;
+            source.loop = true;
+            source.volume = 0f;
+            // Several of the same must not start together, which would sound like a single louder one.
+            source.time = SoundSet.Chance * clip.length * 0.99f;
+            source.Play();
+            return source;
+        }
+
+        /// <summary>Whether a Player on this PC drives it.</summary>
+        public bool IsOwn(Vehicle vehicle)
+        {
+            foreach (var own in players.Vehicles)
+                if (own == vehicle) return true;
+            return false;
+        }
+
+        /// <summary>One that is silent, or else the one that has played the longest.</summary>
+        AudioSource NextSource()
+        {
+            var next = 0;
+            for (var i = 0; i < MostAtOnce; i++)
+            {
+                if (!sources[i]) sources[i] = gameObject.AddComponent<AudioSource>();
+                if (!sources[i].isPlaying)
+                {
+                    next = i;
+                    break;
+                }
+                if (startedAt[i] < startedAt[next]) next = i;
+            }
+            startedAt[next] = Time.time;
+            return sources[next];
+        }
+    }
+}

@@ -107,6 +107,8 @@ namespace Bumpolino.Networking
             if (IsServer) return;
             vehicle.Model = models.Numbered(model.Value);
             race.Follow(vehicle, Place, playerNumber.Value > 0 ? playerNumber.Value : null, cupPoints.Value);
+            // What has happened to it before this PC came must not look new.
+            TakeOver();
         }
 
         void Update() => AcceptBumps();
@@ -151,6 +153,7 @@ namespace Bumpolino.Networking
         public override void PredictionPhysicsUpdate(PredictionPhysicsUpdateContext context)
         {
             StepStarted?.Invoke(this);
+            bumps.IsStepRepeated = !IsServer && !Netcode.Time.IsFirstTimeFullyPredictingTick;
             if (bot != null) lastCommand.Value = VehicleCommand.From(bot.ReadInput(), Netcode.Tick);
             else if (IsServer || IsDrivenHere)
             {

@@ -117,9 +117,9 @@
 .row {
     flex-direction: row;
     justify-content: space-between;
-    margin-bottom: 10px;
-    padding: 8px 40px;
-    font-size: 44px;
+    margin-bottom: 7px;
+    padding: 4px 40px;
+    font-size: 36px;
     background-color: rgba(32, 44, 70, 0.9);
 }
 

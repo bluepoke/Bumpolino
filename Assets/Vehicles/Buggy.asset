@@ -29,3 +29,4 @@ MonoBehaviour:
   rim: {fileID: -7839450276265960212, guid: b6b88f16f708c084aa343ad3e7d5ff56, type: 2}
   wheelRadius: 0.55
   driverPlace: {x: -0.3, y: 0.3, z: 0.02}
+  enginePitch: 1.12

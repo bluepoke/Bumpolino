@@ -1,0 +1,278 @@
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using Bumpolino.Controls;
+using Bumpolino.Presentation;
+using Bumpolino.Rules;
+using Bumpolino.Simulation;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.TestTools;
+
+namespace Bumpolino.Tests
+{
+    /// <summary>What is heard in a Race, faster than real time.</summary>
+    public class SoundTests
+    {
+        static readonly VehicleInput FullThrottle = new VehicleInput { Throttle = 1f };
+        static readonly VehicleInput UsesPowerUp = new VehicleInput { UsePowerUp = true };
+
+        readonly List<(Sound sound, Vehicle vehicle)> heard = new List<(Sound, Vehicle)>();
+        Race race;
+        Vehicle vehicle;
+
+        [TearDown]
+        public void RestoreTime()
+        {
+            Time.captureDeltaTime = 0f;
+            TestScene.RestorePhysics();
+        }
+
+        [UnityTest]
+        public IEnumerator Each_traffic_light_is_heard_once()
+        {
+            yield return Load(isStarted: false);
+            for (var i = 0; i < 200 && !race.Clock.IsRunning; i++)
+            {
+                race.Step(Time.captureDeltaTime);
+                yield return null;
+            }
+            yield return Drive(0.5f);
+            Assert.That(Sounds(), Is.EqualTo(new[] { Sound.RedLight, Sound.RedLight, Sound.RedLight, Sound.GreenLight }));
+        }
+
+        [UnityTest]
+        public IEnumerator A_Bump_is_heard_once_and_only_the_one_who_was_hit_swears()
+        {
+            yield return Load();
+            var other = TestScene.Join();
+            TestScene.PlaceOnRoad(race.Track, other, 60f, turnedBy: 90f);
+            TestScene.PlaceOnRoad(race.Track, vehicle, 50f);
+            yield return Drive(0.1f);
+            yield return Drive(1.4f, FullThrottle);
+
+            Assert.That(heard.Count(what => what.sound == Sound.HitVehicle), Is.EqualTo(1));
+            Assert.That(heard.Where(what => what.sound == Sound.Swearing).Select(what => what.vehicle), Is.EqualTo(new[] { other }));
+        }
+
+        [UnityTest]
+        public IEnumerator A_collision_in_a_step_that_only_corrects_a_prediction_is_not_heard()
+        {
+            yield return Load();
+            var other = TestScene.Join();
+            foreach (var each in new[] { vehicle, other }) each.GetComponent<BumpCounter>().IsStepRepeated = true;
+            TestScene.PlaceOnRoad(race.Track, other, 60f, turnedBy: 90f);
+            TestScene.PlaceOnRoad(race.Track, vehicle, 50f);
+            yield return Drive(0.1f);
+            yield return Drive(1.4f, FullThrottle);
+            Assert.That(Sounds(), Has.None.EqualTo(Sound.HitVehicle));
+            Assert.That(Sounds(), Does.Contain(Sound.Swearing), "they have touched");
+        }
+
+        [UnityTest]
+        public IEnumerator A_Driver_who_is_ejected_screams_lands_with_a_thud_and_shakes_their_head()
+        {
+            yield return Load();
+            TestScene.PlaceOnRoad(race.Track, vehicle, 50f);
+            yield return Drive(0.1f);
+            vehicle.GetComponent<Ejection>().TryBegin(new Impact(0f, 30f));
+            yield return Drive(4f);
+            Assert.That(Sounds(), Is.EqualTo(new[] { Sound.Crash, Sound.Scream, Sound.Thud, Sound.HeadShake }));
+        }
+
+        [UnityTest]
+        public IEnumerator A_Power_Up_is_heard_when_it_is_taken_and_when_it_is_used(
+            [Values(PowerUp.Turbo, PowerUp.OilSlick, PowerUp.Shield, PowerUp.GiantCar, PowerUp.JumpSpring)] PowerUp powerUp)
+        {
+            yield return Load();
+            TestScene.PlaceOnRoad(race.Track, vehicle, 50f);
+            yield return Drive(0.5f);
+            vehicle.GetComponent<PowerUps>().TryCollect(powerUp);
+            yield return Drive(0.5f);
+            yield return Drive(0.5f, UsesPowerUp);
+            yield return Drive(0.2f);
+            Assert.That(Sounds().Select(sound => sound.ToString()), Is.EqualTo(new[] { "Collect", powerUp.ToString() }));
+        }
+
+        [UnityTest]
+        public IEnumerator A_prediction_that_the_Host_takes_back_is_not_heard_again()
+        {
+            yield return Load();
+            var powerUps = vehicle.GetComponent<PowerUps>();
+            var carried = new PowerUpState { Carried = PowerUp.Turbo };
+            var used = new PowerUpState { SecondsLeftOfTurbo = 2f };
+            foreach (var state in new[] { carried, used, carried, used, used })
+            {
+                powerUps.Accept(state);
+                yield return null;
+            }
+            Assert.That(Sounds(), Is.EqualTo(new[] { Sound.Collect, Sound.Turbo }));
+        }
+
+        [UnityTest]
+        public IEnumerator Refuelling_is_heard_until_the_tank_is_full()
+        {
+            yield return Load(withRefuelling: true);
+            var bay = race.Track.RefuellingBays[0];
+            TestScene.Place(vehicle, bay.position + Vector3.up * TestScene.RideHeight, bay.rotation.eulerAngles.y);
+            race.Accept(vehicle, new RaceProgress { FuelUsed = 0.4f }, 1);
+            yield return DriveInRace(0.6f);
+            Assert.That(VolumeOf("Refuelling"), Is.GreaterThan(0.1f));
+            Assert.That(Sounds(), Is.Empty);
+
+            yield return DriveInRace(2.5f);
+            Assert.That(VolumeOf("Refuelling"), Is.Zero);
+            Assert.That(Sounds(), Is.EqualTo(new[] { Sound.TankFull }));
+        }
+
+        [UnityTest]
+        public IEnumerator Eight_engines_are_hardly_louder_than_one()
+        {
+            yield return Load();
+            TestScene.PlaceOnRoad(race.Track, vehicle, 50f);
+            yield return Drive(0.6f, FullThrottle);
+            var one = VolumeOf("Engine");
+            Assert.That(one, Is.GreaterThan(0.2f));
+
+            for (var i = 1; i < Race.StartPlaces; i++) TestScene.PlaceOnRoad(race.Track, TestScene.Join(), 50f + 8f * i);
+            yield return null;
+            var engines = Sources("Engine");
+            Assert.That(engines.Length, Is.EqualTo(Race.StartPlaces));
+            // Independent sounds add up as their squares do.
+            var all = Mathf.Sqrt(engines.Sum(engine => engine.volume * engine.volume));
+            Assert.That(all, Is.InRange(one, 1.4f * one));
+            Assert.That(engines.Select(engine => engine.pitch).Distinct().Count(), Is.EqualTo(Race.StartPlaces), "none sounds like another");
+        }
+
+        [UnityTest]
+        public IEnumerator An_engine_turns_faster_when_the_Vehicle_accelerates()
+        {
+            yield return Load();
+            TestScene.PlaceOnRoad(race.Track, vehicle, 50f);
+            yield return Drive(1f);
+            var idle = Sources("Engine").Single().pitch;
+            yield return Drive(0.5f, FullThrottle);
+            Assert.That(Sources("Engine").Single().pitch, Is.GreaterThan(1.2f * idle));
+        }
+
+        [UnityTest]
+        public IEnumerator The_wheels_sound_like_what_they_roll_on(
+            [Values("RaceCircuit", "City", "Desert", "Beach", "Mountains")] string scene)
+        {
+            yield return Load(scene);
+            var wheels = Object.FindAnyObjectByType<WheelSounds>();
+            var land = scene switch
+            {
+                "RaceCircuit" => WheelGround.Grass,
+                "City" => WheelGround.Paving,
+                "Mountains" => WheelGround.Gravel,
+                _ => WheelGround.Sand
+            };
+            yield return Roll(50f, beside: 0f);
+            AssertOnlyHeard(wheels, WheelGround.Asphalt);
+            yield return Roll(50f, beside: race.Track.RoadWidth / 2f + 4f);
+            AssertOnlyHeard(wheels, land);
+        }
+
+        [UnityTest]
+        public IEnumerator The_wheels_clatter_on_the_Pier_splash_in_a_Puddle_and_crunch_in_the_snow()
+        {
+            yield return Load("Beach");
+            var pier = Enumerable.Range(0, race.Track.CentreLine.Count).Where(race.Track.IsPier).ToArray();
+            yield return Roll(pier[pier.Length / 2] * race.Track.Length / race.Track.CentreLine.Count, beside: 0f);
+            AssertOnlyHeard(Object.FindAnyObjectByType<WheelSounds>(), WheelGround.Wood);
+
+            var puddle = race.Track.Puddles[0];
+            yield return Roll(puddle.metres - 1f, puddle.beside);
+            Assert.That(Object.FindAnyObjectByType<WheelSounds>().VolumeOn(WheelGround.Water), Is.GreaterThan(0.05f));
+
+            yield return Load("Mountains");
+            var highest = Enumerable.Range(0, race.Track.CentreLine.Count).Where(i => !race.Track.IsCovered(i))
+                .OrderByDescending(i => race.Track.CentreLine[i].y).First();
+            yield return Roll(highest * race.Track.Length / race.Track.CentreLine.Count, beside: race.Track.RoadWidth / 2f + 3f);
+            AssertOnlyHeard(Object.FindAnyObjectByType<WheelSounds>(), WheelGround.Snow);
+        }
+
+        [UnityTest]
+        public IEnumerator Tyres_squeal_only_when_they_slide()
+        {
+            yield return Load();
+            var wheels = Object.FindAnyObjectByType<WheelSounds>();
+            yield return Roll(50f, beside: 0f);
+            Assert.That(wheels.VolumeOfSquealing, Is.Zero);
+            vehicle.GetComponent<Rigidbody>().linearVelocity = vehicle.transform.forward * 18f;
+            yield return Drive(0.6f, new VehicleInput { Throttle = 1f, Steer = 1f, Handbrake = true });
+            Assert.That(wheels.VolumeOfSquealing, Is.GreaterThan(0.05f));
+        }
+
+        [UnityTest]
+        public IEnumerator Every_Setting_has_a_tune_of_its_own()
+        {
+            var tunes = new List<string>();
+            foreach (var scene in new[] { "RaceCircuit", "City", "Desert", "Beach", "Mountains", "Menu" })
+            {
+                yield return TestScene.Load(scene);
+                var source = Object.FindAnyObjectByType<Music>().GetComponent<AudioSource>();
+                Assert.That(source.loop && source.playOnAwake && source.volume > 0f, Is.True, scene);
+                tunes.Add(source.clip.name);
+            }
+            Assert.That(tunes, Is.Unique);
+        }
+
+        static void AssertOnlyHeard(WheelSounds wheels, WheelGround ground)
+        {
+            foreach (WheelGround other in System.Enum.GetValues(typeof(WheelGround)))
+                Assert.That(wheels.VolumeOn(other), other == ground ? Is.GreaterThan(0.1f) : (NUnit.Framework.Constraints.IResolveConstraint)Is.Zero, other.ToString());
+        }
+
+        static AudioSource[] Sources(string clip) =>
+            Object.FindAnyObjectByType<Loudspeaker>().GetComponents<AudioSource>().Where(source => source.clip && source.clip.name == clip).ToArray();
+
+        static float VolumeOf(string clip) => Sources(clip).Single().volume;
+
+        Sound[] Sounds() => heard.Select(what => what.sound).ToArray();
+
+        /// <summary>One Player is there, and everything after that is written down.</summary>
+        IEnumerator Load(string scene = "RaceCircuit", bool isStarted = true, bool withRefuelling = false)
+        {
+            yield return TestScene.Load(scene, withRefuelling: withRefuelling);
+            TestScene.LeaveOutPowerUpCrates();
+            race = Object.FindAnyObjectByType<Race>();
+            vehicle = TestScene.Join();
+            if (isStarted) TestScene.StartRace(race);
+            race.enabled = false;
+            Time.captureDeltaTime = 0.05f;
+            yield return null;
+            heard.Clear();
+            Object.FindAnyObjectByType<Loudspeaker>().Played += (sound, by) => heard.Add((sound, by));
+        }
+
+        /// <summary>Straight on at some speed, long enough to be heard.</summary>
+        IEnumerator Roll(float metres, float beside)
+        {
+            var pose = race.Track.PoseAt(metres, beside);
+            var height = Ground.At(pose.position + Vector3.up * 2f)?.point.y ?? pose.position.y;
+            TestScene.Place(vehicle, new Vector3(pose.position.x, height + TestScene.RideHeight, pose.position.z), pose.rotation.eulerAngles.y);
+            vehicle.GetComponent<Rigidbody>().linearVelocity = pose.forward * 7f;
+            yield return Drive(0.3f, new VehicleInput { Throttle = 0.4f });
+        }
+
+        IEnumerator Drive(float seconds, VehicleInput input = default)
+        {
+            for (var time = 0f; time < seconds; time += Time.captureDeltaTime)
+            {
+                TestScene.Simulate(Time.captureDeltaTime, race.Standings.Select(each => (each, each == vehicle ? input : default)).ToArray());
+                yield return null;
+            }
+        }
+
+        IEnumerator DriveInRace(float seconds)
+        {
+            for (var time = 0f; time < seconds; time += Time.captureDeltaTime)
+            {
+                race.Step(Time.captureDeltaTime);
+                yield return Drive(Time.captureDeltaTime / 2f);
+            }
+        }
+    }
+}

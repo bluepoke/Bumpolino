@@ -28,6 +28,7 @@ namespace Bumpolino.Presentation
         [SerializeField] PlayerMarkers markers;
         [SerializeField] VehicleShow show;
         [SerializeField, Tooltip("The names of the scenes")] string[] tracks;
+        [SerializeField, Tooltip("Lets the volume of the sounds be heard when it is changed")] AudioSource example;
 
         readonly List<PlayerCard> cards = new List<PlayerCard>();
         readonly List<MenuRow> rows = new List<MenuRow>();
@@ -103,7 +104,7 @@ namespace Bumpolino.Presentation
             isSettingUpRace = choices.AreAllReady;
             if (!isSettingUpRace || !IsAlone) isLookingForGames = false;
             if (isLookingForGames) LookForGames();
-            if (!selected.CanBeSelected) selected = isLookingForGames ? open : start.CanBeSelected ? start : rows.Find(row => row.CanBeSelected);
+            if (!selected.CanBeSelected) selected = isLookingForGames ? open : start.CanBeSelected ? start : rows.Find(row => row.CanBeSelected && row.Do != null);
             Display();
         }
 
@@ -121,6 +122,9 @@ namespace Bumpolino.Presentation
             AddOption("laps", () => ShowsOptions, () => Settled.Laps.ToString(), steps => options.Laps += steps);
             AddOption("bots", () => ShowsOptions, () => Texts.Get($"bots.{Settled.Bots?.ToString() ?? "none"}"), steps => options.Bots = Next(BotChoices, options.Bots, steps));
             AddOption("refuelling", () => ShowsOptions, () => Texts.Get(Settled.HasRefuelling ? "menu.on" : "menu.off"), _ => options.HasRefuelling = !options.HasRefuelling);
+            // Those are up to each PC.
+            AddOption("music", () => ShowsOptions, () => TextForVolume(options.MusicVolume), steps => options.MusicVolume += steps, isShared: false);
+            AddOption("sounds", () => ShowsOptions, () => TextForVolume(options.SoundVolume), ChangeSoundVolume, isShared: false);
             AddOption("language", () => ShowsOptions && IsAlone, () => Texts.Get("language"), steps => Texts.Language = options.Language = Next(Texts.Languages, Texts.Language, steps));
             rows.Add(start = new MenuRow(page, "start", () => ShowsOptions && !IsGuest, StartRace));
             rows.Add(new MenuRow(page, "lan", () => ShowsOptions && IsAlone && Play, ShowGames));
@@ -139,8 +143,16 @@ namespace Bumpolino.Presentation
             rows.Add(new MenuRow(page, "back", () => isLookingForGames, GoBack));
             selected = start;
 
-            void AddOption(string what, Func<bool> isOffered, Func<string> value, Action<int> change) =>
-                rows.Add(new MenuRow(page, what, isOffered, value, change, () => !IsGuest));
+            void AddOption(string what, Func<bool> isOffered, Func<string> value, Action<int> change, bool isShared = true) =>
+                rows.Add(new MenuRow(page, what, isOffered, value, change, () => !isShared || !IsGuest));
+        }
+
+        static string TextForVolume(int volume) => volume == 0 ? Texts.Get("menu.off") : volume.ToString();
+
+        void ChangeSoundVolume(int steps)
+        {
+            options.SoundVolume += steps;
+            example.Play();
         }
 
         static string TextFor(LanGame game) => $"{game.Players}/{Lobby.MostPlayers}"
@@ -215,7 +227,9 @@ namespace Bumpolino.Presentation
 
         void Change(int steps)
         {
-            if (selected.TryChange(steps)) options.Save();
+            if (!selected.TryChange(steps)) return;
+            options.Save();
+            Volumes.Set(options);
         }
 
         void StartRace()

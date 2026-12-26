@@ -17,3 +17,38 @@
 | `Banner Bumpolino`, `Banner Bump`, `Banner Vroom` | Boards beside the road | made for this game | | |
 
 All models that are not listed here were made for this game.
+
+## Music
+
+| Tune | Where | Source | Author | Licence |
+| --- | --- | --- | --- | --- |
+| `Flowerbed Fields` | Menu | https://opengameart.org/content/flowerbed-fields-loop | Zane Little Music | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| `Joyfully` | Race circuit | https://opengameart.org/content/joyfully | MintoDog | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| `Urban Theme` | City | https://opengameart.org/content/urban-theme | MintoDog | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| `Spaghetti Western` | Desert | https://opengameart.org/content/spaghetti-western | Spring Spring | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| `Feel Good Island` | Beach | https://opengameart.org/content/feel-good-island-loop | AntumDeluge, after Brandon Morris | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| `Children's March Theme` | Mountains | https://opengameart.org/content/childrens-march-theme | Cleyton Kauffman | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+
+## Sounds
+
+All were mixed for this game, from the recordings named here and from synthesised voices and tones. The words of the Drivers are synthesised, only the grunts in them are recorded.
+
+| Sound | Used for | Source | Author | Licence |
+| --- | --- | --- | --- | --- |
+| `Engine` | Engines | https://opengameart.org/content/racing-car-engine-sound-loops<br>https://opengameart.org/content/car-sound-effects-pack-low-quality | domasx2, GGBotNet | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| `Wheels Asphalt`, `Wheels Paving`, `Wheels Sand` | Wheels on asphalt, paving and sand | https://opengameart.org/content/fantozzis-footsteps-grasssand-stone | Fantozzi | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| `Wheels Grass` | Wheels on grass | https://opengameart.org/content/fantozzis-footsteps-grasssand-stone<br>https://opengameart.org/content/different-steps-on-wood-stone-leaves-gravel-and-mud | Fantozzi, TinyWorlds | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| `Wheels Gravel` | Wheels on gravel | https://opengameart.org/content/different-steps-on-wood-stone-leaves-gravel-and-mud<br>https://opengameart.org/content/42-snow-and-gravel-footsteps<br>https://opengameart.org/content/fantozzis-footsteps-grasssand-stone | TinyWorlds, Corsica_S, Fantozzi | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| `Wheels Snow` | Wheels on snow | https://opengameart.org/content/42-snow-and-gravel-footsteps | Corsica_S | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| `Wheels Wood` | Wheels on a Pier | https://opengameart.org/content/different-steps-on-wood-stone-leaves-gravel-and-mud<br>https://opengameart.org/content/100-cc0-metal-and-wood-sfx | TinyWorlds, rubberduck | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| `Wheels Water`, `Refuelling` | Wheels in Puddles and the Sea, refuelling | https://opengameart.org/content/40-cc0-water-splash-slime-sfx | rubberduck | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| `Skid`, `Red Light`, `Green Light`, `Start Boost`, `Turbo`, `Slip` | Squealing tyres, start, Turbo and slipping | https://opengameart.org/content/supertuxkart-sound-effects | Scribe | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| `Swearing 1`, `Swearing 2`, `Swearing 3`, `Swearing 4`, `Swearing 5`, `Swearing 6`, `Scream 3`, `Scream 4`, `Giant Car` | Voices of the Drivers and the Giant Car | https://opengameart.org/content/80-cc0-creature-sfx | rubberduck | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| `Scream 1`, `Scream 2` | Ejected Drivers | made for this game | | |
+| `Thud` | Ejected Drivers that land | https://opengameart.org/content/100-cc0-metal-and-wood-sfx<br>https://opengameart.org/content/100-cc0-sfx<br>https://opengameart.org/content/fantozzis-footsteps-grasssand-stone | rubberduck, Fantozzi | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| `Head Shake`, `Boxing Glove` | Head shaking of the Drivers and the Boxing Glove | https://opengameart.org/content/100-cc0-metal-and-wood-sfx<br>https://opengameart.org/content/100-cc0-sfx | rubberduck | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| `Impact Vehicle 1`, `Impact Vehicle 2`, `Impact Vehicle 3`, `Impact Wall 1`, `Impact Wall 2`, `Impact Loose 3`, `Crash 1`, `Crash 2` | Impacts and Crashes | https://opengameart.org/content/100-cc0-sfx<br>https://opengameart.org/content/100-cc0-metal-and-wood-sfx | rubberduck | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| `Impact Loose 1`, `Shield`, `Jump Spring`, `Tank Full` | Impacts, Power-Ups and a full tank | https://opengameart.org/content/100-cc0-sfx | rubberduck | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| `Impact Loose 2` | Impacts | https://opengameart.org/content/100-cc0-metal-and-wood-sfx | rubberduck | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| `Collect` | Collected Power-Ups | https://opengameart.org/content/50-cc0-retro-synth-sfx | rubberduck | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| `Oil Slick` | Oil Slick | https://opengameart.org/content/40-cc0-water-splash-slime-sfx<br>https://opengameart.org/content/80-cc0-creature-sfx | rubberduck | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |

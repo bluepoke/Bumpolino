@@ -1,0 +1,24 @@
+using Bumpolino.Controls;
+using UnityEngine;
+
+namespace Bumpolino.Presentation
+{
+    /// <summary>Plays the tune of the Setting, or of the menu, over and over.</summary>
+    [RequireComponent(typeof(AudioSource))]
+    public sealed class Music : MonoBehaviour
+    {
+        [SerializeField, Range(0f, 1f), Tooltip("Makes tunes that were recorded at different volumes equally loud")] float volume = 1f;
+
+        AudioSource source;
+
+        void Awake()
+        {
+            source = GetComponent<AudioSource>();
+            source.ignoreListenerVolume = true;
+            Volumes.Set(GameOptions.Load());
+            Update();
+        }
+
+        void Update() => source.volume = volume * Volumes.Music;
+    }
+}

@@ -415,6 +415,87 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 872510709189572893, guid: 0c2445ca51e429844b66c134dba4c0fb, type: 3}
   m_PrefabInstance: {fileID: 36757244}
   m_PrefabAsset: {fileID: 0}
+--- !u!1001 &48935459
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 1014703300322490079, guid: 3283c3af91ed74b4b9bd58c652c9cd36, type: 3}
+      propertyPath: race
+      value: 
+      objectReference: {fileID: 2037007816}
+    - target: {fileID: 1577872296743271339, guid: 3283c3af91ed74b4b9bd58c652c9cd36, type: 3}
+      propertyPath: race
+      value: 
+      objectReference: {fileID: 2037007816}
+    - target: {fileID: 2149008941019715070, guid: 3283c3af91ed74b4b9bd58c652c9cd36, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2149008941019715070, guid: 3283c3af91ed74b4b9bd58c652c9cd36, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2149008941019715070, guid: 3283c3af91ed74b4b9bd58c652c9cd36, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2149008941019715070, guid: 3283c3af91ed74b4b9bd58c652c9cd36, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2149008941019715070, guid: 3283c3af91ed74b4b9bd58c652c9cd36, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2149008941019715070, guid: 3283c3af91ed74b4b9bd58c652c9cd36, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2149008941019715070, guid: 3283c3af91ed74b4b9bd58c652c9cd36, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2149008941019715070, guid: 3283c3af91ed74b4b9bd58c652c9cd36, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2149008941019715070, guid: 3283c3af91ed74b4b9bd58c652c9cd36, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2149008941019715070, guid: 3283c3af91ed74b4b9bd58c652c9cd36, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5308228984067883233, guid: 3283c3af91ed74b4b9bd58c652c9cd36, type: 3}
+      propertyPath: players
+      value: 
+      objectReference: {fileID: 2037007818}
+    - target: {fileID: 6299775647187238234, guid: 3283c3af91ed74b4b9bd58c652c9cd36, type: 3}
+      propertyPath: m_Name
+      value: Race Sounds
+      objectReference: {fileID: 0}
+    - target: {fileID: 6766861470994966603, guid: 3283c3af91ed74b4b9bd58c652c9cd36, type: 3}
+      propertyPath: race
+      value: 
+      objectReference: {fileID: 2037007816}
+    - target: {fileID: 8566072591179702902, guid: 3283c3af91ed74b4b9bd58c652c9cd36, type: 3}
+      propertyPath: land
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 8566072591179702902, guid: 3283c3af91ed74b4b9bd58c652c9cd36, type: 3}
+      propertyPath: race
+      value: 
+      objectReference: {fileID: 2037007816}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 3283c3af91ed74b4b9bd58c652c9cd36, type: 3}
 --- !u!1 &49702465
 GameObject:
   m_ObjectHideFlags: 0
@@ -5308,6 +5389,149 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9cc2af8e962dc6247ab1bf5f6147d19a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Bumpolino.Simulation::Bumpolino.Simulation.MovingObstacle
+--- !u!1 &372494750
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 372494753}
+  - component: {fileID: 372494752}
+  - component: {fileID: 372494751}
+  m_Layer: 0
+  m_Name: Music
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &372494751
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 372494750}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6192c23621eb0414aafa3ebda746b733, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Bumpolino.Presentation::Bumpolino.Presentation.Music
+  volume: 0.38
+--- !u!82 &372494752
+AudioSource:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 372494750}
+  m_Enabled: 1
+  serializedVersion: 4
+  OutputAudioMixerGroup: {fileID: 0}
+  m_audioClip: {fileID: 0}
+  m_Resource: {fileID: 8300000, guid: b98fce55a6a50c34d81c815ca3d86c7c, type: 3}
+  m_PlayOnAwake: 1
+  m_Volume: 1
+  m_Pitch: 1
+  Loop: 1
+  Mute: 0
+  Spatialize: 0
+  SpatializePostEffects: 0
+  Priority: 0
+  DopplerLevel: 1
+  MinDistance: 1
+  MaxDistance: 500
+  Pan2D: 0
+  rolloffMode: 0
+  BypassEffects: 0
+  BypassListenerEffects: 0
+  BypassReverbZones: 0
+  rolloffCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 1
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  panLevelCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  spreadCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  reverbZoneMixCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+--- !u!4 &372494753
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 372494750}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &378304664
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -9652,27 +9876,35 @@ MonoBehaviour:
   - centre: {x: 34, y: 4}
     radius: 16
     height: 2.6
+    isAboveRoad: 0
   - centre: {x: -52, y: 20}
     radius: 22
     height: 4
+    isAboveRoad: 0
   - centre: {x: 18, y: 36}
     radius: 14
     height: 1.5
+    isAboveRoad: 0
   - centre: {x: -10, y: 80}
     radius: 26
     height: 6
+    isAboveRoad: 0
   - centre: {x: 90, y: 78}
     radius: 30
     height: 7
+    isAboveRoad: 0
   - centre: {x: -90, y: 82}
     radius: 32
     height: 8
+    isAboveRoad: 0
   - centre: {x: -122, y: 10}
     radius: 30
     height: 7
+    isAboveRoad: 0
   - centre: {x: 118, y: 20}
     radius: 28
     height: 6
+    isAboveRoad: 0
   waves:
   - stretch:
       from: 470
@@ -23030,3 +23262,5 @@ SceneRoots:
   - {fileID: 906293192}
   - {fileID: 1961315114}
   - {fileID: 1891569737}
+  - {fileID: 372494753}
+  - {fileID: 48935459}

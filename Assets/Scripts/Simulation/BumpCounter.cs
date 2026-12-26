@@ -1,3 +1,4 @@
+using System;
 using Bumpolino.Rules;
 using UnityEngine;
 
@@ -16,6 +17,12 @@ namespace Bumpolino.Simulation
         BumpState state;
         bool isDecidedByHost;
         int bumpsBeforeSeen;
+
+        /// <summary>Raised for everything the Vehicle touches, however lightly. Not in a step that is repeated.</summary>
+        public event Action<Hit> HitSomething;
+
+        /// <summary>Whether the current step only corrects a prediction.</summary>
+        public bool IsStepRepeated { get; set; }
 
         /// <summary>How often this Vehicle was Bumped. Only ever grows.</summary>
         public int BumpsTaken => state.BumpsTaken;
@@ -48,9 +55,10 @@ namespace Bumpolino.Simulation
         void OnCollisionEnter(Collision collision)
         {
             var hit = collision.rigidbody;
+            var contact = collision.GetContact(0);
+            if (!IsStepRepeated) HitSomething?.Invoke(new Hit(hit, contact.normal, Mathf.Abs(Vector3.Dot(collision.relativeVelocity, contact.normal))));
             if (!hit || powerUps.State.IsShielded) return;
 
-            var contact = collision.GetContact(0);
             var ownSpeed = -Vector3.Dot(vehicle.VelocityBeforeStep(contact.point), contact.normal);
             if (hit.TryGetComponent<Vehicle>(out var other))
             {
@@ -70,6 +78,21 @@ namespace Bumpolino.Simulation
         void Judge(Impact? impact, float seconds)
         {
             if (!isDecidedByHost) state = BumpRules.Step(state, impact, seconds);
+        }
+
+        /// <summary>How the Vehicle has touched something.</summary>
+        public readonly struct Hit
+        {
+            /// <summary>None if it never moves.</summary>
+            public readonly Rigidbody Other;
+
+            /// <summary>Points away from the other.</summary>
+            public readonly Vector3 Normal;
+
+            /// <summary>m/s at which they came together.</summary>
+            public readonly float Speed;
+
+            public Hit(Rigidbody other, Vector3 normal, float speed) => (Other, Normal, Speed) = (other, normal, speed);
         }
     }
 }

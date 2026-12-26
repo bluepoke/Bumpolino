@@ -51,6 +51,9 @@ namespace Bumpolino.Presentation
         Vector3 aside;
         float secondsSinceJump;
 
+        public bool IsShakingHead =>
+            ejection.State.Phase == EjectionPhase.GettingUp && ejection.State.SecondsInPhase >= ShareOfGettingUp * EjectionRules.SecondsToGetUp;
+
         void Awake()
         {
             vehicle = GetComponent<Vehicle>();
