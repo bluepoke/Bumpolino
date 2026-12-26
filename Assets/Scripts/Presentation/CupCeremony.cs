@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using Bumpolino.Controls;
 using Bumpolino.Rules;
 using Bumpolino.Simulation;
@@ -7,8 +8,8 @@ using UnityEngine;
 namespace Bumpolino.Presentation
 {
     /// <summary>
-    /// Celebrates the winner of a Cup. Some time after its last Race the first three stand on a podium beside the Track,
-    /// and the camera goes there.
+    /// Celebrates the winner of a Cup. Some time after its last Race the first three stand on a podium on the start and
+    /// finish straight, and the camera goes there.
     /// </summary>
     // After everything else that moves the camera, and before whatever is put on the screen beside a Vehicle.
     [DefaultExecutionOrder(60)]
@@ -16,6 +17,11 @@ namespace Bumpolino.Presentation
     {
         // Enough to read the results of the last Race.
         const float SecondsUntilBeginning = 6f;
+
+        // Far enough for the finish line to be seen behind it.
+        const float MetresPastLine = 9f;
+        // m of road on both sides of its middle that it stands on.
+        const int HalfOfPodium = 4;
 
         const float RideHeight = 0.75f;
         const float TurnedTowardsCamera = 155f;
@@ -74,10 +80,34 @@ namespace Bumpolino.Presentation
         void Begin()
         {
             IsShowing = true;
+            ClearTrack();
+            PlaceOnStraight();
             podium.SetActive(true);
             var standings = race.CupStandings;
             Winner = standings[0].vehicle;
             for (var i = 0; i < steps.Length && i < standings.Count; i++) vehicles.Add(PutUp(standings[i].vehicle, steps[i]));
+        }
+
+        /// <summary>Hides whatever could stand in front of the podium or drive through it.</summary>
+        void ClearTrack()
+        {
+            var inTheWay = race.Standings.Cast<Component>()
+                .Concat(FindObjectsByType<Obstacle>())
+                .Concat(FindObjectsByType<PowerUpCrate>());
+            foreach (var shown in inTheWay.SelectMany(thing => thing.GetComponentsInChildren<Renderer>(true))) shown.forceRenderingOff = true;
+        }
+
+        /// <summary>Its front looks along the road, so that the finish line is behind it.</summary>
+        void PlaceOnStraight()
+        {
+            var track = race.Track;
+            var line = track.PointOf(0);
+            var middle = track.PoseAt(line + MetresPastLine, 0f);
+            // Level, and not sunk into a slope anywhere.
+            var place = middle.position;
+            for (var metres = -HalfOfPodium; metres <= HalfOfPodium; metres++)
+                place.y = Mathf.Max(place.y, track.PoseAt(line + MetresPastLine + metres, 0f).position.y);
+            podium.transform.SetPositionAndRotation(place, Quaternion.LookRotation(-Vector3.ProjectOnPlane(middle.forward, Vector3.up)));
         }
 
         /// <summary>One that looks the same, because the Vehicle itself may still be driving.</summary>

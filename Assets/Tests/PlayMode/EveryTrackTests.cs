@@ -1,6 +1,8 @@
 using System.Collections;
 using System.Linq;
+using Bumpolino.Controls;
 using Bumpolino.Presentation;
+using Bumpolino.Rules;
 using Bumpolino.Simulation;
 using NUnit.Framework;
 using UnityEngine;
@@ -28,7 +30,11 @@ namespace Bumpolino.Tests
         }
 
         [TearDown]
-        public void RestorePhysics() => TestScene.RestorePhysics();
+        public void Restore()
+        {
+            RaceSetup.Current = null;
+            TestScene.RestorePhysics();
+        }
 
         [Test]
         public void The_whole_Track_fits_into_the_Full_Track_View([Values(16f / 9f, 4f / 3f, 21f / 9f)] float screenShape)
@@ -80,8 +86,50 @@ namespace Bumpolino.Tests
             Assert.That(passed, Is.InRange(track.Checkpoints.Count, track.Checkpoints.Count + 1));
         }
 
-        [Test]
-        public void A_Cup_can_end_here() => Assert.That(Object.FindAnyObjectByType<CupCeremony>(), Is.Not.Null, "its winner is celebrated on the last Track");
+        [UnityTest]
+        public IEnumerator A_Cup_ends_with_its_winners_on_the_start_and_finish_straight()
+        {
+            RaceSetup.Current = new RaceSetup(new PlayerChoice[0], new GameOptions(), new Cup(new[] { scene }, 1));
+            yield return LoadTrack();
+            var race = Object.FindAnyObjectByType<Race>();
+            for (var i = 0; i < 3; i++) TestScene.Join();
+            TestScene.StartRace(race);
+            FinishLap(race, race.Standings[0]);
+            race.Step(31f);
+            race.Step(TestScene.DeltaTime);
+            race.Step(10f);
+            yield return null;
+            yield return null;
+
+            var ceremony = Object.FindAnyObjectByType<CupCeremony>();
+            Assert.That(ceremony.IsShowing);
+            var celebrated = ceremony.GetComponentsInChildren<Vehicle>();
+            Assert.That(celebrated.Length, Is.EqualTo(3));
+            foreach (var vehicle in celebrated)
+            {
+                var place = vehicle.transform.position;
+                var point = track.NearestPoint(place);
+                Assert.That(track.MetresPast(0, place), Is.InRange(3f, 15f), "right after the line");
+                Assert.That(Mathf.Abs(track.LaneOf(place, point)), Is.LessThan(track.RoadWidth / 2f));
+                Assert.That(place.y - track.CentreLine[point].y, Is.InRange(1.2f, 4f), "on a step above the road");
+                var seen = Camera.main.WorldToViewportPoint(place);
+                Assert.That(seen.z > 0f && seen.x > 0f && seen.x < 1f && seen.y > 0f && seen.y < 1f, $"in the picture, not at {seen}");
+                var inFront = Physics.RaycastAll(Camera.main.transform.position, place - Camera.main.transform.position, Vector3.Distance(place, Camera.main.transform.position));
+                Assert.That(inFront.Where(hit => !hit.rigidbody).Select(hit => hit.collider.name), Is.Empty, "nothing hides them");
+            }
+        }
+
+        /// <summary>Takes a Vehicle all the way round at once.</summary>
+        void FinishLap(Race race, Vehicle vehicle)
+        {
+            race.Laps = 1;
+            for (var i = -1; i <= track.CentreLine.Count + 1; i++)
+            {
+                TestScene.PlaceOnRoad(track, vehicle, (i + track.CentreLine.Count) % track.CentreLine.Count);
+                race.Step(0.0001f);
+            }
+            race.Step(TestScene.DeltaTime);
+        }
 
         [Test]
         public void The_ground_is_where_the_road_is_shown()
