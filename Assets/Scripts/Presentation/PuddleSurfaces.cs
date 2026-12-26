@@ -22,6 +22,8 @@ namespace Bumpolino.Presentation
         const int MirrorResolution = 512;
         const float MirroredDistance = 150f;
         const float MetresToMirror = 1.2f;
+        // More would cost too much where many puddles are in the picture.
+        const int MostCalmPerFrame = 2;
 
         // Built into Unity as "Water". Keeps the puddles out of their own mirror image.
         const int Layer = 4;
@@ -37,6 +39,7 @@ namespace Bumpolino.Presentation
         readonly List<Surface> surfaces = new List<Surface>();
         readonly List<Vector4> waves = new List<Vector4>();
         readonly Collider[] near = new Collider[32];
+        readonly List<Surface> calm = new List<Surface>();
         readonly Vector4[] wavesForShader = new Vector4[MostWaves];
         Track track;
         Camera mirrorCamera;
@@ -90,17 +93,21 @@ namespace Bumpolino.Presentation
             var view = Camera.main;
             if (!view || SystemInfo.graphicsDeviceType == GraphicsDeviceType.Null) return;
             var visible = GeometryUtility.CalculateFrustumPlanes(view);
+            calm.Clear();
             foreach (var surface in surfaces)
             {
-                if (!GeometryUtility.TestPlanesAABB(visible, surface.Renderer.bounds)) continue;
-                var hasMirror = IsAnythingNear(surface);
-                if (hasMirror) Mirror(surface, view.transform.position);
-                surface.Properties.SetFloat(HasMirrorId, hasMirror ? 1f : 0f);
-                surface.Renderer.SetPropertyBlock(surface.Properties);
+                var wasVisible = surface.IsVisible;
+                surface.IsVisible = GeometryUtility.TestPlanesAABB(visible, surface.Renderer.bounds);
+                if (!surface.IsVisible) continue;
+                if (!wasVisible || IsAnythingNear(surface)) Mirror(surface, view.transform.position);
+                else calm.Add(surface);
             }
+            // The others take turns.
+            calm.Sort((one, other) => one.MirroredInFrame.CompareTo(other.MirroredInFrame));
+            for (var i = 0; i < calm.Count && i < MostCalmPerFrame; i++) Mirror(calm[i], view.transform.position);
         }
 
-        /// <summary>Otherwise there is only sky to see from high above, which needs no second camera.</summary>
+        /// <summary>Otherwise nothing moves in the mirror image, so that nobody notices if it is a few frames old.</summary>
         bool IsAnythingNear(Surface surface)
         {
             var count = Physics.OverlapSphereNonAlloc(surface.Middle, surface.Radius + MetresToMirror, near);
@@ -146,6 +153,9 @@ namespace Bumpolino.Presentation
 
             surface.Properties.SetTexture(MirrorId, surface.Image);
             surface.Properties.SetMatrix(MirrorMatrixId, mirrorCamera.projectionMatrix * toCamera);
+            surface.Properties.SetFloat(HasMirrorId, 1f);
+            surface.Renderer.SetPropertyBlock(surface.Properties);
+            surface.MirroredInFrame = Time.frameCount;
         }
 
         Camera MakeCamera()
@@ -246,6 +256,8 @@ namespace Bumpolino.Presentation
             public Vector3 Middle;
             public Vector3 Up;
             public float Radius;
+            public bool IsVisible;
+            public int MirroredInFrame;
         }
     }
 }
