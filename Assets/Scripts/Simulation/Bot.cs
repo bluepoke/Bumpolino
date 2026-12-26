@@ -20,6 +20,8 @@ namespace Bumpolino.Simulation
         const float RoomToEdge = 1.4f;
         const float RoomToPass = 2.9f;
         const float RoomToPassLoose = 2f;
+        // Between the middle of the Vehicle and the side of what it passes.
+        const float RoomBesideScenery = 1.7f;
         const float LaneChangeSpeed = 6f;
         const float SecondsToLookAhead = 0.9f;
         const float LeastDistanceToKeep = 5f;
@@ -68,6 +70,7 @@ namespace Bumpolino.Simulation
         readonly float secondsBetweenBumps;
         readonly float[] speeds;
         readonly HashSet<Rigidbody> others = new HashSet<Rigidbody>();
+        readonly List<Collider> scenery = new List<Collider>();
 
         int nearest;
         int? wayBackTo;
@@ -200,7 +203,7 @@ namespace Bumpolino.Simulation
         }
 
         /// <summary>
-        /// The place itself, or one beside a fixed Obstacle that stands between it and the Vehicle. There is one if the
+        /// The place itself, or one beside a fixed Obstacle or Scenery that stands between it and the Vehicle. There is one if the
         /// Vehicle comes from beside the road or has just backed out.
         /// </summary>
         Vector3 AroundWhatStands(Vector3 place)
@@ -216,10 +219,35 @@ namespace Bumpolino.Simulation
                 var isBetween = Vector3.Dot(offset, ahead) > 0f && Mathf.Abs(Vector3.Dot(offset, right)) < RoomToPass;
                 if (other.isKinematic && other.linearVelocity.magnitude < SlowerIsStuck && isBetween && (!nearestOne || DistanceTo(other.position) < DistanceTo(nearestOne.position))) nearestOne = other;
             }
+            var metres = nearestOne ? Vector3.Dot(nearestOne.position - body.position, ahead) : way.magnitude;
+            if (BesideScenery(ahead, right, metres) is { } beside) return beside;
             if (!nearestOne) return place;
             var side = Vector3.Dot(nearestOne.position - body.position, right) > 0f ? -1f : 1f;
             return nearestOne.position + right * side * RoomToPass;
         }
+
+        /// <summary>A place beside the first Scenery on the way within some metres, or null if there is none. It can be far wider than an Obstacle.</summary>
+        Vector3? BesideScenery(Vector3 ahead, Vector3 right, float metres)
+        {
+            Vector3? place = null;
+            foreach (var part in scenery)
+            {
+                var bounds = part.bounds;
+                var middle = bounds.center - body.position;
+                var (along, across) = (Vector3.Dot(middle, ahead), Vector3.Dot(middle, right));
+                var front = along - HalfOf(bounds, ahead);
+                var reach = HalfOf(bounds, right) + RoomBesideScenery;
+                if (front >= metres || along + HalfOf(bounds, ahead) < 0f || Mathf.Abs(across) >= reach) continue;
+                metres = front;
+                var side = across > 0f ? -1f : 1f;
+                place = body.position + ahead * Mathf.Max(front, RoomBesideScenery) + right * (across + side * reach);
+            }
+            return place;
+        }
+
+        /// <summary>How far it reaches from its middle in a direction.</summary>
+        static float HalfOf(Bounds bounds, Vector3 direction) =>
+            Mathf.Abs(bounds.extents.x * direction.x) + Mathf.Abs(bounds.extents.z * direction.z);
 
         bool IsBackingOut(float seconds)
         {
@@ -364,13 +392,18 @@ namespace Bumpolino.Simulation
             return best;
         }
 
-        /// <summary>Notes the other Vehicles and all Obstacles within some metres.</summary>
+        /// <summary>Notes the other Vehicles and all Obstacles within some metres, and the Scenery apart from them because it is never on the road.</summary>
         void LookAround(float metres)
         {
             others.Clear();
+            scenery.Clear();
             var count = Physics.OverlapSphereNonAlloc(body.position, metres, Found, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
             for (var i = 0; i < count; i++)
-                if (Found[i].attachedRigidbody is { } other && other != body) others.Add(other);
+            {
+                if (!(Found[i].attachedRigidbody is { } other) || other == body) continue;
+                if (other.isKinematic && !other.GetComponent<Obstacle>() && !other.GetComponent<Vehicle>()) scenery.Add(Found[i]);
+                else others.Add(other);
+            }
         }
 
         /// <summary>Where another one is, as seen from this Vehicle.</summary>

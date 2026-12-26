@@ -23,7 +23,9 @@ namespace Bumpolino.Tests
             LeaveOutBots();
             if (Object.FindAnyObjectByType<Race>() is { } race) race.HasRefuelling = withRefuelling;
             // Most tests are about something else that they would get in the way of.
-            if (!withObstacles && GameObject.Find("Obstacles") is { } obstacles) obstacles.SetActive(false);
+            if (withObstacles) yield break;
+            foreach (var root in new[] { "Obstacles", "Scenery" })
+                if (GameObject.Find(root) is { } inTheWay) inTheWay.SetActive(false);
         }
 
         /// <summary>Only those take part who are let in by a test.</summary>

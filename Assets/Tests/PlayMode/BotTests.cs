@@ -181,6 +181,8 @@ namespace Bumpolino.Tests
             // Without Checkpoints that it has to go back for.
             var bot = new Bot(vehicle, track, BotLevel.Hard, 0);
             var block = FindFixedObstacleBesideGrass();
+            // A grandstand stands where it comes from.
+            GameObject.Find("Scenery").SetActive(false);
             var point = track.NearestPoint(block.position);
             var outwards = Vector3.ProjectOnPlane(block.position - track.CentreLine[point], Vector3.up).normalized;
             // The way that a Bot backs out after it has hit it.
@@ -195,6 +197,20 @@ namespace Bumpolino.Tests
             }
             var metresAlong = (track.NearestPoint(vehicle.transform.position) - point + track.CentreLine.Count) % track.CentreLine.Count;
             Assert.That(metresAlong, Is.InRange(8, 100), "m past it");
+        }
+
+        [Test]
+        public void A_Bot_drives_around_the_end_of_a_grandstand_between_it_and_the_road([Values(-6f, 6f)] float beside)
+        {
+            var vehicle = DriveAlone(BotLevel.Hard, out _);
+            var bot = new Bot(vehicle, track, BotLevel.Hard, 0);
+            var stand = GameObject.Find("Scenery").transform.Cast<Transform>().First(part => part.name.StartsWith("Grandstand"));
+            var point = track.NearestPoint(stand.position);
+            var behind = Ground.At(stand.position + stand.forward * 14f + stand.right * beside).Value.point;
+            TestScene.Place(vehicle, behind + Vector3.up * 0.75f, Quaternion.LookRotation(-stand.forward).eulerAngles.y);
+            Drive(vehicle, bot, 10f);
+            Assert.That(vehicle.IsDriverless, Is.False, "crashed into it");
+            Assert.That(track.IsBesideRoad(vehicle.transform.position), Is.False, $"at {vehicle.transform.position}, the road is at {track.CentreLine[point]}");
         }
 
         /// <summary>At the end of the bend behind the hill, where Bots hit it most often.</summary>
