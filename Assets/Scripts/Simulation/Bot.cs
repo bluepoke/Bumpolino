@@ -67,12 +67,13 @@ namespace Bumpolino.Simulation
         readonly Rigidbody body;
         readonly Track track;
         readonly Race race;
-        readonly PitStop pitStop;
+        readonly RefuellingPlan refuelling;
         readonly PowerUpSense powerUpSense;
         readonly Random random;
         readonly float reaction;
         readonly float secondsBetweenBumps;
         readonly int pointsToSeeCrate;
+        readonly float topSpeed;
         readonly float[] speeds;
         readonly float[] speedsWithTurbo;
         readonly HashSet<Rigidbody> others = new HashSet<Rigidbody>();
@@ -111,9 +112,10 @@ namespace Bumpolino.Simulation
             secondsUntilBumping = bumping * Between(0.5f, 1.5f);
             pointsToSeeCrate = seesCrate;
             pace *= Between(0.97f, 1f);
+            topSpeed = pace * vehicle.Stats.topSpeed;
             speeds = SpeedsAlong(pace, vehicle.Stats.topSpeed);
             speedsWithTurbo = SpeedsAlong(pace, vehicle.Stats.topSpeed * Vehicle.TurboSpeedFactor);
-            if (race && track.RefuellingBays.Count > 0) pitStop = new PitStop(vehicle, race, random);
+            if (race && track.RefuellingBays.Count > 0) refuelling = new RefuellingPlan(vehicle, race, random);
             powerUpSense = new PowerUpSense(vehicle, track, reaction);
             nearest = track.NearestPoint(body.position);
             secondsUntilLettingGo = Patience();
@@ -128,15 +130,15 @@ namespace Bumpolino.Simulation
             secondsLeftToGoAround -= seconds;
             if (secondsSinceGreen < reaction) return default;
             var wayBack = WayBack();
-            if (wayBack != null) pitStop?.CallOff();
-            else pitStop?.Plan(nearest, seconds);
-            if (pitStop is { IsStanding: true })
+            if (wayBack != null) refuelling?.CallOff();
+            else refuelling?.Plan(nearest, seconds);
+            if (refuelling is { IsStanding: true })
             {
                 secondsStuck = 0f;
                 return new VehicleInput { Handbrake = true };
             }
-            var isRefuelling = pitStop is { IsUnderway: true };
-            if (IsBackingOut(seconds)) return new VehicleInput { Throttle = -1f, Steer = -Mathf.Sign(AngleTo(isRefuelling ? pitStop.PlaceAhead(nearest) : PlaceAhead(4))) };
+            var isRefuelling = refuelling is { IsUnderway: true };
+            if (IsBackingOut(seconds)) return new VehicleInput { Throttle = -1f, Steer = -Mathf.Sign(AngleTo(isRefuelling ? refuelling.PlaceAhead(nearest) : PlaceAhead(4))) };
 
             var input = wayBack is { } place ? DriveBackTo(place) : isRefuelling ? DriveThroughPitLane() : FollowRacingLine(seconds);
             if (LetsGo(input.Steer, seconds)) input.Throttle = -1f;
@@ -146,11 +148,11 @@ namespace Bumpolino.Simulation
 
         VehicleInput DriveThroughPitLane()
         {
-            var speed = Mathf.Min(SpeedAhead(), pitStop.SpeedAt());
+            var speed = Mathf.Min(SpeedAhead(), refuelling.SpeedLimit());
             GetClear(ref speed);
             // Goes on from there when it is back on the road.
-            shift = LaneOf(body.position, nearest) - LaneOf(track.RacingLine[nearest], nearest);
-            return DriveTowards(pitStop.PlaceAhead(nearest), speed);
+            shift = track.LaneOf(body.position, nearest) - track.LaneOf(track.RacingLine[nearest], nearest);
+            return DriveTowards(refuelling.PlaceAhead(nearest), speed);
         }
 
         VehicleInput FollowRacingLine(float seconds)
@@ -162,7 +164,7 @@ namespace Bumpolino.Simulation
             var crate = CrateAhead();
             var wanted = GiveWay(ref speed, ref crate);
             GetClear(ref speed);
-            if (secondsLeftToGoAround > 0f && !seesImmovable) wanted = sideToGoAround * WidestLane - LaneOf(track.RacingLine[nearest], nearest);
+            if (secondsLeftToGoAround > 0f && !seesImmovable) wanted = sideToGoAround * WidestLane - track.LaneOf(track.RacingLine[nearest], nearest);
             // The corners are tighter there.
             if (Mathf.Abs(shift) > 1f) speed *= ShareOfSpeedBesideLine;
             shift = Mathf.MoveTowards(shift, wanted, LaneChangeSpeed * seconds);
@@ -185,11 +187,11 @@ namespace Bumpolino.Simulation
             return null;
         }
 
-        /// <summary>m that it could drive at full speed from here on.</summary>
+        /// <summary>m from here on in which it could drive faster than without a Turbo.</summary>
         int StraightAhead()
         {
             var points = 0;
-            while (points < speeds.Length && speedsWithTurbo[Wrap(nearest + points)] > vehicle.Stats.topSpeed) points++;
+            while (points < speeds.Length && speedsWithTurbo[Wrap(nearest + points)] > topSpeed) points++;
             return points;
         }
 
@@ -347,7 +349,7 @@ namespace Bumpolino.Simulation
             return false;
         }
 
-        bool IsOnRoad(Vector3 place) => Mathf.Abs(LaneOf(place, track.NearestPoint(place, nearest))) < track.RoadWidth / 2f;
+        bool IsOnRoad(Vector3 place) => Mathf.Abs(track.LaneOf(place, track.NearestPoint(place, nearest))) < track.RoadWidth / 2f;
 
         float Patience() => Between(0.5f, 1.5f);
 
@@ -375,11 +377,11 @@ namespace Bumpolino.Simulation
         float GiveWay(ref float speed, ref PowerUpCrate crate)
         {
             var pointOfCrate = crate ? track.NearestPoint(crate.transform.position) : nearest;
-            var laneOfCrate = crate ? LaneOf(crate.transform.position, pointOfCrate) : 0f;
+            var laneOfCrate = crate ? track.LaneOf(crate.transform.position, pointOfCrate) : 0f;
             var pace = Mathf.Max(0f, vehicle.ForwardSpeed);
             var reach = LeastDistanceToKeep + pace * SecondsToLookAhead;
             LookAround(reach);
-            var line = LaneOf(track.RacingLine[nearest], nearest);
+            var line = track.LaneOf(track.RacingLine[nearest], nearest);
             var blocked = new List<InTheWay>();
             foreach (var other in others)
             {
@@ -393,7 +395,7 @@ namespace Bumpolino.Simulation
                 if (isInTheWay && Vector3.Distance(track.CentreLine[point], other.position) < track.RoadWidth)
                     blocked.Add(new InTheWay
                     {
-                        Lane = LaneOf(other.position, point),
+                        Lane = track.LaneOf(other.position, point),
                         Metres = metres,
                         Pace = othersPace,
                         IsLoose = isLoose,
@@ -402,13 +404,17 @@ namespace Bumpolino.Simulation
             }
             seesImmovable = blocked.Exists(other => other.IsImmovable);
 
-            if (blocked.Count == 0) return crate ? laneOfCrate - LaneOf(track.RacingLine[pointOfCrate], pointOfCrate) : 0f;
+            if (blocked.Count == 0) return crate ? laneOfCrate - track.LaneOf(track.RacingLine[pointOfCrate], pointOfCrate) : 0f;
 
-            var here = LaneOf(body.position, nearest);
+            var here = track.LaneOf(body.position, nearest);
             var goal = crate ? laneOfCrate : line;
             var free = FreeLane(blocked, goal);
-            if (!(free is { } there) || Mathf.Abs(there - laneOfCrate) > CloseToCrate) crate = null;
-            if (free is { } lane) return lane - line;
+            if (free is { } lane)
+            {
+                if (Mathf.Abs(lane - laneOfCrate) > CloseToCrate) crate = null;
+                return lane - line;
+            }
+            crate = null;
             // Better to push something loose away than to wait behind it.
             blocked.RemoveAll(other => other.IsLoose);
             if (FreeLane(blocked, line) is { } laneOverLoose) return laneOverLoose - line;
@@ -444,7 +450,7 @@ namespace Bumpolino.Simulation
         /// <param name="goal">The lane that it would take if nothing were in the way.</param>
         float? FreeLane(List<InTheWay> blocked, float goal)
         {
-            var here = LaneOf(body.position, nearest);
+            var here = track.LaneOf(body.position, nearest);
             float? best = null;
             var cost = float.MaxValue;
             for (var lane = -WidestLane; lane <= WidestLane; lane += WidestLane / 6f)
@@ -478,20 +484,18 @@ namespace Bumpolino.Simulation
         /// <summary>m from the middle of the road, as far out as it drives on purpose.</summary>
         float WidestLane => track.RoadWidth / 2f - RoomToEdge;
 
-        float LaneOf(Vector3 place, int point) => Vector3.Dot(place - track.CentreLine[point], track.RightAt(point));
-
         /// <summary>On the Racing Line, or beside it while something is in the way.</summary>
         Vector3 PlaceAhead(int points)
         {
             var point = Wrap(nearest + points);
-            return track.PointBeside(point, Mathf.Clamp(LaneOf(track.RacingLine[point], point) + shift, -WidestLane, WidestLane));
+            return track.PointBeside(point, Mathf.Clamp(track.LaneOf(track.RacingLine[point], point) + shift, -WidestLane, WidestLane));
         }
 
         float SpeedAhead() => (powerUpSense.HasTurbo ? speedsWithTurbo : speeds)[Wrap(nearest + 1)];
 
         /// <summary>How fast it takes each point of the Racing Line, braking early enough for the corners.</summary>
-        /// <param name="topSpeed">m/s that the Vehicle can do on a straight.</param>
-        float[] SpeedsAlong(float pace, float topSpeed)
+        /// <param name="fastest">m/s that the Vehicle can do on a straight.</param>
+        float[] SpeedsAlong(float pace, float fastest)
         {
             var line = track.RacingLine;
             var along = new float[line.Count];
@@ -501,7 +505,7 @@ namespace Bumpolino.Simulation
                 var after = Vector3.ProjectOnPlane(line[Wrap(i + PointsAcrossBend)] - line[i], Vector3.up);
                 var bend = Vector3.Angle(before, after) * Mathf.Deg2Rad / ((before.magnitude + after.magnitude) / 2f);
                 var holdable = Mathf.Sqrt(vehicle.Stats.grip * SafeShareOfGrip / Mathf.Max(bend, 0.001f));
-                along[i] = pace * Mathf.Clamp(holdable, SlowestCorner, topSpeed);
+                along[i] = pace * Mathf.Clamp(holdable, SlowestCorner, fastest);
             }
             for (var i = 2 * along.Length - 1; i >= 0; i--)
             {

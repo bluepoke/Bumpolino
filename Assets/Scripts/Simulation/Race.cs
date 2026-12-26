@@ -84,7 +84,7 @@ namespace Bumpolino.Simulation
         public float MetresOfFuel(Vehicle vehicle) => hasRefuelling ? ProgressOf(vehicle).Fuel * Configuration.MetresPerTank : float.PositiveInfinity;
 
         /// <summary>The Refuelling Bays that Bots are on the way to or stand in, so that no two go for the same one.</summary>
-        internal Dictionary<int, PitStop> ClaimedBays { get; } = new Dictionary<int, PitStop>();
+        internal Dictionary<int, RefuellingPlan> ClaimedBays { get; } = new Dictionary<int, RefuellingPlan>();
 
         /// <summary>1 for the first one in the standings.</summary>
         public int PositionOf(Vehicle vehicle) => Standings.TakeWhile(other => other != vehicle).Count() + 1;

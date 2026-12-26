@@ -5,14 +5,12 @@ using Random = System.Random;
 namespace Bumpolino.Simulation
 {
     /// <summary>Decides for a Bot when to refuel, and leads it through the Pit Lane to a free Refuelling Bay and back to the road.</summary>
-    sealed class PitStop
+    sealed class RefuellingPlan
     {
         // m before the Pit Lane begins.
         const int MetresToDecide = 50;
         const int MetresToPullOver = 25;
 
-        // m of the Pit Lane that lead off from the road or back to it.
-        const float MetresToLeadOff = 15f;
         const float RoomToEdge = 1.5f;
 
         const float MetresToTurnIn = 5.5f;
@@ -28,6 +26,10 @@ namespace Bumpolino.Simulation
         const float RoomAhead = 6f;
         const float RoomBehind = 9f;
         const float Patience = 4f;
+
+        // m before the wall and m beside the road.
+        const float RoomToGetAroundWall = 8f;
+        const float BesideRoad = 1f;
 
         // m past its bay.
         const float TooFar = 2f;
@@ -55,7 +57,7 @@ namespace Bumpolino.Simulation
         float metres;
         float secondsWaited;
 
-        public PitStop(Vehicle vehicle, Race race, Random random)
+        public RefuellingPlan(Vehicle vehicle, Race race, Random random)
         {
             this.vehicle = vehicle;
             this.race = race;
@@ -86,7 +88,7 @@ namespace Bumpolino.Simulation
             }
             if (!IsUnderway) return;
 
-            if (metres < -MetresToDecide || metres > length)
+            if (metres < -MetresToDecide || metres > length || IsBesideWallOnRoad())
             {
                 CallOff();
                 return;
@@ -113,7 +115,7 @@ namespace Bumpolino.Simulation
         }
 
         /// <summary>m/s at the most.</summary>
-        public float SpeedAt()
+        public float SpeedLimit()
         {
             if (metres < 0f) return Mathf.Sqrt(SpeedInside * SpeedInside + 2f * Braking * -metres);
             if (isDone) return SpeedOnWayOut;
@@ -141,8 +143,15 @@ namespace Bumpolino.Simulation
             return fuel >= race.Configuration.MetresPerTank * 0.999f || fuel >= race.MetresToFinish(vehicle) * (1f + 2f * ShareInReserve);
         }
 
-        /// <summary>Between the walls, where the Racing Line leads nowhere.</summary>
-        bool WasPushedInside() => metres > MetresToLeadOff && metres < length - MetresToLeadOff && track.IsInPitLane(body.position);
+        /// <summary>Between the walls or right before them, where the straight way back to the Racing Line leads into a wall.</summary>
+        bool WasPushedInside() => metres > PitLane.MetresToLeadOff - RoomToGetAroundWall && metres < length - PitLane.MetresToLeadOff
+            && track.IsInPitLane(body.position) && Lane < -track.RoadWidth / 2f - BesideRoad;
+
+        /// <summary>There is no way in any more.</summary>
+        bool IsBesideWallOnRoad() => metres > PitLane.MetresToLeadOff && metres < length - PitLane.MetresToLeadOff && Lane > -track.RoadWidth / 2f;
+
+        /// <summary>m from the middle of the road.</summary>
+        float Lane => track.LaneOf(body.position, track.NearestPoint(body.position));
 
         bool HasMissedBay() => metres > MetresPast(bays[bay.Value]) + TooFar && !track.IsInRefuellingBay(bay.Value, body.position);
 
@@ -179,6 +188,7 @@ namespace Bumpolino.Simulation
         /// <summary>Whether somebody else stands in it, like a Player. Others only pass through on their way out.</summary>
         bool IsTaken(int number)
         {
+            if (track.IsInRefuellingBay(number, body.position)) return false;
             foreach (var other in race.Standings)
                 if (other != vehicle && Mathf.Abs(other.ForwardSpeed) < SlowerIsStanding && track.IsInRefuellingBay(number, other.transform.position)) return true;
             return false;
@@ -189,15 +199,14 @@ namespace Bumpolino.Simulation
         {
             var there = MetresPast(point);
             var side = RoomToEdge - track.RoadWidth / 2f;
-            var line = Vector3.Dot(track.RacingLine[point] - track.CentreLine[point], track.RightAt(point));
+            var line = track.LaneOf(track.RacingLine[point], point);
             var lane = Mathf.Lerp(line, side, Mathf.InverseLerp(-MetresToPullOver, 0f, there));
-            lane = Mathf.Lerp(lane, track.WayThroughPitLane, Mathf.InverseLerp(0f, MetresToLeadOff, there));
-            lane = Mathf.Lerp(lane, side, Mathf.InverseLerp(length - MetresToLeadOff, length, there));
+            lane = Mathf.Lerp(lane, track.WayThroughPitLane, Mathf.InverseLerp(0f, PitLane.MetresToLeadOff, there));
+            lane = Mathf.Lerp(lane, side, Mathf.InverseLerp(length - PitLane.MetresToLeadOff, length, there));
             if (!(bay is { } chosen)) return lane;
 
             var middle = MetresPast(bays[chosen]);
-            var near = track.NearestPoint(bays[chosen].position);
-            var laneOfBay = Vector3.Dot(bays[chosen].position - track.CentreLine[near], track.RightAt(near));
+            var laneOfBay = track.LaneOf(bays[chosen].position, track.NearestPoint(bays[chosen].position));
             // Straight ahead in the bay until it is done, whatever lies behind it.
             var share = there < middle ? Mathf.InverseLerp(middle - MetresToTurnIn, middle - 1f, there) : isDone ? 1f - Mathf.InverseLerp(middle, middle + MetresToTurnIn, there) : 1f;
             return Mathf.Lerp(lane, laneOfBay, share);

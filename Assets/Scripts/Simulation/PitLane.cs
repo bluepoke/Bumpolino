@@ -11,7 +11,8 @@ namespace Bumpolino.Simulation
     [Serializable]
     public struct PitLane
     {
-        const float MetresToLeadOff = 16f;
+        /// <summary>m along the road, at either end.</summary>
+        internal const float MetresToLeadOff = 16f;
         const float MetresToTurn = 5f;
         const int BaysPerRow = 4;
 

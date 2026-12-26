@@ -64,6 +64,9 @@ namespace Bumpolino.Simulation
         /// <summary>A place beside a point of the centre line, metres to the right or negative to the left.</summary>
         public Vector3 PointBeside(int point, float metres) => CentreLine[point] + RightAt(point) * metres;
 
+        /// <summary>How far a place is beside a point of the centre line, in m to the right or negative to the left.</summary>
+        public float LaneOf(Vector3 place, int point) => Vector3.Dot(place - CentreLine[point], RightAt(point));
+
         /// <summary>Standing on the road and facing along it. Counts on after a whole lap.</summary>
         /// <param name="metres">Along the road from the start line.</param>
         /// <param name="beside">m to the right of the middle or negative to the left.</param>

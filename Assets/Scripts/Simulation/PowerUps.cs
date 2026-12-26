@@ -21,8 +21,7 @@ namespace Bumpolino.Simulation
         const float ReachOfGlove = 18f;
         const float AngleOfReach = 35f;
 
-        /// <summary>Of all Vehicles that are there.</summary>
-        internal static readonly List<PowerUps> All = new List<PowerUps>();
+        static readonly List<PowerUps> AllThere = new List<PowerUps>();
         static readonly RaycastHit[] Between = new RaycastHit[16];
 
         [SerializeField, Tooltip("Dropped behind the Vehicle")] OilSlick oilSlick;
@@ -31,6 +30,12 @@ namespace Bumpolino.Simulation
         Ejection ejection;
         Vehicle vehicle;
         bool isDecidedByHost;
+
+        /// <summary>Of all Vehicles that are there.</summary>
+        internal static IReadOnlyList<PowerUps> All => AllThere;
+
+        /// <summary>How long a Vehicle flies after a hop on level ground.</summary>
+        internal static float SecondsOfHop => 2f * SpeedOfHop / -Physics.gravity.y;
 
         public PowerUpState State { get; private set; }
 
@@ -43,11 +48,11 @@ namespace Bumpolino.Simulation
 
         // The Editor keeps it from one start of the game to the next.
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void Forget() => All.Clear();
+        static void Forget() => AllThere.Clear();
 
-        void OnEnable() => All.Add(this);
+        void OnEnable() => AllThere.Add(this);
 
-        void OnDisable() => All.Remove(this);
+        void OnDisable() => AllThere.Remove(this);
 
         /// <summary>Takes over what the Host knows. From then on this PC drops no oil slicks itself.</summary>
         public void Accept(PowerUpState state)

@@ -11,15 +11,14 @@ namespace Bumpolino.Simulation
         const float ClearForTurbo = 15f;
         const float ClosestForOil = 5f;
         const float FarthestForOil = 18f;
-        const float WidthOfOil = 3f;
+        const float WidthOfWay = 3f;
         const float ReachOfThreat = 9f;
         const float SpeedOfThreat = 3f;
         const float ReachOfGiant = 18f;
         const float WidthOfGiant = 4f;
         const float ClosestForGlove = 4f;
 
-        // As long as it flies, and the part of that in which it is high enough.
-        const float SecondsOfHop = 1.05f;
+        // The part of the flight in which it is high enough.
         const float EarliestOverhead = 0.3f;
         const float LatestOverhead = 0.75f;
         const float SlowestForHop = 12f;
@@ -61,8 +60,8 @@ namespace Bumpolino.Simulation
 
         bool IsSuitable(int straightAhead) => powerUps.State.Carried switch
         {
-            PowerUp.Turbo => straightAhead >= StraightForTurbo && !IsAnybodyWithin(-1f, ClearForTurbo, WidthOfOil),
-            PowerUp.OilSlick => IsAnybodyWithin(-FarthestForOil, -ClosestForOil, WidthOfOil),
+            PowerUp.Turbo => straightAhead >= StraightForTurbo && !IsAnybodyWithin(-1f, ClearForTurbo, WidthOfWay),
+            PowerUp.OilSlick => IsAnybodyWithin(-FarthestForOil, -ClosestForOil, WidthOfWay),
             PowerUp.Shield => IsThreatened(),
             PowerUp.GiantCar => IsAnybodyWithin(0f, ReachOfGiant, WidthOfGiant),
             PowerUp.JumpSpring => CanHopOverSomething(),
@@ -104,20 +103,20 @@ namespace Bumpolino.Simulation
             if (pace < SlowestForHop) return false;
 
             var ahead = body.rotation * Vector3.forward;
-            var landing = body.position + ahead * (pace * SecondsOfHop);
+            var landing = body.position + ahead * (pace * PowerUps.SecondsOfHop);
             var point = track.NearestPoint(landing);
-            var beside = Mathf.Abs(Vector3.Dot(landing - track.CentreLine[point], track.RightAt(point)));
+            var beside = Mathf.Abs(track.LaneOf(landing, point));
             if (beside > track.RoadWidth / 2f - RoomToLand || Vector3.Angle(track.ForwardAt(point), ahead) > WidestTurnWhileFlying) return false;
 
-            var isInTheWay = IsPuddleBelow((EarliestOverhead + LatestOverhead) / 2f * SecondsOfHop * pace);
-            var count = Physics.OverlapSphereNonAlloc(body.position, pace * SecondsOfHop + RoomToLand, Found, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+            var isInTheWay = IsPuddleBelow((EarliestOverhead + LatestOverhead) / 2f * PowerUps.SecondsOfHop * pace);
+            var count = Physics.OverlapSphereNonAlloc(body.position, pace * PowerUps.SecondsOfHop + RoomToLand, Found, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
             for (var i = 0; i < count; i++)
             {
                 if (!(Found[i].attachedRigidbody is { } other) || other == body) continue;
                 var offset = Quaternion.Inverse(body.rotation) * (other.position - body.position);
                 if (Mathf.Abs(offset.x) > WidthInTheWay) continue;
                 var secondsUntil = offset.z / Mathf.Max(1f, pace - Vector3.Dot(other.linearVelocity, ahead));
-                isInTheWay |= secondsUntil > EarliestOverhead * SecondsOfHop && secondsUntil < LatestOverhead * SecondsOfHop;
+                isInTheWay |= secondsUntil > EarliestOverhead * PowerUps.SecondsOfHop && secondsUntil < LatestOverhead * PowerUps.SecondsOfHop;
             }
             return isInTheWay;
         }

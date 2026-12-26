@@ -90,7 +90,7 @@ namespace Bumpolino.Tests
         }
 
         [UnityTest]
-        public IEnumerator Bots_refuel_in_time_and_use_Power_Ups_in_a_whole_Race([Values(BotLevel.Medium, BotLevel.Hard)] BotLevel level)
+        public IEnumerator Bots_refuel_in_time_and_use_Power_Ups_in_a_whole_Race([Values] BotLevel level)
         {
             bots.Level = level;
             race.HasRefuelling = true;
@@ -162,13 +162,13 @@ namespace Bumpolino.Tests
         {
             var first = DriveAlone(BotLevel.Hard, out var bot);
             var second = TestScene.Join();
-            var others = new Bot(second, track, BotLevel.Hard, 1, race);
+            var secondBot = new Bot(second, track, BotLevel.Hard, 1, race);
             Drive(first, bot, 1f);
             foreach (var (vehicle, bay) in new[] { (first, number), (second, number + 4) })
                 TestScene.Place(vehicle, track.RefuellingBays[bay].position + Vector3.up * 0.75f, track.RefuellingBays[bay].rotation.eulerAngles.y);
             for (var step = 0; step < 12f / TestScene.DeltaTime; step++)
             {
-                TestScene.Simulate(TestScene.DeltaTime, (first, bot.ReadInput()), (second, others.ReadInput()));
+                TestScene.Simulate(TestScene.DeltaTime, (first, bot.ReadInput()), (second, secondBot.ReadInput()));
                 race.Step(TestScene.DeltaTime);
             }
             foreach (var vehicle in new[] { first, second })
@@ -176,6 +176,20 @@ namespace Bumpolino.Tests
                 Assert.That(track.IsInPitLane(vehicle.transform.position), Is.False);
                 Assert.That(track.NearestPoint(vehicle.transform.position), Is.InRange(40, 300), "m past the line");
             }
+        }
+
+        [Test]
+        public void A_Bot_that_was_pushed_off_the_road_before_the_Pit_Wall_does_not_drive_into_it([Values(512, 515, 518)] int point, [Values(0f, 60f, 105f)] float turnedBy)
+        {
+            var vehicle = DriveAlone(BotLevel.Medium, out var bot);
+            Drive(vehicle, bot, 1f);
+            TestScene.Place(vehicle, track.PointBeside(point, -9.5f) + Vector3.up * 0.75f, Quaternion.LookRotation(track.ForwardAt(point)).eulerAngles.y + turnedBy);
+            for (var step = 0; step < 24; step++)
+            {
+                Drive(vehicle, bot, 0.5f);
+                Assert.That(vehicle.IsDriverless, Is.False, "crashed into it");
+            }
+            Assert.That(track.NearestPoint(vehicle.transform.position), Is.InRange(20, 300), "m past the line");
         }
 
         [Test]
@@ -204,12 +218,12 @@ namespace Bumpolino.Tests
         }
 
         [Test]
-        public void A_Bot_saves_the_Turbo_for_a_straight()
+        public void A_Bot_saves_the_Turbo_for_a_straight([Values] BotLevel level)
         {
             var vehicle = DriveAlone(BotLevel.Hard, out _);
             var powerUps = vehicle.GetComponent<PowerUps>();
             powerUps.TryCollect(PowerUp.Turbo);
-            var bot = PutBefore(track.CentreLine.Count, 0, vehicle);
+            var bot = PutBefore(track.CentreLine.Count, 0, vehicle, level);
             var from = Vector3.zero;
             for (var seconds = 0f; powerUps.State.Carried == PowerUp.Turbo; seconds += TestScene.DeltaTime)
             {
@@ -224,6 +238,22 @@ namespace Bumpolino.Tests
                 turned = Mathf.Max(turned, Vector3.Angle(from, vehicle.transform.forward));
             }
             Assert.That(turned, Is.LessThan(30f), "degrees");
+        }
+
+        [Test]
+        public void A_Bot_hops_over_a_Vehicle_that_stands_in_its_way_with_the_Jump_Spring()
+        {
+            var vehicle = DriveAlone(BotLevel.Hard, out _);
+            var other = TestScene.Join();
+            var bot = PutBefore(520, 25, vehicle, BotLevel.Hard);
+            Drive(vehicle, bot, 1f);
+            Assert.That(vehicle.ForwardSpeed, Is.GreaterThan(12f));
+            TestScene.Place(other, vehicle.transform.TransformPoint(0f, 0f, 12f), vehicle.transform.eulerAngles.y);
+            vehicle.GetComponent<PowerUps>().TryCollect(PowerUp.JumpSpring);
+            Drive(vehicle, bot, 1.5f);
+            Assert.That(vehicle.GetComponent<PowerUps>().State.Carried, Is.EqualTo(PowerUp.None));
+            Assert.That(other.GetComponent<BumpCounter>().BumpsTaken, Is.Zero);
+            Assert.That(other.transform.InverseTransformPoint(vehicle.transform.position).z, Is.GreaterThan(4f), "m past it");
         }
 
         [Test]
@@ -393,12 +423,12 @@ namespace Bumpolino.Tests
         }
 
         /// <summary>Without Checkpoints that it would have to go back for.</summary>
-        Bot PutBefore(int point, int metres, Vehicle vehicle)
+        Bot PutBefore(int point, int metres, Vehicle vehicle, BotLevel level = BotLevel.Medium)
         {
             var from = (point - metres + track.CentreLine.Count) % track.CentreLine.Count;
             TestScene.Place(vehicle, track.RacingLine[from] + Vector3.up * 0.75f, Quaternion.LookRotation(track.ForwardAt(from)).eulerAngles.y);
             vehicle.GetComponent<Rigidbody>().linearVelocity = track.ForwardAt(from) * 12f;
-            return new Bot(vehicle, track, BotLevel.Medium, 0);
+            return new Bot(vehicle, track, level, 0);
         }
 
         /// <summary>At the end of the bend behind the hill, where Bots hit it most often.</summary>
