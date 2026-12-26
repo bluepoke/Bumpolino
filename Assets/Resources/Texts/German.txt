@@ -45,6 +45,7 @@ vehicle.Pickup = Pickup
 vehicle.Sports Car = Sportwagen
 
 track.RaceCircuit = Rennstrecke
+track.City = Stadt
 
 bots.none = Keine
 bots.Easy = Leicht

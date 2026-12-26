@@ -1,4 +1,4 @@
-// Grass and asphalt. The textures are laid on the world from above, so that meshes need no texture coordinates.
+// Grass, asphalt and paving. The textures are laid on the world from above, so that meshes need no texture coordinates.
 // They only bring structure, the colours come from the material. Procedural noise hides that the textures repeat
 // and makes lighter and darker patches that can still be seen from high above.
 Shader "Bumpolino/Ground"
@@ -14,6 +14,7 @@ Shader "Bumpolino/Ground"
         _BumpStrength("Strength of the Normal Map", Range(0, 2)) = 1
         _PatchSize("Size of the Patches (m)", Float) = 20
         _PatchStrength("Strength of the Patches", Range(0, 1)) = 0.6
+        _Mixing("Mixing with Copies in other Sizes and Directions", Range(0, 1)) = 1
         _Smoothness("Smoothness", Range(0, 1)) = 0
     }
 
@@ -33,6 +34,7 @@ Shader "Bumpolino/Ground"
             half _BumpStrength;
             float _PatchSize;
             half _PatchStrength;
+            half _Mixing;
             half _Smoothness;
         CBUFFER_END
 
@@ -135,13 +137,14 @@ Shader "Bumpolino/Ground"
                 float2 place = !isWall ? input.positionWS.xz : facing.x > facing.z ? input.positionWS.zy : input.positionWS.xy;
 
                 // The same texture a second time, turned and in another size. Noise decides where which one shows.
+                // Not for a pattern such as paving, which lies in rows.
                 float2 uv = place / _TextureSize;
                 float2 otherUv = mul(float2x2(0.36, 0.93, -0.93, 0.36), uv) * 0.73 + 0.37;
-                half mix = smoothstep(0.35, 0.65, FractalNoise(place / (_TextureSize * 0.8)));
+                half mix = _Mixing * smoothstep(0.35, 0.65, FractalNoise(place / (_TextureSize * 0.8)));
                 half3 structure = lerp(Structure(uv), Structure(otherUv), mix);
 
                 // And a third time far larger, because from high above the fine structure melts into one colour.
-                structure *= lerp(1, Structure(otherUv * 0.17), 0.6);
+                structure *= lerp(1, Structure(otherUv * 0.17), 0.6 * _Mixing);
 
                 half patches = FractalNoise(place / _PatchSize + 5.3);
                 half3 colour = lerp(_BaseColor.rgb, _PatchColor.rgb, smoothstep(0.3, 0.7, patches) * _PatchStrength);

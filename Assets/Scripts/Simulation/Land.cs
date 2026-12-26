@@ -6,7 +6,7 @@ namespace Bumpolino.Simulation
 {
     /// <summary>
     /// A grid of ground around a Track. Under the road it keeps just below it, beside it it leads over gently to
-    /// the shape of the land. Beneath a Bridge it stays where it is.
+    /// the shape of the land. Beneath a Bridge it stays where it is, and beside a Roof it comes up to the walls.
     /// </summary>
     public sealed class Land
     {
@@ -23,6 +23,9 @@ namespace Bumpolino.Simulation
 
         // m that a ramp has risen when it no longer matters how the land lies between its walls.
         const float HiddenUnderRamp = 2f;
+
+        // m beside the edge, within the walls of a Roof. The land rises behind it.
+        const float BesideCoveredRoad = Roof.WallWidth - 0.15f;
 
         const int PiecesBetweenRoughChecks = 8;
 
@@ -71,6 +74,9 @@ namespace Bumpolino.Simulation
             // m from the middle of the road, negative to the left. The Pit Lane belongs to it.
             public float LeftEdge, RightEdge;
 
+            // The walls beside it hold back the land.
+            public bool IsCovered;
+
             // m that the road rises for every m to the right, and by how much that changes until the next piece.
             public float Lean, LeanChange;
         }
@@ -88,7 +94,7 @@ namespace Bumpolino.Simulation
                 var lean = LeanAt(track, i);
                 pieces.Add(new Piece
                 {
-                    LeftEdge = track.LeftEdgeAt(i), RightEdge = track.RoadWidth / 2f,
+                    LeftEdge = track.LeftEdgeAt(i), RightEdge = track.RoadWidth / 2f, IsCovered = track.IsCovered(i),
                     From = Level(line[i]), Way = Level(way), WayLength = Level(way).sqrMagnitude,
                     Height = line[i].y - track.RiseAt(i), Climb = way.y - track.RiseAt(next) + track.RiseAt(i),
                     Right = Level(right).normalized, Lean = lean, LeanChange = LeanAt(track, next) - lean
@@ -109,6 +115,8 @@ namespace Bumpolino.Simulation
             // Every metre of road pulls, the nearer the harder, so that there is no step halfway between two parts.
             var nearest = float.MaxValue;
             var heightOfNearest = 0f;
+            var nearestCovered = float.MaxValue;
+            var heightOfNearestCovered = 0f;
             var pulls = 0f;
             var pulled = 0f;
             foreach (var piece in road)
@@ -119,12 +127,19 @@ namespace Bumpolino.Simulation
                 var height = piece.Height + piece.Climb * share + Mathf.Clamp(beside, piece.LeftEdge, piece.RightEdge) * (piece.Lean + piece.LeanChange * share);
                 // Negative on the road.
                 var distance = offset.magnitude - (beside < 0f ? -piece.LeftEdge : piece.RightEdge);
+                if (piece.IsCovered)
+                {
+                    if (distance < nearestCovered) (nearestCovered, heightOfNearestCovered) = (distance, height);
+                    continue;
+                }
                 if (distance < nearest) (nearest, heightOfNearest) = (distance, height);
                 var away = Mathf.Max(0f, distance) + 0.1f;
                 var pull = 1f / (away * away * Mathf.Sqrt(away));
                 pulls += pull;
                 pulled += pull * height;
             }
+
+            if (nearestCovered < BesideCoveredRoad && nearestCovered < nearest) return heightOfNearestCovered - BelowRoad;
 
             var fromRoad = Mathf.Max(0f, nearest);
             // Next to the road only its nearest piece counts. Otherwise the grass could rise above the edge.

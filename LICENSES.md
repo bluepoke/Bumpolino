@@ -12,4 +12,5 @@
 | `Bricks105_1K-JPG_Color`, `Bricks105_1K-JPG_NormalGL` | Pit building | https://ambientcg.com/view?id=Bricks105 | ambientCG | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | `TireTracks001_1K-JPG_Displacement` | Tread of the tyre marks | https://ambientcg.com/view?id=TireTracks001 | ambientCG | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | `Ground103_1K-JPG_Color` | Earth in the tyre marks on the grass | https://ambientcg.com/view?id=Ground103 | ambientCG | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| `Paving`, `Paving Normal` | Ground of the city | made for this game | | |
 | `Banner Bumpolino`, `Banner Bump`, `Banner Vroom` | Boards beside the road | made for this game | | |

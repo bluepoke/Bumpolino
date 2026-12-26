@@ -32,6 +32,7 @@ namespace Bumpolino.Simulation
         [SerializeField] Waves[] waves = { };
         [SerializeField] Banking[] bankings = { };
         [SerializeField] Bridge[] bridges = { };
+        [SerializeField] Roof[] roofs = { };
         [SerializeField] Puddle[] puddles = { };
         [SerializeField] PitLane pitLane;
 
@@ -57,6 +58,31 @@ namespace Bumpolino.Simulation
         public IReadOnlyList<Checkpoint> Checkpoints => checkpoints ??= DeriveCheckpoints();
 
         public IReadOnlyList<Puddle> Puddles => puddles;
+
+        public IReadOnlyList<Roof> Roofs => roofs;
+
+        /// <summary>Whether there is a Roof above this point of the centre line.</summary>
+        public bool IsCovered(int point)
+        {
+            foreach (var roof in roofs)
+                if (IsCoveredBy(roof, point)) return true;
+            return false;
+        }
+
+        internal bool IsCoveredBy(Roof roof, int point) => roof.stretch.Has(point * MetresBetweenPoints);
+
+        /// <summary>Whether a Vehicle at this place is beneath a Roof, even if only with one end.</summary>
+        /// <param name="number">Counts from 0 through the Roofs.</param>
+        public bool IsBeneathRoof(int number, Vector3 place)
+        {
+            var roof = roofs[number];
+            var from = Mathf.FloorToInt(roof.stretch.from / MetresBetweenPoints);
+            var point = NearestPoint(place, from, Mathf.CeilToInt(roof.stretch.to / MetresBetweenPoints) - from + 1);
+            var offset = place - CentreLine[point];
+            var height = Vector3.Dot(offset, UpAt(point));
+            return roof.Reaches(point * MetresBetweenPoints + Vector3.Dot(offset, ForwardAt(point)))
+                && Mathf.Abs(Vector3.Dot(offset, RightAt(point))) < roadWidth / 2f && height > -HeightTolerance && height < roof.height;
+        }
 
         /// <summary>Across the road to the right at a point of the centre line, leaning where the road does.</summary>
         public Vector3 RightAt(int point) => (rights ??= DeriveRights())[point];

@@ -6,7 +6,7 @@ using UnityEngine.Rendering;
 namespace Bumpolino.Presentation
 {
     /// <summary>
-    /// Lets the tyres leave rubber on the road where a Vehicle drifts, and ruts wherever it drives on the grass. The
+    /// Lets the tyres leave rubber on the road where a Vehicle drifts, and ruts wherever it drives on soft ground beside it. The
     /// marks stay until so many new ones were made that the oldest have to go, which fade out before.
     /// </summary>
     [RequireComponent(typeof(Track))]
@@ -32,6 +32,7 @@ namespace Bumpolino.Presentation
         static readonly int OldestId = Shader.PropertyToID("_Oldest");
 
         [SerializeField, Tooltip("Colours what is below")] Material material;
+        [SerializeField, Tooltip("The land around the road is paved, so that there are no ruts either")] bool isLandPaved;
 
         readonly List<Trail> trails = new List<Trail>();
         readonly Corner[] corners = new Corner[MostPieces * 4];
@@ -108,7 +109,7 @@ namespace Bumpolino.Presentation
         void Draw(Trail trail)
         {
             var place = trail.Vehicle.transform.TransformPoint(trail.Vehicle.WheelContactPoint(trail.Wheel));
-            var isRut = track.IsBesideRoad(place);
+            var isRut = !isLandPaved && track.IsBesideRoad(place);
             var strength = trail.Vehicle.IsGrounded ? StrengthAt(trail, place, isRut) : 0f;
             var step = place - trail.Last;
             if (strength <= 0f || trail.IsRut != isRut || step.magnitude > LongestPiece) trail.IsDrawing = false;

@@ -7,16 +7,20 @@ using UnityEngine.TestTools;
 
 namespace Bumpolino.Tests
 {
-    /// <summary>Grandstands, buildings and trucks around the race circuit.</summary>
+    /// <summary>Grandstands, buildings and trucks around the race circuit, and the houses of the city.</summary>
+    [TestFixture("RaceCircuit"), TestFixture("City")]
     public class SceneryTests
     {
+        readonly string scene;
         Track track;
         Transform scenery;
 
+        public SceneryTests(string scene) => this.scene = scene;
+
         [UnitySetUp]
-        public IEnumerator LoadRaceCircuit()
+        public IEnumerator LoadTrack()
         {
-            yield return TestScene.Load("RaceCircuit", withObstacles: true);
+            yield return TestScene.Load(scene, withObstacles: true);
             track = Object.FindAnyObjectByType<Track>();
             scenery = GameObject.Find("Scenery").transform;
             Physics.SyncTransforms();
@@ -65,6 +69,7 @@ namespace Bumpolino.Tests
         [Test]
         public void Nobody_drives_through_a_grandstand()
         {
+            if (scene != "RaceCircuit") Assert.Ignore("has none");
             var vehicle = TestScene.Join();
             var stand = scenery.Cast<Transform>().First(part => part.name.StartsWith("Grandstand"));
             var start = stand.position - stand.forward * 2.6f - stand.right * 14f;

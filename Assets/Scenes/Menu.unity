@@ -244,6 +244,7 @@ MonoBehaviour:
   show: {fileID: 1077388921}
   tracks:
   - RaceCircuit
+  - City
 --- !u!114 &903981779
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -828,6 +829,7 @@ MonoBehaviour:
   - {fileID: 2906080107420982880, guid: f82d36396b5fe8f4fab1acb47fcf1549, type: 3}
   - {fileID: 2154263214428189776, guid: efe1e4944cefac04dbe0d3864f2195f3, type: 3}
   - {fileID: 2963628709545922915, guid: 603b5a17a7819564891ac18dd8e67622, type: 3}
+  - {fileID: 1051537336939939575, guid: e45482e1fb548b04c8873ae207a02800, type: 3}
 --- !u!4 &2017305185
 Transform:
   m_ObjectHideFlags: 0

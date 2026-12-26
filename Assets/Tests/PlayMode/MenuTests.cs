@@ -240,13 +240,14 @@ namespace Bumpolino.Tests
         public IEnumerator The_Race_is_as_it_was_set_up()
         {
             yield return JoinAlone();
+            yield return SetUp("Track", "City");
             yield return SetUp("Laps", "2");
             yield return SetUp("Bots", "Hard");
             yield return SetUp("Refuelling", "Off");
             yield return StartRace(keyboard.spaceKey);
 
             var race = Object.FindAnyObjectByType<Race>();
-            Assert.That(SceneManager.GetActiveScene().name, Is.EqualTo("RaceCircuit"));
+            Assert.That(SceneManager.GetActiveScene().name, Is.EqualTo("City"));
             Assert.That(race.Configuration.Laps, Is.EqualTo(2));
             Assert.That(race.HasRefuelling, Is.False);
             Assert.That(Object.FindAnyObjectByType<Bots>().Level, Is.EqualTo(BotLevel.Hard));

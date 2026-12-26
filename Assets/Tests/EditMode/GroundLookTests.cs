@@ -6,11 +6,11 @@ using UnityEngine;
 
 namespace Bumpolino.Tests
 {
-    /// <summary>What grass and asphalt are made of.</summary>
+    /// <summary>What the ground and the Roof above a road are made of.</summary>
     public class GroundLookTests
     {
         [Test]
-        public void Grass_and_asphalt_have_a_texture_and_a_shader_that_works([Values("Grass", "Asphalt")] string name)
+        public void The_ground_has_a_texture_and_a_shader_that_works([Values("Grass", "Asphalt", "Paving", "Roof")] string name)
         {
             var material = AssetDatabase.LoadAssetAtPath<Material>($"Assets/Materials/{name}.mat");
             Assert.That(material.GetTexture("_BaseMap"), Is.Not.Null);

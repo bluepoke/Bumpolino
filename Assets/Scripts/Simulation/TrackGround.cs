@@ -4,7 +4,7 @@ using UnityEngine.Rendering;
 
 namespace Bumpolino.Simulation
 {
-    /// <summary>What Vehicles drive on: the road with its Bridges and the land around it.</summary>
+    /// <summary>What Vehicles drive on: the road with its Bridges and Roofs and the land around it.</summary>
     [RequireComponent(typeof(Track), typeof(MeshCollider))]
     public sealed class TrackGround : MonoBehaviour
     {
@@ -30,6 +30,12 @@ namespace Bumpolino.Simulation
             var bridges = new BridgeShape(track);
             foreach (var corner in bridges.Solid) triangles.Add(vertices.Count + corner);
             vertices.AddRange(bridges.Vertices);
+            foreach (var roof in track.Roofs)
+            {
+                var shape = new RoofShape(track, roof);
+                foreach (var corner in shape.Solid) triangles.Add(vertices.Count + corner);
+                vertices.AddRange(shape.Vertices);
+            }
             var firstOfLand = vertices.Count;
             vertices.AddRange(track.Land.Vertices);
             foreach (var index in track.Land.Triangles) triangles.Add(firstOfLand + index);

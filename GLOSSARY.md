@@ -92,6 +92,10 @@ _Avoid_: Respawn
 A part of the road that leads over another part of the same **Track**, with a ramp at either end and room to drive beneath. **Vehicles** that it hides show through as a silhouette in the colour of their **Player Marker**.
 _Avoid_: Overpass, flyover
 
+**Roof**:
+What covers the road in an underpass or a tunnel. It turns transparent while a **Vehicle** is beneath it.
+_Avoid_: Ceiling, lid
+
 **Pit Lane**:
 The section of a **Track** beside the road where **Vehicles** refuel. Walls separate it from the road and from the grass.
 _Avoid_: Petrol station, pit stop

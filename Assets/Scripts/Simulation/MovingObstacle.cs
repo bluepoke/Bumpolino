@@ -18,9 +18,16 @@ namespace Bumpolino.Simulation
 
         Rigidbody body;
 
+        /// <summary>m from the middle of the road, positive to the right.</summary>
+        public float Beside => beside;
+
+        /// <summary>m from the front to the back.</summary>
+        public float Length { get; private set; }
+
         protected override void Awake()
         {
             body = GetComponent<Rigidbody>();
+            Length = GetComponent<BoxCollider>().size.z;
             if (!track) track = FindAnyObjectByType<Track>();
             var start = PoseAt(0d);
             transform.SetPositionAndRotation(start.position, start.rotation);
