@@ -219,7 +219,7 @@ namespace Bumpolino.Simulation
             var best = last;
             for (var i = last - PointsToSearch; i <= last + PointsToSearch; i++)
                 if (DistanceTo(track.CentreLine[Wrap(i)]) < DistanceTo(track.CentreLine[Wrap(best)])) best = i;
-            return DistanceTo(track.CentreLine[Wrap(best)]) < 2f * track.RoadWidth ? Wrap(best) : track.NearestPoint(body.position);
+            return DistanceTo(track.CentreLine[Wrap(best)]) < 2f * track.RoadWidth && !track.IsBeneath(Wrap(best), body.position) ? Wrap(best) : track.NearestPoint(body.position);
         }
 
         /// <summary>A place in front of the Checkpoint that it must not miss if it has got past that without passing it.</summary>
@@ -469,7 +469,7 @@ namespace Bumpolino.Simulation
             return best;
         }
 
-        /// <summary>Notes the other Vehicles and all Obstacles within some metres, and the Scenery apart from them because it is never on the road.</summary>
+        /// <summary>Notes the other Vehicles and all Obstacles on the same level within some metres, and the Scenery apart from them because it is never on the road.</summary>
         void LookAround(float metres)
         {
             others.Clear();
@@ -477,7 +477,7 @@ namespace Bumpolino.Simulation
             var count = Physics.OverlapSphereNonAlloc(body.position, metres, Found, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
             for (var i = 0; i < count; i++)
             {
-                if (!(Found[i].attachedRigidbody is { } other) || other == body) continue;
+                if (!(Found[i].attachedRigidbody is { } other) || other == body || Bridge.IsBetweenLevels(other.position - body.position)) continue;
                 if (other.isKinematic && !other.GetComponent<Obstacle>() && !other.GetComponent<Vehicle>()) scenery.Add(Found[i]);
                 else others.Add(other);
             }

@@ -75,7 +75,7 @@ namespace Bumpolino.Simulation
         {
             foreach (var other in PowerUps.All)
             {
-                if (other == powerUps) continue;
+                if (other == powerUps || Bridge.IsBetweenLevels(other.transform.position - body.position)) continue;
                 var offset = OffsetOf(other);
                 if (offset.z > from && offset.z < to && Mathf.Abs(offset.x) < width) return true;
             }
@@ -89,7 +89,7 @@ namespace Bumpolino.Simulation
             {
                 if (other == powerUps) continue;
                 var way = body.position - other.transform.position;
-                if (way.magnitude > ReachOfThreat) continue;
+                if (way.magnitude > ReachOfThreat || Bridge.IsBetweenLevels(way)) continue;
                 var approach = Vector3.Dot(other.GetComponent<Rigidbody>().linearVelocity - body.linearVelocity, way.normalized);
                 if (approach > SpeedOfThreat || PowerUpRules.ShareOfGiant(other.State) > 0f) return true;
             }
@@ -112,7 +112,7 @@ namespace Bumpolino.Simulation
             var count = Physics.OverlapSphereNonAlloc(body.position, pace * PowerUps.SecondsOfHop + RoomToLand, Found, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
             for (var i = 0; i < count; i++)
             {
-                if (!(Found[i].attachedRigidbody is { } other) || other == body) continue;
+                if (!(Found[i].attachedRigidbody is { } other) || other == body || Bridge.IsBetweenLevels(other.position - body.position)) continue;
                 var offset = Quaternion.Inverse(body.rotation) * (other.position - body.position);
                 if (Mathf.Abs(offset.x) > WidthInTheWay) continue;
                 var secondsUntil = offset.z / Mathf.Max(1f, pace - Vector3.Dot(other.linearVelocity, ahead));

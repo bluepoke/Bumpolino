@@ -31,10 +31,13 @@ namespace Bumpolino.Simulation
         [SerializeField] Mound[] mounds = { };
         [SerializeField] Waves[] waves = { };
         [SerializeField] Banking[] bankings = { };
+        [SerializeField] Bridge[] bridges = { };
         [SerializeField] Puddle[] puddles = { };
         [SerializeField] PitLane pitLane;
 
         Vector3[] centreLine;
+        float[] rises;
+        bool[] isOpenBelow;
         Vector3[] rights;
         Land land;
         (Vector3 middle, Vector3 across)? startLine;
@@ -57,6 +60,12 @@ namespace Bumpolino.Simulation
 
         /// <summary>Across the road to the right at a point of the centre line, leaning where the road does.</summary>
         public Vector3 RightAt(int point) => (rights ??= DeriveRights())[point];
+
+        /// <summary>m that a Bridge raises the road at a point of the centre line, 0 where there is none.</summary>
+        public float RiseAt(int point) => CentreLine.Count > 0 ? rises[point] : 0f;
+
+        /// <summary>Whether another part of the road can pass beneath this point of the centre line.</summary>
+        public bool IsOpenBelow(int point) => CentreLine.Count > 0 && isOpenBelow[point];
 
         /// <summary>Straight away from the surface of the road.</summary>
         public Vector3 UpAt(int point) => Vector3.Cross(ForwardAt(point), RightAt(point)).normalized;
@@ -144,7 +153,7 @@ namespace Bumpolino.Simulation
             if (last is { } start)
             {
                 var near = NearestPoint(place, start - PointsToSearch, 2 * PointsToSearch);
-                if (Vector3.Distance(CentreLine[near], place) < roadWidth) return near;
+                if (IsNear(near, place)) return near;
             }
             return NearestPoint(place, 0, CentreLine.Count);
         }
@@ -165,8 +174,16 @@ namespace Bumpolino.Simulation
             var from = PointOf(checkpoint);
             var length = PointOf(checkpoint + 1) - from;
             var nearest = NearestPoint(place, from, length + 1);
-            return nearest != (from + length) % CentreLine.Count && Vector3.Distance(CentreLine[nearest], place) < roadWidth;
+            return nearest != (from + length) % CentreLine.Count && IsNear(nearest, place);
         }
+
+        /// <summary>Whether a place is on or close to the road at a point of the centre line, and not beneath a Bridge there.</summary>
+        bool IsNear(int point, Vector3 place) => Vector3.Distance(CentreLine[point], place) < roadWidth && !IsBeneath(point, place);
+
+        /// <summary>Whether a place is on another road that passes beneath a point of the centre line.</summary>
+        public bool IsBeneath(int point, Vector3 place) => RiseAt(point) > 0f && HeightAbove(point, place) < -Bridge.LevelApart;
+
+        float HeightAbove(int point, Vector3 place) => Vector3.Dot(place - CentreLine[point], UpAt(point));
 
         /// <summary>The point of the centre line at which a Checkpoint lies. Counts on after the last one.</summary>
         public int PointOf(int checkpoint) => checkpoint * CentreLine.Count / checkpointCount;
@@ -179,6 +196,9 @@ namespace Bumpolino.Simulation
             {
                 var point = (i + CentreLine.Count) % CentreLine.Count;
                 var distance = (CentreLine[point] - place).sqrMagnitude;
+                if (distance >= smallest) continue;
+                // A road above or below is further away than the edge of the one that it belongs to.
+                if (bridges.Length > 0 && Mathf.Abs(HeightAbove(point, place)) > Bridge.LevelApart) distance += roadWidth * roadWidth;
                 if (distance >= smallest) continue;
                 smallest = distance;
                 nearest = point;
@@ -259,6 +279,8 @@ namespace Bumpolino.Simulation
         public void Refresh()
         {
             centreLine = racingLine = rights = null;
+            rises = null;
+            isOpenBelow = null;
             land = null;
             startLine = null;
             checkpoints = null;
@@ -299,6 +321,17 @@ namespace Bumpolino.Simulation
                 for (var near = -reach; near <= reach; near++) sum += heights[(i + near + points.Length) % points.Length];
                 points[i].y += sum / (2 * reach + 1) + HeightAt(length * i / points.Length);
             }
+
+            rises = new float[points.Length];
+            isOpenBelow = new bool[points.Length];
+            foreach (var bridge in bridges)
+                for (var i = 0; i < points.Length; i++)
+                {
+                    var metres = length * i / points.Length;
+                    rises[i] += bridge.RiseAt(metres);
+                    isOpenBelow[i] |= bridge.IsOpenBelow(metres);
+                    points[i].y += bridge.RiseAt(metres);
+                }
             return points;
         }
 

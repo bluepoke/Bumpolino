@@ -8,6 +8,9 @@ namespace Bumpolino.Simulation
         const float RoomBesideRoad = 2f;
         const float Height = 4f;
 
+        // m. Lets grass beside the road count that is lower, but not a road beneath a Bridge.
+        const float Depth = 2.5f;
+
         public readonly Vector3 Position;
 
         /// <summary>The direction of the Race.</summary>
@@ -51,7 +54,8 @@ namespace Bumpolino.Simulation
             share = before / (before - after);
             var offset = Vector3.Lerp(from, to, share) - Position;
             var beside = Vector3.ProjectOnPlane(offset, Vector3.up).magnitude * Mathf.Sign(Vector3.Dot(offset, Right));
-            return Mathf.Abs(offset.y) < Height && beside > left && beside < right;
+            var height = Vector3.Dot(offset, Up);
+            return height < Height && height > -Depth && beside > left && beside < right;
         }
     }
 }

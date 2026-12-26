@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using UnityEngine;
 
@@ -5,7 +6,7 @@ namespace Bumpolino.Simulation
 {
     /// <summary>
     /// A grid of ground around a Track. Under the road it keeps just below it, beside it it leads over gently to
-    /// the shape of the land.
+    /// the shape of the land. Beneath a Bridge it stays where it is.
     /// </summary>
     public sealed class Land
     {
@@ -19,6 +20,9 @@ namespace Bumpolino.Simulation
 
         // m beside the edge, so that the grass does not rise over it.
         const float LevelWithRoad = 0.5f;
+
+        // m that a ramp has risen when it no longer matters how the land lies between its walls.
+        const float HiddenUnderRamp = 2f;
 
         const int PiecesBetweenRoughChecks = 8;
 
@@ -74,21 +78,23 @@ namespace Bumpolino.Simulation
         static Piece[] PiecesOf(Track track)
         {
             var line = track.CentreLine;
-            var pieces = new Piece[line.Count];
-            for (var i = 0; i < pieces.Length; i++)
+            var pieces = new List<Piece>(line.Count);
+            for (var i = 0; i < line.Count; i++)
             {
-                var way = line[(i + 1) % line.Count] - line[i];
+                var next = (i + 1) % line.Count;
+                if (track.RiseAt(i) > HiddenUnderRamp) continue;
+                var way = line[next] - line[i];
                 var right = track.RightAt(i);
                 var lean = LeanAt(track, i);
-                pieces[i] = new Piece
+                pieces.Add(new Piece
                 {
                     LeftEdge = track.LeftEdgeAt(i), RightEdge = track.RoadWidth / 2f,
                     From = Level(line[i]), Way = Level(way), WayLength = Level(way).sqrMagnitude,
-                    Height = line[i].y, Climb = way.y,
-                    Right = Level(right).normalized, Lean = lean, LeanChange = LeanAt(track, (i + 1) % line.Count) - lean
-                };
+                    Height = line[i].y - track.RiseAt(i), Climb = way.y - track.RiseAt(next) + track.RiseAt(i),
+                    Right = Level(right).normalized, Lean = lean, LeanChange = LeanAt(track, next) - lean
+                });
             }
-            return pieces;
+            return pieces.ToArray();
         }
 
         static float LeanAt(Track track, int point) => track.RightAt(point).y / Level(track.RightAt(point)).magnitude;

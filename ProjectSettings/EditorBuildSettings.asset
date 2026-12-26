@@ -14,5 +14,8 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/TestArea.unity
     guid: 5fb7c37999354dd47986bf14e54265e0
+  - enabled: 1
+    path: Assets/Scenes/BridgeTest.unity
+    guid: 5bf74b797bd182242b254acb7a7b9fc6
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}

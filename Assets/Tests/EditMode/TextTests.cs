@@ -45,7 +45,7 @@ namespace Bumpolino.Tests
         public void Every_Vehicle_and_every_Track_has_a_name()
         {
             var models = AssetDatabase.LoadAssetAtPath<Simulation.VehicleModels>("Assets/Vehicles/Vehicle Models.asset").All.Select(model => $"vehicle.{model.name}");
-            var tracks = EditorBuildSettings.scenes.Select(scene => Path.GetFileNameWithoutExtension(scene.path)).Where(name => name != "Menu" && name != "TestArea").Select(name => $"track.{name}");
+            var tracks = EditorBuildSettings.scenes.Select(scene => Path.GetFileNameWithoutExtension(scene.path)).Where(name => name != "Menu" && !name.Contains("Test")).Select(name => $"track.{name}");
             Assert.That(models.Concat(tracks), Is.SubsetOf(TextsIn("English").Keys));
         }
 

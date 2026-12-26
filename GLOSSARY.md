@@ -88,6 +88,10 @@ _Avoid_: Gate, portal
 Placing a fallen, overturned or stuck **Vehicle** back at the last **Checkpoint** it passed, facing the right way. **Checkpoints** that lie ahead again because the **Vehicle** has turned around are left out.
 _Avoid_: Respawn
 
+**Bridge**:
+A part of the road that leads over another part of the same **Track**, with a ramp at either end and room to drive beneath. **Vehicles** that it hides show through as a silhouette in the colour of their **Player Marker**.
+_Avoid_: Overpass, flyover
+
 **Pit Lane**:
 The section of a **Track** beside the road where **Vehicles** refuel. Walls separate it from the road and from the grass.
 _Avoid_: Petrol station, pit stop
