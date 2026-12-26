@@ -19,9 +19,6 @@ namespace Bumpolino.Presentation
         const float HardestHit = 13f;
         const float SoftestVolume = 0.2f;
 
-        // Longer than it takes the Host to say that a Power-Up was not used after all.
-        const float SecondsToTakeBack = 1f;
-
         // A light touch must not hide a hard one.
         const float ClearlyHarder = 1.5f;
         const float SteepestGround = 45f;
@@ -111,13 +108,12 @@ namespace Bumpolino.Presentation
             readonly Ejection ejection;
             readonly EjectedDriver driver;
             readonly PowerUps powerUps;
+            readonly CarriedPowerUp carried;
 
             int bumpsSeen;
             EjectionPhase phase;
             bool wasShakingHead;
             PowerUpState powers;
-            PowerUp lastUsed;
-            float timeOfUse = float.NegativeInfinity;
             float timeOfRefuelling = float.NegativeInfinity;
             float fuel;
             bool wasBoosted;
@@ -130,6 +126,7 @@ namespace Bumpolino.Presentation
                 ejection = vehicle.GetComponent<Ejection>();
                 driver = vehicle.GetComponent<EjectedDriver>();
                 powerUps = vehicle.GetComponent<PowerUps>();
+                carried = new CarriedPowerUp(powerUps.State.Carried);
                 bumps.HitSomething += Hear;
                 Remember(sounds.race.ProgressOf(vehicle));
             }
@@ -170,15 +167,9 @@ namespace Bumpolino.Presentation
             void ListenToPowerUps()
             {
                 var now = powerUps.State;
-                if (powers.Carried != PowerUp.None && now.Carried == PowerUp.None)
-                {
-                    lastUsed = powers.Carried;
-                    timeOfUse = Time.time;
-                    Play(SoundOf(lastUsed));
-                }
-                // Otherwise it was not used after all, as this PC had predicted.
-                var isNew = now.Carried != lastUsed || Time.time - timeOfUse > SecondsToTakeBack;
-                if (powers.Carried == PowerUp.None && now.Carried != PowerUp.None && isNew) Play(Sound.Collect);
+                var (found, used) = carried.Follow(now.Carried);
+                if (used != PowerUp.None) Play(SoundOf(used));
+                if (found != PowerUp.None) Play(Sound.Collect);
                 if (now.IsSlipping && !powers.IsSlipping) Play(Sound.Slip);
             }
 

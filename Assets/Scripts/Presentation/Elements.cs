@@ -1,3 +1,5 @@
+using Bumpolino.Rules;
+using UnityEngine;
 using UnityEngine.UIElements;
 
 namespace Bumpolino.Presentation
@@ -35,6 +37,28 @@ namespace Bumpolino.Presentation
         {
             symbol.style.backgroundColor = marker.Colour;
             symbol.style.backgroundImage = marker.Symbol;
+        }
+
+        /// <summary>Nothing if there is none.</summary>
+        public static void ShowPowerUp(VisualElement slot, PowerUp carried)
+        {
+            slot.EnableInClassList("turbo", carried == PowerUp.Turbo);
+            slot.EnableInClassList("oil-slick", carried == PowerUp.OilSlick);
+            slot.EnableInClassList("shield", carried == PowerUp.Shield);
+            slot.EnableInClassList("giant-car", carried == PowerUp.GiantCar);
+            slot.EnableInClassList("jump-spring", carried == PowerUp.JumpSpring);
+            slot.EnableInClassList("boxing-glove", carried == PowerUp.BoxingGlove);
+        }
+
+        /// <param name="place">From 0 to 1 across the screen, beginning at the lower left.</param>
+        /// <summary>Moves an element there, but not over the edge of the screen.</summary>
+        public static void Put(VisualElement element, Vector2 screen, Vector3 place)
+        {
+            var half = element.layout.size / 2f;
+            // Without a layout yet there is nowhere to put it.
+            if (float.IsNaN(half.x) || float.IsNaN(screen.x)) return;
+            element.style.left = Mathf.Clamp(place.x * screen.x, half.x, screen.x - half.x) - half.x;
+            element.style.top = Mathf.Clamp((1f - place.y) * screen.y, half.y, screen.y - half.y) - half.y;
         }
     }
 }

@@ -11,7 +11,7 @@ namespace Bumpolino.Presentation
     /// <summary>
     /// Shows the Players on this PC their position and their fuel where they look anyway: with a Fuel Ring around
     /// their Vehicle and a number on it, or a blinking pump symbol once the tank is empty. In the finish
-    /// the number becomes a large badge.
+    /// the number becomes a large badge. Above every Vehicle that finds a Power-Up its symbol flashes.
     /// </summary>
     [RequireComponent(typeof(UIDocument))]
     // After the camera has moved, so that the numbers don't lag behind.
@@ -28,6 +28,7 @@ namespace Bumpolino.Presentation
         [SerializeField] FuelRing ringPrefab;
 
         readonly List<FuelRing> rings = new List<FuelRing>();
+        readonly FoundPowerUps foundPowerUps = new FoundPowerUps();
         readonly List<(int position, float changedAt)> shown = new List<(int, float)>();
 
         void LateUpdate()
@@ -57,6 +58,7 @@ namespace Bumpolino.Presentation
                 number.visible = !progress.IsLimping || FuelBlink.IsLit;
                 Put(number, numbers.layout.size, view.WorldToViewportPoint(Ground.Beside(Ground.At(middle), middle + beginning * radius).point));
             }
+            foundPowerUps.Show(race.Standings, numbers.parent.Q("found"), view);
         }
 
         void AddPlayer(Vehicle vehicle)
@@ -75,16 +77,6 @@ namespace Bumpolino.Presentation
             number.EnableInClassList("first", position == 1);
             var share = Mathf.Clamp01((Time.time - shown[player].changedAt) / SecondsToGrow);
             number.style.scale = Vector2.one * Mathf.Lerp(LargestWhenChanged, 1f, share);
-        }
-
-        /// <param name="place">From 0 to 1 across the screen, beginning at the lower left.</param>
-        static void Put(Label number, Vector2 screen, Vector3 place)
-        {
-            var half = number.layout.size / 2f;
-            // Without a layout yet there is nowhere to put it.
-            if (float.IsNaN(half.x) || float.IsNaN(screen.x)) return;
-            number.style.left = Mathf.Clamp(place.x * screen.x, half.x, screen.x - half.x) - half.x;
-            number.style.top = Mathf.Clamp((1f - place.y) * screen.y, half.y, screen.y - half.y) - half.y;
         }
     }
 }

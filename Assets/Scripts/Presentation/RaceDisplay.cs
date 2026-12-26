@@ -92,16 +92,6 @@ namespace Bumpolino.Presentation
             personalMessages.Add(Add(AddPlate(messages, "personal", vehicle), new Label(), "message"));
         }
 
-        static void ShowPowerUp(VisualElement slot, PowerUp carried)
-        {
-            slot.EnableInClassList("turbo", carried == PowerUp.Turbo);
-            slot.EnableInClassList("oil-slick", carried == PowerUp.OilSlick);
-            slot.EnableInClassList("shield", carried == PowerUp.Shield);
-            slot.EnableInClassList("giant-car", carried == PowerUp.GiantCar);
-            slot.EnableInClassList("jump-spring", carried == PowerUp.JumpSpring);
-            slot.EnableInClassList("boxing-glove", carried == PowerUp.BoxingGlove);
-        }
-
         void ShowLights(RaceClock now)
         {
             var isGreen = IsGreenShown(now);

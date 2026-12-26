@@ -112,6 +112,17 @@
     -unity-background-scale-mode: scale-to-fit;
 }
 
+/* Flashes above the Vehicle that has just found it. */
+.found-power-up {
+    position: absolute;
+    width: 64px;
+    height: 64px;
+    border-width: 4px;
+    border-color: white;
+    border-radius: 16px;
+    -unity-background-scale-mode: scale-to-fit;
+}
+
 .turbo {
     background-color: rgb(240, 110, 32);
     background-image: url("project://database/Assets/Textures/Symbols/Turbo.png");

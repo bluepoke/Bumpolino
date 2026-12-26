@@ -85,6 +85,41 @@ namespace Bumpolino.Tests
         }
 
         [UnityTest]
+        public IEnumerator The_symbol_of_a_found_Power_Up_flashes_above_the_Vehicle()
+        {
+            TestScene.LeaveOutPowerUpCrates();
+            var vehicle = TestScene.Join();
+            TestScene.Join();
+            yield return null;
+            yield return null;
+            Assert.That(Flashing(), Is.Empty);
+
+            vehicle.GetComponent<PowerUps>().TryCollect(PowerUp.Shield);
+            yield return null;
+            yield return null;
+            var symbol = Flashing().Single();
+            Assert.That(symbol.resolvedStyle.backgroundImage.texture.name, Is.EqualTo("Shield"));
+            var seen = view.WorldToViewportPoint(vehicle.transform.position);
+            var size = symbol.parent.layout.size;
+            Assert.That(symbol.worldBound.center.x, Is.EqualTo(seen.x * size.x).Within(size.x * 0.03f));
+            Assert.That(symbol.worldBound.center.y, Is.LessThan((1f - seen.y) * size.y));
+
+            var (vanished, cameBack) = (false, false);
+            for (var end = Time.time + 1.4f; Time.time < end;)
+            {
+                yield return null;
+                if (!Flashing().Any()) vanished = true;
+                else cameBack |= vanished;
+            }
+            Assert.That(cameBack, Is.True, "blinks");
+            yield return new WaitForSeconds(0.5f);
+            Assert.That(Flashing(), Is.Empty);
+            Assert.That(vehicle.GetComponent<PowerUps>().State.Carried, Is.EqualTo(PowerUp.Shield));
+
+            IEnumerable<VisualElement> Flashing() => TestScene.Screen.Query("found-power-up").ToList().Where(symbol => symbol.visible);
+        }
+
+        [UnityTest]
         public IEnumerator The_result_list_shows_the_Player_Markers_in_the_order_of_the_positions()
         {
             var first = TestScene.Join();
