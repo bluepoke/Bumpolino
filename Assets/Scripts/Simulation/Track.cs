@@ -18,6 +18,11 @@ namespace Bumpolino.Simulation
         const int RacingLineSmoothing = 500;
         const float HeightTolerance = 1f;
         const float DeepestWayBack = 3f;
+        const float DeepestToWade = 0.6f;
+
+        // m. Vehicles fly high over a Jump with a Turbo. Another road above or beneath is nearer.
+        const float HeightOfCheckpoints = 9f;
+        const float DepthOfCheckpoints = 4f;
         const float MetresToSmoothTheRoadOver = 10f;
         const float MetresBetweenRolls = 36.4f;
         const int SizesOfRolls = 3;
@@ -66,16 +71,13 @@ namespace Bumpolino.Simulation
 
         public IReadOnlyList<Roof> Roofs => roofs;
 
-        /// <summary>Whether fast Vehicles are in the air behind a Jump there.</summary>
-        public bool IsFlownOver(float metres)
+        /// <summary>Whether fast Vehicles are in the air behind a Jump at this point of the centre line.</summary>
+        public bool IsFlownOver(int point)
         {
             foreach (var jump in jumps)
-                if (jump.IsFlownOver(metres)) return true;
+                if (jump.IsFlownOver(point * MetresBetweenPoints)) return true;
             return false;
         }
-
-        /// <summary>Null if there is none.</summary>
-        public Sea? Sea => sea.IsThere ? sea : (Sea?)null;
 
         /// <summary>How high the Sea reaches. Below everything without one.</summary>
         public float WaterLevel => sea.IsThere ? transform.position.y - sea.level : float.MinValue;
@@ -106,9 +108,15 @@ namespace Bumpolino.Simulation
 
         internal bool IsCoveredBy(Roof roof, int point) => roof.stretch.Has(point * MetresBetweenPoints);
 
-        /// <summary>The points of the centre line where a Roof begins and ends.</summary>
-        internal (int entrance, int exit) EndsOf(Roof roof) =>
-            (Mathf.RoundToInt(roof.stretch.from / MetresBetweenPoints), Mathf.RoundToInt(roof.stretch.to / MetresBetweenPoints));
+        /// <summary>The points of the centre line where walls or railings begin and end that nobody gets through from beside the road.</summary>
+        internal IEnumerable<(int entrance, int exit)> WalledOffPoints()
+        {
+            foreach (var roof in roofs) yield return EndsOf(roof.stretch);
+            foreach (var pier in piers) yield return EndsOf(pier);
+
+            static (int, int) EndsOf(Stretch stretch) =>
+                (Mathf.RoundToInt(stretch.from / MetresBetweenPoints), Mathf.RoundToInt(stretch.to / MetresBetweenPoints));
+        }
 
         /// <summary>Whether a Vehicle at this place is beneath a Roof or hidden by its edge.</summary>
         /// <param name="number">Counts from 0 through the Roofs.</param>
@@ -278,10 +286,10 @@ namespace Bumpolino.Simulation
         public Land Land => land ??= Land.Around(this);
 
         /// <summary>How high the land would be without the road. Only the bottom of the Sea is below the Track itself.</summary>
-        public float LandHeightAt(Vector3 place) => HeightAboveSea(place) - sea.depth * sea.ShareAt(place.x, place.z);
+        public float LandHeightAt(Vector3 place) => LandHeightWithoutSea(place) - sea.depth * sea.ShareAt(place.x, place.z);
 
         /// <summary>The same as if the Sea were level with the Track.</summary>
-        float HeightAboveSea(Vector3 place)
+        float LandHeightWithoutSea(Vector3 place)
         {
             // Level along the start and finish straight, so that nobody rolls away before the start.
             var (start, across) = startLine ??= DeriveStartLine();
@@ -318,7 +326,7 @@ namespace Bumpolino.Simulation
             return (Mathf.Abs(height) > HeightTolerance || across > roadWidth / 2f) && !IsInPitLane(place);
         }
 
-        /// <summary>Whether a place on the ground is in a puddle or in the Sea.</summary>
+        /// <summary>Whether a place on the ground is in a Puddle or in the Sea.</summary>
         public bool IsWet(Vector3 place) => place.y < WaterLevel || IsInPuddle(place);
 
         /// <summary>Whether a place on the ground is in a puddle.</summary>
@@ -346,8 +354,8 @@ namespace Bumpolino.Simulation
             return place - Vector3.Project(place - CentreLine[point], UpAt(point));
         }
 
-        /// <summary>Whether a place lies so far below the ground that nothing leads back up.</summary>
-        public bool IsFarBelowGround(Vector3 place) => transform.position.y - place.y > DeepestWayBack;
+        /// <summary>Whether the middle of a Vehicle is so far below the ground or in the Sea that nothing leads back up.</summary>
+        public bool IsTooDeep(Vector3 place) => transform.position.y - place.y > DeepestWayBack || place.y < WaterLevel - DeepestToWade;
 
         /// <summary>Has to be called after the curve was changed.</summary>
         public void Refresh()
@@ -387,7 +395,7 @@ namespace Bumpolino.Simulation
 
             // The road follows the land, but smoother, and then gets its own shape.
             var heights = new float[points.Length];
-            for (var i = 0; i < points.Length; i++) heights[i] = HeightAboveSea(points[i]) - transform.position.y;
+            for (var i = 0; i < points.Length; i++) heights[i] = LandHeightWithoutSea(points[i]) - transform.position.y;
             var reach = Mathf.RoundToInt(MetresToSmoothTheRoadOver / MetresBetweenPoints);
             for (var i = 0; i < points.Length; i++)
             {
@@ -463,7 +471,7 @@ namespace Bumpolino.Simulation
             for (var i = 0; i < spread.Length; i++)
             {
                 var point = PointOf(i);
-                spread[i] = new Checkpoint(CentreLine[point], ForwardAt(point), RightAt(point), LeftEdgeAt(point), roadWidth / 2f, RiseAt(point) > 0f, bridges.Length > 0);
+                spread[i] = new Checkpoint(CentreLine[point], ForwardAt(point), RightAt(point), LeftEdgeAt(point), roadWidth / 2f, RiseAt(point) > 0f ? Bridge.LeastBelow : DepthOfCheckpoints, bridges.Length > 0 ? Bridge.LeastAbove : HeightOfCheckpoints);
             }
             return spread;
         }

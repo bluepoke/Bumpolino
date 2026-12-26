@@ -24,6 +24,7 @@ namespace Bumpolino.Simulation
         const float RoomBesideWall = 2.4f;
         const float LaneChangeSpeed = 6f;
         const float SecondsToLookAhead = 0.9f;
+        const float LongestLookAhead = SecondsToLookAhead * 1.5f;
         const float LeastDistanceToKeep = 5f;
 
         // m from the middle of a Vehicle to that of what it is about to touch, and how much slower it gets then.
@@ -155,7 +156,7 @@ namespace Bumpolino.Simulation
                 return new VehicleInput { Handbrake = true };
             }
             var isRefuelling = refuelling is { IsUnderway: true };
-            if (IsBackingOut(seconds)) return new VehicleInput { Throttle = -1f, Steer = -Mathf.Sign(AngleTo(isRefuelling ? refuelling.PlaceAhead(nearest) : BesideRoof() ?? PlaceAhead(4))) };
+            if (IsBackingOut(seconds)) return new VehicleInput { Throttle = -1f, Steer = -Mathf.Sign(AngleTo(isRefuelling ? refuelling.PlaceAhead(nearest) : BesideWalls() ?? PlaceAhead(4))) };
 
             var input = wayBack is { } place ? DriveBackTo(place) : isRefuelling ? DriveThroughPitLane() : FollowRacingLine(seconds);
             if (LetsGo(input.Steer, seconds)) input.Throttle = -1f;
@@ -178,7 +179,7 @@ namespace Bumpolino.Simulation
             var isBumping = Bumps(seconds, out var target);
             if (isBumping) return DriveTowards(target, speed);
 
-            if (BesideRoof() is { } wayIn) return DriveTowards(AroundWhatStands(wayIn), Mathf.Min(speed, SpeedOnWayBack));
+            if (BesideWalls() is { } wayIn) return DriveTowards(AroundWhatStands(wayIn), Mathf.Min(speed, SpeedOnWayBack));
 
             var crate = CrateAhead();
             var wanted = GiveWay(ref speed, ref crate);
@@ -275,21 +276,20 @@ namespace Bumpolino.Simulation
                 var awayFromIt = offset.x > 0f ? Vector3.left : Vector3.right;
                 return DriveTowards(other.position + body.rotation * awayFromIt * RoomToPass, speed);
             }
-            return DriveTowards(AroundWhatStands(BesideRoof() ?? place), speed);
+            return DriveTowards(AroundWhatStands(BesideWalls() ?? place), speed);
         }
 
         /// <summary>
-        /// Where to drive if the walls beneath a Roof keep the Vehicle from the road: along them to the nearer end, and from
+        /// Where to drive if the walls beneath a Roof or the railings of a Pier keep the Vehicle from the road: along them to the nearer end, and from
         /// before the entrance back onto the road. Null if they do not.
         /// </summary>
-        Vector3? BesideRoof()
+        Vector3? BesideWalls()
         {
             var lane = track.LaneOf(body.position, nearest);
             var edge = track.RoadWidth / 2f;
             var beside = Mathf.Sign(lane) * (edge + Roof.WallWidth + RoomBesideWall);
-            foreach (var roof in track.Roofs)
+            foreach (var (entrance, exit) in track.WalledOffPoints())
             {
-                var (entrance, exit) = track.EndsOf(roof);
                 var metresBefore = (entrance - nearest) * Track.MetresBetweenPoints;
                 if (metresBefore > MetresToSeeWall || (nearest - exit) * Track.MetresBetweenPoints > MetresPastExit) continue;
                 var isBeforeEntrance = metresBefore > 0f;
@@ -435,7 +435,7 @@ namespace Bumpolino.Simulation
                 var metres = Vector3.Dot(other.position - body.position, track.ForwardAt(nearest));
                 var othersPace = Vector3.Dot(other.linearVelocity, track.ForwardAt(point));
                 var longer = TooCloseTo(other) - TooClose;
-                var isInTheWay = metres > -2f - longer && metres < LeastDistanceToKeep + longer + Mathf.Max(0f, pace - othersPace) * SecondsToLookAhead * 1.5f;
+                var isInTheWay = metres > -2f - longer && metres < LeastDistanceToKeep + longer + Mathf.Max(0f, pace - othersPace) * LongestLookAhead;
                 if (isInTheWay && track.IsOnLevelOf(point, other.position) && Vector3.Distance(track.CentreLine[point], other.position) < track.RoadWidth)
                     blocked.Add(new InTheWay
                     {
@@ -448,7 +448,7 @@ namespace Bumpolino.Simulation
             }
             seesImmovable = blocked.Exists(other => other.IsImmovable);
 
-            float SecondsTo(float metres, float othersPace) => Mathf.Clamp(metres / Mathf.Max(1f, pace - othersPace), 0f, SecondsToLookAhead * 1.5f);
+            float SecondsTo(float metres, float othersPace) => Mathf.Clamp(metres / Mathf.Max(1f, pace - othersPace), 0f, LongestLookAhead);
 
             if (blocked.Count == 0) return crate ? laneOfCrate - track.LaneOf(track.RacingLine[pointOfCrate], pointOfCrate) : 0f;
 

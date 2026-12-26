@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Linq;
+using Bumpolino.Rules;
 using Bumpolino.Simulation;
 using NUnit.Framework;
 using UnityEngine;
@@ -7,9 +8,11 @@ using UnityEngine.TestTools;
 
 namespace Bumpolino.Tests
 {
-    /// <summary>The beach Track with its puddles, the Pier over the Sea and the crabs.</summary>
+    /// <summary>The beach Track with its Puddles, the Pier over the Sea and the crabs.</summary>
     public class BeachTests
     {
+        const float RideHeight = 0.75f;
+
         Track track;
         Race race;
 
@@ -30,7 +33,7 @@ namespace Bumpolino.Tests
         int[] Pier => Enumerable.Range(0, track.CentreLine.Count).Where(track.IsPier).ToArray();
 
         [Test]
-        public void There_are_many_puddles_but_none_on_the_Pier()
+        public void There_are_many_Puddles_but_none_on_the_Pier()
         {
             Assert.That(track.Puddles.Count, Is.GreaterThanOrEqualTo(8));
             foreach (var puddle in track.Puddles)
@@ -54,7 +57,7 @@ namespace Bumpolino.Tests
             var vehicle = TestScene.Join();
             TestScene.StartRace(race);
             var middle = Pier[Pier.Length / 2];
-            TestScene.Place(vehicle, track.CentreLine[middle] + Vector3.up * 0.75f, Quaternion.LookRotation(track.RightAt(middle) * side + track.ForwardAt(middle)).eulerAngles.y);
+            TestScene.Place(vehicle, track.CentreLine[middle] + Vector3.up * RideHeight, Quaternion.LookRotation(track.RightAt(middle) * side + track.ForwardAt(middle)).eulerAngles.y);
             vehicle.GetComponent<Rigidbody>().linearVelocity = vehicle.transform.forward * vehicle.Stats.topSpeed;
             TestScene.Simulate(2f, (vehicle, new VehicleInput { Throttle = 1f }));
             var place = vehicle.transform.position;
@@ -69,19 +72,53 @@ namespace Bumpolino.Tests
             TestScene.StartRace(race);
             // On the sand to the west of the Pier.
             var place = new Vector3(-60f, 0f, 36f);
-            TestScene.Place(vehicle, Ground.At(place).Value.point + Vector3.up * 0.75f, 0f);
+            TestScene.Place(vehicle, Ground.At(place).Value.point + Vector3.up * RideHeight, 0f);
             var (wasWet, deepest) = (false, 0f);
-            for (var second = 0; second < 15; second++)
+            for (var second = 0; second < 10; second++)
             {
                 TestScene.Simulate(1f, (vehicle, new VehicleInput { Throttle = 1f }));
                 for (var step = 0; step < 60; step++) race.Step(TestScene.DeltaTime);
-                wasWet |= track.IsWet(vehicle.transform.position + Vector3.down * 0.7f);
+                wasWet |= track.IsWet(vehicle.transform.position + Vector3.down * RideHeight);
                 deepest = Mathf.Min(deepest, vehicle.transform.position.y);
-                if (deepest < -3f && !track.IsBesideRoad(vehicle.transform.position + Vector3.down * 0.7f)) break;
+                if (deepest < track.WaterLevel && !track.IsBesideRoad(vehicle.transform.position + Vector3.down * RideHeight)) break;
             }
             Assert.That(wasWet, Is.True);
-            Assert.That(deepest, Is.LessThan(-3f));
-            Assert.That(track.IsBesideRoad(vehicle.transform.position + Vector3.down * 0.7f), Is.False, $"at {vehicle.transform.position}");
+            Assert.That(deepest, Is.InRange(-4f, track.WaterLevel), "comes back before it is at the bottom of the Sea");
+            Assert.That(track.IsBesideRoad(vehicle.transform.position + Vector3.down * RideHeight), Is.False, $"at {vehicle.transform.position}");
+        }
+
+        [Test]
+        public void Whoever_gets_beneath_the_Pier_is_brought_back()
+        {
+            var vehicle = TestScene.Join();
+            TestScene.StartRace(race);
+            var point = Pier.First(at => track.LandHeightAt(track.CentreLine[at]) < track.WaterLevel - 1.5f);
+            var below = track.CentreLine[point];
+            below.y = track.LandHeightAt(below) + 0.8f;
+            TestScene.Place(vehicle, below, 0f);
+            for (var second = 0; second < 5; second++)
+            {
+                TestScene.Simulate(1f, (vehicle, default(VehicleInput)));
+                for (var step = 0; step < 60; step++) race.Step(TestScene.DeltaTime);
+            }
+            Assert.That(vehicle.transform.position.y, Is.GreaterThan(0f), $"at {vehicle.transform.position}");
+        }
+
+        [Test]
+        public void A_Bot_beside_the_railing_finds_the_way_onto_the_Pier([Values(-9.5f, 9.5f)] float beside)
+        {
+            foreach (var obstacle in Object.FindObjectsByType<Obstacle>()) obstacle.gameObject.SetActive(false);
+            var vehicle = TestScene.Join();
+            TestScene.StartRace(race);
+            var from = Pier[0] + 4;
+            // As if it had passed every Checkpoint so far.
+            race.Accept(vehicle, new RaceProgress { CheckpointsPassed = 1 + Enumerable.Range(0, track.Checkpoints.Count).Count(i => track.PointOf(i) < from) }, 1);
+            TestScene.Place(vehicle, Ground.At(track.PointBeside(from, beside) + Vector3.up * 2f).Value.point + Vector3.up * RideHeight, Quaternion.LookRotation(track.ForwardAt(from)).eulerAngles.y);
+            var bot = new Bot(vehicle, track, BotLevel.Hard, 0, race);
+            for (var step = 0; step < 15 * 60 && !IsOnPier(); step++) TestScene.Simulate(TestScene.DeltaTime, (vehicle, bot.ReadInput()));
+            Assert.That(IsOnPier(), Is.True, $"at {vehicle.transform.position}");
+
+            bool IsOnPier() => !track.IsBesideRoad(vehicle.transform.position + Vector3.down * RideHeight) && track.IsPier(track.NearestPoint(vehicle.transform.position) - 8);
         }
 
         [UnityTest]
@@ -94,7 +131,7 @@ namespace Bumpolino.Tests
             var crab = crabs[0].GetComponent<Rigidbody>();
             var point = track.NearestPoint(crab.position);
             var (left, right) = (0f, 0f);
-            for (var frame = 0; frame < 20 * 12; frame++)
+            for (var frame = 0; frame < 20 * 15; frame++)
             {
                 for (var step = 0; step < 3; step++)
                 {

@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Bumpolino.Simulation
 {
-    /// <summary>Something built beside or above the road of a Track, made of faces with four corners.</summary>
+    /// <summary>Something built beside, above or beneath the road of a Track, made of faces with four corners.</summary>
     public abstract class TrackShape
     {
         /// <summary>m that walls reach into the ground.</summary>

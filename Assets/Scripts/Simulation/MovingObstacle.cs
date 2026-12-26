@@ -58,7 +58,6 @@ namespace Bumpolino.Simulation
         public void DriveTo(double seconds)
         {
             StartFromBefore(seconds);
-            secondsOnTheWay = seconds;
             var now = PoseAt(seconds);
             body.Move(now.position, now.rotation);
         }
@@ -66,6 +65,7 @@ namespace Bumpolino.Simulation
         /// <summary>Puts the body where it has to be one step before that time.</summary>
         public void StartFromBefore(double seconds)
         {
+            secondsOnTheWay = seconds;
             // Otherwise it would push others away much too fast after a jump in time.
             var before = PoseAt(System.Math.Max(0d, seconds - Time.fixedDeltaTime));
             if (Vector3.Distance(body.position, before.position) <= Tolerance) return;

@@ -101,7 +101,7 @@ namespace Bumpolino.Simulation
 
         Mobility MobilityOn(Track track)
         {
-            if (Vehicle.IsOverturned || track.IsFarBelowGround(Place))
+            if (Vehicle.IsOverturned || track.IsTooDeep(Place))
             {
                 placeToGetAwayFrom = null;
                 return Mobility.Helpless;

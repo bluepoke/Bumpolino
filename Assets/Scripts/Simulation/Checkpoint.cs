@@ -6,11 +6,6 @@ namespace Bumpolino.Simulation
     public readonly struct Checkpoint
     {
         const float RoomBesideRoad = 2f;
-        const float Depth = 4f;
-
-        // m. Vehicles fly high over a Jump with a Turbo, but must not count on a Bridge above it.
-        const float Height = 9f;
-        const float HeightWithBridges = 4f;
 
         public readonly Vector3 Position;
 
@@ -35,17 +30,17 @@ namespace Bumpolino.Simulation
 
         /// <param name="leftEdge">m from the middle of the road, negative.</param>
         /// <param name="rightEdge">m from the middle of the road.</param>
-        /// <param name="isOnBridge">Whoever passes beneath it is on another part of the road then.</param>
-        /// <param name="hasBridges">Whether the Track has any.</param>
-        public Checkpoint(Vector3 position, Vector3 forward, Vector3 right, float leftEdge, float rightEdge, bool isOnBridge, bool hasBridges)
+        /// <param name="depth">m below the road that count.</param>
+        /// <param name="height">m above the road that count.</param>
+        public Checkpoint(Vector3 position, Vector3 forward, Vector3 right, float leftEdge, float rightEdge, float depth, float height)
         {
             Position = position;
             Forward = forward;
             Right = right;
             left = leftEdge - RoomBesideRoad;
             this.right = rightEdge + RoomBesideRoad;
-            depth = isOnBridge ? Bridge.LeastBelow : Depth;
-            height = hasBridges ? HeightWithBridges : Height;
+            this.depth = depth;
+            this.height = height;
         }
 
         /// <summary>Whether a movement leads through it, in either direction.</summary>

@@ -228,14 +228,14 @@ namespace Bumpolino.Simulation
 
         /// <param name="groundedShare">0 with all wheels in the air, 1 with all of them on the ground.</param>
         /// <param name="roughShare">0 with no wheel on rough ground, 1 with all of them on it.</param>
-        /// <param name="wetShare">0 with no wheel in a puddle, 1 with all of them in one.</param>
+        /// <param name="wetShare">0 with no wheel on wet ground, 1 with all of them in one.</param>
         Vector3 ApplySuspension(out float groundedShare, out float roughShare, out float wetShare)
         {
             var weightPerWheel = body.mass * Physics.gravity.magnitude / wheelMounts.Length;
             var normalSum = Vector3.zero;
             var touching = 0;
             var onRoughGround = 0;
-            var inPuddle = 0;
+            var onWetGround = 0;
             var isInOil = false;
             for (var i = 0; i < wheelMounts.Length; i++)
             {
@@ -253,7 +253,7 @@ namespace Bumpolino.Simulation
                     if (hit.collider.TryGetComponent<TrackSurface>(out var ground))
                     {
                         if (ground.IsRoughAt(hit.point)) onRoughGround++;
-                        if (ground.IsWetAt(hit.point)) inPuddle++;
+                        if (ground.IsWetAt(hit.point)) onWetGround++;
                     }
                 }
                 wheelContactPoints[i] = mount + Vector3.down * length;
@@ -261,7 +261,7 @@ namespace Bumpolino.Simulation
             if (isInOil) powerUps.Slip();
             groundedShare = touching / (float)wheelMounts.Length;
             roughShare = onRoughGround / (float)wheelMounts.Length;
-            wetShare = inPuddle / (float)wheelMounts.Length;
+            wetShare = onWetGround / (float)wheelMounts.Length;
             return normalSum.normalized;
         }
 

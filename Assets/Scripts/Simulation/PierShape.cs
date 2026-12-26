@@ -17,8 +17,8 @@ namespace Bumpolino.Simulation
         const float PostWidth = 0.34f;
         const float PostAboveRailing = 0.2f;
 
-        // m below the road, deeper than any Sea.
-        const float FootOfPosts = 6f;
+        // m
+        const float PostBelowGround = 1f;
 
         readonly Track track;
         readonly List<int> barriers = new List<int>();
@@ -58,6 +58,7 @@ namespace Bumpolino.Simulation
             {
                 var from = (i + GapBetweenPlanks) / PlanksPerMetre;
                 var to = (i + 1f) / PlanksPerMetre;
+                // Irregular, as if somebody had laid them as they came.
                 var shade = Planks[(point * 7 + i * 3) % 5 % 2];
                 AddFace(shade, Vector3.up, On(point, from, -Edge, PlanksAboveRoad), On(point, to, -Edge, PlanksAboveRoad), On(point, from, Edge, PlanksAboveRoad), On(point, to, Edge, PlanksAboveRoad));
             }
@@ -107,7 +108,7 @@ namespace Bumpolino.Simulation
                 var across = track.RightAt(point) * PostWidth / 2f;
                 var along = track.ForwardAt(point) * PostWidth / 2f;
                 var top = middle + Vector3.up * (RailingHeight + PostAboveRailing);
-                var foot = middle + Vector3.down * FootOfPosts;
+                var foot = middle + Vector3.down * (middle.y - track.LandHeightAt(middle) + PostBelowGround);
                 foreach (var (face, edge) in new[] { (across, along), (-across, along), (along, across), (-along, across) })
                     AddFace(Timber, face, top + face - edge, top + face + edge, foot + face - edge, foot + face + edge);
                 AddFace(Timber, Vector3.up, top - across - along, top - across + along, top + across - along, top + across + along);

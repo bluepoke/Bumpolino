@@ -14,7 +14,7 @@ namespace Bumpolino.Presentation
     [ExecuteAlways, RequireComponent(typeof(Track), typeof(MeshFilter), typeof(MeshRenderer))]
     public sealed class RoadSurface : MonoBehaviour
     {
-        const int Asphalt = 0;
+        const int Road = 0;
         const int White = 1;
         const int Black = 2;
         const int Land = 3;
@@ -67,7 +67,7 @@ namespace Bumpolino.Presentation
 
             var half = track.RoadWidth / 2f;
             AddLand();
-            AddAsphalt(half);
+            AddRoad(half);
             AddLeftEdge(half);
             AddPitLane();
             AddRefuellingBays();
@@ -94,11 +94,11 @@ namespace Bumpolino.Presentation
         }
 
         /// <summary>Not where planks take its place.</summary>
-        void AddAsphalt(float half)
+        void AddRoad(float half)
         {
             var count = track.CentreLine.Count;
             for (var i = 0; i < count; i++)
-                if (!track.IsPier(i)) AddQuad(triangles[Asphalt], i, (i + 1) % count, -half, half, 0f);
+                if (!track.IsPier(i)) AddQuad(triangles[Road], i, (i + 1) % count, -half, half, 0f);
         }
 
         void AddBand(List<int> target, float left, float right, float height)
@@ -142,7 +142,7 @@ namespace Bumpolino.Presentation
                 var isNext = track.HasPitLaneAt(next, out var nextLeft, out var nextRight);
                 if (!isHere && !isNext) continue;
 
-                AddQuad(triangles[Asphalt], 0f, i, next, left, right, nextLeft, nextRight);
+                AddQuad(triangles[Road], 0f, i, next, left, right, nextLeft, nextRight);
                 AddQuad(triangles[White], PaintHeight, i, next, left, left + LaneEdgeWidthAt(i), nextLeft, nextLeft + LaneEdgeWidthAt(next));
                 if (IsWalledOffAt(i) && IsWalledOffAt(next))
                     AddQuad(triangles[White], PaintHeight, i, next, right - EdgeWidth, right, nextRight - EdgeWidth, nextRight);

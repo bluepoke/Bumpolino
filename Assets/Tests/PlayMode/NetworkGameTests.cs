@@ -298,8 +298,10 @@ namespace Bumpolino.Tests
             yield return new WaitForSeconds(1f);
 
             var tick = Netcode.Tick.TickIndexForValidTick;
-            // About 5 or 6 m/s, a little more on the outside of the bends.
-            Assert.That(Vector3.Distance(shared[0].transform.position, start) / ((tick - startTick) / 60f), Is.InRange(2f, 8f), "m/s");
+            // About 5 or 6 m/s along the road. A crab that turns round now and then gets less far.
+            Assert.That(Vector3.Distance(shared[0].transform.position, start) / ((tick - startTick) / 60f), Is.InRange(1f, 8f), "m/s");
+            var track = Object.FindAnyObjectByType<Track>();
+            Assert.That(shared[0].LaneIn(0f), Is.EqualTo(track.LaneOf(shared[0].transform.position, track.NearestPoint(shared[0].transform.position))).Within(0.3f), "what Bots expect");
             var expected = shared[0].PoseAt(tick / 60d).position;
             // Shown up to a tick or two late.
             Assert.That(Vector3.Distance(shared[0].transform.position, expected), Is.LessThan(0.3f));

@@ -5,7 +5,7 @@ using UnityEngine;
 namespace Bumpolino.Presentation
 {
     /// <summary>
-    /// Lets the wheels of whoever drives through a puddle or into the Sea make waves, and at a higher speed throw up drops. The
+    /// Lets the wheels of whoever drives through a Puddle make waves, and there or in the Sea at a higher speed throw up drops. The
     /// faster, the more of them and the farther they fly.
     /// </summary>
     [RequireComponent(typeof(Track), typeof(PuddleSurfaces))]
@@ -76,7 +76,7 @@ namespace Bumpolino.Presentation
             var metres = speed * Time.deltaTime;
 
             wheel.MetresToWave -= metres;
-            if (wheel.MetresToWave <= 0f)
+            if (wheel.MetresToWave <= 0f && track.IsInPuddle(place))
             {
                 wheel.MetresToWave = MetresBetweenWaves;
                 surfaces.AddWave(place, Mathf.Lerp(0.35f, 1f, speed / SpeedForMostDrops));
