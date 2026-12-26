@@ -71,6 +71,18 @@ namespace Bumpolino.Tests
             while (!race.Clock.IsRunning) race.Step(0.5f);
         }
 
+        /// <summary>m from the ground to the middle of a Vehicle at rest.</summary>
+        public const float RideHeight = 0.75f;
+
+        /// <summary>Puts a Vehicle in the middle of the road at rest.</summary>
+        /// <param name="height">m above the road.</param>
+        /// <param name="turnedBy">Degrees from the way the road leads.</param>
+        public static void PlaceOnRoad(Track track, Vehicle vehicle, float metres, float height = 0f, float turnedBy = 0f)
+        {
+            var pose = track.PoseAt(metres, 0f);
+            Place(vehicle, pose.position + Vector3.up * (RideHeight + height), pose.rotation.eulerAngles.y + turnedBy);
+        }
+
         /// <summary>Puts it there at rest.</summary>
         public static void Place(Component thing, Vector3 position, float heading)
         {

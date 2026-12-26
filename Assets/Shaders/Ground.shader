@@ -1,6 +1,6 @@
-// Grass, sand, asphalt and paving, and on request rock and snow. The textures are laid on the world from above, so that meshes need no texture coordinates.
-// They only bring structure, the colours come from the material. Procedural noise hides that the textures repeat
-// and makes lighter and darker patches that can still be seen from high above.
+// Grass, sand, asphalt and paving, and on request rock and snow. The textures are laid on the world from above, so that
+// meshes need no texture coordinates. They only bring structure, the colours come from the material. Procedural noise hides
+// that the textures repeat and makes lighter and darker patches that can still be seen from high above.
 Shader "Bumpolino/Ground"
 {
     Properties
@@ -19,6 +19,7 @@ Shader "Bumpolino/Ground"
         _Rocks("How much bare Rock, first where it is steep", Range(0, 1)) = 0
         _RockColor("Colour of the Rock", Color) = (0.5, 0.48, 0.45, 1)
         _SnowFrom("Snow from this Height on (m)", Float) = 1000
+        _SnowColor("Colour of the Snow", Color) = (0.84, 0.88, 0.93, 1)
     }
 
     SubShader
@@ -42,6 +43,7 @@ Shader "Bumpolino/Ground"
             half _Rocks;
             half4 _RockColor;
             float _SnowFrom;
+            half4 _SnowColor;
         CBUFFER_END
 
         struct Attributes

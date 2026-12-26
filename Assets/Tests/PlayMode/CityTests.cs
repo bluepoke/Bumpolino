@@ -12,8 +12,6 @@ namespace Bumpolino.Tests
     /// <summary>The city Track with its Bridge, its underpass and the tram.</summary>
     public class CityTests
     {
-        const float RideHeight = 0.75f;
-
         Track track;
         Race race;
 
@@ -56,7 +54,7 @@ namespace Bumpolino.Tests
             race.Accept(vehicle, new RaceProgress { CheckpointsPassed = 1 + track.Checkpoints.TakeWhile((_, i) => track.PointOf(i) < entrance).Count() }, 1);
             var pose = track.PoseAt(entrance + metresPastEntrance, beside);
             var ground = Ground.At(pose.position + Vector3.up * 8f).Value.point;
-            TestScene.Place(vehicle, ground + Vector3.up * RideHeight, pose.rotation.eulerAngles.y + turnedBy);
+            TestScene.Place(vehicle, ground + Vector3.up * TestScene.RideHeight, pose.rotation.eulerAngles.y + turnedBy);
 
             var bot = new Bot(vehicle, track, BotLevel.Hard, 0, race);
             var seconds = 0f;
@@ -101,12 +99,12 @@ namespace Bumpolino.Tests
             Time.captureDeltaTime = 0.05f;
             var roof = Object.FindAnyObjectByType<RoofLook>();
             var vehicles = new[] { TestScene.Join(), TestScene.Join() };
-            Place(vehicles[0], track.Roofs[0].stretch.from - 8f);
-            Place(vehicles[1], MiddleOfRoof, height: track.Roofs[0].height + 1.5f);
+            TestScene.PlaceOnRoad(track, vehicles[0], track.Roofs[0].stretch.from - 8f);
+            TestScene.PlaceOnRoad(track, vehicles[1], MiddleOfRoof, height: track.Roofs[0].height + 1.5f);
             for (var frame = 0; frame < 20; frame++) yield return null;
             Assert.That(roof.Opacity, Is.EqualTo(1f), "nobody is beneath it, only in front and on top of it");
 
-            Place(vehicles[0], MiddleOfRoof);
+            TestScene.PlaceOnRoad(track, vehicles[0], MiddleOfRoof);
             var before = roof.Opacity;
             for (var frame = 0; frame < 20; frame++)
             {
@@ -117,12 +115,12 @@ namespace Bumpolino.Tests
             Assert.That(roof.Opacity, Is.LessThan(0.3f));
 
             // One more comes while the other one leaves.
-            Place(vehicles[1], track.Roofs[0].stretch.from + 1f);
-            Place(vehicles[0], track.Roofs[0].stretch.to + 8f);
+            TestScene.PlaceOnRoad(track, vehicles[1], track.Roofs[0].stretch.from + 1f);
+            TestScene.PlaceOnRoad(track, vehicles[0], track.Roofs[0].stretch.to + 8f);
             for (var frame = 0; frame < 20; frame++) yield return null;
             Assert.That(roof.Opacity, Is.LessThan(0.3f));
 
-            Place(vehicles[1], track.Roofs[0].stretch.from - 8f);
+            TestScene.PlaceOnRoad(track, vehicles[1], track.Roofs[0].stretch.from - 8f);
             for (var frame = 0; frame < 20; frame++) yield return null;
             Assert.That(roof.Opacity, Is.EqualTo(1f));
         }
@@ -133,7 +131,7 @@ namespace Bumpolino.Tests
             yield return LoadCity();
             Time.captureDeltaTime = 0.05f;
             var vehicle = TestScene.Join();
-            Place(vehicle, track.Roofs[0].stretch.from - 8f);
+            TestScene.PlaceOnRoad(track, vehicle, track.Roofs[0].stretch.from - 8f);
             yield return null;
             vehicle.GetComponent<Ejection>().Accept(EjectionRules.Begin(), track.CentreLine[Mathf.RoundToInt(MiddleOfRoof)], 0f);
             for (var frame = 0; frame < 20; frame++) yield return null;
@@ -148,7 +146,7 @@ namespace Bumpolino.Tests
             TestScene.StartRace(race);
             var covered = Enumerable.Range(0, track.Checkpoints.Count).Single(i => track.IsCovered(track.PointOf(i)));
             var checkpoint = track.Checkpoints[covered];
-            Place(vehicle, track.PointOf(covered) + 40f);
+            TestScene.PlaceOnRoad(track, vehicle, track.PointOf(covered) + 40f);
             race.Accept(vehicle, new RaceProgress { CheckpointsPassed = covered - 1, HasMissedCheckpoint = true }, 1);
             yield return null;
             var guide = Object.FindAnyObjectByType<CheckpointGuide>();
@@ -183,7 +181,7 @@ namespace Bumpolino.Tests
         public IEnumerator The_walls_and_the_Roof_of_the_underpass_are_solid()
         {
             yield return LoadCity();
-            var middle = track.CentreLine[Mathf.RoundToInt(MiddleOfRoof)] + Vector3.up * RideHeight;
+            var middle = track.CentreLine[Mathf.RoundToInt(MiddleOfRoof)] + Vector3.up * TestScene.RideHeight;
             var right = track.RightAt(Mathf.RoundToInt(MiddleOfRoof));
             foreach (var way in new[] { right, -right })
             {
@@ -191,13 +189,7 @@ namespace Bumpolino.Tests
                 Assert.That(wall.distance, Is.EqualTo(track.RoadWidth / 2f).Within(0.2f));
             }
             Assert.That(Physics.Raycast(middle + Vector3.up * 15f, Vector3.down, out var top, 20f));
-            Assert.That(top.point.y - middle.y, Is.GreaterThan(track.Roofs[0].height - RideHeight));
-        }
-
-        void Place(Vehicle vehicle, float metres, float height = 0f)
-        {
-            var pose = track.PoseAt(metres, 0f);
-            TestScene.Place(vehicle, pose.position + Vector3.up * (RideHeight + height), pose.rotation.eulerAngles.y);
+            Assert.That(top.point.y - middle.y, Is.GreaterThan(track.Roofs[0].height - TestScene.RideHeight));
         }
     }
 }

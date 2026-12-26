@@ -19,16 +19,16 @@ namespace Bumpolino.Tests
         public void RestorePhysics() => TestScene.RestorePhysics();
 
         [UnityTest]
-        public IEnumerator They_roll_around_the_Track_from_one_side_of_the_road_to_the_other()
+        public IEnumerator Rolling_Obstacles_get_around_the_Track_from_one_side_of_the_road_to_the_other()
         {
             yield return TestScene.Load(scene, withObstacles: true);
             var track = Object.FindAnyObjectByType<Track>();
             var race = Object.FindAnyObjectByType<Race>();
-            foreach (var obstacle in Object.FindObjectsByType<LooseObstacle>()) obstacle.gameObject.SetActive(false);
-            var balls = Object.FindObjectsByType<MovingObstacle>();
-            Assert.That(balls.Length, Is.EqualTo(3));
-            Assert.That(balls.Select(one => one.StartsAt).Distinct().Count(), Is.EqualTo(3));
-            var rolling = balls[0].GetComponent<Rigidbody>();
+            foreach (var loose in Object.FindObjectsByType<LooseObstacle>()) loose.gameObject.SetActive(false);
+            var obstacles = Object.FindObjectsByType<MovingObstacle>();
+            Assert.That(obstacles.Length, Is.EqualTo(3));
+            Assert.That(obstacles.Select(one => one.StartsAt).Distinct().Count(), Is.EqualTo(3));
+            var rolling = obstacles[0].GetComponent<Rigidbody>();
             var ball = rolling.transform.Find("Ball");
             TestScene.Join();
             TestScene.WaitForGreen(race);

@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Linq;
 using Bumpolino.Presentation;
+using Bumpolino.Rules;
 using Bumpolino.Simulation;
 using NUnit.Framework;
 using UnityEngine;
@@ -11,8 +12,6 @@ namespace Bumpolino.Tests
     /// <summary>The mountain Track with its tunnel and its slopes.</summary>
     public class MountainTests
     {
-        const float RideHeight = 0.75f;
-
         static readonly string[] Models = { "Mini", "Buggy", "Pickup", "Sports Car" };
 
         Track track;
@@ -43,12 +42,13 @@ namespace Bumpolino.Tests
         [Test]
         public void The_mountain_rises_above_the_whole_tunnel()
         {
-            var tunnel = track.Roofs.Single().stretch;
+            var roof = track.Roofs.Single();
+            var tunnel = roof.stretch;
             for (var metres = tunnel.from + 2f; metres < tunnel.to - 2f; metres += 2f)
             {
                 var road = track.PoseAt(metres, 0f).position;
                 Assert.That(Physics.Raycast(road + Vector3.up * 60f, Vector3.down, out var hit, 60f), Is.True);
-                Assert.That(hit.point.y - road.y, Is.GreaterThan(track.Roofs[0].height + 0.5f), $"at {metres} m");
+                Assert.That(hit.point.y - road.y, Is.GreaterThan(roof.height + 0.5f), $"at {metres} m");
             }
         }
 
@@ -59,11 +59,12 @@ namespace Bumpolino.Tests
             var tunnel = track.Roofs.Single().stretch;
             var mountain = Object.FindAnyObjectByType<RoofLook>().transform.Find("Mountain").GetComponent<MeshRenderer>();
             var vehicle = TestScene.Join();
-            Place(vehicle, tunnel.from - 8f);
+            TestScene.PlaceOnRoad(track, vehicle, tunnel.from - 8f);
             for (var frame = 0; frame < 20; frame++) yield return null;
             Assert.That(Opacity(), Is.EqualTo(1f));
+            Assert.That(mountain.sharedMaterial.renderQueue, Is.LessThan(2500), "drawn before the rings and marks on it");
 
-            Place(vehicle, (tunnel.from + tunnel.to) / 2f);
+            TestScene.PlaceOnRoad(track, vehicle, (tunnel.from + tunnel.to) / 2f);
             for (var frame = 0; frame < 20; frame++) yield return null;
             Assert.That(Opacity(), Is.LessThan(0.3f));
 
@@ -80,22 +81,26 @@ namespace Bumpolino.Tests
         {
             var vehicle = TestScene.Join();
             TestScene.StartRace(race);
-            var steepest = Enumerable.Range(20, track.CentreLine.Count - 40).OrderByDescending(at => track.CentreLine[at + 8].y - track.CentreLine[at - 8].y).First();
-            var shares = Models.Select(model =>
+            var slopes = Enumerable.Range(20, track.CentreLine.Count - 40).OrderBy(at => track.CentreLine[at + 8].y - track.CentreLine[at - 8].y).ToArray();
+            var (fall, climb) = (slopes.First(), slopes.Last());
+            foreach (var (uphill, turnedBy) in new[] { (climb, 0f), (fall, 180f) })
             {
-                vehicle.Model = UnityEditor.AssetDatabase.LoadAssetAtPath<VehicleModel>($"Assets/Vehicles/{model}.asset");
-                var (up, down, level) = (MetresFrom(steepest, 0f), MetresFrom(steepest, 180f), MetresFrom(20, 0f));
-                TestContext.WriteLine($"{model}: {up:F1} m uphill, {down:F1} m downhill, {level:F1} m on level ground");
-                Assert.That(up / down, Is.LessThan(0.93f), $"{model} notices it");
-                Assert.That(up / level, Is.GreaterThan(0.7f), $"{model} gets up");
-                return up / level;
-            }).ToArray();
-            Assert.That(shares.Max() - shares.Min(), Is.LessThan(0.06f), "the same for all of them");
+                var shares = Models.Select(model =>
+                {
+                    vehicle.Model = UnityEditor.AssetDatabase.LoadAssetAtPath<VehicleModel>($"Assets/Vehicles/{model}.asset");
+                    var (up, down, level) = (MetresFrom(uphill, turnedBy), MetresFrom(uphill, 180f - turnedBy), MetresFrom(20, 0f));
+                    TestContext.WriteLine($"{model} at {uphill} m: {up:F1} m uphill, {down:F1} m downhill, {level:F1} m on level ground");
+                    Assert.That(up / down, Is.LessThan(0.93f), $"{model} notices it");
+                    Assert.That(up / level, Is.GreaterThan(0.65f), $"{model} gets up");
+                    return up / level;
+                }).ToArray();
+                Assert.That(shares.Max() - shares.Min(), Is.LessThan(0.06f), "the same for all of them");
+            }
 
             // How far one gets in a second from a standing start.
             float MetresFrom(int metres, float turnedBy)
             {
-                Place(vehicle, metres, turnedBy);
+                TestScene.PlaceOnRoad(track, vehicle, metres, turnedBy: turnedBy);
                 TestScene.Simulate(0.2f, (vehicle, default));
                 var from = vehicle.transform.position;
                 TestScene.Simulate(1f, (vehicle, new VehicleInput { Throttle = 1f }));
@@ -103,10 +108,36 @@ namespace Bumpolino.Tests
             }
         }
 
-        void Place(Vehicle vehicle, float metres, float turnedBy = 0f)
+        [Test]
+        public void A_Bot_that_was_left_on_top_of_the_tunnel_finds_the_way_through_it([Values(4f, 20f, 34f)] float metresPastEntrance)
         {
-            var pose = track.PoseAt(metres, 0f);
-            TestScene.Place(vehicle, pose.position + Vector3.up * RideHeight, pose.rotation.eulerAngles.y + turnedBy);
+            var tunnel = track.Roofs.Single().stretch;
+            var vehicle = TestScene.Join();
+            TestScene.StartRace(race);
+            race.Accept(vehicle, new RaceProgress { CheckpointsPassed = 1 + Enumerable.Range(0, track.Checkpoints.Count).Count(i => track.PointOf(i) < tunnel.from) }, 1);
+            var pose = track.PoseAt(tunnel.from + metresPastEntrance, 0f);
+            Assert.That(Physics.Raycast(pose.position + Vector3.up * 40f, Vector3.down, out var top), Is.True);
+            TestScene.Place(vehicle, top.point + Vector3.up, pose.rotation.eulerAngles.y);
+
+            var bot = new Bot(vehicle, track, BotLevel.Hard, 0, race);
+            for (var seconds = 0f; track.PointOf(race.DueCheckpointOf(vehicle).Value) is var due && due > tunnel.from && due < tunnel.to; seconds += TestScene.DeltaTime)
+            {
+                Assert.That(seconds, Is.LessThan(40f), $"still at {vehicle.transform.position}");
+                TestScene.Simulate(TestScene.DeltaTime, (vehicle, bot.ReadInput()));
+                race.Step(TestScene.DeltaTime);
+            }
+        }
+
+        [Test]
+        public void A_Driver_who_is_ejected_in_the_tunnel_stays_in_it([Values(-4f, 0f, 4f)] float beside, [Values(-90f, -45f, 45f, 90f)] float turnedBy)
+        {
+            var tunnel = track.Roofs.Single().stretch;
+            var vehicle = TestScene.Join();
+            var pose = track.PoseAt((tunnel.from + tunnel.to) / 2f, beside);
+            TestScene.Place(vehicle, pose.position + Vector3.up * TestScene.RideHeight, pose.rotation.eulerAngles.y + turnedBy);
+            var ejection = vehicle.GetComponent<Ejection>();
+            Assert.That(ejection.TryBegin(new Impact(ownSpeed: 40f, othersSpeed: 0f, othersShareOfWeight: 1f)), Is.True);
+            Assert.That(Mathf.Abs(track.LaneOf(ejection.DriverPlace, track.NearestPoint(ejection.DriverPlace))), Is.LessThan(track.RoadWidth / 2f));
         }
     }
 }

@@ -286,8 +286,7 @@ namespace Bumpolino.Simulation
         public float LandHeightAt(Vector3 place) => LandHeightWithoutSea(place) - sea.depth * sea.ShareAt(place.x, place.z);
 
         /// <summary>The same as if the Sea were level with the Track.</summary>
-        /// <param name="isRoad">Leaves out the mounds that the road leads through.</param>
-        float LandHeightWithoutSea(Vector3 place, bool isRoad = false)
+        float LandHeightWithoutSea(Vector3 place, bool withoutMoundsAboveRoad = false)
         {
             // Level along the start and finish straight, so that nobody rolls away before the start.
             var (start, across) = startLine ??= DeriveStartLine();
@@ -296,7 +295,7 @@ namespace Bumpolino.Simulation
 
             var height = rollingHeight * rolling * FractalNoise(place.x / MetresBetweenRolls, place.z / MetresBetweenRolls);
             foreach (var mound in mounds)
-                if (!isRoad || !mound.isAboveRoad) height += mound.HeightAt(place.x, place.z);
+                if (!withoutMoundsAboveRoad || !mound.isAboveRoad) height += mound.HeightAt(place.x, place.z);
             return transform.position.y + Mathf.Max(0f, height) * (1f - sea.ShareAt(place.x, place.z));
         }
 
@@ -394,7 +393,7 @@ namespace Bumpolino.Simulation
 
             // The road follows the land, but smoother, and then gets its own shape.
             var heights = new float[points.Length];
-            for (var i = 0; i < points.Length; i++) heights[i] = LandHeightWithoutSea(points[i], isRoad: true) - transform.position.y;
+            for (var i = 0; i < points.Length; i++) heights[i] = LandHeightWithoutSea(points[i], withoutMoundsAboveRoad: true) - transform.position.y;
             var reach = Mathf.RoundToInt(MetresToSmoothTheRoadOver / MetresBetweenPoints);
             for (var i = 0; i < points.Length; i++)
             {

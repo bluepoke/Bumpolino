@@ -16,11 +16,13 @@ namespace Bumpolino.Presentation
         [SerializeField] Race race;
         [SerializeField, Min(0), Tooltip("Which Roof of the Track, counted from 0")] int number;
         [SerializeField, Tooltip("Hides the road from above. Its material can turn transparent")] MeshFilter cover;
-        [SerializeField, Tooltip("The same for the mountain above it. Only needed for a tunnel")] MeshFilter mountain;
+        [SerializeField, Tooltip("The mountain above it. Only needed for a tunnel")] MeshFilter mountain;
+        [SerializeField, Tooltip("Replaces the material of the mountain while that is transparent")] Material transparentMountain;
         [SerializeField, Range(0f, 1f), Tooltip("How much is left of it while a Vehicle is beneath it")] float leastOpacity = 0.12f;
         [SerializeField, Min(0.01f)] float secondsToFade = 0.25f;
 
         MaterialPropertyBlock properties;
+        Material solidMountain;
 
         /// <summary>1 when it hides everything beneath it.</summary>
         public float Opacity { get; private set; } = 1f;
@@ -42,7 +44,15 @@ namespace Bumpolino.Presentation
             properties ??= new MaterialPropertyBlock();
             properties.SetFloat(OpacityId, Opacity);
             cover.GetComponent<MeshRenderer>().SetPropertyBlock(properties);
-            if (mountain) mountain.GetComponent<MeshRenderer>().SetPropertyBlock(properties);
+            if (mountain) FadeMountain(mountain.GetComponent<MeshRenderer>());
+        }
+
+        void FadeMountain(MeshRenderer renderer)
+        {
+            // Someone can drive on it. While it is solid, it must not be drawn over the marks and rings on the ground.
+            if (!solidMountain) solidMountain = renderer.sharedMaterial;
+            renderer.sharedMaterial = Opacity < 1f ? transparentMountain : solidMountain;
+            renderer.SetPropertyBlock(properties);
         }
 
         /// <summary>Whether the Vehicle is, or its Driver after a Crash.</summary>

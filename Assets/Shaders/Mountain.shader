@@ -1,5 +1,5 @@
-// The land above a tunnel. Looks like the rest of the ground, but turns transparent together with the Roof beneath it.
-// Its shadow fades with it.
+// The land above a tunnel while it is transparent. Looks like the rest of the ground. Drawn after the Roof beneath it, for
+// the same reason as that. Its shadow fades with it.
 Shader "Bumpolino/Mountain"
 {
     Properties
@@ -18,6 +18,7 @@ Shader "Bumpolino/Mountain"
         _Rocks("How much bare Rock, first where it is steep", Range(0, 1)) = 0
         _RockColor("Colour of the Rock", Color) = (0.5, 0.48, 0.45, 1)
         _SnowFrom("Snow from this Height on (m)", Float) = 1000
+        _SnowColor("Colour of the Snow", Color) = (0.84, 0.88, 0.93, 1)
         _Opacity("Opacity", Range(0, 1)) = 1
     }
 
@@ -42,6 +43,7 @@ Shader "Bumpolino/Mountain"
             half _Rocks;
             half4 _RockColor;
             float _SnowFrom;
+            half4 _SnowColor;
             half _Opacity;
         CBUFFER_END
 
@@ -89,30 +91,7 @@ Shader "Bumpolino/Mountain"
             #pragma multi_compile_vertex _ _CASTING_PUNCTUAL_LIGHT_SHADOW
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Shadows.hlsl"
 
-            float3 _LightDirection;
-            float3 _LightPosition;
-
-            float4 Vertex(Attributes input) : SV_POSITION
-            {
-                float3 position = TransformObjectToWorld(input.positionOS.xyz);
-                #if _CASTING_PUNCTUAL_LIGHT_SHADOW
-                    float3 light = normalize(_LightPosition - position);
-                #else
-                    float3 light = _LightDirection;
-                #endif
-                return ApplyShadowClamping(TransformWorldToHClip(ApplyShadowBias(position, TransformObjectToWorldNormal(input.normalOS), light)));
-            }
-
-            half4 Fragment(float4 position : SV_POSITION) : SV_Target
-            {
-                // Leaves out a share of the points, which the soft shadow blurs.
-                float2 cell = floor(fmod(position.xy, 4));
-                float2 large = floor(cell / 2);
-                float2 rest = cell - 2 * large;
-                float order = 4 * (2 * abs(rest.x - rest.y) + rest.y) + 2 * abs(large.x - large.y) + large.y;
-                clip(_Opacity - (order + 0.5) / 16);
-                return 0;
-            }
+            #include "FadingShadow.hlsl"
             ENDHLSL
         }
     }

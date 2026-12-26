@@ -11,6 +11,9 @@ namespace Bumpolino.Simulation
         // Whatever is higher above a place is a Bridge over it, unless there is nothing else.
         const float AboveGround = 1f;
 
+        // m. More than a parapet is high.
+        const float HighestToFlyOver = 2.5f;
+
         // m. Less than a parapet is high.
         const float MostUneven = 0.8f;
 
@@ -33,6 +36,17 @@ namespace Bumpolino.Simulation
                 else if (!(highest?.point.y >= Hits[i].point.y)) highest = Hits[i];
             }
             return highest ?? lowestAbove;
+        }
+
+        /// <summary>Whether something that nobody flies over stands between two places on the ground, such as the wall of a tunnel. Vehicles, Obstacles and Scenery don't count.</summary>
+        public static bool IsWallBetween(Vector3 from, Vector3 to)
+        {
+            from += Vector3.up * HighestToFlyOver;
+            to += Vector3.up * HighestToFlyOver;
+            var count = Physics.RaycastNonAlloc(from, to - from, Hits, Vector3.Distance(from, to), Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+            for (var i = 0; i < count; i++)
+                if (!Hits[i].rigidbody) return true;
+            return false;
         }
 
         /// <summary>

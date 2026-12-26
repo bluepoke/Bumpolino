@@ -14,8 +14,6 @@ namespace Bumpolino.Tests
     {
         const int CheckpointBeneath = 3;
         const int CheckpointOnBridge = 9;
-        const float RideHeight = 0.75f;
-
         Track track;
         Race race;
 
@@ -92,7 +90,7 @@ namespace Bumpolino.Tests
             foreach (var (checkpoint, otherLevel) in new[] { (CheckpointBeneath, OnBridge), (CheckpointOnBridge, Beneath) })
             {
                 var mark = track.Checkpoints[checkpoint];
-                var height = track.CentreLine[otherLevel].y - mark.Position.y + RideHeight;
+                var height = track.CentreLine[otherLevel].y - mark.Position.y + TestScene.RideHeight;
                 var place = mark.Position + mark.Right * beside + Vector3.up * height;
                 Assert.That(mark.IsPassed(place - mark.Forward, place + mark.Forward, out _, out _), Is.False);
             }
@@ -137,7 +135,7 @@ namespace Bumpolino.Tests
             for (var step = 0; step < 600 && vehicle.IsOverturned; step++) race.Step(TestScene.DeltaTime);
 
             Assert.That(vehicle.IsOverturned, Is.False, "was Reset");
-            Assert.That(body.position.y, Is.EqualTo(track.CentreLine[track.PointOf(checkpoint)].y + RideHeight).Within(0.3f));
+            Assert.That(body.position.y, Is.EqualTo(track.CentreLine[track.PointOf(checkpoint)].y + TestScene.RideHeight).Within(0.3f));
         }
 
         [Test]
@@ -157,7 +155,7 @@ namespace Bumpolino.Tests
                 for (var beside = -6f; beside <= 6f; beside += 1f)
                 {
                     var place = track.PointBeside(Beneath + metres, beside);
-                    var ground = Ground.At(place + Vector3.up * RideHeight);
+                    var ground = Ground.At(place + Vector3.up * TestScene.RideHeight);
                     Assert.That(ground?.point.y, Is.EqualTo(place.y).Within(0.03f), $"{metres} m, {beside} m beside");
                     Assert.That(Physics.CheckSphere(place + Vector3.up * 2.2f, 2f), Is.False, $"room at {metres} m, {beside} m beside");
                 }
@@ -174,20 +172,20 @@ namespace Bumpolino.Tests
             var place = vehicle.transform.position;
             var nearest = track.NearestPoint(place);
             Assert.That(nearest, Is.GreaterThan(OnBridge + 10), "goes on along it");
-            Assert.That(place.y, Is.EqualTo(track.CentreLine[nearest].y + RideHeight).Within(1f));
+            Assert.That(place.y, Is.EqualTo(track.CentreLine[nearest].y + TestScene.RideHeight).Within(1f));
         }
 
         [Test]
         public void Whoever_has_fallen_off_the_Bridge_belongs_to_the_road_beneath()
         {
-            var place = track.CentreLine[Beneath] + Vector3.up * RideHeight;
+            var place = track.CentreLine[Beneath] + Vector3.up * TestScene.RideHeight;
             Assert.That(track.NearestPoint(place, last: OnBridge), Is.EqualTo(Beneath).Within(1));
         }
 
         [Test]
         public void Whoever_is_put_back_on_the_Bridge_belongs_to_the_road_there()
         {
-            var place = track.CentreLine[OnBridge] + Vector3.up * RideHeight;
+            var place = track.CentreLine[OnBridge] + Vector3.up * TestScene.RideHeight;
             Assert.That(track.NearestPoint(place, last: Beneath), Is.EqualTo(OnBridge).Within(1));
         }
 
@@ -203,9 +201,9 @@ namespace Bumpolino.Tests
         [Test]
         public void What_is_laid_around_a_Vehicle_does_not_fall_off_the_Bridge([Values(-8f, -6.7f, 6.7f, 8f)] float beside)
         {
-            var middle = Ground.At(track.PointBeside(OnBridge, beside / 2f) + Vector3.up * RideHeight);
+            var middle = Ground.At(track.PointBeside(OnBridge, beside / 2f) + Vector3.up * TestScene.RideHeight);
             var place = track.PointBeside(OnBridge, beside);
-            Assert.That(Ground.Beside(middle, place + Vector3.up * RideHeight).point.y, Is.EqualTo(place.y).Within(0.2f));
+            Assert.That(Ground.Beside(middle, place + Vector3.up * TestScene.RideHeight).point.y, Is.EqualTo(place.y).Within(0.2f));
         }
 
         [Test]
@@ -284,7 +282,7 @@ namespace Bumpolino.Tests
         void Place(Vehicle vehicle, int point, float turnedBy = 0f, float beside = 0f)
         {
             var place = track.PoseAt(point, beside);
-            vehicle.PlaceAt(place.position + place.up * RideHeight, place.rotation * Quaternion.Euler(0f, turnedBy, 0f));
+            vehicle.PlaceAt(place.position + place.up * TestScene.RideHeight, place.rotation * Quaternion.Euler(0f, turnedBy, 0f));
             Physics.SyncTransforms();
         }
 

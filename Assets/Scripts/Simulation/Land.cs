@@ -87,8 +87,8 @@ namespace Bumpolino.Simulation
             // m from the middle of the road, negative to the left. The Pit Lane belongs to it.
             public float LeftEdge, RightEdge;
 
-            // The walls beside it hold back the land.
-            public bool IsCovered;
+            // The walls beside it hold back the land. Not in a tunnel.
+            public bool HasLandUpToWalls;
 
             // Stands on posts and leaves the land alone.
             public bool IsPier;
@@ -110,7 +110,7 @@ namespace Bumpolino.Simulation
                 var lean = LeanAt(track, i);
                 pieces.Add(new Piece
                 {
-                    LeftEdge = track.LeftEdgeAt(i), RightEdge = track.RoadWidth / 2f, IsCovered = track.RoofAt(i) is { isTunnel: false }, IsPier = track.IsPier(i),
+                    LeftEdge = track.LeftEdgeAt(i), RightEdge = track.RoadWidth / 2f, HasLandUpToWalls = track.RoofAt(i) is { isTunnel: false }, IsPier = track.IsPier(i),
                     From = Level(line[i]), Way = Level(way), WayLength = Level(way).sqrMagnitude,
                     Height = line[i].y - track.RiseAt(i), Climb = way.y - track.RiseAt(next) + track.RiseAt(i),
                     Right = Level(right).normalized, Lean = lean, LeanChange = LeanAt(track, next) - lean
@@ -149,7 +149,7 @@ namespace Bumpolino.Simulation
                     if (distance < BesidePier) highest = Mathf.Min(highest, height - BelowPier);
                     continue;
                 }
-                if (piece.IsCovered)
+                if (piece.HasLandUpToWalls)
                 {
                     if (distance < nearestCovered) (nearestCovered, heightOfNearestCovered) = (distance, height);
                     continue;

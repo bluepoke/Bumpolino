@@ -20,7 +20,7 @@ namespace Bumpolino.Simulation
 
         public Stretch stretch;
         [Min(Bridge.LeastAbove), Tooltip("m from the road to the roof. Obstacles have to fit through")] public float height;
-        [Tooltip("The land leads over it")] public bool isTunnel;
+        [Tooltip("The land leads over it. Needs a mound above the road, and a mountain in its look")] public bool isTunnel;
 
         /// <summary>Whether a Vehicle in the middle of the road there is beneath it or hidden by its edge.</summary>
         internal bool Reaches(float metres) => metres > stretch.from - MetresHiddenBefore && metres < stretch.to + MetresHiddenBefore;

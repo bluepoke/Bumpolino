@@ -61,12 +61,12 @@ half2 Bump(float2 uv)
 // Which way rocks with rough faces rise.
 half2 SlopeOfRocks(float2 place)
 {
-    const float step = 0.15;
+    const float apart = 0.15;
     const float height = 0.9;
     float here = FractalNoise(place / 1.8);
-    float right = FractalNoise((place + float2(step, 0)) / 1.8);
-    float ahead = FractalNoise((place + float2(0, step)) / 1.8);
-    return float2(right - here, ahead - here) * height / step;
+    float right = FractalNoise((place + float2(apart, 0)) / 1.8);
+    float ahead = FractalNoise((place + float2(0, apart)) / 1.8);
+    return float2(right - here, ahead - here) * height / apart;
 }
 
 Varyings Vertex(Attributes input)
@@ -112,7 +112,7 @@ half3 LitGround(Varyings input)
         half3 stone = _RockColor.rgb * lerp(1, structure, 0.15) * lerp(0.72, 1.18, FractalNoise(place / 2.5 + 11.1)) * lerp(0.7, 1, cracks);
         colour = lerp(colour, stone, rock);
         half snow = smoothstep(0, 1, input.positionWS.y - _SnowFrom + fray * 26) * smoothstep(0.62, 0.8, facing.y + fray * 0.3);
-        colour = lerp(colour, half3(0.66, 0.74, 0.84) * lerp(0.86, 1.08, FractalNoise(place / 3 + 7.9)), snow);
+        colour = lerp(colour, _SnowColor.rgb * lerp(0.86, 1.08, FractalNoise(place / 3 + 7.9)), snow);
         crags = SlopeOfRocks(place) * rock * (1 - 0.8 * snow);
     }
 

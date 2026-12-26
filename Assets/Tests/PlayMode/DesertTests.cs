@@ -10,8 +10,6 @@ namespace Bumpolino.Tests
     /// <summary>The desert Track with its big Jumps.</summary>
     public class DesertTests
     {
-        const float RideHeight = 0.75f;
-
         Track track;
         Race race;
 
@@ -100,7 +98,7 @@ namespace Bumpolino.Tests
             foreach (var obstacle in Object.FindObjectsByType<Obstacle>()) obstacle.gameObject.SetActive(false);
             var vehicle = TestScene.Join();
             var from = Mathf.RoundToInt(jump.stretch.from - metres);
-            TestScene.Place(vehicle, track.CentreLine[from] + Vector3.up * RideHeight, Quaternion.LookRotation(track.ForwardAt(from)).eulerAngles.y);
+            TestScene.Place(vehicle, track.CentreLine[from] + Vector3.up * TestScene.RideHeight, Quaternion.LookRotation(track.ForwardAt(from)).eulerAngles.y);
             return vehicle;
         }
     }

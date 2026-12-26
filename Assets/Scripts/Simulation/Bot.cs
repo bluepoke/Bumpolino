@@ -250,6 +250,12 @@ namespace Bumpolino.Simulation
             if (wayBackTo == null) return null;
 
             var goal = Wrap(checkpoint - PointsBeforeCheckpoint);
+            // From the mountain above a tunnel it has to get down first.
+            if (track.RoomBeneathRoof(goal) is { } room && body.position.y > track.CentreLine[goal].y + room)
+            {
+                while (track.IsCovered(goal)) goal = Wrap(goal - 1);
+                return track.CentreLine[Wrap(goal - MetresBeforeEntrance)];
+            }
             if (DistanceTo(track.CentreLine[goal]) > CloseEnough) return track.CentreLine[goal];
             // Has come across the grass and not along the road, so it has to be told where it is.
             nearest = goal;

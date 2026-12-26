@@ -12,7 +12,6 @@ namespace Bumpolino.Tests
     [TestFixture("RaceCircuit"), TestFixture("City"), TestFixture("Desert"), TestFixture("Beach"), TestFixture("Mountains")]
     public class EveryTrackTests
     {
-        const float RideHeight = 0.75f;
         const float VehicleWidth = 2.1f;
 
         readonly string scene;
@@ -91,7 +90,7 @@ namespace Bumpolino.Tests
                 foreach (var share in new[] { -0.42f, -0.2f, 0f, 0.2f, 0.42f })
                 {
                     var place = track.PointBeside(i, share * track.RoadWidth);
-                    Assert.That(Ground.At(place + Vector3.up * RideHeight)?.point.y, Is.EqualTo(place.y).Within(0.15f), $"at point {i}, {share} of the road beside the middle");
+                    Assert.That(Ground.At(place + Vector3.up * TestScene.RideHeight)?.point.y, Is.EqualTo(place.y).Within(0.15f), $"at point {i}, {share} of the road beside the middle");
                 }
         }
 
@@ -112,7 +111,7 @@ namespace Bumpolino.Tests
                     var pose = track.PoseAt(i, beside);
                     // A moving Obstacle can be beside any fixed one.
                     var isBlocked = moving.Any(obstacle => IsInTheWay(obstacle, i, beside, swing))
-                        || Physics.OverlapBox(pose.position + pose.up * RideHeight, new Vector3(Step / 2f, 0.3f, 2f), pose.rotation).Any(found => found.attachedRigidbody);
+                        || Physics.OverlapBox(pose.position + pose.up * TestScene.RideHeight, new Vector3(Step / 2f, 0.3f, 2f), pose.rotation).Any(found => found.attachedRigidbody);
                     room = isBlocked ? 0f : room + Step;
                     widest = Mathf.Max(widest, room);
                 }

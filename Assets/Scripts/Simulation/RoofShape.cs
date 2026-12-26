@@ -15,13 +15,17 @@ namespace Bumpolino.Simulation
         const int HalfWidthOfMountain = 28;
         const float MetresToMeetLand = 5f;
 
-        // m that the cliffs at the ends jut out at the most and that their edges are rounded off.
+        // m. The cliffs at the ends jut out unevenly beside the entrance, and their edges are rounded off.
         const float LongestJut = 4f;
-        const float MetresPerJut = 3.5f;
+        const float WidthOfJuts = 3.5f;
         const float RoundedOff = 1.3f;
+        const float MetresToFirstJut = 3f;
 
-        // Hides the seam.
-        const float BelowLand = 0.08f;
+        // m between the mountain and what it touches, so that only one of them shows.
+        const float Gap = 0.08f;
+
+        // m that the mountain covers beside the Roof too, even where it is hardly higher.
+        const float BesideRoof = 1f;
 
         readonly Track track;
         readonly float height;
@@ -87,11 +91,10 @@ namespace Bumpolino.Simulation
             // Shares its corners, so that it looks as smooth as the land around it.
             const int Across = 2 * HalfWidthOfMountain + 1;
             var first = Vertices.Count;
-            for (var beside = -HalfWidthOfMountain; beside <= HalfWidthOfMountain; beside++) Vertices.Add(OnEdge(points[0], beside, -track.ForwardAt(points[0])));
-            for (var i = 1; i + 1 < points.Length; i++)
-                for (var beside = -HalfWidthOfMountain; beside <= HalfWidthOfMountain; beside++) Vertices.Add(OnMountain(points[i], beside));
             var last = points[points.Length - 1];
-            for (var beside = -HalfWidthOfMountain; beside <= HalfWidthOfMountain; beside++) Vertices.Add(OnEdge(last, beside, track.ForwardAt(last)));
+            foreach (var point in points)
+                for (var beside = -HalfWidthOfMountain; beside <= HalfWidthOfMountain; beside++)
+                    Vertices.Add(point == points[0] ? OnEdge(point, beside, -track.ForwardAt(point)) : point == last ? OnEdge(point, beside, track.ForwardAt(point)) : OnMountain(point, beside));
             for (var row = 0; row + 1 < points.Length; row++)
                 for (var column = 0; column + 1 < Across; column++)
                 {
@@ -126,8 +129,8 @@ namespace Bumpolino.Simulation
             var place = OnMountain(point, beside);
             var fromEntrance = Mathf.Abs(beside) - track.RoadWidth / 2f - Roof.WallWidth;
             if (fromEntrance <= 0f) return place;
-            var share = Mathf.Clamp01(fromEntrance / 3f);
-            place += Vector3.ProjectOnPlane(facing, Vector3.up) * (LongestJut * share * Mathf.PerlinNoise(100f + beside / MetresPerJut, point));
+            var share = Mathf.Clamp01(fromEntrance / MetresToFirstJut);
+            place += Vector3.ProjectOnPlane(facing, Vector3.up) * (LongestJut * share * Mathf.PerlinNoise(100f + beside / WidthOfJuts, point));
             place.y -= RoundedOff * share;
             return place;
         }
@@ -135,12 +138,11 @@ namespace Bumpolino.Simulation
         Vector3 OnMountain(int point, float beside)
         {
             var place = track.PointBeside(point, beside);
-            var land = track.Land.HeightNear(place.x, place.z) - BelowLand;
+            var land = track.Land.HeightNear(place.x, place.z) - Gap;
             var share = Mathf.SmoothStep(0f, 1f, (HalfWidthOfMountain - Mathf.Abs(beside)) / MetresToMeetLand);
-            // Above the road it covers the Roof even where the mountain is hardly higher.
-            var isAboveRoof = Mathf.Abs(beside) < track.RoadWidth / 2f + Roof.WallWidth + 1f;
+            var isAboveRoof = Mathf.Abs(beside) < track.RoadWidth / 2f + Roof.WallWidth + BesideRoof;
             var mountain = track.LandHeightAt(place);
-            if (isAboveRoof) mountain = Mathf.Max(mountain, At(point, beside, Top).y + BelowLand);
+            if (isAboveRoof) mountain = Mathf.Max(mountain, At(point, beside, Top).y + Gap);
             place.y = Mathf.Lerp(land, mountain, share);
             return place;
         }

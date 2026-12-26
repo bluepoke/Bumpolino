@@ -12,6 +12,9 @@ namespace Bumpolino.Simulation
         // m in front of the Vehicle where the Driver lands. The first one with ground below.
         static readonly float[] LandingPlaces = { 6.5f, 5f, 3.5f };
 
+        // m that a Driver needs in front of a wall.
+        const float RoomToWall = 0.5f;
+
         // m from the middle of the Vehicle. The door is on the left.
         const float BesideVehicle = 1.8f;
         const float HalfLength = 2.3f;
@@ -87,10 +90,12 @@ namespace Bumpolino.Simulation
             var rolling = WayWhileFlying();
             var below = GroundAt(body.position) ?? body.position;
             foreach (var metres in LandingPlaces)
-                if (GroundAt(InWorld(new Vector2(0f, metres)) + rolling) is { } place && !Bridge.IsBetweenLevels(place - below)) return place;
+                if (GroundAt(InWorld(new Vector2(0f, metres)) + rolling) is { } place && CanFlyTo(place)) return place;
             foreach (var metres in LandingPlaces)
-                if (GroundAt(InWorld(new Vector2(0f, metres))) is { } place && !Bridge.IsBetweenLevels(place - below)) return place;
+                if (GroundAt(InWorld(new Vector2(0f, metres))) is { } place && CanFlyTo(place)) return place;
             return body.position;
+
+            bool CanFlyTo(Vector3 place) => !Bridge.IsBetweenLevels(place - below) && !Ground.IsWallBetween(below, place + (place - below).normalized * RoomToWall);
         }
 
         /// <summary>How far the impact has the Vehicle roll meanwhile, so that it doesn't overtake its Driver. Bouncing back doesn't count.</summary>
