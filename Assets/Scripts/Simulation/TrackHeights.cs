@@ -43,6 +43,29 @@ namespace Bumpolino.Simulation
             stretch.Has(metres) ? height * (1f - Mathf.Cos(2f * Mathf.PI * count * stretch.ShareAt(metres))) / 2f : 0f;
     }
 
+    /// <summary>A rise that ends in a lip, from which Vehicles take off. Behind it the road falls gently, so that they land on a slope.</summary>
+    [Serializable]
+    public struct Jump
+    {
+        // How much of it leads up.
+        const float ShareUp = 0.44f;
+
+        public Stretch stretch;
+        [Min(0f), Tooltip("m")] public float height;
+
+        /// <summary>m along the road from the start line to where Vehicles take off.</summary>
+        public float Lip => Mathf.Lerp(stretch.from, stretch.to, ShareUp);
+
+        public float HeightAt(float metres)
+        {
+            if (!stretch.Has(metres)) return 0f;
+            var share = stretch.ShareAt(metres);
+            // Ever steeper up to the lip.
+            if (share < ShareUp) return height * share * share / (ShareUp * ShareUp);
+            return height * (1f + Mathf.Cos(Mathf.PI * (share - ShareUp) / (1f - ShareUp))) / 2f;
+        }
+    }
+
     /// <summary>A part of the road that leans to one side.</summary>
     [Serializable]
     public struct Banking

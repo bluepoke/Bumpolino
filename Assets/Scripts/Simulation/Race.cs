@@ -38,7 +38,7 @@ namespace Bumpolino.Simulation
         [SerializeField] Track track;
         [SerializeField, Min(1)] int laps = 5;
         [SerializeField, Tooltip("Vehicles use up fuel and have to refuel in the Pit Lane")] bool hasRefuelling = true;
-        [SerializeField, Tooltip("Sets off when the light turns green")] MovingObstacle movingObstacle;
+        [SerializeField, Tooltip("Set off when the light turns green")] MovingObstacle[] movingObstacles = { };
 
         readonly List<RaceEntry> entries = new List<RaceEntry>();
         Rigidbody[] obstacles;
@@ -170,7 +170,8 @@ namespace Bumpolino.Simulation
         {
             StepClock(new RaceFacts { Vehicles = entries.Count, Finished = Finished, SomebodyEntered = somebodyEntered }, deltaTime);
             somebodyEntered = false;
-            if (movingObstacle && movingObstacle.isActiveAndEnabled) movingObstacle.DriveTo(SecondsSinceGreen);
+            foreach (var moving in movingObstacles)
+                if (moving && moving.isActiveAndEnabled) moving.DriveTo(SecondsSinceGreen);
             // In the order in which they have passed something, so that a close finish is decided fairly.
             foreach (var entry in entries.OrderBy(entry => entry.Observe(track)).ToArray())
                 if (entry.Step(Configuration, Clock, Finished, deltaTime).HasFlag(RaceEvents.Reset)) Reset(entry);

@@ -9,6 +9,9 @@ namespace Bumpolino.Networking
     [RequireComponent(typeof(MovingObstacle))]
     public sealed partial class NetworkMovingObstacle : GhostBehaviour
     {
+        // Several of a kind come from the same prefab.
+        GhostField<float> startsAt;
+
         MovingObstacle obstacle;
         Race race;
 
@@ -19,8 +22,12 @@ namespace Bumpolino.Networking
             race = FindAnyObjectByType<Race>();
         }
 
+        /// <summary>Takes the place of one in the scene. Only for the Host.</summary>
+        public void TakePlaceOf(MovingObstacle other) => obstacle.StartsAt = startsAt.Value = other.StartsAt;
+
         public override void PredictionPhysicsUpdate(PredictionPhysicsUpdateContext context)
         {
+            obstacle.StartsAt = startsAt.Value;
             var seconds = race ? race.SecondsSinceGreen : Netcode.Tick.TickIndexForValidTick * (double)context.TickedDeltaTime;
             // Netcode doesn't put it back when it starts over to correct a prediction.
             obstacle.StartFromBefore(seconds);

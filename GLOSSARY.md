@@ -92,6 +92,10 @@ _Avoid_: Respawn
 A part of the road that leads over another part of the same **Track**, with a ramp at either end and room to drive beneath. **Vehicles** that it hides show through as a silhouette in the colour of their **Player Marker**.
 _Avoid_: Overpass, flyover
 
+**Jump**:
+A rise in the road that ends in a lip, from which **Vehicles** take off, with a gentle slope behind it to land on. Arrows on the road lead up to it.
+_Avoid_: Kicker, launch pad
+
 **Roof**:
 What covers the road in an underpass or a tunnel. It turns transparent while a **Vehicle** is beneath it.
 _Avoid_: Ceiling, lid

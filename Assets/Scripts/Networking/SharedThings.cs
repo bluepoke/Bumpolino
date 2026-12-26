@@ -29,7 +29,14 @@ namespace Bumpolino.Networking
         /// <summary>Puts up those for all PCs. Only for the Host.</summary>
         /// <returns>The Obstacles among them.</returns>
         public IReadOnlyList<Transform> Share() => things
-            .Select(thing => Object.Instantiate(thing.networkVersion, thing.pose.position, thing.pose.rotation))
+            .Select(ShareOne)
             .Where(shared => shared.GetComponent<Obstacle>()).Select(shared => shared.transform).ToArray();
+
+        static GameObject ShareOne((GameObject thing, GameObject networkVersion, Pose pose) one)
+        {
+            var shared = Object.Instantiate(one.networkVersion, one.pose.position, one.pose.rotation);
+            if (one.thing.TryGetComponent<MovingObstacle>(out var moving)) shared.GetComponent<NetworkMovingObstacle>().TakePlaceOf(moving);
+            return shared;
+        }
     }
 }

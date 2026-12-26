@@ -30,6 +30,7 @@ namespace Bumpolino.Simulation
         [SerializeField, Min(0f), Tooltip("m from the dips to the crests of the gentle rolls of the land")] float rollingHeight;
         [SerializeField] Mound[] mounds = { };
         [SerializeField] Waves[] waves = { };
+        [SerializeField] Jump[] jumps = { };
         [SerializeField] Banking[] bankings = { };
         [SerializeField] Bridge[] bridges = { };
         [SerializeField] Roof[] roofs = { };
@@ -58,6 +59,8 @@ namespace Bumpolino.Simulation
         public IReadOnlyList<Checkpoint> Checkpoints => checkpoints ??= DeriveCheckpoints();
 
         public IReadOnlyList<Puddle> Puddles => puddles;
+
+        public IReadOnlyList<Jump> Jumps => jumps;
 
         public IReadOnlyList<Roof> Roofs => roofs;
 
@@ -381,6 +384,7 @@ namespace Bumpolino.Simulation
         {
             var height = roadWidth / 2f * Mathf.Sin(Mathf.Abs(BankingAt(metres)) * Mathf.Deg2Rad);
             foreach (var wave in waves) height += wave.HeightAt(metres);
+            foreach (var jump in jumps) height += jump.HeightAt(metres);
             return height;
         }
 

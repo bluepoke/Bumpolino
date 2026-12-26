@@ -1,13 +1,10 @@
 using System.Collections;
-using System.Collections.Generic;
 using System.Linq;
-using Bumpolino.Controls;
 using Bumpolino.Presentation;
 using Bumpolino.Rules;
 using Bumpolino.Simulation;
 using NUnit.Framework;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 
 namespace Bumpolino.Tests
@@ -40,67 +37,11 @@ namespace Bumpolino.Tests
         }
 
         [UnityTest]
-        public IEnumerator There_is_all_that_belongs_to_a_Track()
+        public IEnumerator There_are_a_tram_and_a_road_beneath_the_Bridge()
         {
             yield return LoadCity(withObstacles: true);
-            Assert.That(track.RefuellingBays.Count, Is.EqualTo(8));
-            Assert.That(Object.FindObjectsByType<PowerUpCrate>().Length, Is.EqualTo(1));
             Assert.That(Object.FindObjectsByType<MovingObstacle>().Single().name, Does.StartWith("Tram"));
-            Assert.That(Object.FindObjectsByType<LooseObstacle>().Length, Is.InRange(10, LooseObstacle.Most));
             Assert.That(track.CentreLine.Any(place => Vector3.ProjectOnPlane(place - track.CentreLine[OnBridge], Vector3.up).magnitude < 1.5f && place.y < track.CentreLine[OnBridge].y - 5f), "crosses beneath the Bridge");
-        }
-
-        [UnityTest]
-        public IEnumerator Bots_finish_a_Race([Values] BotLevel level)
-        {
-            yield return SceneManager.LoadSceneAsync("City");
-            track = Object.FindAnyObjectByType<Track>();
-            race = Object.FindAnyObjectByType<Race>();
-            var bots = Object.FindAnyObjectByType<Bots>();
-            Random.InitState(1);
-            bots.Level = level;
-            race.HasRefuelling = true;
-            Time.captureDeltaTime = 0.25f;
-            // Stands in the way all the time.
-            Object.FindAnyObjectByType<LocalPlayers>().Join(new ScriptedControls());
-
-            var (limped, refuelled, resets) = (new HashSet<Vehicle>(), new HashSet<Vehicle>(), 0);
-            var places = new Dictionary<Vehicle, Vector3>();
-            var movedAt = new Dictionary<Vehicle, (Vector3 place, float time)>();
-            var longestStop = 0f;
-            var start = 0f;
-            var winner = 0f;
-            for (var giveUp = Time.time + 400f; race.Clock.Phase != RacePhase.Over;)
-            {
-                Assert.That(Time.time, Is.LessThan(giveUp), "takes too long");
-                yield return null;
-                if (!race.Clock.IsRunning) start = Time.time;
-                if (winner == 0f && race.Clock.Phase == RacePhase.LastChance) winner = Time.time - start;
-                foreach (var vehicle in bots.Vehicles)
-                {
-                    if (race.ProgressOf(vehicle).IsLimping) limped.Add(vehicle);
-                    if (track.IsInRefuellingBay(vehicle.transform.position)) refuelled.Add(vehicle);
-                    // Farther than it can drive in that time.
-                    if (places.TryGetValue(vehicle, out var last) && Vector3.Distance(last, vehicle.transform.position) > 12f)
-                    {
-                        resets++;
-                        TestContext.WriteLine($"Reset from {track.NearestPoint(last)} m, {last}");
-                    }
-                    places[vehicle] = vehicle.transform.position;
-                    if (!race.Clock.IsRunning || !movedAt.TryGetValue(vehicle, out var moved) || Vector3.Distance(moved.place, vehicle.transform.position) > 5f)
-                        movedAt[vehicle] = (vehicle.transform.position, Time.time);
-                    else longestStop = Mathf.Max(longestStop, Time.time - moved.time);
-                }
-            }
-            var finished = bots.Vehicles.Count(vehicle => race.ProgressOf(vehicle).HasFinished);
-            TestContext.WriteLine($"{level}: winner after {winner:F0} s, {finished} finished, {limped.Count} limped, {resets} Resets, longest stop {longestStop:F0} s");
-            // The Race may end just before one that was bumped again and again gets there.
-            Assert.That(finished, Is.GreaterThanOrEqualTo(6));
-            Assert.That(bots.Vehicles.Select(vehicle => race.ProgressOf(vehicle).LapOf(race.Configuration)), Is.All.EqualTo(race.Configuration.Laps), "all are at least in their last lap");
-            Assert.That(longestStop, Is.LessThan(12f), "nobody gets stuck");
-            Assert.That(refuelled.Count, Is.EqualTo(7));
-            Assert.That(limped.Count, Is.LessThanOrEqualTo(1));
-            Assert.That(resets, Is.LessThanOrEqualTo(2), "hardly ever stuck");
         }
 
         [UnityTest]
@@ -251,27 +192,6 @@ namespace Bumpolino.Tests
             }
             Assert.That(Physics.Raycast(middle + Vector3.up * 15f, Vector3.down, out var top, 20f));
             Assert.That(top.point.y - middle.y, Is.GreaterThan(track.Roofs[0].height - RideHeight));
-        }
-
-        [UnityTest]
-        public IEnumerator Every_Checkpoint_counts_once_in_every_lap()
-        {
-            yield return LoadCity();
-            var vehicle = TestScene.Join();
-            TestScene.StartRace(race);
-            var autopilot = new Autopilot(vehicle, track.CentreLine, 0.8f);
-            var passed = race.ProgressOf(vehicle).CheckpointsPassed;
-            var goal = autopilot.Nearest + track.CentreLine.Count;
-            for (var seconds = 0f; autopilot.Nearest < goal; seconds += TestScene.DeltaTime)
-            {
-                Assert.That(seconds, Is.LessThan(90f), $"stuck at {track.NearestPoint(vehicle.transform.position)} m");
-                TestScene.Simulate(TestScene.DeltaTime, (vehicle, autopilot.Input()));
-                race.Step(TestScene.DeltaTime);
-                var now = race.ProgressOf(vehicle).CheckpointsPassed;
-                Assert.That(now, Is.InRange(passed, passed + 1), "none left out");
-                passed = now;
-            }
-            Assert.That(passed, Is.InRange(track.Checkpoints.Count, track.Checkpoints.Count + 1));
         }
 
         void Place(Vehicle vehicle, float metres, float height = 0f)

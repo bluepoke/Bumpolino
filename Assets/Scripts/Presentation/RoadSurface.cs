@@ -7,8 +7,8 @@ using UnityEngine.Splines;
 namespace Bumpolino.Presentation
 {
     /// <summary>
-    /// Shows the road of a Track with its edges, the chequered start line, the
-    /// Pit Lane with its Refuelling Bays and the grass around it. Follows the curve while it is being drawn in the editor. Needs four materials: asphalt, white, black and grass.
+    /// Shows the road of a Track with its edges, the chequered start line, arrows on the way up to a Jump, the
+    /// Pit Lane with its Refuelling Bays and the land around it. Follows the curve while it is being drawn in the editor. Needs four materials: asphalt, white, black and grass.
     /// </summary>
     [ExecuteAlways, RequireComponent(typeof(Track), typeof(MeshFilter), typeof(MeshRenderer))]
     public sealed class RoadSurface : MonoBehaviour
@@ -24,6 +24,12 @@ namespace Bumpolino.Presentation
         const float BayLineWidth = 0.2f;
         const int ChequersAcross = 10;
         const int ChequerRows = 2;
+
+        // m before the lip of a Jump, and what the arrows there measure.
+        static readonly float[] ArrowsBeforeLip = { 3f, 6.5f, 10f };
+        const float HalfArrowWidth = 3.2f;
+        const float ArrowLength = 1.8f;
+        const float ArrowThickness = 1.1f;
 
         Track track;
         Mesh mesh;
@@ -64,6 +70,7 @@ namespace Bumpolino.Presentation
             AddLeftEdge(half);
             AddPitLane();
             AddRefuellingBays();
+            AddJumpArrows();
             AddBand(triangles[White], half - EdgeWidth, half, PaintHeight);
             AddStartLine(EdgeWidth - half, half - EdgeWidth, PaintHeight);
             // Above the lines of the bays.
@@ -154,6 +161,20 @@ namespace Bumpolino.Presentation
             AddQuad(triangles[White], PaintHeight, Corner(place, left, back), Corner(place, right, back), Corner(place, left, front), Corner(place, right, front));
 
         static Vector3 Corner(Pose place, float x, float z) => place.position + place.rotation * new Vector3(x, 0f, z);
+
+        void AddJumpArrows()
+        {
+            foreach (var jump in track.Jumps)
+                foreach (var before in ArrowsBeforeLip)
+                {
+                    var tip = jump.Lip - before + ArrowLength;
+                    var foot = jump.Lip - before;
+                    AddQuad(triangles[White], PaintHeight, On(foot, -HalfArrowWidth), On(tip, 0f), On(foot + ArrowThickness, -HalfArrowWidth), On(tip + ArrowThickness, 0f));
+                    AddQuad(triangles[White], PaintHeight, On(tip, 0f), On(foot, HalfArrowWidth), On(tip + ArrowThickness, 0f), On(foot + ArrowThickness, HalfArrowWidth));
+                }
+
+            Vector3 On(float metres, float beside) => track.PoseAt(metres, beside).position;
+        }
 
         void AddStartLine(float left, float right, float height)
         {

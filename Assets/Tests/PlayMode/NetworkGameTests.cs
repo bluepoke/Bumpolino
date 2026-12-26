@@ -284,7 +284,7 @@ namespace Bumpolino.Tests
         }
 
         [UnityTest]
-        public IEnumerator The_moving_Obstacle_is_where_the_tick_says([Values("Road Sweeper", "Tram")] string kind)
+        public IEnumerator The_moving_Obstacle_is_where_the_tick_says([Values("Road Sweeper", "Tram", "Tumbleweed")] string kind)
         {
             NetworkMeasurement.LayOutOval();
             Object.Instantiate(UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/Prefabs/{kind}.prefab"));
@@ -307,6 +307,20 @@ namespace Bumpolino.Tests
             game.Leave();
             yield return null;
             Assert.That(Object.FindObjectsByType<MovingObstacle>().Length, Is.EqualTo(1), "the one for driving alone is back");
+        }
+
+        [UnityTest]
+        public IEnumerator Several_moving_Obstacles_of_a_kind_keep_their_distance()
+        {
+            NetworkMeasurement.LayOutOval();
+            var prefab = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Tumbleweed.prefab");
+            foreach (var metres in new[] { 10f, 60f }) Object.Instantiate(prefab).GetComponent<MovingObstacle>().StartsAt = metres;
+            game.Host(Port, new ScriptedControls());
+            yield return new WaitForSeconds(0.5f);
+
+            var shared = Object.FindObjectsByType<MovingObstacle>();
+            Assert.That(shared.Select(obstacle => obstacle.StartsAt), Is.EquivalentTo(new[] { 10f, 60f }));
+            Assert.That(Vector3.Distance(shared[0].transform.position, shared[1].transform.position), Is.GreaterThan(15f));
         }
 
         static NetworkVehicle[] VehiclesInOrder() =>

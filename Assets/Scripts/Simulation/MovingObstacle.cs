@@ -3,8 +3,8 @@ using UnityEngine;
 namespace Bumpolino.Simulation
 {
     /// <summary>
-    /// An Obstacle that drives around the Track and lets nobody stop it. Where it is depends on nothing but the
-    /// time, so that it is at the same place on all PCs.
+    /// An Obstacle that moves around the Track or across the road and lets nobody stop it. Where it is depends on nothing but
+    /// the time, so that it is at the same place on all PCs.
     /// </summary>
     public sealed class MovingObstacle : Obstacle
     {
@@ -18,11 +18,22 @@ namespace Bumpolino.Simulation
         [SerializeField, Min(0f), Tooltip("m/s")] float speed = 5f;
         [SerializeField, Min(0f), Tooltip("m along the road from the start line")] float startsAt = 266f;
         [SerializeField, Tooltip("m from the middle of the road, positive to the right")] float beside = -3.1f;
+        [SerializeField, Min(0f), Tooltip("m that it swings to either side of that")] float swing;
+        [SerializeField, Min(0.1f), Tooltip("From one side to the other and back")] float secondsOfSwing = 8f;
 
         Rigidbody body;
 
-        /// <summary>m from the middle of the road, positive to the right.</summary>
+        /// <summary>m from the middle of the road, positive to the right. In the middle of its swing.</summary>
         public float Beside => beside;
+
+        /// <summary>m that it swings to either side of that.</summary>
+        public float Swing => swing;
+
+        /// <summary>m/s along the road.</summary>
+        public float Speed => speed;
+
+        /// <summary>m along the road from the start line. Several of a kind differ in it.</summary>
+        public float StartsAt { get => startsAt; set => startsAt = value; }
 
         /// <summary>m from the front to the back.</summary>
         public float Length { get; private set; }
@@ -61,6 +72,9 @@ namespace Bumpolino.Simulation
         }
 
         /// <param name="seconds">Since it set off.</param>
-        public Pose PoseAt(double seconds) => track.PoseAt(startsAt + speed * seconds, beside);
+        public Pose PoseAt(double seconds) => track.PoseAt(startsAt + speed * seconds, beside + swing * SwingAt(seconds));
+
+        /// <summary>-1 on the left, 1 on the right. Those that start at different places are not in step.</summary>
+        float SwingAt(double seconds) => Mathf.Sin((float)(seconds / secondsOfSwing % 1d) * 2f * Mathf.PI + startsAt);
     }
 }

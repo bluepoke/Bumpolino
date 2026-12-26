@@ -230,7 +230,7 @@ namespace Bumpolino.Tests
             var next = Object.FindAnyObjectByType<Race>();
             var vehicles = Object.FindAnyObjectByType<LocalPlayers>().Vehicles;
             Assert.That(vehicles.Select(next.CupPointsOf), Is.EqualTo(new[] { 10, 8 }));
-            Assert.That(RaceSetup.Current.Stage?.IsLastRace, Is.True);
+            Assert.That(RaceSetup.Current.Stage?.Race, Is.EqualTo(2));
 
             NetworkPlay.Current.EndRace();
             yield return WaitUntil(() => SceneManager.GetActiveScene().name == "Menu", 10f);

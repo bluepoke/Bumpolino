@@ -342,7 +342,11 @@ namespace Bumpolino.Tests
             Assert.That(TestScene.AllShown("caption"), Has.No.Member("Track"), "it is on all of them");
             yield return StartRace(keyboard.spaceKey);
             Assert.That(SceneManager.GetActiveScene().name, Is.EqualTo("RaceCircuit"));
-            Assert.That(TestScene.Shown("clock"), Is.EqualTo("Cup, Race 1 of 2\nThe Race starts in 3"));
+            Assert.That(TestScene.Shown("clock"), Is.EqualTo("Cup, Race 1 of 3\nThe Race starts in 3"));
+
+            // A shorter one, to get to its end.
+            var current = RaceSetup.Current;
+            RaceSetup.Current = new RaceSetup(current.Players, current.Options, new Cup(new[] { "RaceCircuit", "City" }, 1));
 
             yield return FinishRace(winner: 0);
             Assert.That(OverallStandings(), Is.EqualTo(new[] { "1st, Player 1, +10, 10", "2nd, Player 2, +8, 8" }));
@@ -352,7 +356,7 @@ namespace Bumpolino.Tests
 
             // The last Race is set up while this Track is still there.
             yield return WaitForQuestion();
-            var current = RaceSetup.Current;
+            current = RaceSetup.Current;
             RaceSetup.Current = new RaceSetup(current.Players, current.Options, new Cup(new[] { "City" }, 1));
             yield return null;
             yield return null;

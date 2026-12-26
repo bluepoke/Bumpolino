@@ -17080,7 +17080,8 @@ MonoBehaviour:
   track: {fileID: 706475750}
   laps: 5
   hasRefuelling: 1
-  movingObstacle: {fileID: 1324678725}
+  movingObstacles:
+  - {fileID: 1324678725}
 --- !u!4 &2037007817
 Transform:
   m_ObjectHideFlags: 0
