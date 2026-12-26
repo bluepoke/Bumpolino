@@ -9,7 +9,7 @@ using UnityEngine.TestTools;
 namespace Bumpolino.Tests
 {
     /// <summary>What holds for every Track.</summary>
-    [TestFixture("RaceCircuit"), TestFixture("City"), TestFixture("Desert"), TestFixture("Beach")]
+    [TestFixture("RaceCircuit"), TestFixture("City"), TestFixture("Desert"), TestFixture("Beach"), TestFixture("Mountains")]
     public class EveryTrackTests
     {
         const float RideHeight = 0.75f;

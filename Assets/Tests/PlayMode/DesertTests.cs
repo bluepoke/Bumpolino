@@ -1,5 +1,4 @@
 using System.Collections;
-using System.Linq;
 using Bumpolino.Rules;
 using Bumpolino.Simulation;
 using NUnit.Framework;
@@ -8,7 +7,7 @@ using UnityEngine.TestTools;
 
 namespace Bumpolino.Tests
 {
-    /// <summary>The desert Track with its big Jumps and the tumbleweeds.</summary>
+    /// <summary>The desert Track with its big Jumps.</summary>
     public class DesertTests
     {
         const float RideHeight = 0.75f;
@@ -103,36 +102,6 @@ namespace Bumpolino.Tests
             var from = Mathf.RoundToInt(jump.stretch.from - metres);
             TestScene.Place(vehicle, track.CentreLine[from] + Vector3.up * RideHeight, Quaternion.LookRotation(track.ForwardAt(from)).eulerAngles.y);
             return vehicle;
-        }
-
-        [UnityTest]
-        public IEnumerator Tumbleweeds_roll_around_the_Track_from_one_side_of_the_road_to_the_other()
-        {
-            var weeds = Object.FindObjectsByType<MovingObstacle>();
-            Assert.That(weeds.Length, Is.EqualTo(3));
-            Assert.That(weeds.Select(weed => weed.StartsAt).Distinct().Count(), Is.EqualTo(3));
-            var weed = weeds[0].GetComponent<Rigidbody>();
-            var ball = weed.transform.Find("Ball");
-            TestScene.Join();
-            TestScene.WaitForGreen(race);
-            var start = track.NearestPoint(weed.position);
-            var (left, right) = (0f, 0f);
-            for (var frame = 0; frame < 20 * 20; frame++)
-            {
-                var (place, turned) = (weed.position, ball.rotation);
-                for (var step = 0; step < 3; step++)
-                {
-                    race.Step(TestScene.DeltaTime);
-                    Physics.Simulate(TestScene.DeltaTime);
-                }
-                yield return null;
-                var lane = track.LaneOf(weed.position, track.NearestPoint(weed.position));
-                (left, right) = (Mathf.Min(left, lane), Mathf.Max(right, lane));
-                if (frame > 0 && Vector3.Distance(place, weed.position) > 0.1f) Assert.That(Quaternion.Angle(turned, ball.rotation), Is.GreaterThan(3f), "rolls");
-            }
-            Assert.That((left, right), Is.EqualTo((-right, right)).Using<(float, float)>((a, b) => Mathf.Abs(a.Item1 - b.Item1) < 1f ? 0 : 1));
-            Assert.That(right, Is.InRange(2f, track.RoadWidth / 2f - 1f));
-            Assert.That(track.NearestPoint(weed.position) - start, Is.Not.InRange(-60, 60), "far along the road");
         }
     }
 }

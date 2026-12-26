@@ -4,8 +4,8 @@ using UnityEngine;
 namespace Bumpolino.Simulation
 {
     /// <summary>
-    /// Covers the road in an underpass or a tunnel, with a wall on either side that holds back the land. Any Track can
-    /// have some.
+    /// Covers the road in an underpass or a tunnel, with a wall on either side. The land beside an underpass comes up to the walls.
+    /// A tunnel leads through a mountain that rises above the Roof. Any Track can have some.
     /// </summary>
     [Serializable]
     public struct Roof
@@ -20,6 +20,7 @@ namespace Bumpolino.Simulation
 
         public Stretch stretch;
         [Min(Bridge.LeastAbove), Tooltip("m from the road to the roof. Obstacles have to fit through")] public float height;
+        [Tooltip("The land leads over it")] public bool isTunnel;
 
         /// <summary>Whether a Vehicle in the middle of the road there is beneath it or hidden by its edge.</summary>
         internal bool Reaches(float metres) => metres > stretch.from - MetresHiddenBefore && metres < stretch.to + MetresHiddenBefore;

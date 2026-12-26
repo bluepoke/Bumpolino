@@ -49,6 +49,7 @@ track.RaceCircuit = Race circuit
 track.City = City
 track.Desert = Desert
 track.Beach = Beach
+track.Mountains = Mountains
 
 bots.none = None
 bots.Easy = Easy

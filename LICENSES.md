@@ -2,9 +2,9 @@
 
 | Asset | Used for | Source | Author | Licence |
 | --- | --- | --- | --- | --- |
-| `Grass005_1K-JPG_Color`, `Grass005_1K-JPG_NormalGL` | Grass and leaves | https://ambientcg.com/view?id=Grass005 | ambientCG | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| `Grass005_1K-JPG_Color`, `Grass005_1K-JPG_NormalGL` | Grass, mountain meadows and leaves | https://ambientcg.com/view?id=Grass005 | ambientCG | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | `Asphalt031_1K-JPG_Color`, `Asphalt031_1K-JPG_NormalGL` | Road | https://ambientcg.com/view?id=Asphalt031 | ambientCG | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
-| `Concrete042A_1K-JPG_Color`, `Concrete042A_1K-JPG_NormalGL` | Concrete walls, grandstands, rocks and clay | https://ambientcg.com/view?id=Concrete042A | ambientCG | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| `Concrete042A_1K-JPG_Color`, `Concrete042A_1K-JPG_NormalGL` | Concrete walls, grandstands, rocks, stone and clay | https://ambientcg.com/view?id=Concrete042A | ambientCG | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | `Planks023A_1K-JPG_Color`, `Planks023A_1K-JPG_NormalGL` | Crates and other wood | https://ambientcg.com/view?id=Planks023A | ambientCG | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | `Rubber004_1K-JPG_Color`, `Rubber004_1K-JPG_NormalGL` | Tyres | https://ambientcg.com/view?id=Rubber004 | ambientCG | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | `Plastic006_1K-JPG_Color`, `Plastic006_1K-JPG_NormalGL` | Traffic cones | https://ambientcg.com/view?id=Plastic006 | ambientCG | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |

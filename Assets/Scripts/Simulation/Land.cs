@@ -6,7 +6,8 @@ namespace Bumpolino.Simulation
 {
     /// <summary>
     /// A grid of ground around a Track. Under the road it keeps just below it, beside it it leads over gently to
-    /// the shape of the land. Beneath a Bridge or a Pier it stays where it is, as long as it is low enough, and beside a Roof it comes up to the walls.
+    /// the shape of the land. Beneath a Bridge or a Pier it stays where it is, as long as it is low enough, and beside a Roof it
+    /// comes up to the walls. A tunnel lies in a cutting, because its Roof brings the mountain above along.
     /// </summary>
     public sealed class Land
     {
@@ -109,7 +110,7 @@ namespace Bumpolino.Simulation
                 var lean = LeanAt(track, i);
                 pieces.Add(new Piece
                 {
-                    LeftEdge = track.LeftEdgeAt(i), RightEdge = track.RoadWidth / 2f, IsCovered = track.IsCovered(i), IsPier = track.IsPier(i),
+                    LeftEdge = track.LeftEdgeAt(i), RightEdge = track.RoadWidth / 2f, IsCovered = track.RoofAt(i) is { isTunnel: false }, IsPier = track.IsPier(i),
                     From = Level(line[i]), Way = Level(way), WayLength = Level(way).sqrMagnitude,
                     Height = line[i].y - track.RiseAt(i), Climb = way.y - track.RiseAt(next) + track.RiseAt(i),
                     Right = Level(right).normalized, Lean = lean, LeanChange = LeanAt(track, next) - lean

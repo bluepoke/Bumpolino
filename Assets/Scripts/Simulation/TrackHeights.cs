@@ -23,6 +23,7 @@ namespace Bumpolino.Simulation
         [Tooltip("m east and north of the middle of the Track")] public Vector2 centre;
         [Min(1f), Tooltip("m")] public float radius;
         [Tooltip("m")] public float height;
+        [Tooltip("The road leads through it rather than over it")] public bool isAboveRoad;
 
         public float HeightAt(float x, float z)
         {

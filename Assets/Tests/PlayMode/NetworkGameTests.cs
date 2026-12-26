@@ -284,7 +284,7 @@ namespace Bumpolino.Tests
         }
 
         [UnityTest]
-        public IEnumerator The_moving_Obstacle_is_where_the_tick_says([Values("Road Sweeper", "Tram", "Tumbleweed", "Crab")] string kind)
+        public IEnumerator The_moving_Obstacle_is_where_the_tick_says([Values("Road Sweeper", "Tram", "Tumbleweed", "Crab", "Rolling Rock")] string kind)
         {
             NetworkMeasurement.LayOutOval();
             Object.Instantiate(UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/Prefabs/{kind}.prefab"));

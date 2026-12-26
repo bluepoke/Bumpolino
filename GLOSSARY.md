@@ -97,7 +97,7 @@ A rise in the road that ends in a lip, from which **Vehicles** take off, with a 
 _Avoid_: Kicker, launch pad
 
 **Roof**:
-What covers the road in an underpass or a tunnel. It turns transparent while a **Vehicle** is beneath it.
+What covers the road in an underpass or a tunnel. It turns transparent while a **Vehicle** is beneath it, and so does the mountain above a tunnel.
 _Avoid_: Ceiling, lid
 
 **Sea**:

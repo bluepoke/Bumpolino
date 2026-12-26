@@ -1,4 +1,4 @@
-// Grass, asphalt and paving. The textures are laid on the world from above, so that meshes need no texture coordinates.
+// Grass, sand, asphalt and paving, and on request rock and snow. The textures are laid on the world from above, so that meshes need no texture coordinates.
 // They only bring structure, the colours come from the material. Procedural noise hides that the textures repeat
 // and makes lighter and darker patches that can still be seen from high above.
 Shader "Bumpolino/Ground"
@@ -16,6 +16,9 @@ Shader "Bumpolino/Ground"
         _PatchStrength("Strength of the Patches", Range(0, 1)) = 0.6
         _Mixing("Mixing with Copies in other Sizes and Directions", Range(0, 1)) = 1
         _Smoothness("Smoothness", Range(0, 1)) = 0
+        _Rocks("How much bare Rock, first where it is steep", Range(0, 1)) = 0
+        _RockColor("Colour of the Rock", Color) = (0.5, 0.48, 0.45, 1)
+        _SnowFrom("Snow from this Height on (m)", Float) = 1000
     }
 
     SubShader
@@ -36,6 +39,9 @@ Shader "Bumpolino/Ground"
             half _PatchStrength;
             half _Mixing;
             half _Smoothness;
+            half _Rocks;
+            half4 _RockColor;
+            float _SnowFrom;
         CBUFFER_END
 
         struct Attributes
@@ -63,117 +69,9 @@ Shader "Bumpolino/Ground"
 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
 
-            TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
-            TEXTURE2D(_BumpMap); SAMPLER(sampler_BumpMap);
+            #include "GroundSurface.hlsl"
 
-            struct Varyings
-            {
-                float4 positionCS : SV_POSITION;
-                float3 positionWS : TEXCOORD0;
-                half3 normalWS : TEXCOORD1;
-            };
-
-            float Hash(float2 cell)
-            {
-                float3 p = frac(float3(cell.xyx) * 0.1031);
-                p += dot(p, p.yzx + 33.33);
-                return frac((p.x + p.y) * p.z);
-            }
-
-            // Smooth random values between 0 and 1, one per unit.
-            float Noise(float2 place)
-            {
-                float2 cell = floor(place);
-                float2 share = place - cell;
-                share = share * share * share * (share * (share * 6 - 15) + 10);
-                return lerp(
-                    lerp(Hash(cell), Hash(cell + float2(1, 0)), share.x),
-                    lerp(Hash(cell + float2(0, 1)), Hash(cell + float2(1, 1)), share.x), share.y);
-            }
-
-            // Large shapes with ever smaller ones on top. Turned each time, so that no grid shows.
-            float FractalNoise(float2 place)
-            {
-                const float2x2 turn = float2x2(0.8, 0.6, -0.6, 0.8);
-                float sum = 0;
-                float weight = 0.5;
-                for (int i = 0; i < 5; i++)
-                {
-                    sum += weight * Noise(place);
-                    place = mul(turn, place) * 2.03 + 17.1;
-                    weight *= 0.5;
-                }
-                return sum / 0.96875;
-            }
-
-            // The texture around its own average, so that it brings structure but no colour of its own.
-            half3 Structure(float2 uv)
-            {
-                half3 average = SAMPLE_TEXTURE2D_LOD(_BaseMap, sampler_BaseMap, 0.5, 16).rgb;
-                return SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, uv).rgb / max(average, 0.01);
-            }
-
-            half2 Bump(float2 uv)
-            {
-                return UnpackNormal(SAMPLE_TEXTURE2D(_BumpMap, sampler_BumpMap, uv)).xy;
-            }
-
-            Varyings Vertex(Attributes input)
-            {
-                Varyings output;
-                output.positionWS = TransformObjectToWorld(input.positionOS.xyz);
-                output.positionCS = TransformWorldToHClip(output.positionWS);
-                output.normalWS = TransformObjectToWorldNormal(input.normalOS);
-                return output;
-            }
-
-            half4 Fragment(Varyings input) : SV_Target
-            {
-                half3 normal = normalize(input.normalWS);
-
-                // From the side that the surface faces most, so that walls are not smeared.
-                half3 facing = abs(normal);
-                bool isWall = max(facing.x, facing.z) > facing.y;
-                float2 place = !isWall ? input.positionWS.xz : facing.x > facing.z ? input.positionWS.zy : input.positionWS.xy;
-
-                // The same texture a second time, turned and in another size. Noise decides where which one shows.
-                // Not for a pattern such as paving, which lies in rows.
-                float2 uv = place / _TextureSize;
-                float2 otherUv = mul(float2x2(0.36, 0.93, -0.93, 0.36), uv) * 0.73 + 0.37;
-                half mix = _Mixing * smoothstep(0.35, 0.65, FractalNoise(place / (_TextureSize * 0.8)));
-                half3 structure = lerp(Structure(uv), Structure(otherUv), mix);
-
-                // And a third time far larger, because from high above the fine structure melts into one colour.
-                structure *= lerp(1, Structure(otherUv * 0.17), 0.6 * _Mixing);
-
-                half patches = FractalNoise(place / _PatchSize + 5.3);
-                half3 colour = lerp(_BaseColor.rgb, _PatchColor.rgb, smoothstep(0.3, 0.7, patches) * _PatchStrength);
-                colour *= lerp(1, structure, _TextureStrength);
-
-                if (!isWall)
-                {
-                    half2 bump = lerp(Bump(uv), Bump(otherUv), mix) * _BumpStrength;
-                    normal = normalize(normal + half3(bump.x, 0, bump.y));
-                }
-
-                InputData inputData = (InputData)0;
-                inputData.positionWS = input.positionWS;
-                inputData.positionCS = input.positionCS;
-                inputData.normalWS = normal;
-                inputData.viewDirectionWS = GetWorldSpaceNormalizeViewDir(input.positionWS);
-                inputData.shadowCoord = TransformWorldToShadowCoord(input.positionWS);
-                inputData.bakedGI = SampleSH(normal);
-                inputData.normalizedScreenSpaceUV = GetNormalizedScreenSpaceUV(input.positionCS);
-                inputData.shadowMask = 1;
-
-                SurfaceData surface = (SurfaceData)0;
-                surface.albedo = saturate(colour);
-                surface.smoothness = _Smoothness;
-                surface.occlusion = 1;
-                surface.alpha = 1;
-                surface.normalTS = half3(0, 0, 1);
-                return half4(UniversalFragmentBlinnPhong(inputData, surface).rgb, 1);
-            }
+            half4 Fragment(Varyings input) : SV_Target { return half4(LitGround(input), 1); }
             ENDHLSL
         }
 

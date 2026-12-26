@@ -49,6 +49,7 @@ track.RaceCircuit = Rennstrecke
 track.City = Stadt
 track.Desert = Wüste
 track.Beach = Strand
+track.Mountains = Gebirge
 
 bots.none = Keine
 bots.Easy = Leicht
