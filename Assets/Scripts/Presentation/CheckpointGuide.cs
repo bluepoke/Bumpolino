@@ -33,7 +33,14 @@ namespace Bumpolino.Presentation
         [SerializeField, Tooltip("Points along its z axis")] Transform arrow;
         [SerializeField, Tooltip("Get the colour of the Player")] Renderer[] coloured;
 
+        // m from the origin of the arrow to its edges: to the sides, back and ahead.
+        const float ArrowReach = 1.65f;
+        const float ArrowReachBack = 1.55f;
+        const float ArrowReachAhead = 2.1f;
+
         (int checkpoint, int number, int count)? shown;
+        PlayerView view;
+        Vector3 middleOfSwing;
 
         /// <summary>The number of the Checkpoint that it leads to.</summary>
         public int Checkpoint => shown?.checkpoint ?? -1;
@@ -43,6 +50,7 @@ namespace Bumpolino.Presentation
         /// <param name="view">The only one that shows it.</param>
         public void LeadTo(Track track, int checkpoint, Vehicle vehicle, int number, int count, PlayerView view)
         {
+            this.view = view;
             view.Claim(gameObject);
             if (shown != (checkpoint, number, count))
             {
@@ -54,6 +62,22 @@ namespace Bumpolino.Presentation
             PointTo(track.Checkpoints[checkpoint], vehicle.transform.position);
         }
 
+        /// <summary>What the arrow takes up on the screen while it swings, in pixels. Null if this view doesn't show it.</summary>
+        public Rect? ArrowOnScreen(Vector2 screen, PlayerView from)
+        {
+            if (!isActiveAndEnabled || from != view) return null;
+            var (lowest, highest) = (Vector2.positiveInfinity, Vector2.negativeInfinity);
+            foreach (var across in new[] { -ArrowReach, ArrowReach })
+                foreach (var along in new[] { -ArrowReachBack - ArrowSwing, ArrowReachAhead + ArrowSwing })
+                {
+                    var place = from.Camera.WorldToViewportPoint(middleOfSwing + arrow.rotation * new Vector3(across, 0f, along));
+                    if (place.z <= 0f) return null;
+                    var corner = Elements.OnScreen(screen, from.Camera, place);
+                    (lowest, highest) = (Vector2.Min(lowest, corner), Vector2.Max(highest, corner));
+                }
+            return Rect.MinMaxRect(lowest.x, lowest.y, highest.x, highest.y);
+        }
+
         void OnDestroy() => Destroy(arch.sharedMesh);
 
         void PointTo(Checkpoint checkpoint, Vector3 place)
@@ -61,7 +85,8 @@ namespace Bumpolino.Presentation
             var way = Vector3.ProjectOnPlane(checkpoint.Position - place, Vector3.up);
             var direction = way == Vector3.zero ? checkpoint.Forward : way.normalized;
             var swing = Mathf.Sin(Time.time * SwingsPerSecond * 2f * Mathf.PI) * ArrowSwing;
-            arrow.SetPositionAndRotation(place + Vector3.up * ArrowHeight + direction * swing, Quaternion.LookRotation(direction));
+            middleOfSwing = place + Vector3.up * ArrowHeight;
+            arrow.SetPositionAndRotation(middleOfSwing + direction * swing, Quaternion.LookRotation(direction));
         }
 
         void Wear(PlayerMarker marker)

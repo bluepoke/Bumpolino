@@ -19,6 +19,10 @@ namespace Bumpolino.Presentation
 
         readonly List<CheckpointGuide> guides = new List<CheckpointGuide>();
 
+        /// <summary>What the arrows in this view take up on the screen, in pixels.</summary>
+        public IEnumerable<Rect> ArrowsOnScreen(Vector2 screen, PlayerView view) =>
+            guides.Select(guide => guide.ArrowOnScreen(screen, view)).Where(place => place.HasValue).Select(place => place.Value);
+
         void LateUpdate()
         {
             for (var i = guides.Count; i < players.Vehicles.Count; i++) guides.Add(Instantiate(guidePrefab, transform));

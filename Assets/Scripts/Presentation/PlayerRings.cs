@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using Bumpolino.Controls;
 using Bumpolino.Rules;
 using Bumpolino.Simulation;
@@ -16,8 +17,8 @@ namespace Bumpolino.Presentation
     /// symbols and names.
     /// </summary>
     [RequireComponent(typeof(UIDocument))]
-    // After the camera has moved, so that the numbers don't lag behind.
-    [DefaultExecutionOrder(100)]
+    // After the camera has moved, so that the numbers don't lag behind, and after the arrows to missed Checkpoints.
+    [DefaultExecutionOrder(110)]
     public sealed class PlayerRings : MonoBehaviour
     {
         const float SecondsToGrow = 0.6f;
@@ -35,6 +36,9 @@ namespace Bumpolino.Presentation
         readonly List<Dictionary<Vehicle, RingOnScreen>> ringsOnScreen = new List<Dictionary<Vehicle, RingOnScreen>>();
         readonly List<(int position, float changedAt)> shown = new List<(int, float)>();
         IReadOnlyList<PlayerView> views;
+        MissedCheckpoints missed;
+
+        void Awake() => missed = FindAnyObjectByType<MissedCheckpoints>();
 
         void LateUpdate()
         {
@@ -72,7 +76,9 @@ namespace Bumpolino.Presentation
             {
                 foundPowerUps[i].Show(race.Standings, numbers.parent.Q("found"), views[i].Camera);
                 // The results say who is who.
-                if (!isOver) nameTags[i].Show(race, numbers.parent.Q("names"), views[i].Camera, ringsOnScreen[i], foundPowerUps[i]);
+                if (isOver) continue;
+                var arrows = missed ? missed.ArrowsOnScreen(numbers.layout.size, views[i]) : Enumerable.Empty<Rect>();
+                nameTags[i].Show(race, numbers.parent.Q("names"), views[i].Camera, ringsOnScreen[i], foundPowerUps[i], arrows);
             }
             Show(numbers.parent.Q("names"), !isOver);
         }

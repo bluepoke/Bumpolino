@@ -7,6 +7,7 @@ using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.TestTools;
+using UnityEngine.UIElements;
 
 namespace Bumpolino.Tests
 {
@@ -112,6 +113,43 @@ namespace Bumpolino.Tests
             Put(vehicle, missed, metresPast: -8f);
             yield return null;
             Assert.That(Vector3.Angle(arrow.forward, missed.Forward), Is.LessThan(5f), "through it");
+        }
+
+        [UnityTest]
+        public IEnumerator No_name_covers_the_arrow([Values] bool isFullTrackView, [Values(-12f, 12f)] float metresPast)
+        {
+            var vehicle = TestScene.Join("Maximilianos");
+            var other = TestScene.Join("Anna");
+            TestScene.StartRace(race);
+            PassUpTo(3, vehicle);
+            Miss(3, vehicle);
+            var missed = track.Checkpoints[3];
+            Put(vehicle, missed, metresPast, metresAbove: 50f);
+            Put(vehicle, missed, metresPast);
+            var view = Camera.main;
+            var zoom = view.GetComponent<SharedZoom>();
+            zoom.enabled = false;
+            // In front of it, so that the other name is where the arrow is.
+            var front = Vector3.ProjectOnPlane(view.transform.forward, Vector3.up).normalized * -4f;
+            TestScene.Place(other, vehicle.transform.position + front, 0f);
+            for (var i = 0; i < 300; i++) zoom.Follow(TestScene.DeltaTime);
+            if (isFullTrackView) view.transform.SetPositionAndRotation(zoom.FullTrackView.position, zoom.FullTrackView.rotation);
+            yield return new WaitForSeconds(1f);
+
+            var arrow = Guides.Single().transform.Find("Arrow");
+            // While it swings to and fro once.
+            for (var since = Time.time; Time.time - since < 0.7f;)
+            {
+                yield return null;
+                var tags = TestScene.Screen.Query("name-tag").ToList();
+                Assert.That(tags.Count(tag => tag.visible), Is.EqualTo(2));
+                var size = tags[0].parent.layout.size;
+                var points = arrow.GetComponentsInChildren<MeshFilter>()
+                    .SelectMany(part => part.sharedMesh.vertices.Select(part.transform.TransformPoint))
+                    .Select(point => view.WorldToViewportPoint(point))
+                    .Select(point => new Vector2(point.x, 1f - point.y) * size).ToArray();
+                foreach (var tag in tags) Assert.That(points.Any(tag.worldBound.Contains), Is.False, tag.Q<Label>().text);
+            }
         }
 
         [UnityTest]

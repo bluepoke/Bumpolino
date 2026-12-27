@@ -46,7 +46,8 @@ namespace Bumpolino.Presentation
         /// <param name="layer">Covers the whole screen, and is below the numbers.</param>
         /// <param name="rings">Those in this view, by the Vehicles that have them.</param>
         /// <param name="found">The symbols that flash in this view.</param>
-        public void Show(Race race, VisualElement layer, Camera view, IReadOnlyDictionary<Vehicle, RingOnScreen> rings, FoundPowerUps found)
+        /// <param name="arrows">Those to missed Checkpoints in this view.</param>
+        public void Show(Race race, VisualElement layer, Camera view, IReadOnlyDictionary<Vehicle, RingOnScreen> rings, FoundPowerUps found, IEnumerable<Rect> arrows)
         {
             var screen = layer.layout.size;
             foreach (var vehicle in race.Standings)
@@ -69,7 +70,7 @@ namespace Bumpolino.Presentation
                 if (!shown.Contains(tag)) shown.Add(tag);
             }
             Sort();
-            KeepApart(shown.Where(tag => found.IsFlashing(tag.Vehicle)).Select(tag => FoundPowerUps.PlaceOnScreen(tag.Vehicle, screen, view)));
+            KeepApart(shown.Where(tag => found.IsFlashing(tag.Vehicle)).Select(tag => FoundPowerUps.PlaceOnScreen(tag.Vehicle, screen, view)).Concat(arrows));
             foreach (var tag in shown)
             {
                 tag.Plate.style.left = tag.Place.x;
@@ -119,10 +120,10 @@ namespace Bumpolino.Presentation
         }
 
         /// <summary>Moves names that would cover each other further away from their Vehicles, smoothly.</summary>
-        /// <param name="symbols">Those of found Power-Ups, which must not be covered either.</param>
-        void KeepApart(IEnumerable<Rect> symbols)
+        /// <param name="uncovered">Places of found Power-Ups and arrows, which must not be covered either.</param>
+        void KeepApart(IEnumerable<Rect> uncovered)
         {
-            var taken = symbols.ToList();
+            var taken = uncovered.ToList();
             // From the lowest on, so that a name moves over those of the Vehicles in front of it.
             foreach (var tag in shown)
             {
