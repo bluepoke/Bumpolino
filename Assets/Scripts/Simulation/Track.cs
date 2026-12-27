@@ -49,7 +49,7 @@ namespace Bumpolino.Simulation
         [SerializeField] Roof[] roofs = { };
         [SerializeField, FormerlySerializedAs("piers"), Tooltip("Where the road leads over a Pier or a Plank Bridge")] Stretch[] planked = { };
         [SerializeField] Sea sea;
-        [SerializeField] River river;
+        [SerializeField] River river = new River();
         [SerializeField] Puddle[] puddles = { };
         [SerializeField] PitLane pitLane;
         [SerializeField, Tooltip("Ways that moving Obstacles take apart from the road")] Route[] routes = { };
@@ -136,6 +136,7 @@ namespace Bumpolino.Simulation
         {
             foreach (var roof in roofs) yield return EndsOf(roof.stretch);
             foreach (var planks in planked) yield return EndsOf(planks);
+            foreach (var bridge in bridges) yield return EndsOf(bridge.WalledOff());
 
             static (int, int) EndsOf(Stretch stretch) =>
                 (Mathf.RoundToInt(stretch.from / MetresBetweenPoints), Mathf.RoundToInt(stretch.to / MetresBetweenPoints));

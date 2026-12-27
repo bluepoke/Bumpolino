@@ -19,6 +19,9 @@ namespace Bumpolino.Simulation
         // m. Nobody on a Bridge is further below its road, not even while they hop beneath it.
         internal const float LeastBelow = 1f;
 
+        // m that a Vehicle can still drive up at once.
+        const float HighestStep = 0.2f;
+
         // Rise for every m to the side, steeper than any road.
         const float Steepest = 0.35f;
 
@@ -28,6 +31,14 @@ namespace Bumpolino.Simulation
 
         /// <summary>m that it raises the road.</summary>
         public float RiseAt(float metres) => stretch.Has(metres) ? height * Mathf.SmoothStep(0f, 1f, FromFoot(metres) / ramp) : 0f;
+
+        /// <summary>From where to where the walls are too high to drive up from beside the road.</summary>
+        internal Stretch WalledOff()
+        {
+            var foot = 0f;
+            while (foot < ramp && height * Mathf.SmoothStep(0f, 1f, foot / ramp) < HighestStep) foot++;
+            return new Stretch { from = stretch.from + foot, to = stretch.to - foot };
+        }
 
         /// <summary>Whether there is a way through beneath it.</summary>
         public bool IsOpenBelow(float metres) => stretch.Has(metres) && FromFoot(metres) >= ramp;

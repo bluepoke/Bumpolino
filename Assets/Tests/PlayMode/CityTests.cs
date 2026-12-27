@@ -86,6 +86,29 @@ namespace Bumpolino.Tests
         }
 
         [UnityTest]
+        public IEnumerator A_Bot_that_was_pushed_down_beside_the_ramp_of_the_Bridge_gets_back_onto_the_road(
+            [Values(314f, 318f, 324f)] float metres, [Values(-9.5f, -12f)] float beside, [Values(0f, 120f, 240f)] float turnedBy)
+        {
+            yield return LoadCity(withObstacles: true);
+            foreach (var obstacle in Object.FindObjectsByType<Obstacle>()) obstacle.gameObject.SetActive(false);
+            var vehicle = TestScene.Join();
+            TestScene.StartRace(race);
+            race.Accept(vehicle, new RaceProgress { CheckpointsPassed = 1 + track.Checkpoints.TakeWhile((_, i) => track.PointOf(i) < metres).Count() }, 1);
+            var pose = track.PoseAt(metres, beside);
+            TestScene.Place(vehicle, Ground.At(pose.position + Vector3.up * 3f).Value.point + Vector3.up * TestScene.RideHeight, pose.rotation.eulerAngles.y + turnedBy);
+
+            var bot = new Bot(vehicle, track, BotLevel.Medium, 0, race);
+            for (var seconds = 0f; !IsOnRoad(); seconds += TestScene.DeltaTime)
+            {
+                Assert.That(seconds, Is.LessThan(12f), $"still at {track.NearestPoint(vehicle.transform.position)} m, {vehicle.transform.position}");
+                TestScene.Simulate(TestScene.DeltaTime, (vehicle, bot.ReadInput()));
+                race.Step(TestScene.DeltaTime);
+            }
+
+            bool IsOnRoad() => !track.IsBesideRoad(vehicle.transform.position + Vector3.down * TestScene.RideHeight);
+        }
+
+        [UnityTest]
         public IEnumerator The_tram_has_room_all_the_way_round_behind_houses_and_along_the_road()
         {
             yield return LoadCity(withObstacles: true);
