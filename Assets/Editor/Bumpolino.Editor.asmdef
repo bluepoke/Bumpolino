@@ -1,0 +1,7 @@
+{
+    "name": "Bumpolino.Editor",
+    "rootNamespace": "Bumpolino.Editor",
+    "includePlatforms": [
+        "Editor"
+    ]
+}

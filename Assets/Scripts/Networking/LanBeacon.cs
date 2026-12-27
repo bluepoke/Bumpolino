@@ -25,7 +25,7 @@ namespace Bumpolino.Networking
         public void Dispose() => socket.Dispose();
 
         /// <summary>Answers everybody who has asked since the last time.</summary>
-        public void Answer(LanGame game) => socket.Receive((message, from) =>
+        public void Answer(OpenGame game) => socket.Receive((message, from) =>
         {
             if (LanAnnouncement.IsQuestion(message)) socket.Send(LanAnnouncement.Answer(id, game), from);
         });

@@ -9,7 +9,7 @@ namespace Bumpolino.Presentation
 {
     /// <summary>
     /// Asks below the results whether to race on or to go back to the menu. Anyone on this PC may answer. In a network game
-    /// that is up to the Host, and the others can only wait or leave.
+    /// that is up to the PC that leads, and the others can only wait or leave.
     /// </summary>
     [RequireComponent(typeof(UIDocument))]
     public sealed class WhatNext : MonoBehaviour
@@ -45,14 +45,15 @@ namespace Bumpolino.Presentation
                 if (share.Pressed(MenuButton.Right)) isMenuSelected = true;
                 if (!share.Pressed(MenuButton.Confirm)) continue;
                 if (NetworkPlay.Together is not { } together) LeadOn();
-                else if (together.IsHost) LeadOn(together);
+                else if (together.IsLeader) LeadOn(together);
                 else if (isMenuSelected) together.Leave();
                 else continue;
                 enabled = false;
                 return;
             }
-            again.text = Texts.Get(NetworkPlay.Together is { IsHost: false } ? "race.wait" : Again);
-            menu.text = Texts.Get(NetworkPlay.Together is not { } game ? "race.menu" : game.IsHost ? "race.lobby" : "race.leave");
+            again.text = NetworkPlay.Together is not { IsLeader: false } waiting ? Texts.Get(Again)
+                : waiting is { IsOnServer: true, Leader: var (number, name) } ? Texts.Get("race.wait-for", Texts.NameOf(name, number)) : Texts.Get("race.wait");
+            menu.text = Texts.Get(NetworkPlay.Together is not { } game ? "race.menu" : game.IsLeader ? "race.lobby" : "race.leave");
             again.EnableInClassList("selected", !isMenuSelected);
             menu.EnableInClassList("selected", isMenuSelected);
         }

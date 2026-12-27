@@ -1,0 +1,56 @@
+# The Server
+
+Runs games over the internet. A small service (`Manager`) keeps the list of games and starts one process of the game for each of them. PCs ask it for the list over HTTPS through Traefik. The Races themselves use UDP, directly to the container.
+
+## Needed once
+
+- A DNS record of type A for `bumpolino.schicht8.eu` that points directly to the server.
+- UDP ports 7979 to 7986 open in the firewall, one for each game.
+- The module "Linux Dedicated Server Build Support" for the Unity version of this project (Unity Hub → Installs → Add modules).
+
+## Build
+
+1. In Unity: **Bumpolino → Build for the Server**. The game ends up in `Server/game`.
+2. Pack what Docker needs, in the root of the repository:
+
+   ```
+   tar -czf Builds/bumpolino-server.tar.gz --exclude=bin --exclude=obj Server/Dockerfile Server/Manager Server/game Assets/Scripts/Rules
+   ```
+
+3. In Portainer: **Images → Build a new image → Upload**. Name `bumpolino-server:latest`, the file from step 2, Dockerfile path `Server/Dockerfile`.
+
+With Docker at hand, `docker build -t bumpolino-server -f Server/Dockerfile .` does the same as steps 2 and 3.
+
+## Install
+
+In Portainer: **Stacks → Add stack**, and paste `compose.yaml`. Set these variables if your Traefik differs:
+
+| Variable | Default | What it is |
+| --- | --- | --- |
+| `TRAEFIK_NETWORK` | `traefik` | The Docker network that Traefik is in |
+| `TRAEFIK_ENTRYPOINT` | `websecure` | Its entry point for HTTPS |
+| `TRAEFIK_CERTRESOLVER` | `letsencrypt` | What gets the certificates |
+| `DOMAIN` | `bumpolino.schicht8.eu` | The address that the game asks |
+| `MOST_GAMES_PER_ADDRESS` | `2` | How many games one internet connection can have open |
+
+`https://bumpolino.schicht8.eu/games` then shows the version and an empty list.
+
+## Update
+
+Every PC needs the same version of the game as the server. Raise the version in Unity (Project Settings → Player → Version), build and upload the image again, and choose **Update the stack**. That ends all running games. Then give the new version of the game to everybody.
+
+## Look after it
+
+- The log of the container shows when games are created and end, when PCs join and leave, and how a game has crashed. It never shows a Join Code.
+- After each Race it also shows the lowest rate of the simulation. It has to stay close to 60 steps per second. If it doesn't with all games running, lower `MOST_GAMES`.
+- `MOST_GAMES` and the number of ports belong together. The menu shows at most 8 games.
+
+## Try it without a server
+
+The service also starts the Windows version of the game. It needs a `version.txt` with the version beside it.
+
+```powershell
+$env:GAME_PATH = "C:\path\to\Bumpolino.exe"; $env:ASPNETCORE_URLS = "http://localhost:8080"; dotnet run --project Server/Manager
+```
+
+Start the game with `-server http://localhost:8080` to use it. `dotnet test Server/Manager.Tests` runs the tests of the service.

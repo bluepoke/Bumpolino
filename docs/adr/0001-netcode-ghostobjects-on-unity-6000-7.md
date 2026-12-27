@@ -1,16 +1,19 @@
 # Netcode with GhostObjects on Unity 6000.7 LTS
 
-Vehicles should respond to input immediately and still bump each other consistently on every PC. Each PC therefore has to predict the physics and correct it once the host has decided. We use Unity Netcode (`com.unity.netcode`, 7.3 or later) with GhostObjects on Unity 6000.7 LTS; one player's PC is the host, and there is no dedicated server.
+Vehicles should respond to input immediately and still bump each other consistently on every PC. Each PC therefore has to predict the physics and correct it once the host has decided. We use Unity Netcode (`com.unity.netcode`, 7.3 or later) with GhostObjects on Unity 6000.7 LTS; on the LAN one player's PC is the host. Over the internet a dedicated server takes its part, with one process of the game for each network game (#24).
 
 ## Considered Options
 
 - **Netcode for GameObjects**: simpler, but simulates physics only on the host and has no rollback. Bumps would be delayed for everyone else.
+- **Unity Relay for the internet**: needs no server of our own, but Unity's online services and an account there, and the game would still end with the host.
+- **Several games in one process on the server**: would save memory, but Netcode and the physics scene exist only once in each process, and a crash would end all games.
 - **Unity 6000.5 with direct ECS ghosts**: possible without upgrading Unity, but requires ECS and Unity Physics instead of regular GameObjects.
 
 ## Consequences
 
 - The entire default physics scene is simulated again several times during corrections. A Track may therefore have at most 25 Loose Obstacles, and purely visual physics belongs in a separate physics scene.
-- If the host leaves the game, the race ends.
+- If the host leaves a game on the LAN, the race ends. On the server it goes on, and another PC takes the lead.
+- The game has to be built twice from the same source, for the PCs and for the server. Different versions refuse each other.
 
 ## Confirmation
 

@@ -13,11 +13,16 @@ namespace Bumpolino.Tests
         /// <summary>The ones on the other PCs. Those here follow after them.</summary>
         public LobbyPlayer[] Others = new LobbyPlayer[0];
 
-        public LanGame[] Games = new LanGame[0];
+        public OpenGame[] Games = new OpenGame[0];
         public GameOptions SetByHost;
         public NetworkGameEnd? End;
         public bool IsIn;
         public bool IsHere;
+        public bool IsServed;
+        public OpenGame[] OnServer;
+        public NetworkGameEnd? Problem;
+        public (string name, string code)? Created;
+        public string GivenCode;
         public bool IsRaceOn;
         public int StartedRaces;
 
@@ -25,14 +30,20 @@ namespace Bumpolino.Tests
 
         public override bool IsJoining => false;
         public override bool IsInLobby => IsIn;
-        public override bool IsHost => IsHere;
+        public override bool IsLeader => IsHere;
+        public override (int number, string name)? Leader => IsHere ? (Others.Length + 1, here.FirstOrDefault().Name) : Others.Length > 0 ? (1, Others[0].Name) : null;
+        public override bool IsOnServer => IsServed;
+        public override string GameName => Created?.name ?? "Kitchen";
+        public override string JoinCode => Created?.code ?? GivenCode;
+        public override IReadOnlyList<OpenGame> ServerGames => OnServer;
+        public override NetworkGameEnd? ServerProblem => Problem;
         public override bool IsTravelling => false;
         public override bool IsMissingRace => IsRaceOn;
         public override IReadOnlyList<LobbyPlayer> Players => Others.Concat(here).ToArray();
         public override bool AreAllReady => Players.All(player => player.IsReady);
         public override GameOptions Options => SetByHost;
         public override NetworkGameEnd? LastEnd => End;
-        public override IReadOnlyList<LanGame> LanGames => Games;
+        public override IReadOnlyList<OpenGame> LanGames => Games;
 
         /// <summary>Takes the place of the real one until the next scene.</summary>
         public static PretendedGame Begin()
@@ -47,15 +58,33 @@ namespace Bumpolino.Tests
 
         public override void LookForLanGames() { }
 
+        public override void LookForServerGames() { }
+
+        public override void Create(string name, string joinCode, GameOptions options)
+        {
+            Created = (name, joinCode);
+            SetByHost = options;
+            IsIn = IsHere = IsServed = true;
+        }
+
         public override bool Open(PlayerChoices choices, GameOptions options)
         {
             SetByHost = options;
             return IsIn = IsHere = true;
         }
 
-        public override void Join(LanGame game) => IsIn = true;
+        public override void Join(OpenGame game, string joinCode = "")
+        {
+            GivenCode = joinCode;
+            IsIn = true;
+            IsServed = game.Id != "";
+        }
 
-        public override void Leave() => IsIn = IsHere = false;
+        public override void Leave()
+        {
+            IsIn = IsHere = IsServed = false;
+            End = null;
+        }
 
         public override void Share(PlayerChoices choices)
         {

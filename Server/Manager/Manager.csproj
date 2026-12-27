@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>Bumpolino.Server</RootNamespace>
+    <AssemblyName>Bumpolino.Manager</AssemblyName>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+  <!-- The same rules as in the game. Those have no nullable references. -->
+  <ItemGroup>
+    <Compile Include="../../Assets/Scripts/Rules/ShortText.cs;../../Assets/Scripts/Rules/GameName.cs;../../Assets/Scripts/Rules/JoinCode.cs" LinkBase="Rules" />
+  </ItemGroup>
+</Project>

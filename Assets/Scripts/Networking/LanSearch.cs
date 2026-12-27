@@ -20,11 +20,11 @@ namespace Bumpolino.Networking
         const float SecondsToForget = 3.5f;
 
         readonly LanSocket socket = new LanSocket(0);
-        readonly List<(int id, LanGame game, float heardAt)> found = new List<(int, LanGame, float)>();
+        readonly List<(int id, OpenGame game, float heardAt)> found = new List<(int, OpenGame, float)>();
         float askedAt = float.NegativeInfinity;
 
         /// <summary>In the order in which they were found, so that the list doesn't jump.</summary>
-        public IReadOnlyList<LanGame> Games { get; private set; } = new LanGame[0];
+        public IReadOnlyList<OpenGame> Games { get; private set; } = new OpenGame[0];
 
         public void Dispose() => socket.Dispose();
 
@@ -44,7 +44,7 @@ namespace Bumpolino.Networking
             Games = found.Select(other => other.game).ToArray();
         }
 
-        void Remember(int id, LanGame game, float now)
+        void Remember(int id, OpenGame game, float now)
         {
             var place = found.FindIndex(other => other.id == id);
             if (place < 0) found.Add((id, game, now));

@@ -18,11 +18,13 @@ namespace Bumpolino.Controls
         int letter;
         int lastUpdate;
 
-        /// <param name="letters">All that can be chosen one by one. Small, because each word begins with a capital.</param>
+        /// <param name="letters">All that can be chosen one by one. Small ones if each word shall begin with a capital.</param>
         /// <param name="append">Adds a letter to a text, or leaves it as it is if the letter can't be there.</param>
         /// <param name="isTyped">Only with a keyboard.</param>
-        internal TextEntry(DeviceShare share, string letters, Func<string, char, string> append, bool isTyped)
+        /// <param name="text">What is there already.</param>
+        public TextEntry(DeviceShare share, string letters, Func<string, char, string> append, bool isTyped, string text = "")
         {
+            Text = text;
             this.share = share;
             this.letters = letters;
             this.append = append;
@@ -37,20 +39,20 @@ namespace Bumpolino.Controls
         public bool IsTyped => typedOn != null;
 
         /// <summary>As far as it has got.</summary>
-        public string Text { get; private set; } = "";
+        public string Text { get; private set; }
 
         /// <summary>The one that a Player who doesn't type is just choosing. It is not part of the text yet.</summary>
         public char Letter => Text == "" || Text[Text.Length - 1] is ' ' or '-' ? char.ToUpperInvariant(letters[letter]) : letters[letter];
 
         /// <summary>Does what was pressed in this frame.</summary>
-        internal TextEntryResult Update()
+        public TextEntryResult Update()
         {
             lastUpdate = Time.frameCount;
             return IsTyped ? Type() : Spell();
         }
 
         /// <summary>Has to be called when it is over.</summary>
-        internal void Close()
+        public void Close()
         {
             if (IsTyped) typedOn.onTextInput -= Take;
         }
@@ -77,7 +79,7 @@ namespace Bumpolino.Controls
             if (share.Pressed(MenuButton.Right)) GoOn();
             if (share.Pressed(MenuButton.Left))
             {
-                letter = Text == "" ? 0 : Mathf.Max(0, letters.IndexOf(char.ToLowerInvariant(Text[Text.Length - 1])));
+                letter = Text == "" ? 0 : Mathf.Max(0, letters.IndexOf(Text.Substring(Text.Length - 1), StringComparison.OrdinalIgnoreCase));
                 RemoveLast();
             }
             return TextEntryResult.Open;
@@ -104,7 +106,8 @@ namespace Bumpolino.Controls
         }
     }
 
-    enum TextEntryResult
+    /// <summary>How far somebody has got with a text.</summary>
+    public enum TextEntryResult
     {
         Open,
         Done,

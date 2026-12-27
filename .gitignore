@@ -25,3 +25,9 @@ sysinfo.txt
 
 # Local tool settings
 .claude/settings.local.json
+
+# The service that runs the games on the Server
+!/Server/**/*.csproj
+/Server/**/bin/
+/Server/**/obj/
+/Server/game/

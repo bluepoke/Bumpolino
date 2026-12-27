@@ -75,7 +75,7 @@ namespace Bumpolino.Networking
         public int LocalPlayer => localPlayer.Value;
 
         /// <summary>Whether a Player on this PC drives this Vehicle.</summary>
-        public bool IsDrivenHere => Ghost.OwnerNetworkId.Value == Netcode.LocalConnection.NetworkId.Value;
+        public bool IsDrivenHere => Netcode.LocalConnection.IsValid() && Ghost.OwnerNetworkId.Value == Netcode.LocalConnection.NetworkId.Value;
 
         /// <summary>Raised before each simulated step, also when one is repeated to correct a prediction.</summary>
         public event Action<NetworkVehicle> StepStarted;

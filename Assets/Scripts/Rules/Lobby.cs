@@ -14,6 +14,18 @@ namespace Bumpolino.Rules
 
         readonly List<(int pc, LobbyPlayer[] players)> pcs = new List<(int, LobbyPlayer[])>();
 
+        // Also those where nobody plays for the moment.
+        readonly List<int> connected = new List<int>();
+
+        /// <summary>
+        /// The PC that sets the options and starts the Races: the one that came in first, or whoever came after it if it is
+        /// gone. 0 as long as nobody is here.
+        /// </summary>
+        public int Leader => connected.FirstOrDefault();
+
+        /// <summary>The one of these that came in first. The usual one if none of them is here.</summary>
+        public int LeaderAmong(ICollection<int> some) => connected.FirstOrDefault(some.Contains) is var pc && pc > 0 ? pc : Leader;
+
         /// <summary>PC by PC in the order in which they came in.</summary>
         public IReadOnlyList<LobbyPlayer> Players => pcs.SelectMany(pc => pc.players).ToArray();
 
@@ -42,12 +54,21 @@ namespace Bumpolino.Rules
                 settled[i].Marker = NextFree(settled[i].Marker, taken);
                 taken.Add(settled[i].Marker);
             }
+            if (!connected.Contains(pc)) connected.Add(pc);
             if (place < 0) pcs.Add((pc, settled));
             else pcs[place] = (pc, settled);
             return true;
         }
 
+        /// <summary>Nobody plays there for the moment. It still leads the Lobby if it did so before.</summary>
         public void Leave(int pc) => pcs.RemoveAll(other => other.pc == pc);
+
+        /// <summary>It is gone for good.</summary>
+        public void Disconnect(int pc)
+        {
+            Leave(pc);
+            connected.Remove(pc);
+        }
 
         /// <summary>There are as many Player Markers as places, so there always is one.</summary>
         static int NextFree(int marker, ICollection<int> taken)

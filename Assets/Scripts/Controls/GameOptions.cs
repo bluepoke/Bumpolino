@@ -15,6 +15,7 @@ namespace Bumpolino.Controls
         public const int LoudestVolume = 10;
 
         const string EndOfIdKey = " of this PC";
+        const string EndOfCodeKey = " to come back";
 
         [SerializeField] bool isCup;
         [SerializeField] string track = "";
@@ -92,14 +93,39 @@ namespace Bumpolino.Controls
             }
         }
 
+        /// <summary>The Join Code that was right for this game. Empty if there was none.</summary>
+        public static string JoinCodeFor(string gameId)
+        {
+            var known = PlayerPrefs.GetString(Key + EndOfCodeKey, "").Split(' ');
+            return known.Length == 2 && known[0] == gameId ? known[1] : "";
+        }
+
+        /// <summary>Only that of the last game, so that whoever loses the connection gets back into it.</summary>
+        public static void RememberJoinCode(string gameId, string code)
+        {
+            PlayerPrefs.SetString(Key + EndOfCodeKey, $"{gameId} {code}");
+            PlayerPrefs.Save();
+        }
+
         /// <summary>As if the game had never been started on this PC.</summary>
         public static void Forget()
         {
             PlayerPrefs.DeleteKey(Key);
             PlayerPrefs.DeleteKey(Key + EndOfIdKey);
+            PlayerPrefs.DeleteKey(Key + EndOfCodeKey);
         }
 
         public static GameOptions Load() => JsonUtility.FromJson<GameOptions>(PlayerPrefs.GetString(Key, "{}"));
+
+        /// <summary>Takes over what the Race will be like, but nothing that is up to each PC.</summary>
+        public void SetRaceLike(GameOptions other)
+        {
+            IsCup = other.IsCup;
+            Track = other.Track;
+            Laps = other.Laps;
+            Bots = other.Bots;
+            HasRefuelling = other.HasRefuelling;
+        }
 
         public void Save()
         {

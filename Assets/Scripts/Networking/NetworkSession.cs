@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Net;
 using System.Net.Sockets;
+using System.Threading.Tasks;
 using Bumpolino.Controls;
 using Bumpolino.Rules;
 using Bumpolino.Simulation;
@@ -18,7 +19,8 @@ namespace Bumpolino.Networking
     /// <summary>
     /// Keeps the PCs of a network game together, in the menu and on the Track. The Host keeps the lobby and tells every PC
     /// what it looks like and in which Race it takes part. Each PC goes there by itself and says when it has arrived.
-    /// Only then the Host shares the Vehicles with it.
+    /// Only then the Host shares the Vehicles with it. A game on the Server does the same as a Host, but without Players
+    /// of its own, and does what the PC that leads wants.
     /// </summary>
     public sealed class NetworkSession : NetworkPlay
     {
@@ -33,13 +35,17 @@ namespace Bumpolino.Networking
         const float LongestWaitForTracks = 20f;
         const float LongestWaitForVehiclesToGo = 1f;
 
+        // Whoever says nothing or was refused must not stay. A little longer, so that they learn why.
+        const float LongestStayOutside = 20f;
+        const float SecondsToReadRefusal = 2f;
+
         [SerializeField] NetworkVehicle vehiclePrefab;
         [SerializeField] NetworkRace racePrefab;
         [SerializeField] VehicleModels models;
         [SerializeField] InputActionAsset actions;
         [SerializeField, Tooltip("All other prefabs that the Host shares. Netcode only knows them as long as they are loaded")] GameObject[] sharedPrefabs;
 
-        // Of the Host.
+        // Of the Host and the Server.
         readonly Dictionary<int, int> answered = new Dictionary<int, int>();
         readonly Dictionary<int, LobbyMessage> lastNews = new Dictionary<int, LobbyMessage>();
         readonly HashSet<int> racing = new HashSet<int>();
@@ -50,6 +56,13 @@ namespace Bumpolino.Networking
         LanBeacon beacon;
         ushort port;
         float newsAt;
+
+        // Only of the Server.
+        readonly Dictionary<int, PlayersMessage> waiting = new Dictionary<int, PlayersMessage>();
+        readonly Dictionary<int, float> outsideUntil = new Dictionary<int, float>();
+        CodeCheck check;
+        bool isServer;
+        bool isRaceWanted;
 
         // Of every PC.
         readonly List<PlayerChoice> playersHere = new List<PlayerChoice>();
@@ -71,11 +84,44 @@ namespace Bumpolino.Networking
         LanSearch search;
         int lastLook;
 
-        public override bool IsJoining => isRunning && !isAdmitted;
+        // Of a PC in a game on the Server.
+        ServerList server;
+        int lastLookAtServer;
+        Task<WayToGame> way;
+        string gameId = "";
+        string gameName = "";
+        string joinCode = "";
+        GameOptions ownOptions;
+        LeadMessage? optionsSent;
+
+        public override bool IsJoining => way != null || isRunning && !isAdmitted;
 
         public override bool IsInLobby => isRunning && isAdmitted;
 
-        public override bool IsHost => isRunning && isHost;
+        public override bool IsLeader => IsInLobby && !isServer && LeadingPC == Here;
+
+        public override (int number, string name)? Leader
+        {
+            get
+            {
+                var number = Array.FindIndex(players, player => player.PC == LeadingPC);
+                return number < 0 ? null : (number + 1, players[number].Name);
+            }
+        }
+
+        public override bool IsOnServer => gameId != "";
+
+        public override string GameName => gameName;
+
+        public override string JoinCode => joinCode;
+
+        /// <summary>Whether a game on the Server has a Race at the moment.</summary>
+        internal bool IsRaceRunning => racing.Count > 0;
+
+        /// <summary>Whether there is any PC in this game on the Server.</summary>
+        internal bool IsAnybodyConnected => answered.Count > 0;
+
+        int LeadingPC => !isHost ? news.Leader : IsRaceRunning ? lobby.LeaderAmong(racing) : lobby.Leader;
 
         public override bool IsMissingRace => !isHost && news.IsRaceRunning && news.Race == 0;
 
@@ -89,7 +135,11 @@ namespace Bumpolino.Networking
 
         public override NetworkGameEnd? LastEnd => lastEnd;
 
-        public override IReadOnlyList<LanGame> LanGames => search?.Games ?? new LanGame[0];
+        public override IReadOnlyList<OpenGame> LanGames => search?.Games ?? new OpenGame[0];
+
+        public override IReadOnlyList<OpenGame> ServerGames => server is { IsKnown: true } ? server.Games : null;
+
+        public override NetworkGameEnd? ServerProblem => server?.Problem;
 
         /// <summary>The number of the Race that this PC should take part in. 0 for the menu.</summary>
         int RaceHere => !isHost ? news.Race : racing.Count > 0 ? raceNumber : 0;
@@ -97,8 +147,8 @@ namespace Bumpolino.Networking
         /// <summary>The Host tells the others that of the Cup as an option.</summary>
         string NextTrack => cup?.Track ?? options.Track;
 
-        /// <summary>The number of this PC in the lobby.</summary>
-        static int Here => Netcode.LocalConnection.NetworkId.Value;
+        /// <summary>The number of this PC in the lobby. 0 on the Server.</summary>
+        static int Here => Netcode.LocalConnection.IsValid() ? Netcode.LocalConnection.NetworkId.Value : 0;
 
         void Awake()
         {
@@ -129,6 +179,39 @@ namespace Bumpolino.Networking
             lastLook = Time.frameCount;
         }
 
+        public override void LookForServerGames()
+        {
+            server ??= new ServerList();
+            server.Update(Time.realtimeSinceStartup);
+            lastLookAtServer = Time.frameCount;
+        }
+
+        public override void Create(string name, string newJoinCode, GameOptions newOptions)
+        {
+            Leave();
+            (gameName, joinCode, ownOptions) = (name, newJoinCode, newOptions);
+            way = ServerList.Create(name, newJoinCode);
+        }
+
+        /// <summary>Runs a game on the Server, for others only.</summary>
+        /// <param name="newJoinCode">Empty if everybody can join.</param>
+        /// <returns>False if that is not possible.</returns>
+        public bool Serve(ushort newPort, string newJoinCode)
+        {
+            Leave();
+            if (!Netcode.Listen(NetworkEndpoint.AnyIpv4.WithPort(newPort)))
+            {
+                Netcode.Shutdown();
+                return false;
+            }
+            isRunning = isHost = isServer = isAdmitted = true;
+            port = newPort;
+            lobby = new Lobby();
+            check = new CodeCheck(newJoinCode);
+            options = new GameOptions { Track = Tracks.FirstOrDefault() ?? "" };
+            return true;
+        }
+
         public override bool Open(PlayerChoices choices, GameOptions newOptions)
         {
             Leave();
@@ -156,9 +239,15 @@ namespace Bumpolino.Networking
             return false;
         }
 
-        public override void Join(LanGame game)
+        public override void Join(OpenGame game, string newJoinCode = "")
         {
             Leave();
+            if (game.Id != "")
+            {
+                (gameName, joinCode) = (game.Name, !game.IsProtected ? "" : newJoinCode != "" ? newJoinCode : GameOptions.JoinCodeFor(game.Id));
+                way = ServerList.FindWay(game);
+                return;
+            }
             if (!NetworkEndpoint.TryParse(game.Address, game.Port, out var host))
             {
                 lastEnd = NetworkGameEnd.HostNotFound;
@@ -166,6 +255,23 @@ namespace Bumpolino.Networking
             }
             isRunning = true;
             Netcode.Connect(host);
+        }
+
+        /// <summary>Connects as soon as the way to the game on the Server is known.</summary>
+        void SetOut()
+        {
+            if (way is not { IsCompleted: true }) return;
+            var found = way.Status == TaskStatus.RanToCompletion ? way.Result : new WayToGame { Problem = NetworkGameEnd.ServerNotFound };
+            way = null;
+            if (found.Problem is { } problem || !NetworkEndpoint.TryParse(found.Address, found.Port, out var address))
+            {
+                Leave();
+                lastEnd = found.Problem ?? NetworkGameEnd.ServerNotFound;
+                return;
+            }
+            gameId = found.GameId;
+            isRunning = true;
+            Netcode.Connect(address);
         }
 
         public override void Leave()
@@ -179,9 +285,13 @@ namespace Bumpolino.Networking
 
         void Close()
         {
+            way = null;
+            gameId = gameName = joinCode = "";
+            ownOptions = null;
+            optionsSent = null;
             if (!isRunning) return;
             StopAllCoroutines();
-            isRunning = isHost = isAdmitted = isOnTheWay = false;
+            isRunning = isHost = isServer = isAdmitted = isOnTheWay = isRaceWanted = false;
             Netcode.Shutdown();
             beacon?.Dispose();
             beacon = null;
@@ -195,6 +305,9 @@ namespace Bumpolino.Networking
             racing.Clear();
             onTrack.Clear();
             idsOfPCs.Clear();
+            waiting.Clear();
+            outsideUntil.Clear();
+            check = null;
             cup = null;
             messagesSent = raceNumber = raceShown = 0;
             endOnNextUpdate = null;
@@ -205,6 +318,7 @@ namespace Bumpolino.Networking
         {
             playersHere.Clear();
             playersHere.AddRange(choices.Players);
+            if (isServer) return;
             if (!isRunning || !isHost && Netcode.LocalConnection.GetConnectionState() != ConnectionState.State.Connected)
             {
                 choices.Settle(null, new int[0]);
@@ -216,7 +330,7 @@ namespace Bumpolino.Networking
             {
                 told = wishes;
                 messagesSent++;
-                if (!isHost) Netcode.RPC.Invoke(new PlayersMessage { Number = messagesSent, Players = wishes.ToMessage(), IdOfPC = GameOptions.IdOfPC }, Netcode.LocalConnection);
+                if (!isHost) Netcode.RPC.Invoke(new PlayersMessage { Number = messagesSent, Players = wishes.ToMessage(), IdOfPC = GameOptions.IdOfPC, JoinCode = joinCode }, Netcode.LocalConnection);
                 // Stays the Host even if nobody plays there for the moment.
                 else if (!lobby.TrySettle(Here, wishes)) lobby.Leave(Here);
             }
@@ -231,7 +345,24 @@ namespace Bumpolino.Networking
 
         public override void StartRace(Cup newCup)
         {
-            if (!IsHost || IsTravelling) return;
+            if (!IsLeader || IsTravelling) return;
+            if (isHost) StartRaceForAll(newCup);
+            else Lead(LeaderWish.StartRace);
+        }
+
+        void Lead(LeaderWish wish)
+        {
+            var message = LeadMessage.Of(wish, options);
+            if (wish == LeaderWish.SetOptions)
+            {
+                if (message.Equals(optionsSent)) return;
+                optionsSent = message;
+            }
+            Netcode.RPC.Invoke(message, Netcode.LocalConnection);
+        }
+
+        void StartRaceForAll(Cup newCup)
+        {
             cup = newCup;
             if (lobby.Players.Count == 0) return;
             racing.Clear();
@@ -243,7 +374,13 @@ namespace Bumpolino.Networking
 
         public override void EndRace()
         {
-            if (!IsHost) return;
+            if (!IsLeader) return;
+            if (isHost) EndRaceForAll();
+            else Lead(LeaderWish.EndRace);
+        }
+
+        void EndRaceForAll()
+        {
             cup = null;
             racing.Clear();
             TellNews();
@@ -259,9 +396,12 @@ namespace Bumpolino.Networking
                 search.Dispose();
                 search = null;
             }
+            if (server != null && Time.frameCount > lastLookAtServer + 1) server = null;
+            SetOut();
             if (!isRunning) return;
             if (endOnNextUpdate is { } end)
             {
+                if (end == NetworkGameEnd.WrongJoinCode) GameOptions.RememberJoinCode(gameId, "");
                 Leave();
                 lastEnd = end;
                 return;
@@ -269,7 +409,8 @@ namespace Bumpolino.Networking
 
             if (isHost) KeepLobby();
             else ReadNews();
-            if (!isRunning) return;
+            if (isServer) FollowLeader();
+            else if (!isHost && IsLeader && !news.IsRaceRunning) Lead(LeaderWish.SetOptions);
             if (!isOnTheWay && RaceHere != raceShown) StartCoroutine(RaceHere == 0 ? GoToMenu() : GoToTrack(RaceHere));
             if (raceShown != 0 && !isOnTheWay && vehiclesFollowed < devices.Length) FollowNextVehicle();
         }
@@ -280,22 +421,17 @@ namespace Bumpolino.Networking
             {
                 var pc = connection.NetworkId.Value;
                 if (pc == Here) continue;
+                if (isServer && !answered.ContainsKey(pc)) Guard(connection);
                 foreach (var message in Netcode.RPC.Query<PlayersMessage>(connection))
                 {
+                    if (isServer && !answered.ContainsKey(pc))
+                    {
+                        waiting[pc] = message;
+                        continue;
+                    }
                     // It was changed too late. The PC says it again when it is back in the menu.
                     if (racing.Contains(pc)) continue;
-                    if (!lobby.TrySettle(pc, message.Players.ToPlayers()))
-                    {
-                        if (!answered.ContainsKey(pc))
-                        {
-                            connection.RequestDisconnect();
-                            continue;
-                        }
-                        // Nobody plays there for the moment, or somebody else was faster in taking the place.
-                        lobby.Leave(pc);
-                    }
-                    answered[pc] = message.Number;
-                    Recognise(pc, message.IdOfPC.ToString());
+                    if (!TryAccept(pc, message)) connection.RequestDisconnect();
                 }
                 foreach (var message in Netcode.RPC.Query<TrackLoadedMessage>(connection))
                 {
@@ -304,8 +440,75 @@ namespace Bumpolino.Networking
                     onTrack.Add(pc);
                 }
             }
-            beacon?.Answer(new LanGame(Environment.MachineName, "", port, lobby.Players.Count, racing.Count > 0));
+            if (isServer) LetIn();
+            beacon?.Answer(new OpenGame(Environment.MachineName, "", port, lobby.Players.Count, racing.Count > 0));
             if (Time.realtimeSinceStartup >= newsAt) TellNews();
+        }
+
+        /// <returns>False if it is a new PC and there is no room for its Players.</returns>
+        bool TryAccept(int pc, PlayersMessage message)
+        {
+            if (!lobby.TrySettle(pc, message.Players.ToPlayers()))
+            {
+                if (!answered.ContainsKey(pc)) return false;
+                // Nobody plays there for the moment, or somebody else was faster in taking the place.
+                lobby.Leave(pc);
+            }
+            answered[pc] = message.Number;
+            Recognise(pc, message.IdOfPC.ToString());
+            return true;
+        }
+
+        /// <summary>Whoever is not in the lobby only stays for a while.</summary>
+        void Guard(Connection connection)
+        {
+            var pc = connection.NetworkId.Value;
+            if (!outsideUntil.TryGetValue(pc, out var until)) outsideUntil[pc] = Time.realtimeSinceStartup + LongestStayOutside;
+            else if (Time.realtimeSinceStartup > until) connection.RequestDisconnect();
+        }
+
+        /// <summary>Lets in those who know the Join Code, as long as there is room.</summary>
+        void LetIn()
+        {
+            foreach (var connection in Netcode.AllConnections)
+            {
+                var pc = connection.NetworkId.Value;
+                if (!waiting.TryGetValue(pc, out var message)) continue;
+                if (check.IsRight(message.JoinCode.ToString(), Time.realtimeSinceStartup) is not { } isRight) return;
+                waiting.Remove(pc);
+                if (isRight && TryAccept(pc, message))
+                {
+                    outsideUntil.Remove(pc);
+                    GameServer.Report($"PC {pc} has joined");
+                    continue;
+                }
+                Netcode.RPC.Invoke(new RefusalMessage { Reason = isRight ? NetworkGameEnd.NoRoom : NetworkGameEnd.WrongJoinCode }, connection);
+                outsideUntil[pc] = Time.realtimeSinceStartup + SecondsToReadRefusal;
+                GameServer.Report($"PC {pc} was refused, because {(isRight ? "there is no room" : "the Join Code is wrong")}");
+            }
+        }
+
+        /// <summary>Does on the Server what the PC that leads wants.</summary>
+        void FollowLeader()
+        {
+            foreach (var connection in Netcode.AllConnections)
+                foreach (var message in Netcode.RPC.Query<LeadMessage>(connection))
+                    if (connection.NetworkId.Value == LeadingPC) Follow(message);
+            // It may be faster than the Server in coming back to the lobby.
+            if (!isRaceWanted || IsTravelling) return;
+            isRaceWanted = false;
+            if (!IsRaceRunning)
+            {
+                if (lobby.Players.All(player => player.IsReady)) StartRaceForAll(RaceSetup.NewCup(options, Tracks));
+            }
+            else if (FindAnyObjectByType<Race>() is { } race && race.Clock.Phase == RacePhase.Over) StartRaceForAll(RaceSetup.CountRace(race));
+        }
+
+        void Follow(LeadMessage message)
+        {
+            if (!IsRaceRunning && message.ToOptions(Tracks) is { } wanted) options = wanted;
+            if (message.Wish == LeaderWish.StartRace) isRaceWanted = true;
+            if (message.Wish == LeaderWish.EndRace && IsRaceRunning) EndRaceForAll();
         }
 
         /// <summary>
@@ -315,7 +518,7 @@ namespace Bumpolino.Networking
         void Recognise(int pc, string idOfPC)
         {
             // The Host was never gone, so this is a second game on the same PC.
-            if (idOfPC == idsOfPCs[Here]) idOfPC += $" {pc}";
+            if (!isServer && idOfPC == idsOfPCs[Here]) idOfPC += $" {pc}";
             foreach (var other in idsOfPCs.Where(other => other.Key != pc && other.Value == idOfPC).Select(other => other.Key).ToArray())
                 idsOfPCs[other] = $"{idOfPC} {other}";
             idsOfPCs[pc] = idOfPC;
@@ -333,6 +536,7 @@ namespace Bumpolino.Networking
                 var message = new LobbyMessage
                 {
                     Answered = number,
+                    Leader = LeadingPC,
                     Players = players.ToMessage(),
                     IsCup = options.IsCup,
                     Track = NextTrack,
@@ -353,11 +557,21 @@ namespace Bumpolino.Networking
 
         void ReadNews()
         {
+            foreach (var refusal in Netcode.RPC.Query<RefusalMessage>()) endOnNextUpdate = refusal.Reason;
             foreach (var message in Netcode.RPC.Query<LobbyMessage>())
             {
+                var (isNew, wasLeader) = (!isAdmitted, IsLeader);
                 news = message;
                 isAdmitted = true;
                 players = message.Players.ToPlayers();
+                if (isNew && joinCode != "") GameOptions.RememberJoinCode(gameId, joinCode);
+                // Whoever leads knows better than the Server, which only hears of it later.
+                if (wasLeader && IsLeader) continue;
+                if (isNew && IsLeader && ownOptions != null)
+                {
+                    options = ownOptions;
+                    continue;
+                }
                 options = new GameOptions
                 {
                     IsCup = message.IsCup,
@@ -375,18 +589,23 @@ namespace Bumpolino.Networking
             // The worlds can't be shut down from within their own event.
             if (!isHost)
             {
-                endOnNextUpdate = Disconnection.Explain(change.DisconnectReason, isAdmitted);
+                endOnNextUpdate = endOnNextUpdate ?? Disconnection.Explain(change.DisconnectReason, isAdmitted, IsOnServer);
                 if (raceShown != 0) HideTrack();
             }
             else
             {
                 var pc = change.Id.Value;
-                lobby.Leave(pc);
+                if (isServer && answered.ContainsKey(pc)) GameServer.Report($"PC {pc} has left");
+                lobby.Disconnect(pc);
+                waiting.Remove(pc);
+                outsideUntil.Remove(pc);
                 answered.Remove(pc);
                 lastNews.Remove(pc);
                 racing.Remove(pc);
                 onTrack.Remove(pc);
                 idsOfPCs.Remove(pc);
+                // Whoever is left has not taken part in it.
+                if (isServer && !IsRaceRunning) cup = null;
             }
         }
 

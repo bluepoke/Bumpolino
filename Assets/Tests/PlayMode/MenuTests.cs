@@ -216,10 +216,11 @@ namespace Bumpolino.Tests
             yield return Tap(confirm);
 
             var options = TestScene.AllShown("caption");
-            Assert.That(options, Is.EqualTo(new[] { "Cup", "Track", "Laps", "Bots", "Refuelling", "Music", "Sounds", "Resolution", "Language", "Start the Race", "LAN game", "Quit" }));
+            Assert.That(options, Is.EqualTo(new[] { "Cup", "Track", "Laps", "Bots", "Refuelling", "Music", "Sounds", "Resolution", "Language", "Start the Race", "LAN game", "Internet game", "Quit" }));
             Assert.That(Selected, Is.EqualTo("Start the Race"), "one more press is enough");
             yield return Push(down);
             Assert.That(Selected, Is.EqualTo("LAN game"));
+            yield return Push(down);
             yield return Push(down);
             Assert.That(Selected, Is.EqualTo("Quit"));
             foreach (var option in options)
@@ -227,7 +228,7 @@ namespace Bumpolino.Tests
                 yield return Push(down);
                 Assert.That(Selected, Is.EqualTo(option));
             }
-            for (var i = 0; i < 9; i++) yield return Push(up);
+            for (var i = 0; i < 10; i++) yield return Push(up);
             Assert.That(Selected, Is.EqualTo("Laps"));
             yield return Push(right);
             Assert.That(ValueOf("Laps"), Is.EqualTo("< 6 >"));
@@ -267,6 +268,7 @@ namespace Bumpolino.Tests
             try
             {
                 yield return JoinAlone();
+                yield return Tap(keyboard.sKey);
                 yield return Tap(keyboard.sKey);
                 yield return Tap(keyboard.sKey);
                 yield return Tap(keyboard.aKey, keyboard.dKey);
@@ -740,7 +742,7 @@ namespace Bumpolino.Tests
             yield return AssertReadable(screenShape);
             yield return Tap(gamepads[1].buttonEast, gamepads[1].buttonEast, gamepads[2].buttonEast);
             yield return Tap(gamepads[0].buttonSouth, gamepads[0].buttonSouth, gamepads[0].dpad.down, gamepads[0].buttonSouth);
-            game.Games = Enumerable.Range(1, 5).Select(i => new LanGame($"LIVING-ROOM-PC-{i}", "", 7979, 9 - i, true)).ToArray();
+            game.Games = Enumerable.Range(1, 5).Select(i => new OpenGame($"LIVING-ROOM-PC-{i}", "", 7979, 9 - i, true)).ToArray();
             game.End = NetworkGameEnd.DifferentVersion;
             yield return AssertReadable(screenShape);
             game.Others = Everybody(7);
@@ -751,6 +753,153 @@ namespace Bumpolino.Tests
             yield return AssertReadable(screenShape);
             (game.IsHere, game.IsRaceOn) = (false, true);
             yield return AssertReadable(screenShape);
+        }
+
+        [UnityTest]
+        public IEnumerator Every_text_about_a_game_on_the_Server_can_be_read_from_the_sofa(
+            [Values(16f / 9f, 4f / 3f, 5f / 4f, 21f / 9f)] float screenShape, [Values("English", "German")] string language)
+        {
+            var game = PretendedGame.Begin();
+            Texts.Language = language;
+            UseScreen(screenShape);
+            yield return LookOnServer(gamepads[0]);
+            yield return AssertReadable(screenShape);
+            foreach (var problem in new[] { NetworkGameEnd.ServerNotFound, NetworkGameEnd.DifferentVersion })
+            {
+                game.Problem = problem;
+                yield return AssertReadable(screenShape);
+            }
+            game.Problem = null;
+            game.OnServer = Enumerable.Range(1, 8).Select(i => new OpenGame($"WWWWWWWWWWWWWWWW {i}", "server", 7979, 9 - i, true, $"{i}", true)).ToArray();
+            foreach (var end in new[] { NetworkGameEnd.WrongJoinCode, NetworkGameEnd.ServerFull, NetworkGameEnd.TooManyGames })
+            {
+                game.End = end;
+                yield return AssertReadable(screenShape);
+            }
+            for (var i = 0; i < 3 && !Selected.StartsWith("WWW"); i++) yield return Tap(gamepads[0].dpad.up);
+            yield return Tap(gamepads[0].buttonSouth);
+            Assert.That(TestScene.AllShown("caption").Length, Is.EqualTo(2), "asks for the Join Code");
+            yield return AssertReadable(screenShape);
+            yield return Tap(gamepads[0].buttonEast, gamepads[0].dpad.down);
+            yield return AssertReadable(screenShape);
+            for (var i = 0; i < 3 && Selected != Texts.Get("menu.create-game"); i++) yield return Tap(gamepads[0].dpad.down);
+            yield return Tap(gamepads[0].buttonSouth);
+            yield return AssertReadable(screenShape);
+
+            game.Others = Everybody(6);
+            for (var i = 0; i < 6; i++) game.Others[i].Name = "Maximilianos";
+            yield return Tap(gamepads[1].buttonSouth, gamepads[0].buttonSouth, gamepads[1].buttonSouth);
+            game.Create("WWWWWWWWWWWWWWWWWW", "WWWWWWWW", new GameOptions { Track = "RaceCircuit" });
+            yield return AssertReadable(screenShape);
+            game.IsHere = false;
+            yield return AssertReadable(screenShape);
+        }
+
+        [UnityTest]
+        public IEnumerator Whoever_creates_a_game_on_the_Server_can_name_and_protect_it([Values] bool isTyped)
+        {
+            var game = PretendedGame.Begin();
+            game.OnServer = new OpenGame[0];
+            yield return isTyped ? LookOnServer(keyboard.spaceKey, keyboard.sKey) : LookOnServer(gamepads[0]);
+            Assert.That(TestScene.Shown("notice"), Does.StartWith("No games yet"));
+            var (up, down, confirm) = isTyped ? (keyboard.wKey, keyboard.sKey, (ButtonControl)keyboard.spaceKey) : (gamepads[0].dpad.up, gamepads[0].dpad.down, gamepads[0].buttonSouth);
+            yield return Tap(confirm);
+            Assert.That(Selected, Is.EqualTo("Create the game"), "one more press is enough");
+            var suggested = ValueOf("Name of the game");
+            Assert.That(suggested, Is.Not.Empty);
+            Assert.That(ValueOf("Join Code"), Does.StartWith("None"));
+
+            yield return Tap(up, confirm);
+            if (isTyped)
+            {
+                yield return Type("cow");
+                yield return Tap(keyboard.enterKey);
+                Assert.That(TestScene.Shown("notice"), Is.EqualTo("A Join Code has 4 to 8 letters and digits"));
+                yield return Type("7 !s");
+                Assert.That(ValueOf("Join Code"), Is.EqualTo("COW7S_"));
+                yield return Tap(keyboard.enterKey, up, confirm);
+                yield return Times(suggested.Length, keyboard.backspaceKey);
+                yield return Type("Barn");
+                yield return Tap(keyboard.enterKey);
+            }
+            else
+            {
+                yield return Times(3, gamepads[0].dpad.down, gamepads[0].dpad.right);
+                Assert.That(ValueOf("Join Code"), Is.EqualTo("BBB[A]"));
+                yield return Tap(gamepads[0].dpad.up, gamepads[0].buttonSouth);
+                yield return Tap(up, confirm);
+                yield return Times(suggested.Length + 1, gamepads[0].dpad.left);
+                yield return Tap(gamepads[0].dpad.down, gamepads[0].dpad.down, gamepads[0].buttonSouth);
+            }
+            var expected = isTyped ? ("Barn", "COW7S") : ("B", "BBB9");
+            Assert.That((ValueOf("Name of the game"), ValueOf("Join Code")), Is.EqualTo(expected));
+            yield return Tap(down, down, confirm);
+            Assert.That(game.Created, Is.EqualTo(expected));
+            Assert.That(TestScene.Shown("game-title"), Is.EqualTo($"{expected.Item1}\nJoin Code: {expected.Item2}"), "for those who still want to come");
+            Assert.That(TestScene.AllShown("caption"), Has.None.EqualTo("Close the LAN game"));
+            Assert.That(game.Players.Count, Is.EqualTo(1), "nobody has joined by typing");
+            Assert.That(Selected, Is.EqualTo("Start the Race"));
+        }
+
+        [UnityTest]
+        public IEnumerator A_protected_game_asks_for_its_Join_Code_but_not_twice()
+        {
+            var game = PretendedGame.Begin();
+            game.OnServer = new[] { new OpenGame("Kitchen", "server", 7979, 2, false, "k1", true), new OpenGame("Attic", "server", 7980, 2, true, "a1") };
+            yield return LookOnServer(gamepads[0]);
+            Assert.That((ValueOf("Kitchen"), ValueOf("Attic")), Is.EqualTo(("2/8, Join Code", "2/8, racing")));
+            yield return Tap(gamepads[0].dpad.up, gamepads[0].dpad.up, gamepads[0].buttonSouth);
+            Assert.That(TestScene.Shown("notice"), Is.EqualTo("Kitchen asks for a Join Code"));
+            yield return Tap(gamepads[0].buttonSouth);
+            Assert.That(TestScene.Shown("notice"), Is.EqualTo("A Join Code has 4 to 8 letters and digits"));
+            yield return Tap(gamepads[0].dpad.right, gamepads[0].dpad.right);
+            game.SetByHost = new GameOptions { Track = "RaceCircuit" };
+            yield return Tap(gamepads[0].buttonSouth);
+            Assert.That(game.GivenCode, Is.EqualTo("AAAA"));
+            Assert.That(NetworkPlay.Together, Is.Not.Null);
+
+            game.Leave();
+            game.End = NetworkGameEnd.WrongJoinCode;
+            yield return null;
+            GameOptions.RememberJoinCode("k1", "AAAA");
+            yield return Tap(gamepads[0].dpad.down);
+            for (var i = 0; i < 14 && Selected != "Internet game"; i++) yield return Tap(gamepads[0].dpad.down);
+            yield return Tap(gamepads[0].buttonSouth, gamepads[0].dpad.up, gamepads[0].dpad.up, gamepads[0].buttonSouth);
+            Assert.That(NetworkPlay.Together, Is.Not.Null, "it is remembered");
+        }
+
+        [UnityTest]
+        public IEnumerator Without_the_Server_the_menu_says_so_and_goes_back_to_the_LAN()
+        {
+            var game = PretendedGame.Begin();
+            game.Problem = NetworkGameEnd.ServerNotFound;
+            yield return LookOnServer(gamepads[0]);
+            Assert.That(TestScene.Shown("notice"), Is.EqualTo("The Server does not answer. Games on the LAN still work"));
+            Assert.That(TestScene.AllShown("caption"), Is.EqualTo(new[] { "Back" }));
+            yield return Tap(gamepads[0].buttonSouth);
+            Assert.That(TestScene.AllShown("caption"), Has.Member("LAN game"));
+        }
+
+        [UnityTest]
+        public IEnumerator Whoever_takes_the_lead_can_change_the_Race_and_start_it()
+        {
+            var game = PretendedGame.Begin();
+            game.Others = Everybody(2);
+            game.Others[0].Name = "Anna";
+            game.SetByHost = new GameOptions { Track = "RaceCircuit", Laps = 7 };
+            (game.IsIn, game.IsServed) = (true, true);
+            yield return Tap(keyboard.spaceKey, keyboard.spaceKey);
+            Assert.That(TestScene.Shown("notice"), Is.EqualTo("Anna starts the Race"));
+            Assert.That(Selected, Is.EqualTo("Leave the game"));
+
+            game.IsHere = true;
+            yield return null;
+            Assert.That(ValueOf("Laps"), Is.EqualTo("< 7 >"), "nothing changes by itself");
+            yield return SetUp("Laps", "8");
+            Assert.That(game.SetByHost.Laps, Is.EqualTo(8));
+            for (var i = 0; i < 14 && Selected != "Start the Race"; i++) yield return Tap(keyboard.sKey);
+            yield return Tap(keyboard.spaceKey);
+            Assert.That(game.StartedRaces, Is.EqualTo(1));
         }
 
         [UnityTest]
@@ -837,7 +986,7 @@ namespace Bumpolino.Tests
             var game = PretendedGame.Begin();
             game.Others = Everybody(3);
             game.Others[1].IsReady = false;
-            game.Open(null, new GameOptions());
+            game.Open(null, new GameOptions { Track = "RaceCircuit" });
             yield return Tap(gamepads[0].buttonSouth, gamepads[0].buttonSouth, gamepads[0].buttonSouth);
             Assert.That(TestScene.Shown("notice"), Is.EqualTo("Not everybody is ready yet"));
             Assert.That(game.StartedRaces, Is.EqualTo(0));
@@ -867,15 +1016,24 @@ namespace Bumpolino.Tests
         public IEnumerator The_same_LAN_game_stays_selected_when_another_one_is_gone()
         {
             var game = PretendedGame.Begin();
-            game.Games = new[] { new LanGame("Attic", "10.0.0.1", 7979, 1, false), new LanGame("Kitchen", "10.0.0.2", 7979, 1, false) };
+            game.Games = new[] { new OpenGame("Attic", "10.0.0.1", 7979, 1, false), new OpenGame("Kitchen", "10.0.0.2", 7979, 1, false) };
             yield return Tap(gamepads[0].buttonSouth, gamepads[0].buttonSouth, gamepads[0].dpad.down, gamepads[0].buttonSouth, gamepads[0].dpad.up);
             Assert.That(Selected, Is.EqualTo("Kitchen"));
             game.Games = game.Games.Skip(1).ToArray();
             yield return null;
             Assert.That(Selected, Is.EqualTo("Kitchen"));
-            game.Games = new LanGame[0];
+            game.Games = new OpenGame[0];
             yield return null;
             Assert.That(Selected, Is.EqualTo("Open a new game"));
+        }
+
+        IEnumerator LookOnServer(Gamepad gamepad) => LookOnServer(gamepad.buttonSouth, gamepad.dpad.down);
+
+        IEnumerator LookOnServer(ButtonControl confirm, ButtonControl down)
+        {
+            yield return Tap(confirm, confirm, down, down);
+            Assert.That(Selected, Is.EqualTo(Texts.Get("menu.online")));
+            yield return Tap(confirm);
         }
 
         /// <summary>Enters a name at the left half of the keyboard.</summary>

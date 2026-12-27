@@ -23,8 +23,16 @@ A computer with its screen, shared by one to four **Players**.
 _Avoid_: Client, machine, station
 
 **Host**:
-The **PC** that opens a network game and decides what happens in the **Race**.
+The **PC** that opens a network game on the LAN and decides what happens in the **Race**. A game on the **Server** has none.
 _Avoid_: Server
+
+**Server**:
+The computer on the internet that runs several network games at the same time and decides what happens in their **Races**. No **Player** sits at it.
+_Avoid_: Host, cloud, backend
+
+**Leader**:
+The **PC** whose **Players** set the options and start the **Races** in a **Lobby**. On the LAN that is the **Host**, and on the **Server** the one that came first of those who are there.
+_Avoid_: Admin, owner, Host
 
 **Player Marker**:
 The fixed pair of colour and symbol that shows which **Player** or **Bot** controls a **Vehicle**.
@@ -39,7 +47,7 @@ Where the **Players** of all **PCs** in a network game come together before and 
 _Avoid_: Waiting room
 
 **Join Code**:
-The short code a **PC** uses to join a **Host** over the internet.
+The short code that whoever creates a game on the **Server** can choose, so that only those who know it can join.
 _Avoid_: Lobby ID, password
 
 ### World

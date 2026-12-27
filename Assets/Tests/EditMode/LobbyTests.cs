@@ -50,6 +50,27 @@ namespace Bumpolino.Tests
         }
 
         [Test]
+        public void Whoever_came_first_leads_until_they_are_gone()
+        {
+            var lobby = new Lobby();
+            Assert.That(lobby.Leader, Is.Zero);
+            lobby.TrySettle(7, Wish(0));
+            lobby.TrySettle(3, Wish(1));
+            lobby.TrySettle(5, Wish(2));
+            Assert.That(lobby.Leader, Is.EqualTo(7));
+            lobby.Leave(7);
+            Assert.That(lobby.Leader, Is.EqualTo(7), "they only choose again");
+            lobby.TrySettle(7, Wish(0));
+            Assert.That(lobby.Leader, Is.EqualTo(7));
+
+            lobby.Disconnect(7);
+            Assert.That(lobby.Leader, Is.EqualTo(3));
+            Assert.That(lobby.Players.Count, Is.EqualTo(2));
+            lobby.TrySettle(7, Wish(0));
+            Assert.That(lobby.Leader, Is.EqualTo(3), "whoever comes back is the last one");
+        }
+
+        [Test]
         public void No_PC_brings_nobody_or_more_than_four()
         {
             var lobby = new Lobby();

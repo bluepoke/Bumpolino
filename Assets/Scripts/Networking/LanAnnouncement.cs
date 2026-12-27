@@ -23,7 +23,7 @@ namespace Bumpolino.Networking
         public static bool IsQuestion(byte[] message) => message.SequenceEqual(QuestionMark);
 
         /// <param name="id">Tells games apart. A Host may be reached at several addresses.</param>
-        public static byte[] Answer(int id, LanGame game)
+        public static byte[] Answer(int id, OpenGame game)
         {
             using var stream = new MemoryStream();
             using var writer = new BinaryWriter(stream, Encoding.UTF8);
@@ -39,7 +39,7 @@ namespace Bumpolino.Networking
 
         /// <param name="address">Where it came from.</param>
         /// <returns>False if it is something else. Anybody on the LAN can send anything.</returns>
-        public static bool TryRead(byte[] message, string address, out int id, out LanGame game)
+        public static bool TryRead(byte[] message, string address, out int id, out OpenGame game)
         {
             (id, game) = (0, default);
             if (!message.Take(AnswerMark.Length).SequenceEqual(AnswerMark)) return false;
@@ -50,7 +50,7 @@ namespace Bumpolino.Networking
                 id = reader.ReadInt32();
                 var (port, players, isRaceRunning) = (reader.ReadUInt16(), reader.ReadByte(), reader.ReadBoolean());
                 var name = new string(reader.ReadString().Where(letter => !char.IsControl(letter)).Take(LongestName).ToArray());
-                game = new LanGame(name, address, port, players, isRaceRunning);
+                game = new OpenGame(name, address, port, players, isRaceRunning);
                 return true;
             }
             catch (Exception exception) when (exception is IOException or FormatException or ArgumentException)

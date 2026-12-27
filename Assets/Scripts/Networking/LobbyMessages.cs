@@ -1,6 +1,8 @@
 using System.Collections.Generic;
 using System.Linq;
+using Bumpolino.Controls;
 using Bumpolino.Rules;
+using Bumpolino.Simulation;
 using Unity.Collections;
 using Unity.Netcode;
 
@@ -16,6 +18,9 @@ namespace Bumpolino.Networking
 
         /// <summary>The one from <see cref="Controls.GameOptions.IdOfPC"/>.</summary>
         public FixedString64Bytes IdOfPC;
+
+        /// <summary>Only on the Server.</summary>
+        public FixedString32Bytes JoinCode;
     }
 
     /// <summary>Tells a PC everything about the network game. Sent whenever something changes.</summary>
@@ -25,6 +30,10 @@ namespace Bumpolino.Networking
         public int Answered;
 
         public FixedList512Bytes<SentPlayer> Players;
+
+        /// <summary>The PC that sets the options and starts the Races.</summary>
+        public int Leader;
+
         public bool IsCup;
 
         /// <summary>That of the Race while there is one.</summary>
@@ -52,9 +61,56 @@ namespace Bumpolino.Networking
             set => (cupRace, cupRaces) = value is { } stage ? (stage.Race, stage.Races) : (0, 0);
         }
 
-        public bool IsSameAs(LobbyMessage other) => Answered == other.Answered && Players.Equals(other.Players) && Track == other.Track && Laps == other.Laps
+        public bool IsSameAs(LobbyMessage other) => Answered == other.Answered && Leader == other.Leader && Players.Equals(other.Players) && Track == other.Track && Laps == other.Laps
             && Bots == other.Bots && HasRefuelling == other.HasRefuelling && IsRaceRunning == other.IsRaceRunning && Race == other.Race
             && IsCup == other.IsCup && cupRace == other.cupRace && cupRaces == other.cupRaces;
+    }
+
+    /// <summary>Tells the Server what the PC that leads wants.</summary>
+    public struct LeadMessage : ICustomMessage
+    {
+        public LeaderWish Wish;
+        public bool IsCup;
+        public FixedString64Bytes Track;
+        public int Laps;
+
+        /// <summary>Their level, or -1 without Bots.</summary>
+        public int Bots;
+
+        public bool HasRefuelling;
+
+        public static LeadMessage Of(LeaderWish wish, GameOptions options) => new LeadMessage
+        {
+            Wish = wish,
+            IsCup = options.IsCup,
+            Track = options.Track,
+            Laps = options.Laps,
+            Bots = (int?)options.Bots ?? -1,
+            HasRefuelling = options.HasRefuelling
+        };
+
+        /// <summary>Whatever another PC has sent.</summary>
+        /// <returns>Null if there is no such Race.</returns>
+        public GameOptions ToOptions(IReadOnlyCollection<string> tracks)
+        {
+            var isKnown = tracks.Contains(Track.ToString()) && Laps is >= 1 and <= GameOptions.MostLaps && (Bots == -1 || System.Enum.IsDefined(typeof(BotLevel), Bots));
+            return isKnown ? new GameOptions { IsCup = IsCup, Track = Track.ToString(), Laps = Laps, Bots = Bots < 0 ? null : (BotLevel)Bots, HasRefuelling = HasRefuelling } : null;
+        }
+    }
+
+    public enum LeaderWish
+    {
+        SetOptions,
+
+        /// <summary>The first Race, or the next one when one is over.</summary>
+        StartRace,
+        EndRace
+    }
+
+    /// <summary>Tells a PC why it can't come into a game on the Server.</summary>
+    public struct RefusalMessage : ICustomMessage
+    {
+        public NetworkGameEnd Reason;
     }
 
     /// <summary>Tells the Host that a PC has loaded the Track and is ready for the Vehicles.</summary>

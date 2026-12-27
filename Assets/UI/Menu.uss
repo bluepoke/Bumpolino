@@ -9,6 +9,13 @@
     -unity-text-outline-color: rgb(32, 44, 70);
 }
 
+/* Two lines in place of the one above. */
+.game-title {
+    height: 160px;
+    font-size: 60px;
+    -unity-text-align: middle-center;
+}
+
 /* Four columns, as VehicleShow puts up the Vehicles. */
 .player-page {
     position: absolute;

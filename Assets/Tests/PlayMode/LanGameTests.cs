@@ -53,10 +53,10 @@ namespace Bumpolino.Tests
             yield return LookForGames();
             Assert.That(TestScene.Shown("notice"), Does.StartWith("Looking for games"));
             otherHost = LanBeacon.TryOpen();
-            yield return AnswerAs(new LanGame("Kitchen", "", 7979, 3, false), 1.5f);
+            yield return AnswerAs(new OpenGame("Kitchen", "", 7979, 3, false), 1.5f);
             Assert.That(Rows(), Does.Contain("Kitchen: 3/8"));
             Assert.That(NetworkPlay.Current.LanGames.Count, Is.EqualTo(1), "once, however many ways there are to it");
-            yield return AnswerAs(new LanGame("Kitchen", "", 7979, 5, true), 1.5f);
+            yield return AnswerAs(new OpenGame("Kitchen", "", 7979, 5, true), 1.5f);
             Assert.That(Rows(), Does.Contain("Kitchen: 5/8, racing"));
 
             otherHost.Dispose();
@@ -69,7 +69,7 @@ namespace Bumpolino.Tests
         {
             yield return LookForGames();
             otherHost = LanBeacon.TryOpen();
-            yield return AnswerAs(new LanGame("Kitchen", "", 7979, players, false), 1.5f);
+            yield return AnswerAs(new OpenGame("Kitchen", "", 7979, players, false), 1.5f);
             Assert.That(Rows()[0], players == 8 ? Does.EndWith(", full") : Does.Not.Contain("full"));
             yield return Tap(gamepads[0].dpad.up);
             Assert.That(Selected, Is.EqualTo("Kitchen"));
@@ -82,10 +82,10 @@ namespace Bumpolino.Tests
         public IEnumerator Whoever_opens_a_game_sees_everybody_in_it_and_can_close_it()
         {
             yield return OpenGame();
-            Assert.That(NetworkPlay.Together.IsHost, Is.True);
+            Assert.That(NetworkPlay.Together.IsLeader, Is.True);
             Assert.That(TestScene.AllShown("lobby-player-name"), Is.EqualTo(new[] { "Player 1", "Player 2" }));
             Assert.That(TestScene.AllShown("lobby-player-state"), Is.All.EqualTo("Ready!"));
-            Assert.That(Rows().Select(row => row.Split(':')[0]), Is.EqualTo(new[] { "Cup", "Track", "Laps", "Bots", "Refuelling", "View", "Music", "Sounds", "Start the Race", "Close the LAN game" }));
+            Assert.That(Rows().Select(row => row.Split(':')[0]), Is.EqualTo(new[] { "Cup", "Track", "Laps", "Bots", "Refuelling", "View", "Music", "Sounds", "Resolution", "Start the Race", "Close the LAN game" }));
             Assert.That(Selected, Is.EqualTo("Start the Race"));
 
             yield return Tap(gamepads[1].buttonEast);
@@ -105,7 +105,7 @@ namespace Bumpolino.Tests
             yield return LookForGames();
             otherHost = LanBeacon.TryOpen();
             // Nobody listens there.
-            yield return AnswerAs(new LanGame("Kitchen", "", 9, 1, false), 1.5f);
+            yield return AnswerAs(new OpenGame("Kitchen", "", 9, 1, false), 1.5f);
             yield return Tap(gamepads[0].dpad.up, gamepads[0].buttonSouth);
             Assert.That(TestScene.Shown("notice"), Does.StartWith("Connecting"));
             yield return Tap(gamepads[0].buttonEast);
@@ -152,7 +152,7 @@ namespace Bumpolino.Tests
             Assert.That(NetworkPlay.Current.AreAllReady, Is.False, "everybody can choose something else");
 
             yield return Tap(gamepads[0].buttonSouth, gamepads[1].buttonSouth);
-            yield return Tap(gamepads[0].dpad.up, gamepads[0].dpad.up, gamepads[0].dpad.up, gamepads[0].dpad.up, gamepads[0].dpad.up, gamepads[0].dpad.up, gamepads[0].dpad.right);
+            yield return Tap(gamepads[0].dpad.up, gamepads[0].dpad.up, gamepads[0].dpad.up, gamepads[0].dpad.up, gamepads[0].dpad.up, gamepads[0].dpad.up, gamepads[0].dpad.up, gamepads[0].dpad.right);
             Assert.That(Rows(), Does.Contain("Laps: < 3 >"));
             Assert.That(NetworkPlay.Current.Options.Laps, Is.EqualTo(3), "still counts for everybody");
         }
@@ -269,7 +269,7 @@ namespace Bumpolino.Tests
         }
 
         /// <summary>Answers everybody who asks for a while, like a Host on another PC.</summary>
-        IEnumerator AnswerAs(LanGame game, float seconds)
+        IEnumerator AnswerAs(OpenGame game, float seconds)
         {
             for (var until = Time.realtimeSinceStartup + seconds; Time.realtimeSinceStartup < until;)
             {

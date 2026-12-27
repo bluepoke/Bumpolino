@@ -1,0 +1,32 @@
+# A stack for Portainer. The variables have to match the Traefik that is there already.
+services:
+  bumpolino:
+    image: bumpolino-server:latest
+    # It was built on this server and is in no registry.
+    pull_policy: never
+    restart: unless-stopped
+    init: true
+    environment:
+      # One port for each game, from 7979 on. To change this, change the ports below and in the firewall as well.
+      MOST_GAMES: 8
+      MOST_GAMES_PER_ADDRESS: ${MOST_GAMES_PER_ADDRESS:-2}
+    ports:
+      - "7979-7986:7979-7986/udp"
+    networks:
+      - traefik
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=${TRAEFIK_NETWORK:-traefik}
+      - traefik.http.routers.bumpolino.rule=Host(`${DOMAIN:-bumpolino.schicht8.eu}`)
+      - traefik.http.routers.bumpolino.entrypoints=${TRAEFIK_ENTRYPOINT:-websecure}
+      - traefik.http.routers.bumpolino.tls.certresolver=${TRAEFIK_CERTRESOLVER:-letsencrypt}
+      - traefik.http.services.bumpolino.loadbalancer.server.port=8080
+    logging:
+      options:
+        max-size: 10m
+        max-file: "3"
+
+networks:
+  traefik:
+    external: true
+    name: ${TRAEFIK_NETWORK:-traefik}
