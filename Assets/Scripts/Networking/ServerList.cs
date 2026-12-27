@@ -5,6 +5,7 @@ using System.Net;
 using System.Net.Http;
 using System.Net.Sockets;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 using Bumpolino.Controls;
 using UnityEngine;
@@ -60,13 +61,14 @@ namespace Bumpolino.Networking
                 : list.games.Select(game => new OpenGame(Rules.GameName.Clean(game.name), host, (ushort)game.port, game.players, game.isRaceRunning, game.id, game.isProtected)).ToArray();
         }
 
+        /// <param name="givenUp">The Server then ends the game before it has begun.</param>
         /// <returns>The way to the new game, or why there is none.</returns>
-        internal static Task<WayToGame> Create(string name, string joinCode)
+        internal static Task<WayToGame> Create(string name, string joinCode, CancellationToken givenUp)
         {
             var wish = JsonUtility.ToJson(new SentWish { name = name, joinCode = joinCode, version = Application.version });
             return Task.Run(async () =>
             {
-                var (status, text) = await Send(PatientHttp, new HttpRequestMessage(HttpMethod.Post, $"{Address}/games") { Content = new StringContent(wish, Encoding.UTF8, "application/json") });
+                var (status, text) = await Send(PatientHttp, new HttpRequestMessage(HttpMethod.Post, $"{Address}/games") { Content = new StringContent(wish, Encoding.UTF8, "application/json") }, givenUp);
                 if (status == (HttpStatusCode)429) return new WayToGame { Problem = NetworkGameEnd.TooManyGames };
                 var answer = Parse<SentAnswer>(text);
                 if (status == HttpStatusCode.OK && answer != null) return await FindWay(new Uri(Address).Host, (ushort)answer.port, answer.id);
@@ -93,9 +95,9 @@ namespace Bumpolino.Networking
             return new WayToGame { Address = addresses.First(address => address.AddressFamily == AddressFamily.InterNetwork).ToString(), Port = port, GameId = id };
         }
 
-        static async Task<(HttpStatusCode, string)> Send(HttpClient http, HttpRequestMessage question)
+        static async Task<(HttpStatusCode, string)> Send(HttpClient http, HttpRequestMessage question, CancellationToken givenUp = default)
         {
-            using var answer = await http.SendAsync(question);
+            using var answer = await http.SendAsync(question, givenUp);
             return (answer.StatusCode, await answer.Content.ReadAsStringAsync());
         }
 

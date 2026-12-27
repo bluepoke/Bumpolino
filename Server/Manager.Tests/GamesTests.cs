@@ -17,8 +17,13 @@ public class GamesTests
         Assert.Equal(7979, order.Port);
         Assert.Empty(games.Listed);
 
-        started[0].Say("""@game {"players":3,"isRaceRunning":true}""");
+        started[0].Say("""@game {"pcs":2,"players":3,"isRaceRunning":true}""");
         Assert.Equal([new ListedGame(order.Id, "Kitchen", 7979, 3, true, false)], games.Listed);
+
+        started[0].Say("""@game {"pcs":1,"players":0}""");
+        Assert.Single(games.Listed);
+        started[0].Say("""@game {"pcs":0,"players":0}""");
+        Assert.Single(games.Listed); // It may only have lost the connection.
 
         started[0].End(0);
         Assert.Empty(games.Listed);
@@ -31,7 +36,7 @@ public class GamesTests
         var games = Server();
         await Create(games, "Kitchen", from: "a");
         await Create(games, "Garden", from: "b");
-        foreach (var game in started) game.Say("""@game {"players":1}""");
+        foreach (var game in started) game.Say("""@game {"pcs":1,"players":1}""");
         started[0].Say("Segmentation fault");
         started[0].End(139);
         Assert.Equal(["Garden"], games.Listed.Select(game => game.Name));
@@ -84,7 +89,7 @@ public class GamesTests
     {
         var games = Server();
         await Create(games, "Kitchen", code: "SECRET");
-        started[0].Say("""@game {"players":1}""");
+        started[0].Say("""@game {"pcs":1,"players":1}""");
         Assert.True(games.Listed.Single().IsProtected);
         Assert.Equal("SECRET", started[0].Order.JoinCode);
         Assert.DoesNotContain("SECRET", games.Listed.Single().ToString());
@@ -96,7 +101,7 @@ public class GamesTests
     {
         var games = Server();
         await Create(games, "Kitchen");
-        started[0].Say("""@game {"players":1}""");
+        started[0].Say("""@game {"pcs":1,"players":1}""");
         time.Now += TimeSpan.FromSeconds(29);
         games.EndSilentOnes();
         Assert.Single(games.Listed);
@@ -116,6 +121,17 @@ public class GamesTests
         PretendedProcess.IsMissing = true;
         try { Assert.Equal(Refusal.CannotStart, (await games.Create("Kitchen", "", "a")).refusal); }
         finally { PretendedProcess.IsMissing = false; }
+    }
+
+    [Fact]
+    public async Task A_game_that_nobody_waits_for_any_more_does_not_keep_its_name()
+    {
+        var games = Server();
+        using var patience = new CancellationTokenSource();
+        var creating = games.Create("Kitchen", "", "a", patience.Token);
+        patience.Cancel();
+        Assert.Equal(Refusal.CannotStart, (await creating).refusal);
+        await Create(games, "Kitchen");
     }
 
     [Fact]

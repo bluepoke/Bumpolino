@@ -8,7 +8,7 @@ using Unity.Netcode;
 
 namespace Bumpolino.Networking
 {
-    /// <summary>Tells the Host who sits at a PC and what they have chosen. Sent whenever that changes.</summary>
+    /// <summary>Tells the Host or the Server who sits at a PC and what they have chosen. Sent whenever that changes.</summary>
     public struct PlayersMessage : ICustomMessage
     {
         /// <summary>Counts up from 1, so that the PC knows which answer belongs to it.</summary>
@@ -21,6 +21,9 @@ namespace Bumpolino.Networking
 
         /// <summary>Only on the Server.</summary>
         public FixedString32Bytes JoinCode;
+
+        /// <summary>The id of the game that it wants to join. Another one may have the same port by now. Only on the Server.</summary>
+        public FixedString64Bytes Game;
     }
 
     /// <summary>Tells a PC everything about the network game. Sent whenever something changes.</summary>
@@ -34,42 +37,39 @@ namespace Bumpolino.Networking
         /// <summary>The PC that sets the options and starts the Races.</summary>
         public int Leader;
 
-        public bool IsCup;
+        /// <summary>With the Track of the Race while there is one.</summary>
+        public SentOptions Options;
 
-        /// <summary>That of the Race while there is one.</summary>
-        public FixedString64Bytes Track;
-
-        public int Laps;
-
-        /// <summary>Their level, or -1 without Bots.</summary>
-        public int Bots;
-
-        public bool HasRefuelling;
         public bool IsRaceRunning;
 
         /// <summary>Counts up from 1 through the Races. 0 as long as this PC takes part in none.</summary>
         public int Race;
 
-        // From CupStage. 0 in a single Race.
-        int cupRace;
-        int cupRaces;
+        // From CupStage. 0 in a single Race. Netcode only sends what is public.
+        public int CupRace;
+        public int CupRaces;
 
         /// <summary>How far the Cup has got that the Race belongs to. Null in a single Race.</summary>
         public CupStage? Stage
         {
-            get => cupRace > 0 ? new CupStage(cupRace, cupRaces) : null;
-            set => (cupRace, cupRaces) = value is { } stage ? (stage.Race, stage.Races) : (0, 0);
+            get => CupRace > 0 ? new CupStage(CupRace, CupRaces) : null;
+            set => (CupRace, CupRaces) = value is { } stage ? (stage.Race, stage.Races) : (0, 0);
         }
 
-        public bool IsSameAs(LobbyMessage other) => Answered == other.Answered && Leader == other.Leader && Players.Equals(other.Players) && Track == other.Track && Laps == other.Laps
-            && Bots == other.Bots && HasRefuelling == other.HasRefuelling && IsRaceRunning == other.IsRaceRunning && Race == other.Race
-            && IsCup == other.IsCup && cupRace == other.cupRace && cupRaces == other.cupRaces;
+        public bool IsSameAs(LobbyMessage other) => Answered == other.Answered && Leader == other.Leader && Players.Equals(other.Players) && Options.Equals(other.Options)
+            && IsRaceRunning == other.IsRaceRunning && Race == other.Race && CupRace == other.CupRace && CupRaces == other.CupRaces;
     }
 
-    /// <summary>Tells the Server what the PC that leads wants.</summary>
+    /// <summary>Tells the Server what the Leader wants.</summary>
     public struct LeadMessage : ICustomMessage
     {
         public LeaderWish Wish;
+        public SentOptions Options;
+    }
+
+    /// <summary>What a Race will be like, on the way to another PC.</summary>
+    public struct SentOptions
+    {
         public bool IsCup;
         public FixedString64Bytes Track;
         public int Laps;
@@ -79,23 +79,27 @@ namespace Bumpolino.Networking
 
         public bool HasRefuelling;
 
-        public static LeadMessage Of(LeaderWish wish, GameOptions options) => new LeadMessage
+        public static SentOptions Of(GameOptions options, string track) => new SentOptions
         {
-            Wish = wish,
             IsCup = options.IsCup,
-            Track = options.Track,
+            Track = track,
             Laps = options.Laps,
             Bots = (int?)options.Bots ?? -1,
             HasRefuelling = options.HasRefuelling
         };
 
-        /// <summary>Whatever another PC has sent.</summary>
-        /// <returns>Null if there is no such Race.</returns>
-        public GameOptions ToOptions(IReadOnlyCollection<string> tracks)
+        /// <summary>Whether there is such a Race. Another PC can send anything.</summary>
+        public bool IsPossible(IReadOnlyCollection<string> tracks) =>
+            tracks.Contains(Track.ToString()) && Laps is >= 1 and <= GameOptions.MostLaps && (Bots == -1 || System.Enum.IsDefined(typeof(BotLevel), Bots));
+
+        public GameOptions ToOptions() => new GameOptions
         {
-            var isKnown = tracks.Contains(Track.ToString()) && Laps is >= 1 and <= GameOptions.MostLaps && (Bots == -1 || System.Enum.IsDefined(typeof(BotLevel), Bots));
-            return isKnown ? new GameOptions { IsCup = IsCup, Track = Track.ToString(), Laps = Laps, Bots = Bots < 0 ? null : (BotLevel)Bots, HasRefuelling = HasRefuelling } : null;
-        }
+            IsCup = IsCup,
+            Track = Track.ToString(),
+            Laps = Laps,
+            Bots = Bots < 0 ? null : (BotLevel)Bots,
+            HasRefuelling = HasRefuelling
+        };
     }
 
     public enum LeaderWish
@@ -113,7 +117,7 @@ namespace Bumpolino.Networking
         public NetworkGameEnd Reason;
     }
 
-    /// <summary>Tells the Host that a PC has loaded the Track and is ready for the Vehicles.</summary>
+    /// <summary>Tells the Host or the Server that a PC has loaded the Track and is ready for the Vehicles.</summary>
     public struct TrackLoadedMessage : ICustomMessage
     {
         public int Race;

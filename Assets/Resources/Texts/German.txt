@@ -69,6 +69,7 @@ menu.end.GameNotFound = Dieses Spiel antwortet nicht mehr
 menu.end.ServerLost = Die Verbindung zum Spiel ist weg
 menu.end.GameEnded = Das Spiel ist zu Ende
 menu.end.WrongJoinCode = Das war der falsche Join Code. Versuche es noch einmal!
+menu.end.TooManyMistakes = Es kamen zu viele falsche Join Codes an. Versuche es gleich noch einmal!
 menu.end.NameTaken = Es gibt schon ein Spiel mit diesem Namen
 menu.end.ServerFull = Auf dem Server ist gerade kein Platz für ein weiteres Spiel
 menu.end.TooManyGames = Ihr habt zu viele Spiele offen. Kommt in eines davon!

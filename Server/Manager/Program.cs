@@ -42,7 +42,7 @@ app.MapGet("/games", (Games games) => new { settings.Version, Games = games.List
 app.MapPost("/games", async (NewGame wanted, Games games, HttpContext request) =>
 {
     var (order, refusal) = wanted.Version == settings.Version
-        ? await games.Create(wanted.Name, wanted.JoinCode, AddressOf(request))
+        ? await games.Create(wanted.Name, wanted.JoinCode, AddressOf(request), request.RequestAborted)
         : (null, Refusal.DifferentVersion);
     return order != null ? Results.Ok(new { order.Id, order.Port }) : Results.Json(new { Refusal = refusal }, statusCode: StatusCodes.Status409Conflict);
 });

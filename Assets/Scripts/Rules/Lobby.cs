@@ -18,10 +18,10 @@ namespace Bumpolino.Rules
         readonly List<int> connected = new List<int>();
 
         /// <summary>
-        /// The PC that sets the options and starts the Races: the one that came in first, or whoever came after it if it is
-        /// gone. 0 as long as nobody is here.
+        /// The PC that sets the options and starts the Races: the one that came in first, or whoever came after it as long as
+        /// nobody plays there. 0 if nobody is here.
         /// </summary>
-        public int Leader => connected.FirstOrDefault();
+        public int Leader => connected.FirstOrDefault(pc => pcs.Any(other => other.pc == pc)) is var pc && pc > 0 ? pc : connected.FirstOrDefault();
 
         /// <summary>The one of these that came in first. The usual one if none of them is here.</summary>
         public int LeaderAmong(ICollection<int> some) => connected.FirstOrDefault(some.Contains) is var pc && pc > 0 ? pc : Leader;
@@ -60,7 +60,7 @@ namespace Bumpolino.Rules
             return true;
         }
 
-        /// <summary>Nobody plays there for the moment. It still leads the Lobby if it did so before.</summary>
+        /// <summary>Nobody plays there for the moment. It keeps its turn to lead the Lobby.</summary>
         public void Leave(int pc) => pcs.RemoveAll(other => other.pc == pc);
 
         /// <summary>It is gone for good.</summary>

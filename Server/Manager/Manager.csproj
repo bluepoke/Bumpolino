@@ -8,6 +8,6 @@
   </PropertyGroup>
   <!-- The same rules as in the game. Those have no nullable references. -->
   <ItemGroup>
-    <Compile Include="../../Assets/Scripts/Rules/ShortText.cs;../../Assets/Scripts/Rules/GameName.cs;../../Assets/Scripts/Rules/JoinCode.cs" LinkBase="Rules" />
+    <Compile Include="../../Assets/Scripts/Rules/ShortText.cs;../../Assets/Scripts/Rules/GameName.cs;../../Assets/Scripts/Rules/PlayerName.cs;../../Assets/Scripts/Rules/JoinCode.cs" LinkBase="Rules" />
   </ItemGroup>
 </Project>

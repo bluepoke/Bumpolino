@@ -4,7 +4,7 @@ Runs games over the internet. A small service (`Manager`) keeps the list of game
 
 ## Needed once
 
-- A DNS record of type A for `bumpolino.schicht8.eu` that points directly to the server.
+- A DNS record of type A for `bumpolino.schicht8.eu` that points directly to the Server.
 - UDP ports 7979 to 7986 open in the firewall, one for each game.
 - The module "Linux Dedicated Server Build Support" for the Unity version of this project (Unity Hub → Installs → Add modules).
 
@@ -37,7 +37,7 @@ In Portainer: **Stacks → Add stack**, and paste `compose.yaml`. Set these vari
 
 ## Update
 
-Every PC needs the same version of the game as the server. Raise the version in Unity (Project Settings → Player → Version), build and upload the image again, and choose **Update the stack**. That ends all running games. Then give the new version of the game to everybody.
+Every PC needs the same version of the game as the Server. Raise the version in Unity (Project Settings → Player → Version), build and upload the image again, and choose **Update the stack**. That ends all running games. Then give the new version of the game to everybody.
 
 ## Look after it
 
@@ -45,7 +45,7 @@ Every PC needs the same version of the game as the server. Raise the version in 
 - After each Race it also shows the lowest rate of the simulation. It has to stay close to 60 steps per second. If it doesn't with all games running, lower `MOST_GAMES`.
 - `MOST_GAMES` and the number of ports belong together. The menu shows at most 8 games.
 
-## Try it without a server
+## Try it without the Server
 
 The service also starts the Windows version of the game. It needs a `version.txt` with the version beside it.
 

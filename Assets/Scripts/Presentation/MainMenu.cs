@@ -71,7 +71,7 @@ namespace Bumpolino.Presentation
 
         static bool IsGuest => NetworkPlay.Together is { IsLeader: false };
 
-        /// <summary>What the Race will be like. Only the PC that leads decides that.</summary>
+        /// <summary>What the Race will be like. Only the Leader decides that.</summary>
         GameOptions Settled => NetworkPlay.Together?.Options ?? options;
 
         /// <summary>Whether the Players here can choose to have a Half of the screen each.</summary>
@@ -240,7 +240,7 @@ namespace Bumpolino.Presentation
             GoTo(Page.NewGame);
         }
 
-        void WriteName() => Write(PlayerName.Letters, GameName.Append, newName, text =>
+        void WriteName() => Write(GameName.Letters, GameName.Append, newName, text =>
         {
             var name = GameName.Clean(text);
             if (name != "") newName = name;
@@ -277,8 +277,11 @@ namespace Bumpolino.Presentation
             // A game that is protected has one, and a new one may also go without.
             isCodeTooShort = isDone && selected == joinCode && !JoinCode.IsValid(text) && (text != "" || page == Page.JoinCode);
             if (isCodeTooShort) return;
+            var hadKeys = entry.IsTyped;
             StopWriting();
             if (isDone) takeText(text);
+            // Without keys there is always a letter to confirm, so this is how to do without a Join Code.
+            else if (page == Page.NewGame && selected == joinCode && !hadKeys && text == "") newCode = "";
             else if (page == Page.JoinCode) GoBack();
         }
 

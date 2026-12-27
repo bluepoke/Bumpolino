@@ -9,7 +9,7 @@ namespace Bumpolino.Presentation
 {
     /// <summary>
     /// Asks below the results whether to race on or to go back to the menu. Anyone on this PC may answer. In a network game
-    /// that is up to the PC that leads, and the others can only wait or leave.
+    /// that is up to the Leader, and the others can only wait or leave.
     /// </summary>
     [RequireComponent(typeof(UIDocument))]
     public sealed class WhatNext : MonoBehaviour

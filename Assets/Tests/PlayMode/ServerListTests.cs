@@ -80,7 +80,7 @@ namespace Bumpolino.Tests
         public IEnumerator A_game_on_the_Server_is_open_without_Players_of_its_own()
         {
             var session = (NetworkSession)NetworkPlay.Current;
-            Assert.That(session.Serve(FreePort(), "COW7"), Is.True);
+            Assert.That(session.Serve(FreePort(), "", "COW7"), Is.True);
             yield return null;
             yield return null;
             Assert.That(session.Players, Is.Empty);

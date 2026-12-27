@@ -59,7 +59,7 @@ namespace Bumpolino.Tests
             lobby.TrySettle(5, Wish(2));
             Assert.That(lobby.Leader, Is.EqualTo(7));
             lobby.Leave(7);
-            Assert.That(lobby.Leader, Is.EqualTo(7), "they only choose again");
+            Assert.That(lobby.Leader, Is.EqualTo(3), "nobody is there who could start");
             lobby.TrySettle(7, Wish(0));
             Assert.That(lobby.Leader, Is.EqualTo(7));
 

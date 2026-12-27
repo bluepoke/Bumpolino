@@ -31,7 +31,7 @@ The computer on the internet that runs several network games at the same time an
 _Avoid_: Host, cloud, backend
 
 **Leader**:
-The **PC** whose **Players** set the options and start the **Races** in a **Lobby**. On the LAN that is the **Host**, and on the **Server** the one that came first of those who are there.
+The **PC** whose **Players** set the options and start the **Races** in a **Lobby**. On the LAN that is the **Host**, and on the **Server** the one that came first of those who are there, or of those in the **Race** while there is one.
 _Avoid_: Admin, owner, Host
 
 **Player Marker**:

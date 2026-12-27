@@ -20,8 +20,8 @@ public sealed class GameProcess : IGameProcess
                 UseShellExecute = false
             }
         };
-        // Not as arguments, which the game writes to its log and everybody in the container can see.
         process.StartInfo.Environment["BUMPOLINO_GAME_ID"] = order.Id;
+        // Not as an argument, which the game writes to its log and everybody in the container can see.
         process.StartInfo.Environment["BUMPOLINO_JOIN_CODE"] = order.JoinCode;
         process.OutputDataReceived += (_, line) => Hear(line.Data);
         process.ErrorDataReceived += (_, line) => Hear(line.Data);

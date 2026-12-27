@@ -1,5 +1,6 @@
 using System;
 using Bumpolino.Rules;
+using Bumpolino.Simulation;
 using Unity.Netcode;
 using UnityEngine;
 
@@ -12,6 +13,7 @@ namespace Bumpolino.Networking
     public sealed class GameServer : MonoBehaviour
     {
         const string Argument = "-serve";
+        const string IdVariable = "BUMPOLINO_GAME_ID";
         const string JoinCodeVariable = "BUMPOLINO_JOIN_CODE";
         const float SecondsBetweenReports = 1f;
 
@@ -23,6 +25,7 @@ namespace Bumpolino.Networking
         bool isOpen;
         float reportAt;
         float checkedAt;
+        bool wasUnderway;
         int stepsBefore;
         float lowestRate = float.PositiveInfinity;
 
@@ -46,30 +49,39 @@ namespace Bumpolino.Networking
             // Not before the menu has set itself up.
             if (!isOpen)
             {
-                isOpen = session.Serve(port, JoinCode.Clean(Environment.GetEnvironmentVariable(JoinCodeVariable)));
+                isOpen = session.Serve(port, Environment.GetEnvironmentVariable(IdVariable) ?? "", JoinCode.Clean(Environment.GetEnvironmentVariable(JoinCodeVariable)));
                 if (!isOpen) End(1);
                 return;
             }
+            // Something went wrong, like a Track that is missing.
+            if (!session.IsInLobby)
+            {
+                Report($"The game can't go on: {session.LastEnd}");
+                End(1);
+                return;
+            }
             var now = Time.realtimeSinceStartup;
-            if (abandonment.IsAbandoned(session.IsAnybodyConnected, now))
+            if (abandonment.IsAbandoned(session.PCs > 0, now))
             {
                 End(0);
                 return;
             }
             if (now < reportAt) return;
             reportAt = now + SecondsBetweenReports;
-            WatchRate(session.IsRaceRunning, now);
-            Tell($"@game {{\"players\":{session.Players.Count},\"isRaceRunning\":{(session.IsRaceRunning ? "true" : "false")}}}");
+            WatchRate(FindAnyObjectByType<Race>() is { } race && race.Clock.IsRunning, now);
+            Tell($"@game {{\"pcs\":{session.PCs},\"players\":{session.Players.Count},\"isRaceRunning\":{(session.IsRaceRunning ? "true" : "false")}}}");
         }
 
         /// <summary>Tells after each Race whether the Server was fast enough for it.</summary>
-        void WatchRate(bool isRaceRunning, float now)
+        void WatchRate(bool isUnderway, float now)
         {
             var steps = Netcode.Tick.IsValid ? (int)Netcode.Tick.TickIndexForValidTick : 0;
             var rate = (steps - stepsBefore) / (now - checkedAt);
             (stepsBefore, checkedAt) = (steps, now);
-            if (isRaceRunning) lowestRate = Mathf.Min(lowestRate, rate);
-            else
+            // Without the time in which the Track was loaded.
+            if (isUnderway && wasUnderway) lowestRate = Mathf.Min(lowestRate, rate);
+            wasUnderway = isUnderway;
+            if (!isUnderway)
             {
                 if (lowestRate < float.PositiveInfinity) Report($"The simulation had at least {lowestRate:0} steps per second");
                 lowestRate = float.PositiveInfinity;

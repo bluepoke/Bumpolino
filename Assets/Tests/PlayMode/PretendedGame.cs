@@ -77,7 +77,7 @@ namespace Bumpolino.Tests
         {
             GivenCode = joinCode;
             IsIn = true;
-            IsServed = game.Id != "";
+            IsServed = game.IsOnServer;
         }
 
         public override void Leave()

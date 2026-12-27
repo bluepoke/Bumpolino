@@ -19,6 +19,8 @@ namespace Bumpolino.Controls
         /// <summary>Tells it apart from an older one at the same place. Empty on the LAN.</summary>
         public readonly string Id;
 
+        public bool IsOnServer => Id != "";
+
         /// <summary>Whether it takes a Join Code to get in.</summary>
         public readonly bool IsProtected;
 

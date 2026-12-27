@@ -12,21 +12,23 @@ public sealed class Games(Settings settings, Func<GameOrder, IGameProcess> prepa
 
     /// <summary>
     /// In the order in which they were created, so that the list doesn't jump. A new game is only part of it once somebody
-    /// is in it, so that the PC that has created it is the first one there and leads it.
+    /// has come into it, so that the PC that has created it is the first one there and leads it. It stays until it ends, so
+    /// that the last PC finds it again after it has lost the connection.
     /// </summary>
     public IReadOnlyList<ListedGame> Listed
     {
         get
         {
             lock (access)
-                return all.Where(game => game.State is { Players: > 0 })
+                return all.Where(game => game.WasUsed)
                     .Select(game => new ListedGame(game.Order.Id, game.Order.Name, game.Order.Port, game.State!.Players, game.State.IsRaceRunning, game.Order.JoinCode != "")).ToArray();
         }
     }
 
     /// <param name="address">Where the PC is that wants it.</param>
+    /// <param name="givenUp">Ends the game if nobody waits for it any more.</param>
     /// <returns>The game, as soon as it can be joined, or why there is none.</returns>
-    public async Task<(GameOrder? order, Refusal refusal)> Create(string? name, string? joinCode, string address)
+    public async Task<(GameOrder? order, Refusal refusal)> Create(string? name, string? joinCode, string address, CancellationToken givenUp = default)
     {
         Game game;
         lock (access)
@@ -47,6 +49,12 @@ public sealed class Games(Settings settings, Func<GameOrder, IGameProcess> prepa
             log.LogError(exception, "The game can't be started");
             Remove(game, exitCode: -1);
         }
+        using var giveUp = givenUp.Register(() =>
+        {
+            log.LogInformation("Game \"{Name}\" is not wanted any more", game.Order.Name);
+            game.IsGivenUp = true;
+            game.Process.Kill();
+        });
         return await game.Ready.Task ? (game.Order, Refusal.None) : (null, Refusal.CannotStart);
     }
 
@@ -81,7 +89,11 @@ public sealed class Games(Settings settings, Func<GameOrder, IGameProcess> prepa
         var state = GameState.Read(line);
         lock (access)
         {
-            if (state != null) (game.State, game.HeardAt) = (state, time.GetUtcNow());
+            if (state != null)
+            {
+                (game.State, game.HeardAt) = (state, time.GetUtcNow());
+                game.WasUsed |= state.PCs > 0;
+            }
             else
             {
                 game.LastLines.Enqueue(line);
@@ -89,7 +101,7 @@ public sealed class Games(Settings settings, Func<GameOrder, IGameProcess> prepa
             }
         }
         if (state != null) game.Ready.TrySetResult(true);
-        else if (line.StartsWith("@log ", StringComparison.Ordinal)) log.LogInformation("Game \"{Name}\": {Line}", game.Order.Name, line[5..]);
+        else if (line.StartsWith(GameState.LogMark, StringComparison.Ordinal)) log.LogInformation("Game \"{Name}\": {Line}", game.Order.Name, line[GameState.LogMark.Length..]);
     }
 
     void Remove(Game game, int exitCode)
@@ -101,7 +113,7 @@ public sealed class Games(Settings settings, Func<GameOrder, IGameProcess> prepa
             lines = game.LastLines.ToArray();
         }
         game.Ready.TrySetResult(false);
-        if (exitCode == 0) log.LogInformation("Game \"{Name}\" has ended", game.Order.Name);
+        if (exitCode == 0 || game.IsGivenUp) log.LogInformation("Game \"{Name}\" has ended", game.Order.Name);
         else log.LogError("Game \"{Name}\" has crashed with code {ExitCode}. Its last words:\n{Lines}", game.Order.Name, exitCode, string.Join('\n', lines));
     }
 
@@ -115,6 +127,12 @@ public sealed class Games(Settings settings, Func<GameOrder, IGameProcess> prepa
 
         /// <summary>Null until it can be joined.</summary>
         public GameState? State { get; set; }
+
+        /// <summary>Whether a PC has ever been in it.</summary>
+        public bool WasUsed { get; set; }
+
+        /// <summary>Whether it was ended because nobody waits for it any more.</summary>
+        public bool IsGivenUp { get; set; }
 
         public DateTimeOffset HeardAt { get; set; } = now;
     }

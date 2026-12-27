@@ -24,6 +24,9 @@ namespace Bumpolino.Controls
         /// <summary>One on the Server.</summary>
         GameEnded,
         WrongJoinCode,
+
+        /// <summary>So many wrong Join Codes were tried that the Server didn't get to this one.</summary>
+        TooManyMistakes,
         NameTaken,
 
         /// <summary>It has no room for another game.</summary>

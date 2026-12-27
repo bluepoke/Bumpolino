@@ -827,6 +827,11 @@ namespace Bumpolino.Tests
                 yield return Times(3, gamepads[0].dpad.down, gamepads[0].dpad.right);
                 Assert.That(ValueOf("Join Code"), Is.EqualTo("BBB[A]"));
                 yield return Tap(gamepads[0].dpad.up, gamepads[0].buttonSouth);
+                yield return Tap(confirm, gamepads[0].buttonEast);
+                Assert.That(ValueOf("Join Code"), Does.StartWith("None"), "it can also be taken away again");
+                yield return Tap(confirm);
+                yield return Times(3, gamepads[0].dpad.down, gamepads[0].dpad.right);
+                yield return Tap(gamepads[0].dpad.up, gamepads[0].buttonSouth);
                 yield return Tap(up, confirm);
                 yield return Times(suggested.Length + 1, gamepads[0].dpad.left);
                 yield return Tap(gamepads[0].dpad.down, gamepads[0].dpad.down, gamepads[0].buttonSouth);

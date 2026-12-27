@@ -1,7 +1,7 @@
 # To be built from the root of the repository, after the game was built into Server/game. See README.md.
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
-COPY Assets/Scripts/Rules/ShortText.cs Assets/Scripts/Rules/GameName.cs Assets/Scripts/Rules/JoinCode.cs Assets/Scripts/Rules/
+COPY Assets/Scripts/Rules/ShortText.cs Assets/Scripts/Rules/GameName.cs Assets/Scripts/Rules/PlayerName.cs Assets/Scripts/Rules/JoinCode.cs Assets/Scripts/Rules/
 COPY Server/Manager Server/Manager
 RUN dotnet publish Server/Manager -c Release -o /manager
 

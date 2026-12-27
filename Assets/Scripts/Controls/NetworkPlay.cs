@@ -21,7 +21,7 @@ namespace Bumpolino.Controls
 
         /// <summary>
         /// Whether this PC sets the options and starts the Races. On the LAN that is the Host, and on the Server whoever has
-        /// come first of those who are there.
+        /// come first of those who are there, or of those in the Race while there is one.
         /// </summary>
         public abstract bool IsLeader { get; }
 
@@ -51,7 +51,7 @@ namespace Bumpolino.Controls
 
         public abstract bool AreAllReady { get; }
 
-        /// <summary>What the Race will be like. What the PC that leads changes in them counts for everybody.</summary>
+        /// <summary>What the Race will be like. What the Leader changes in them counts for everybody.</summary>
         public abstract GameOptions Options { get; }
 
         /// <summary>Why the last network game has ended. Null if this PC has left it.</summary>
@@ -90,11 +90,11 @@ namespace Bumpolino.Controls
         /// <summary>To be called in every frame in the menu. Tells the others what has been chosen here, and settles who gets which Player Marker.</summary>
         public abstract void Share(PlayerChoices choices);
 
-        /// <summary>Takes everybody who is ready to the Track, also those who have waited for the last Race to end. Only for the PC that leads.</summary>
+        /// <summary>Takes everybody who is ready to the Track, also those who have waited for the last Race to end. Only for the Leader.</summary>
         /// <param name="cup">The one that the Race belongs to, or null if it is a single one. The Server has its own.</param>
         public abstract void StartRace(Cup cup);
 
-        /// <summary>Takes everybody back to the menu. Only for the PC that leads.</summary>
+        /// <summary>Takes everybody back to the menu. Only for the Leader.</summary>
         public abstract void EndRace();
     }
 }

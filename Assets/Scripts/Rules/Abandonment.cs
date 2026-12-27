@@ -5,7 +5,7 @@ namespace Bumpolino.Rules
     {
         // For somebody who has only lost the connection for a moment.
         const float SecondsToReturn = 10f;
-        const float SecondsToArrive = 60f;
+        const float SecondsToArrive = 20f;
 
         float? emptySince;
         bool wasUsed;

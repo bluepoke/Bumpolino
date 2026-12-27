@@ -44,8 +44,8 @@ namespace Bumpolino.Tests
         {
             var game = new Abandonment();
             Assert.That(game.IsAbandoned(false, 100f), Is.False);
-            Assert.That(game.IsAbandoned(false, 150f), Is.False, "whoever has created it is still on the way");
-            Assert.That(game.IsAbandoned(true, 155f), Is.False);
+            Assert.That(game.IsAbandoned(false, 115f), Is.False, "whoever has created it is still on the way");
+            Assert.That(game.IsAbandoned(true, 118f), Is.False);
             Assert.That(game.IsAbandoned(false, 500f), Is.False);
             Assert.That(game.IsAbandoned(false, 505f), Is.False);
             Assert.That(game.IsAbandoned(true, 506f), Is.False, "it was only a bad connection");
@@ -58,8 +58,8 @@ namespace Bumpolino.Tests
         {
             var game = new Abandonment();
             Assert.That(game.IsAbandoned(false, 5f), Is.False);
-            Assert.That(game.IsAbandoned(false, 64f), Is.False);
-            Assert.That(game.IsAbandoned(false, 65f), Is.True);
+            Assert.That(game.IsAbandoned(false, 24f), Is.False);
+            Assert.That(game.IsAbandoned(false, 25f), Is.True);
         }
     }
 }
