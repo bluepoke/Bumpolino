@@ -18,9 +18,16 @@ namespace Bumpolino.Tests
         [TestCase(1920, 1200, "1280 × 800, 1680 × 1050, 1920 × 1200")]
         [TestCase(3440, 1440, "2560 × 1080, 3440 × 1440")]
         [TestCase(1600, 1200, "800 × 600, 1024 × 768, 1600 × 1200")]
-        [TestCase(1280, 1024, "1280 × 1024")]
+        [TestCase(1280, 1024, "900 × 720, 1125 × 900, 1280 × 1024")]
         public void Only_those_in_the_shape_of_the_screen_fit_each_of_them_once(int width, int height, string expected) =>
             Assert.That(string.Join(", ", ScreenSize.Fitting(Supported.Reverse(), new ScreenSize(width, height))), Is.EqualTo(expected));
+
+        [Test]
+        public void A_wide_screen_that_supports_no_other_wide_size_still_has_a_choice()
+        {
+            var own = new ScreenSize(2560, 1080);
+            Assert.That(string.Join(", ", ScreenSize.Fitting(Supported.Where(size => size.Height != 1440), own)), Is.EqualTo("1707 × 720, 2133 × 900, 2560 × 1080"));
+        }
 
         [TestCase(1536, 864)]
         [TestCase(800, 480)]
@@ -28,7 +35,7 @@ namespace Bumpolino.Tests
         {
             var own = new ScreenSize(width, height);
             Assert.That(ScreenSize.Fitting(Supported, own), Has.Member(own));
-            Assert.That(ScreenSize.Fitting(new ScreenSize[0], own), Is.EqualTo(new[] { own }));
+            Assert.That(ScreenSize.Fitting(new ScreenSize[0], own), Has.Member(own));
         }
 
         [TestCase(1366, 768, 1920, 1080, 1365)]
