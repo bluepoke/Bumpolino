@@ -354,6 +354,8 @@ namespace Bumpolino.Tests
             game.Others = Everybody(2);
             game.SetByHost = new GameOptions { Track = "RaceCircuit" };
             game.IsIn = true;
+            // Until the menu knows which Player Markers the others have.
+            yield return null;
             yield return Tap(keyboard.spaceKey, keyboard.enterKey, keyboard.spaceKey, keyboard.enterKey);
             yield return SetUp("View", "Split Screen");
             Assert.That(GameOptions.Load().HasSplitScreen, Is.True);

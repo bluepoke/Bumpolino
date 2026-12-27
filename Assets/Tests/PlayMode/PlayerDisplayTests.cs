@@ -128,7 +128,7 @@ namespace Bumpolino.Tests
             race.Enter(other);
             yield return null;
             yield return null;
-            other.transform.position = view.transform.position - view.transform.forward * 50f;
+            TestScene.Place(other, view.transform.position - view.transform.forward * 50f, 0f);
             other.GetComponent<PowerUps>().TryCollect(PowerUp.Shield);
             for (var i = 0; i < 3; i++)
             {
