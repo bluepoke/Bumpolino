@@ -54,11 +54,11 @@ namespace Bumpolino.Presentation
 
         /// <summary>Moves an element to a place, but not over the edge of what the camera shows.</summary>
         /// <param name="place">From 0 to 1 across the picture of the camera, beginning at the lower left.</param>
-        /// <returns>Where it is now.</returns>
+        /// <returns>Where it is now. Nowhere without a layout.</returns>
         public static Rect Put(VisualElement element, Vector2 screen, Camera view, Vector3 place)
         {
             var size = element.layout.size;
-            // Without a layout yet there is nowhere to put it.
+            // Without a layout yet it has no size to put anywhere.
             if (float.IsNaN(size.x) || float.IsNaN(screen.x)) return default;
             var shown = OnScreen(screen, view);
             var middle = OnScreen(screen, view, place);

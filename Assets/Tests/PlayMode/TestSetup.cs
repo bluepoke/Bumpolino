@@ -10,7 +10,8 @@ namespace Bumpolino.Tests
     [SetUpFixture]
     public class TestSetup
     {
-        const string Key = "Options of Tests";
+        // Two runs at the same time must not share them.
+        static readonly string Key = $"Options of Tests {System.Diagnostics.Process.GetCurrentProcess().Id}";
 
         string usual;
 

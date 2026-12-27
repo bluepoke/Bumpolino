@@ -66,7 +66,7 @@ namespace Bumpolino.Presentation
                 number.EnableInClassList("empty", progress.IsLimping);
                 number.visible = !progress.IsLimping || FuelBlink.IsLit;
                 var place = Put(number, numbers.layout.size, view.Camera, view.Camera.WorldToViewportPoint(Ground.Beside(Ground.At(middle), middle + beginning * radius).point));
-                ringsOnScreen[view == views[0] ? 0 : 1][players.Vehicles[i]] = new RingOnScreen(AreaOf(middle, radius + FuelRing.Width / 2f, numbers.layout.size, view.Camera), place);
+                ringsOnScreen[view == views[0] ? 0 : 1][players.Vehicles[i]] = new RingOnScreen(rings[i].gameObject.activeSelf ? AreaOf(middle, radius + FuelRing.Width / 2f, numbers.layout.size, view.Camera) : default, place);
             }
             for (var i = 0; i < views.Count; i++)
             {

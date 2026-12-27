@@ -101,7 +101,7 @@ namespace Bumpolino.Tests
             Assert.That(tags.Select(TextOf), Is.EquivalentTo(new[] { "Maximilianos", "Anna" }), "nobody without a name has one");
             vehicles[0].GetComponent<PowerUps>().TryCollect(PowerUp.Shield);
             // It gets out of the way of the symbol.
-            yield return new WaitForSeconds(0.85f);
+            yield return new WaitForSeconds(0.45f);
             var symbol = TestScene.Screen.Query("found-power-up").ToList().Single(found => found.visible).worldBound;
             foreach (var vehicle in new[] { vehicles[0], vehicles[2] })
             {
@@ -135,8 +135,25 @@ namespace Bumpolino.Tests
             for (var i = 0; i < 5; i++) yield return null;
             yield return new WaitForSeconds(1f);
             var tags = TestScene.Screen.Query("name-tag").ToList();
-            Assert.That(tags.Count(tag => tag.visible), Is.EqualTo(8));
-            Assert.That(tags.SelectMany((tag, i) => tags.Skip(i + 1).Where(other => other.worldBound.Overlaps(tag.worldBound))), Is.Empty);
+            AssertReadable();
+
+            // All at the upper edge, below the displays.
+            var highest = race.Standings.Max(vehicle => view.WorldToViewportPoint(vehicle.transform.position).y);
+            for (var i = 0; i < 200 && highest < 0.95f; i++)
+            {
+                view.transform.position -= view.transform.up;
+                highest = race.Standings.Max(vehicle => view.WorldToViewportPoint(vehicle.transform.position).y);
+            }
+            yield return new WaitForSeconds(1f);
+            AssertReadable();
+
+            void AssertReadable()
+            {
+                Assert.That(tags.Count(tag => tag.visible), Is.EqualTo(8));
+                Assert.That(tags.SelectMany((tag, i) => tags.Skip(i + 1).Where(other => other.worldBound.Overlaps(tag.worldBound))), Is.Empty);
+                Assert.That(tags.Min(tag => tag.worldBound.yMin), Is.GreaterThanOrEqualTo(TestScene.Screen.Q("player").worldBound.yMax));
+                Assert.That(tags.Max(tag => tag.worldBound.yMax), Is.LessThanOrEqualTo(TestScene.Screen.worldBound.yMax));
+            }
         }
 
         [UnityTest]

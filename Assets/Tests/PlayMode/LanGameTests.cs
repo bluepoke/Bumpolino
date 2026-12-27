@@ -194,21 +194,22 @@ namespace Bumpolino.Tests
         [UnityTest]
         public IEnumerator After_a_network_Race_the_Host_can_race_again()
         {
-            yield return OpenGame(laps: 1, bots: false);
+            yield return OpenGame(laps: 1, bots: false, isNamed: true);
+            Assert.That(NetworkPlay.Current.Players.Select(player => player.Name), Is.EqualTo(new[] { "A", "" }));
             yield return StartRace();
             var race = Object.FindAnyObjectByType<Race>();
             yield return WaitUntil(() => race.Clock.IsRunning, 12f);
             yield return FinishRace(race);
             Assert.That(race.Clock.Phase, Is.EqualTo(RacePhase.Over));
             yield return WaitUntil(() => TestScene.Shown("again") != "", 10f);
-            Assert.That(TestScene.Results(), Is.EqualTo(new[] { "1st, Player 1, Finished!", "2nd, Player 2, Finished!" }));
+            Assert.That(TestScene.Results(), Is.EqualTo(new[] { "1st, A, Finished!", "2nd, Player 2, Finished!" }));
             Assert.That(TestScene.Shown("menu"), Is.EqualTo("Back to the lobby"));
 
             yield return Tap(gamepads[0].buttonSouth);
             yield return WaitUntil(() => race == null && Object.FindAnyObjectByType<LocalPlayers>() is { } players && players.Vehicles.Count == 2, 15f);
             var next = Object.FindAnyObjectByType<Race>();
             Assert.That(next.Clock.Phase, Is.EqualTo(RacePhase.Gathering));
-            Assert.That(next.Standings.Count, Is.EqualTo(2));
+            Assert.That(next.Standings.Select(next.PlayerNameOf), Is.EquivalentTo(new[] { "A", "" }));
             Assert.That(Object.FindObjectsByType<NetworkVehicle>().Length, Is.EqualTo(2), "none are left over");
         }
 
@@ -237,22 +238,24 @@ namespace Bumpolino.Tests
             Assert.That(NetworkPlay.Current.Options.IsCup, Is.True, "still set for the next one");
         }
 
-        IEnumerator LookForGames()
+        /// <param name="isNamed">Whether the first Player is called "A".</param>
+        IEnumerator LookForGames(bool isNamed = false)
         {
             yield return Tap(gamepads[0].buttonSouth, gamepads[1].buttonSouth);
+            if (isNamed) yield return Tap(gamepads[0].buttonNorth, gamepads[0].buttonSouth, gamepads[0].dpad.down, gamepads[0].buttonSouth);
             yield return Tap(gamepads[0].buttonSouth, gamepads[1].buttonSouth);
             Assert.That(Selected, Is.EqualTo("Start the Race"));
             yield return Tap(gamepads[0].dpad.down, gamepads[0].buttonSouth);
             Assert.That(Selected, Is.EqualTo("Open a new game"));
         }
 
-        IEnumerator OpenGame(int laps = 5, bool bots = true, bool isCup = false)
+        IEnumerator OpenGame(int laps = 5, bool bots = true, bool isCup = false, bool isNamed = false)
         {
             var options = new GameOptions { IsCup = isCup, Laps = laps, Bots = bots ? BotLevel.Medium : null };
             options.Save();
             yield return SceneManager.LoadSceneAsync("Menu");
             yield return null;
-            yield return LookForGames();
+            yield return LookForGames(isNamed);
             yield return Tap(gamepads[0].buttonSouth);
             Assert.That(NetworkPlay.Together, Is.Not.Null);
         }

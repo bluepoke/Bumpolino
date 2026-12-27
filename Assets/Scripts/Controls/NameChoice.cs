@@ -17,6 +17,10 @@ namespace Bumpolino.Controls
         // The one that can't be used.
         string refused;
 
+        // Somebody else can shorten or lengthen the list at any time, so its number alone does not tell which one it is.
+        NameEntry selected;
+        int numberBefore;
+
         /// <param name="now">The name that the Player has. Empty if there is none.</param>
         /// <param name="isTaken">Whether somebody else on this PC has a name.</param>
         internal NameChoice(DeviceShare share, GameOptions options, string now, Func<string, bool> isTaken)
@@ -25,15 +29,23 @@ namespace Bumpolino.Controls
             this.options = options;
             this.isTaken = isTaken;
             held = new HeldButtons(share);
-            Selected = Mathf.Max(0, Entries.ToList().FindIndex(entry => entry.Way == NameWay.Known && (now == "" || PlayerName.AreSame(entry.Name, now))));
+            Select(Mathf.Max(0, Entries.ToList().FindIndex(entry => entry.Way == NameWay.Known && (now == "" || PlayerName.AreSame(entry.Name, now)))));
         }
 
         /// <summary>What can be selected: ways to a new name, none at all, and then the known ones that nobody else here has, the last used first.</summary>
         public IReadOnlyList<NameEntry> Entries => (share.IsGamepad ? new[] { NameWay.Spelled, NameWay.None } : new[] { NameWay.Typed, NameWay.Spelled, NameWay.None })
             .Select(way => new NameEntry(way, "")).Concat(options.Names.Where(name => !isTaken(name)).Select(name => new NameEntry(NameWay.Known, name))).ToArray();
 
-        /// <summary>The number of an entry.</summary>
-        public int Selected { get; private set; }
+        /// <summary>The number of an entry. The one that has taken its place if it is gone.</summary>
+        public int Selected
+        {
+            get
+            {
+                var entries = Entries.ToList();
+                var number = entries.IndexOf(selected);
+                return number < 0 ? Mathf.Min(numberBefore, entries.Count - 1) : number;
+            }
+        }
 
         /// <summary>The new name as it is entered. Null if none is.</summary>
         public TextEntry NewName { get; private set; }
@@ -51,25 +63,38 @@ namespace Bumpolino.Controls
         {
             chosen = null;
             if (NewName != null) return Enter(out chosen);
-            // Somebody else may have taken or removed one.
-            var entries = Entries;
-            Selected = Mathf.Min(Selected, entries.Count - 1);
-            var selected = entries[Selected];
-            if (!IsRemoving) return Select(entries, out chosen);
-            if (share.Pressed(MenuButton.Confirm)) options.ForgetName(selected.Name);
-            else if (!share.Pressed(MenuButton.Back)) return false;
-            IsRemoving = false;
-            Selected = Mathf.Min(Selected, Entries.Count - 1);
-            return false;
+            if (IsRemoving)
+            {
+                Remove();
+                return false;
+            }
+            Select(Selected);
+            return Browse(out chosen);
         }
 
-        bool Select(IReadOnlyList<NameEntry> entries, out string chosen)
+        void Select(int number)
+        {
+            var entries = Entries;
+            numberBefore = (number + entries.Count) % entries.Count;
+            selected = entries[numberBefore];
+        }
+
+        void Remove()
+        {
+            // Somebody else may have taken or removed it in the meantime.
+            var isStillThere = Entries.Contains(selected);
+            if (isStillThere && share.Pressed(MenuButton.Confirm)) options.ForgetName(selected.Name);
+            else if (isStillThere && !share.Pressed(MenuButton.Back)) return;
+            IsRemoving = false;
+            Select(Selected);
+        }
+
+        bool Browse(out string chosen)
         {
             chosen = null;
             if (share.Pressed(MenuButton.Back)) return true;
-            if (held.IsRepeated(MenuButton.Up)) Selected = (Selected + entries.Count - 1) % entries.Count;
-            if (held.IsRepeated(MenuButton.Down)) Selected = (Selected + 1) % entries.Count;
-            var selected = entries[Selected];
+            if (held.IsRepeated(MenuButton.Up)) Select(numberBefore - 1);
+            if (held.IsRepeated(MenuButton.Down)) Select(numberBefore + 1);
             if (share.Pressed(MenuButton.Name)) IsRemoving = selected.Way == NameWay.Known;
             else if (share.Pressed(MenuButton.Confirm))
             {

@@ -32,8 +32,11 @@ namespace Bumpolino.Presentation
         // How much of a name is left that would cover the Fuel Ring or the position of somebody else.
         const float FaintOpacity = 0.5f;
 
+        // Of the displays of the Players at the upper edge, in pixels.
+        const float HeightOfDisplays = 64f;
+
         // How fast a name moves because something is in its way.
-        const float ShareOfWayPerSecond = 10f;
+        const float Haste = 20f;
 
         readonly Dictionary<Vehicle, Tag> all = new Dictionary<Vehicle, Tag>();
 
@@ -61,12 +64,12 @@ namespace Bumpolino.Presentation
                     continue;
                 }
 
-                tag.Place = PlaceBeside(vehicle, size, screen, view, rings, found, out tag.IsBelow);
+                (tag.Place, tag.PlaceBelow) = PlacesBeside(vehicle, size, screen, view, rings, found);
                 tag.Middle = OnScreen(screen, view, place).y;
                 if (!shown.Contains(tag)) shown.Add(tag);
             }
             Sort();
-            KeepApart();
+            KeepApart(shown.Where(tag => found.IsFlashing(tag.Vehicle)).Select(tag => FoundPowerUps.PlaceOnScreen(tag.Vehicle, screen, view)));
             foreach (var tag in shown)
             {
                 tag.Plate.style.left = tag.Place.x;
@@ -83,8 +86,8 @@ namespace Bumpolino.Presentation
             return new Tag { Plate = plate, Vehicle = vehicle };
         }
 
-        /// <param name="isBelow">Whether there is no room above it.</param>
-        static Rect PlaceBeside(Vehicle vehicle, Vector2 size, Vector2 screen, Camera view, IReadOnlyDictionary<Vehicle, RingOnScreen> rings, FoundPowerUps found, out bool isBelow)
+        /// <returns>Where a name is if nothing is in its way, and the height that it has if there is no room above the Vehicle.</returns>
+        static (Rect above, float below) PlacesBeside(Vehicle vehicle, Vector2 size, Vector2 screen, Camera view, IReadOnlyDictionary<Vehicle, RingOnScreen> rings, FoundPowerUps found)
         {
             var picture = OnScreen(screen, view);
             var away = Vector3.ProjectOnPlane(view.transform.forward, Vector3.up).normalized * Reach;
@@ -102,10 +105,8 @@ namespace Bumpolino.Presentation
                 Include(symbol.yMin);
                 Include(symbol.yMax);
             }
-            var top = highest - Gap - size.y;
-            isBelow = top < picture.yMin;
             var left = OnScreen(screen, view, view.WorldToViewportPoint(middle)).x - size.x / 2f;
-            return new Rect(Mathf.Clamp(left, picture.xMin, picture.xMax - size.x), isBelow ? lowest + Gap : top, size.x, size.y);
+            return (new Rect(Mathf.Clamp(left, picture.xMin, picture.xMax - size.x), highest - Gap - size.y, size.x, size.y), lowest + Gap);
 
             void Include(float height) => (highest, lowest) = (Mathf.Min(highest, height), Mathf.Max(lowest, height));
         }
@@ -118,23 +119,34 @@ namespace Bumpolino.Presentation
         }
 
         /// <summary>Moves names that would cover each other further away from their Vehicles, smoothly.</summary>
-        void KeepApart()
+        /// <param name="symbols">Those of found Power-Ups, which must not be covered either.</param>
+        void KeepApart(IEnumerable<Rect> symbols)
         {
-            var taken = new List<Rect>();
+            var taken = symbols.ToList();
             // From the lowest on, so that a name moves over those of the Vehicles in front of it.
             foreach (var tag in shown)
             {
-                var free = tag.Place;
-                for (var i = 0; i < shown.Count && taken.Any(other => other.Overlaps(free)); i++)
+                var free = Free(tag.Place, isUpwards: true);
+                if (free.y < HeightOfDisplays)
                 {
-                    var inTheWay = taken.First(other => other.Overlaps(free));
-                    free.y = tag.IsBelow ? inTheWay.yMax + GapBetweenNames : inTheWay.yMin - free.height - GapBetweenNames;
+                    free.y = tag.PlaceBelow;
+                    free = Free(free, isUpwards: false);
                 }
                 taken.Add(free);
                 var wanted = free.y - tag.Middle;
-                // At once if it is new, or has to go to the other side of its Vehicle.
-                var isFarAway = tag.Distance * wanted <= 0f;
-                tag.Distance = isFarAway ? wanted : Mathf.Lerp(wanted, tag.Distance, Mathf.Exp(-ShareOfWayPerSecond * Time.deltaTime));
+                // If it is new, or has to go to the other side of its Vehicle.
+                var isAtOnce = tag.Distance * wanted <= 0f;
+                tag.Distance = isAtOnce ? wanted : Mathf.Lerp(wanted, tag.Distance, Mathf.Exp(-Haste * Time.deltaTime));
+            }
+
+            Rect Free(Rect place, bool isUpwards)
+            {
+                for (var i = taken.Count; i > 0 && taken.Any(other => other.Overlaps(place)); i--)
+                {
+                    var inTheWay = taken.First(other => other.Overlaps(place));
+                    place.y = isUpwards ? inTheWay.yMin - place.height - GapBetweenNames : inTheWay.yMax + GapBetweenNames;
+                }
+                return place;
             }
         }
 
@@ -143,7 +155,9 @@ namespace Bumpolino.Presentation
             public VisualElement Plate;
             public Vehicle Vehicle;
             public Rect Place;
-            public bool IsBelow;
+
+            /// <summary>Its height if there is no room above the Vehicle.</summary>
+            public float PlaceBelow;
 
             /// <summary>Where the middle of the Vehicle is, in pixels from the upper edge.</summary>
             public float Middle;

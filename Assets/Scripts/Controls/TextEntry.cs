@@ -39,7 +39,7 @@ namespace Bumpolino.Controls
         /// <summary>As far as it has got.</summary>
         public string Text { get; private set; } = "";
 
-        /// <summary>The one that comes next if it is not typed, as long as it can still be changed.</summary>
+        /// <summary>The one that a Player who doesn't type is just choosing. It is not part of the text yet.</summary>
         public char Letter => Text == "" || Text[Text.Length - 1] is ' ' or '-' ? char.ToUpperInvariant(letters[letter]) : letters[letter];
 
         /// <summary>Does what was pressed in this frame.</summary>

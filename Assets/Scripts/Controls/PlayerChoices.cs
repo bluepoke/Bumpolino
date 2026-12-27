@@ -95,7 +95,7 @@ namespace Bumpolino.Controls
             {
                 if (!naming.Update(out var chosen)) return;
                 player.Naming = null;
-                if (chosen != null) Call(player, chosen);
+                if (chosen != null) GiveName(player, chosen);
                 // They have just removed their own.
                 else if (!options.Names.Contains(player.Name)) player.Name = "";
                 return;
@@ -117,18 +117,18 @@ namespace Bumpolino.Controls
                 player.Naming = new NameChoice(share, options, player.Name, name => players.Any(other => other != player && PlayerName.AreSame(other.Name, name)));
         }
 
-        /// <summary>Whoever has played here before also gets the Vehicle and the Player Marker from then.</summary>
-        void Call(PlayerChoice player, string name)
+        /// <summary>Gives a Player a name. Whoever has played here before also gets the Vehicle Model and the Player Marker from then.</summary>
+        void GiveName(PlayerChoice player, string name)
         {
             player.Name = name;
             if (name == "") return;
             if (options.ChoiceOf(name) is { } last)
             {
-                player.Name = last.name;
                 player.Model = ModelNamed(last.model);
                 player.Marker = NextFree(last.marker, 1, player);
+                options.UseAgain(name);
             }
-            options.Remember(player);
+            else options.Remember(player);
             options.Save();
         }
 

@@ -11,6 +11,9 @@ namespace Bumpolino.Presentation
     {
         const int MostShown = 5;
 
+        // Pixels for the one that is just chosen.
+        const float RoomForLetter = 56f;
+
         readonly VisualElement panel;
         readonly VisualElement list;
         readonly List<Label> entries = new List<Label>();
@@ -27,7 +30,7 @@ namespace Bumpolino.Presentation
             list = Add(panel, new VisualElement(), "known-names");
             for (var i = 0; i < MostShown; i++) entries.Add(Add(list, new NameLabel(), "known-name"));
             newName = Add(panel, new VisualElement(), "new-name");
-            text = Add(newName, new Label(), "new-name-text");
+            text = Add(newName, new NameLabel(() => newName.layout.width - RoomForLetter), "new-name-text");
             spelled = Add(newName, new VisualElement(), "letter-choice");
             Add(spelled, new VisualElement(), "up");
             letter = Add(spelled, new Label(), "letter");
@@ -48,8 +51,7 @@ namespace Bumpolino.Presentation
             if (naming == null) return;
 
             var all = naming.Entries;
-            // Somebody else may have shortened the list since then.
-            var selected = Mathf.Min(naming.Selected, all.Count - 1);
+            var selected = naming.Selected;
             Show(newName, naming.NewName != null);
             Show(list, naming.NewName == null && !naming.IsRemoving);
             if (naming.NewName is { } entry) ShowNewName(entry);

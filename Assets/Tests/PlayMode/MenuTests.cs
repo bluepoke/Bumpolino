@@ -647,6 +647,8 @@ namespace Bumpolino.Tests
             yield return Tap(keyboard.spaceKey);
             Assert.That(TestScene.AllShown("player").Take(2), Is.EqualTo(new[] { "Player 1", "Anna" }));
             Assert.That(LookOf(Vehicles()[1]).marker, Is.Not.EqualTo(marker));
+            yield return Tap(gamepads[0].dpad.down, keyboard.qKey, keyboard.spaceKey);
+            Assert.That(LookOf(Vehicles()[1]).marker, Is.EqualTo(marker), "still remembered, now that it is free");
 
             yield return Tap(keyboard.enterKey, keyboard.rightShiftKey, keyboard.enterKey);
             yield return Type("anna");
@@ -656,6 +658,21 @@ namespace Bumpolino.Tests
             Assert.That(TestScene.AllShown("naming-question"), Is.Empty);
             yield return Tap(keyboard.enterKey);
             Assert.That(TestScene.AllShown("player")[2], Is.EqualTo("annab"));
+        }
+
+        [UnityTest]
+        public IEnumerator Nobody_removes_another_name_because_somebody_else_has_taken_the_one_in_question()
+        {
+            yield return Tap(keyboard.spaceKey);
+            foreach (var name in new[] { "Cem", "Ben", "Anna" }) yield return TypeName(name);
+            yield return Tap(keyboard.escapeKey, gamepads[0].buttonSouth, gamepads[1].buttonSouth);
+            yield return Tap(gamepads[0].buttonNorth, gamepads[0].buttonNorth, gamepads[1].buttonNorth);
+            Assert.That(TestScene.AllShown("naming-question"), Is.EqualTo(new[] { "Remove Anna?" }));
+            yield return Tap(gamepads[1].buttonSouth);
+            Assert.That(TestScene.AllShown("player")[1], Is.EqualTo("Anna"));
+            Assert.That(TestScene.AllShown("naming-question"), Is.Empty);
+            yield return Tap(gamepads[0].buttonEast);
+            Assert.That(GameOptions.Load().Names, Is.EquivalentTo(new[] { "Anna", "Ben", "Cem" }));
         }
 
         [UnityTest]
@@ -689,6 +706,11 @@ namespace Bumpolino.Tests
             yield return Type("Maximilianos");
             yield return Times(11, gamepads[0].dpad.down, gamepads[0].dpad.right);
             yield return AssertReadable(screenShape);
+            yield return Times(12, keyboard.backspaceKey);
+            yield return Type("WWWWWWWWWWWW");
+            yield return null;
+            var typed = TestScene.Screen.Query<Label>("new-name-text").Where(TestScene.IsShown).ToList().Single(text => text.text.StartsWith("W"));
+            Assert.That(typed.worldBound.width, Is.LessThanOrEqualTo(typed.parent.worldBound.width));
         }
 
         [UnityTest]
