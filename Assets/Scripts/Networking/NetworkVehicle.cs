@@ -4,6 +4,7 @@ using System.Linq;
 using Bumpolino.Presentation;
 using Bumpolino.Rules;
 using Bumpolino.Simulation;
+using Unity.Collections;
 using Unity.Netcode;
 using UnityEngine;
 
@@ -41,6 +42,9 @@ namespace Bumpolino.Networking
 
         // Counted from 1, or 0 for a Bot.
         GhostField<int> playerNumber;
+
+        // Empty if they have none.
+        GhostField<FixedString32Bytes> playerName;
         GhostField<int> model;
 
         // Those from the Races before.
@@ -106,7 +110,7 @@ namespace Bumpolino.Networking
             isInRace = true;
             if (IsServer) return;
             vehicle.Model = models.Numbered(model.Value);
-            race.Follow(vehicle, Place, playerNumber.Value > 0 ? playerNumber.Value : null, cupPoints.Value);
+            race.Follow(vehicle, Place, playerNumber.Value > 0 ? playerNumber.Value : null, PlayerName.Clean(playerName.Value.ToString()), cupPoints.Value);
             // What has happened to it before this PC came must not look new.
             TakeOver();
         }
@@ -128,12 +132,14 @@ namespace Bumpolino.Networking
 
         /// <summary>Tells the other PCs what they have to know about a Vehicle that has entered the Race on the Host.</summary>
         /// <param name="newPlayerNumber">Null for a Bot.</param>
+        /// <param name="newPlayerName">Empty if there is none.</param>
         /// <param name="newCupPoints">Those from the Races before in a Cup.</param>
-        public void DescribeForRace(int? newPlayerNumber, int newCupPoints)
+        public void DescribeForRace(int? newPlayerNumber, string newPlayerName, int newCupPoints)
         {
             cupPoints.Value = newCupPoints;
             model.Value = models.NumberOf(vehicle.Model);
             playerNumber.Value = newPlayerNumber ?? 0;
+            playerName.Value = newPlayerName;
         }
 
         /// <summary>Lets a Bot on the Host drive. The other PCs treat it like a Player on another PC.</summary>

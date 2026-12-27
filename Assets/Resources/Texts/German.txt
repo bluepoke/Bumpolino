@@ -45,6 +45,27 @@ menu.end.HostLeft = Der Host hat das Spiel beendet
 menu.end.HostNotFound = Der Host antwortet nicht
 menu.end.DifferentVersion = Der Host hat eine andere Version des Spiels
 menu.end.CannotOpen = Auf diesem PC lässt sich gerade kein Spiel öffnen
+menu.how-to-name = {0}: Name
+menu.type-name = Neu: tippen
+menu.spell-name = Neu: Buchstaben
+menu.no-name = Ohne Namen
+menu.remove-name = {0} entfernen?
+menu.name-is-taken = Diesen Namen hat hier schon jemand
+menu.how-to-go-back = {0}: zurück
+menu.how-to-forget = {0}: entfernen
+menu.how-to-remove = {0}: ja   {1}: nein
+menu.how-to-type = Enter: fertig   Esc: zurück
+menu.how-to-spell = Hoch/runter: Buchstabe   Links/rechts: einen zurück oder weiter   {0}: fertig
+
+key.gamepad.confirm = A
+key.gamepad.back = B
+key.gamepad.name = Y
+key.left.confirm = Leertaste
+key.left.back = Esc
+key.left.name = Q
+key.right.confirm = Enter
+key.right.back = Rücktaste
+key.right.name = Umschalt rechts
 
 vehicle.Buggy = Buggy
 vehicle.Mini = Mini

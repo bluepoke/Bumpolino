@@ -1,0 +1,155 @@
+using System.Collections.Generic;
+using System.Linq;
+using Bumpolino.Simulation;
+using UnityEngine;
+using UnityEngine.UIElements;
+using static Bumpolino.Presentation.Elements;
+
+namespace Bumpolino.Presentation
+{
+    /// <summary>
+    /// Shows in one view the Player Names above the Vehicles of those who have one, each with the Player Marker, so that it
+    /// is clear whose it is in a crowd.
+    /// </summary>
+    sealed class NameTags
+    {
+        // Pixels between a name and whatever is below it.
+        const float Gap = 4f;
+
+        // Pixels between two names.
+        const float GapBetweenNames = 3f;
+
+        // Pixels that a Vehicle has to be in front of another one before their names change places, or side by side they never
+        // would come to rest.
+        const float LeadToChangePlaces = 16f;
+
+        // m above the middle of a Vehicle, where its Driver ends.
+        const float Top = 1.3f;
+
+        // m behind the middle of a Vehicle as seen by the camera, where it ends however it is turned.
+        const float Reach = 1.6f;
+
+        // How much of a name is left that would cover the Fuel Ring or the position of somebody else.
+        const float FaintOpacity = 0.5f;
+
+        // How fast a name moves because something is in its way.
+        const float ShareOfWayPerSecond = 10f;
+
+        readonly Dictionary<Vehicle, Tag> all = new Dictionary<Vehicle, Tag>();
+
+        // From the lowest on the screen to the highest.
+        readonly List<Tag> shown = new List<Tag>();
+
+        /// <param name="layer">Covers the whole screen, and is below the numbers.</param>
+        /// <param name="rings">Those in this view, by the Vehicles that have them.</param>
+        /// <param name="found">The symbols that flash in this view.</param>
+        public void Show(Race race, VisualElement layer, Camera view, IReadOnlyDictionary<Vehicle, RingOnScreen> rings, FoundPowerUps found)
+        {
+            var screen = layer.layout.size;
+            foreach (var vehicle in race.Standings)
+            {
+                var name = race.PlayerNameOf(vehicle);
+                if (name == "") continue;
+                if (!all.TryGetValue(vehicle, out var tag)) all.Add(vehicle, tag = AddTag(layer, vehicle, name));
+                var size = tag.Plate.layout.size;
+                var place = view.WorldToViewportPoint(vehicle.transform.position);
+                tag.Plate.visible = place is { z: > 0f, x: > 0f and < 1f, y: > 0f and < 1f } && !float.IsNaN(size.x) && !float.IsNaN(screen.x);
+                if (!tag.Plate.visible)
+                {
+                    shown.Remove(tag);
+                    tag.Distance = 0f;
+                    continue;
+                }
+
+                tag.Place = PlaceBeside(vehicle, size, screen, view, rings, found, out tag.IsBelow);
+                tag.Middle = OnScreen(screen, view, place).y;
+                if (!shown.Contains(tag)) shown.Add(tag);
+            }
+            Sort();
+            KeepApart();
+            foreach (var tag in shown)
+            {
+                tag.Plate.style.left = tag.Place.x;
+                tag.Plate.style.top = tag.Place.y = tag.Middle + tag.Distance;
+                tag.Plate.style.opacity = rings.Any(ring => ring.Key != tag.Vehicle && ring.Value.Overlaps(tag.Place)) ? FaintOpacity : 1f;
+            }
+        }
+
+        static Tag AddTag(VisualElement layer, Vehicle vehicle, string name)
+        {
+            var plate = Add(layer, new VisualElement(), "name-tag");
+            AddSymbol(plate, vehicle.GetComponent<MarkerBearer>().Marker);
+            Add(plate, new Label(name), "name-tag-text");
+            return new Tag { Plate = plate, Vehicle = vehicle };
+        }
+
+        /// <param name="isBelow">Whether there is no room above it.</param>
+        static Rect PlaceBeside(Vehicle vehicle, Vector2 size, Vector2 screen, Camera view, IReadOnlyDictionary<Vehicle, RingOnScreen> rings, FoundPowerUps found, out bool isBelow)
+        {
+            var picture = OnScreen(screen, view);
+            var away = Vector3.ProjectOnPlane(view.transform.forward, Vector3.up).normalized * Reach;
+            var middle = vehicle.transform.position;
+            var (highest, lowest) = (float.PositiveInfinity, float.NegativeInfinity);
+            foreach (var edge in new[] { Vector3.up * Top, away, -away }) Include(OnScreen(screen, view, view.WorldToViewportPoint(middle + edge * vehicle.Size)).y);
+            if (rings.TryGetValue(vehicle, out var ring))
+            {
+                Include(ring.All.yMin);
+                Include(ring.All.yMax);
+            }
+            if (found.IsFlashing(vehicle))
+            {
+                var symbol = FoundPowerUps.PlaceOnScreen(vehicle, screen, view);
+                Include(symbol.yMin);
+                Include(symbol.yMax);
+            }
+            var top = highest - Gap - size.y;
+            isBelow = top < picture.yMin;
+            var left = OnScreen(screen, view, view.WorldToViewportPoint(middle)).x - size.x / 2f;
+            return new Rect(Mathf.Clamp(left, picture.xMin, picture.xMax - size.x), isBelow ? lowest + Gap : top, size.x, size.y);
+
+            void Include(float height) => (highest, lowest) = (Mathf.Min(highest, height), Mathf.Max(lowest, height));
+        }
+
+        void Sort()
+        {
+            for (var i = 1; i < shown.Count; i++)
+                for (var j = i; j > 0 && shown[j].Middle > shown[j - 1].Middle + LeadToChangePlaces; j--)
+                    (shown[j], shown[j - 1]) = (shown[j - 1], shown[j]);
+        }
+
+        /// <summary>Moves names that would cover each other further away from their Vehicles, smoothly.</summary>
+        void KeepApart()
+        {
+            var taken = new List<Rect>();
+            // From the lowest on, so that a name moves over those of the Vehicles in front of it.
+            foreach (var tag in shown)
+            {
+                var free = tag.Place;
+                for (var i = 0; i < shown.Count && taken.Any(other => other.Overlaps(free)); i++)
+                {
+                    var inTheWay = taken.First(other => other.Overlaps(free));
+                    free.y = tag.IsBelow ? inTheWay.yMax + GapBetweenNames : inTheWay.yMin - free.height - GapBetweenNames;
+                }
+                taken.Add(free);
+                var wanted = free.y - tag.Middle;
+                // At once if it is new, or has to go to the other side of its Vehicle.
+                var isFarAway = tag.Distance * wanted <= 0f;
+                tag.Distance = isFarAway ? wanted : Mathf.Lerp(wanted, tag.Distance, Mathf.Exp(-ShareOfWayPerSecond * Time.deltaTime));
+            }
+        }
+
+        sealed class Tag
+        {
+            public VisualElement Plate;
+            public Vehicle Vehicle;
+            public Rect Place;
+            public bool IsBelow;
+
+            /// <summary>Where the middle of the Vehicle is, in pixels from the upper edge.</summary>
+            public float Middle;
+
+            /// <summary>Pixels from there down to the name. 0 as long as it was not seen before.</summary>
+            public float Distance;
+        }
+    }
+}

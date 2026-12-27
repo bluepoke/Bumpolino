@@ -45,6 +45,27 @@ menu.end.HostLeft = The Host has ended the game
 menu.end.HostNotFound = The Host does not answer
 menu.end.DifferentVersion = The Host has a different version of the game
 menu.end.CannotOpen = This PC can't open a game at the moment
+menu.how-to-name = {0}: name
+menu.type-name = New: type it
+menu.spell-name = New: letters
+menu.no-name = No name
+menu.remove-name = Remove {0}?
+menu.name-is-taken = Somebody here has this name already
+menu.how-to-go-back = {0}: back
+menu.how-to-forget = {0}: remove
+menu.how-to-remove = {0}: yes   {1}: no
+menu.how-to-type = Enter: done   Esc: back
+menu.how-to-spell = Up/down: letter   Left/right: one back or on   {0}: done
+
+key.gamepad.confirm = A
+key.gamepad.back = B
+key.gamepad.name = Y
+key.left.confirm = Space
+key.left.back = Esc
+key.left.name = Q
+key.right.confirm = Enter
+key.right.back = Backspace
+key.right.name = Right Shift
 
 vehicle.Buggy = Buggy
 vehicle.Mini = Mini

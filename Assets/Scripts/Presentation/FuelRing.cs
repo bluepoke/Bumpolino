@@ -14,8 +14,10 @@ namespace Bumpolino.Presentation
         /// <summary>m from the middle of a Vehicle of the usual size to the middle of the ring.</summary>
         public const float Radius = 3.1f;
 
+        /// <summary>m</summary>
+        public const float Width = 0.75f;
+
         const int Corners = 48;
-        const float Width = 0.75f;
         const float HeightAboveGround = 0.1f;
         const float HalfFull = 0.5f;
 

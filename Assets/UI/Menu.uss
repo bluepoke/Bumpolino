@@ -36,6 +36,12 @@
     background-color: rgba(32, 44, 70, 0.8);
 }
 
+.card > .player {
+    max-width: 96%;
+    --largest-letters: 44;
+    --smallest-letters: 24;
+}
+
 .window {
     height: 380px;
 }
@@ -89,6 +95,82 @@
 .down {
     border-bottom-width: 0;
     border-top-color: white;
+}
+
+.how-to-name {
+    margin-top: 4px;
+    font-size: 28px;
+}
+
+/* Takes the place of what is chosen otherwise. */
+.naming {
+    width: 92%;
+    align-items: center;
+    padding: 8px 10px;
+    border-radius: 18px;
+    background-color: rgba(32, 44, 70, 0.9);
+}
+
+.known-names {
+    width: 100%;
+}
+
+.known-name {
+    margin: 0 0 2px 0;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 30px;
+    --largest-letters: 30;
+    --smallest-letters: 22;
+    color: rgb(190, 205, 235);
+}
+
+.known-name.is-known {
+    color: white;
+}
+
+.known-name.selected {
+    color: rgb(32, 44, 70);
+    background-color: rgb(255, 214, 92);
+}
+
+.new-name {
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    height: 110px;
+}
+
+.new-name-text {
+    margin: 0;
+    padding: 0;
+    font-size: 36px;
+}
+
+.letter-choice {
+    align-items: center;
+}
+
+.letter {
+    min-width: 40px;
+    margin: 6px 2px;
+    padding: 0 4px;
+    border-radius: 8px;
+    font-size: 36px;
+    color: rgb(32, 44, 70);
+    background-color: rgb(255, 214, 92);
+}
+
+.naming-question {
+    white-space: normal;
+    font-size: 30px;
+    color: rgb(255, 214, 92);
+}
+
+.naming-help {
+    margin-top: 4px;
+    white-space: normal;
+    font-size: 28px;
 }
 
 .ready {
@@ -155,22 +237,32 @@
     flex-direction: row;
     flex-wrap: wrap;
     justify-content: center;
-    width: 1320px;
+    width: 1408px;
     margin-bottom: 10px;
 }
 
 .lobby-player {
     flex-direction: row;
     align-items: center;
-    width: 300px;
-    margin: 0 10px 10px 10px;
-    padding: 6px 14px;
+    width: 340px;
+    margin: 0 6px 10px 6px;
+    padding: 6px 12px;
 }
 
 .lobby-player > .symbol {
     width: 64px;
     height: 64px;
-    margin: 0 14px 0 0;
+    margin: 0 10px 0 0;
+}
+
+.lobby-player > .texts {
+    flex-grow: 1;
+    flex-basis: 0;
+}
+
+.lobby-player > .texts > .lobby-player-name {
+    --largest-letters: 28;
+    --smallest-letters: 20;
 }
 
 .lobby-player-name, .lobby-player-state {

@@ -250,7 +250,7 @@ namespace Bumpolino.Networking
         }
 
         LobbyPlayer Describe(PlayerChoice player) =>
-            new LobbyPlayer { Model = models.NumberOf(player.Model), Marker = player.Marker, IsReady = player.IsReady };
+            new LobbyPlayer { Model = models.NumberOf(player.Model), Marker = player.Marker, IsReady = player.IsReady, Name = player.Name };
 
         void Update()
         {

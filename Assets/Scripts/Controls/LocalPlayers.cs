@@ -31,17 +31,18 @@ namespace Bumpolino.Controls
         public void Join(PlayerChoice player, CupEntrant? entrant = null)
         {
             devices.Add(new PlayerDevices(actions, player.Share));
-            Join(devices[devices.Count - 1], player.Model, player.Marker, entrant);
+            Join(devices[devices.Count - 1], player.Model, player.Marker, entrant, player.Name);
         }
 
         /// <param name="model">The usual one if none is given.</param>
         /// <param name="marker">The first free Player Marker if none is given.</param>
-        public Vehicle Join(IVehicleControls controls, VehicleModel model = null, int? marker = null, CupEntrant? entrant = null)
+        /// <param name="name">Their Player Name, if they have one.</param>
+        public Vehicle Join(IVehicleControls controls, VehicleModel model = null, int? marker = null, CupEntrant? entrant = null, string name = "")
         {
             var vehicle = Instantiate(vehiclePrefab);
             if (model) vehicle.Model = model;
             vehicle.GetComponent<PlayerControls>().DriveWith(controls);
-            race.Enter(vehicle, marker, vehicles.Count + 1, entrant);
+            race.Enter(vehicle, marker, vehicles.Count + 1, entrant, name);
             vehicles.Add(vehicle);
             return vehicle;
         }

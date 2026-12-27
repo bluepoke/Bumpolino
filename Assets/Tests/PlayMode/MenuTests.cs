@@ -550,6 +550,148 @@ namespace Bumpolino.Tests
         }
 
         [UnityTest]
+        public IEnumerator Several_Players_put_a_name_together_at_the_same_time_and_race_with_it()
+        {
+            yield return Tap(gamepads[0].buttonSouth, keyboard.spaceKey, keyboard.enterKey);
+            yield return Tap(gamepads[0].buttonNorth, keyboard.qKey, gamepads[0].buttonSouth, keyboard.sKey, keyboard.spaceKey);
+            // Bo and Al, with one letter taken back.
+            yield return Tap(gamepads[0].dpad.down, keyboard.sKey, gamepads[0].dpad.down, keyboard.dKey, gamepads[0].dpad.right);
+            Assert.That(TestScene.AllShown("new-name-text"), Is.EqualTo(new[] { "B", "A" }));
+            yield return Times(3, keyboard.sKey);
+            yield return Tap(keyboard.dKey, keyboard.aKey);
+            Assert.That(TestScene.AllShown("letter")[1], Is.EqualTo("c"));
+            yield return Times(9, keyboard.sKey);
+            yield return Times(15, gamepads[0].dpad.down);
+            yield return Tap(gamepads[0].buttonSouth, keyboard.spaceKey);
+            Assert.That(TestScene.AllShown("player"), Is.EqualTo(new[] { "Bo", "Al", "Player 3", "Player 4" }));
+
+            yield return Tap(gamepads[0].buttonSouth, keyboard.spaceKey, keyboard.enterKey);
+            yield return SetUp("Laps", "1");
+            yield return SetUp("Bots", "Easy");
+            yield return StartRace(gamepads[0].buttonSouth);
+            var race = Object.FindAnyObjectByType<Race>();
+            Assert.That(race.Standings.Select(race.PlayerNameOf).Where(name => name != ""), Is.EquivalentTo(new[] { "Bo", "Al" }), "but no Bot");
+            yield return FinishRace();
+            Assert.That(TestScene.Results().Count(result => result.Contains(", Bo,") || result.Contains(", Al,") || result.Contains(", Player 3,")), Is.EqualTo(3));
+
+            yield return WaitForQuestion();
+            yield return Tap(gamepads[0].dpad.right, gamepads[0].buttonSouth);
+            yield return null;
+            Assert.That(TestScene.AllShown("player"), Is.EqualTo(new[] { "Bo", "Al", "Player 3", "Player 4" }), "still there");
+        }
+
+        [UnityTest]
+        public IEnumerator While_somebody_types_a_name_the_keys_do_nothing_else()
+        {
+            yield return Tap(keyboard.enterKey, keyboard.spaceKey, gamepads[0].buttonSouth);
+            var before = Vehicles().Select(LookOf).ToArray();
+            yield return Tap(keyboard.qKey, keyboard.spaceKey);
+            yield return Type("  Jörg <Weiß> der Große");
+            yield return Tap(keyboard.wKey, keyboard.dKey, keyboard.spaceKey, keyboard.upArrowKey, keyboard.rightArrowKey, keyboard.rightShiftKey, gamepads[0].dpad.right);
+            Assert.That(TestScene.AllShown("new-name-text"), Is.EqualTo(new[] { "Jörg\u00A0Weiß\u00A0de_" }));
+            Assert.That(Vehicles().Take(2).Select(LookOf), Is.EqualTo(before.Take(2)), "the other one at the keyboard waits");
+            Assert.That(Vehicles()[2].Model, Is.Not.EqualTo(before[2].model), "but nobody with a gamepad");
+            yield return Tap(keyboard.backspaceKey, keyboard.backspaceKey);
+            Assert.That(Vehicles().Count, Is.EqualTo(3), "nobody has left");
+            yield return Tap(keyboard.enterKey);
+            Assert.That(TestScene.AllShown("player").Take(3), Is.EqualTo(new[] { "Player 1", "Jörg Weiß", "Player 3" }));
+            Assert.That(TestScene.AllShown("ready"), Is.Empty, "the key that ends the name does nothing else");
+
+            yield return Tap(keyboard.rightArrowKey);
+            Assert.That(Vehicles()[0].Model, Is.Not.EqualTo(before[0].model), "it is a normal key again");
+        }
+
+        [UnityTest]
+        public IEnumerator This_PC_remembers_names_with_their_Vehicle_and_Player_Marker_until_they_are_removed()
+        {
+            yield return Tap(keyboard.spaceKey);
+            yield return TypeName("Anna");
+            yield return Tap(keyboard.dKey, keyboard.sKey, keyboard.sKey, keyboard.spaceKey);
+            var chosen = LookOf(Vehicles()[0]);
+            yield return Tap(keyboard.escapeKey);
+            yield return TypeName("Ben");
+            yield return Tap(keyboard.aKey, keyboard.spaceKey);
+
+            // As if the game was started again.
+            yield return SceneManager.LoadSceneAsync("Menu");
+            yield return null;
+            yield return Tap(gamepads[0].buttonSouth, gamepads[0].buttonNorth);
+            Assert.That(TestScene.AllShown("known-name"), Is.EqualTo(new[] { "New: letters", "No name", "Ben", "Anna" }), "the last used first");
+            Assert.That(TestScene.Screen.Query("known-name").Where(entry => entry.ClassListContains("selected")).First().Q<Label>().text, Is.EqualTo("Ben"));
+            yield return Tap(gamepads[0].dpad.down, gamepads[0].buttonSouth);
+            Assert.That(TestScene.AllShown("player")[0], Is.EqualTo("Anna"));
+            Assert.That(LookOf(Vehicles()[0]), Is.EqualTo(chosen));
+
+            yield return Tap(gamepads[1].buttonSouth, gamepads[1].buttonNorth);
+            Assert.That(TestScene.AllShown("known-name"), Has.None.EqualTo("Anna"), "she plays already");
+            yield return Tap(gamepads[1].buttonNorth);
+            Assert.That(TestScene.AllShown("naming-question"), Is.EqualTo(new[] { "Remove Ben?" }));
+            yield return Tap(gamepads[1].buttonEast);
+            Assert.That(TestScene.AllShown("known-name"), Does.Contain("Ben"));
+            yield return Tap(gamepads[1].buttonNorth, gamepads[1].buttonSouth);
+            Assert.That(TestScene.AllShown("known-name"), Has.None.EqualTo("Ben"));
+            Assert.That(GameOptions.Load().Names, Is.EqualTo(new[] { "Anna" }));
+        }
+
+        [UnityTest]
+        public IEnumerator Nobody_gets_the_name_or_the_Player_Marker_of_somebody_else_on_this_PC()
+        {
+            yield return Tap(keyboard.spaceKey);
+            yield return TypeName("Anna");
+            yield return Tap(keyboard.sKey, keyboard.spaceKey);
+            var marker = LookOf(Vehicles()[0]).marker;
+            yield return Tap(keyboard.escapeKey, keyboard.escapeKey, gamepads[0].buttonSouth);
+            for (var i = 0; i < 8 && LookOf(Vehicles()[0]).marker != marker; i++) yield return Tap(gamepads[0].dpad.down);
+            yield return Tap(keyboard.spaceKey, keyboard.qKey);
+            // The only known one is selected already.
+            yield return Tap(keyboard.spaceKey);
+            Assert.That(TestScene.AllShown("player").Take(2), Is.EqualTo(new[] { "Player 1", "Anna" }));
+            Assert.That(LookOf(Vehicles()[1]).marker, Is.Not.EqualTo(marker));
+
+            yield return Tap(keyboard.enterKey, keyboard.rightShiftKey, keyboard.enterKey);
+            yield return Type("anna");
+            yield return Tap(keyboard.enterKey);
+            Assert.That(TestScene.AllShown("naming-question"), Is.EqualTo(new[] { "Somebody here has this name already" }));
+            yield return Type("b");
+            Assert.That(TestScene.AllShown("naming-question"), Is.Empty);
+            yield return Tap(keyboard.enterKey);
+            Assert.That(TestScene.AllShown("player")[2], Is.EqualTo("annab"));
+        }
+
+        [UnityTest]
+        public IEnumerator Only_spaces_are_no_name_and_a_name_can_be_given_up()
+        {
+            yield return Tap(keyboard.spaceKey);
+            yield return TypeName("Anna");
+            yield return TypeName("   ", keyboard.wKey, keyboard.wKey, keyboard.wKey);
+            Assert.That(TestScene.AllShown("player")[0], Is.EqualTo("Player 1"));
+            Assert.That(GameOptions.Load().Names, Is.EqualTo(new[] { "Anna" }));
+            yield return Tap(keyboard.qKey, keyboard.spaceKey);
+            Assert.That(TestScene.AllShown("player")[0], Is.EqualTo("Anna"));
+            yield return Tap(keyboard.qKey, keyboard.wKey, keyboard.spaceKey);
+            Assert.That(TestScene.AllShown("player")[0], Is.EqualTo("Player 1"));
+        }
+
+        [UnityTest]
+        public IEnumerator Choosing_a_name_fits_on_the_screen_and_is_large_enough_for_a_TV(
+            [Values(16f / 9f, 4f / 3f, 21f / 9f)] float screenShape, [Values("English", "German")] string language)
+        {
+            Texts.Language = language;
+            UseScreen(screenShape);
+            yield return Tap(keyboard.spaceKey);
+            foreach (var name in new[] { "Anna", "Ben", "Cem", "Dörte" }) yield return TypeName(name);
+            yield return TypeName("Maximilianos");
+            yield return AssertReadable(screenShape);
+            yield return Tap(gamepads[0].buttonSouth, gamepads[1].buttonSouth, keyboard.enterKey);
+            yield return Tap(gamepads[0].buttonNorth, gamepads[1].buttonNorth, keyboard.qKey, keyboard.rightShiftKey);
+            yield return AssertReadable(screenShape);
+            yield return Tap(gamepads[1].buttonNorth, gamepads[0].dpad.up, gamepads[0].dpad.up, gamepads[0].buttonSouth, keyboard.wKey, keyboard.wKey, keyboard.wKey, keyboard.spaceKey);
+            yield return Type("Maximilianos");
+            yield return Times(11, gamepads[0].dpad.down, gamepads[0].dpad.right);
+            yield return AssertReadable(screenShape);
+        }
+
+        [UnityTest]
         public IEnumerator Everything_fits_on_the_screen_and_is_large_enough_for_a_TV(
             [Values(16f / 9f, 4f / 3f, 21f / 9f)] float screenShape, [Values("English", "German")] string language)
         {
@@ -579,9 +721,10 @@ namespace Bumpolino.Tests
             game.End = NetworkGameEnd.DifferentVersion;
             yield return AssertReadable(screenShape);
             game.Others = Everybody(7);
+            for (var i = 0; i < 6; i++) game.Others[i].Name = "Maximilianos";
             game.SetByHost = new GameOptions { Track = "RaceCircuit" };
             yield return Tap(gamepads[0].buttonSouth);
-            Assert.That(TestScene.AllShown("lobby-player-name").Length, Is.EqualTo(8));
+            Assert.That(TestScene.AllShown("lobby-player-name"), Is.EqualTo(Enumerable.Repeat("Maximilianos", 6).Concat(new[] { Texts.Get("player", 7), Texts.Get("player", 8) })));
             yield return AssertReadable(screenShape);
             (game.IsHere, game.IsRaceOn) = (false, true);
             yield return AssertReadable(screenShape);
@@ -688,6 +831,32 @@ namespace Bumpolino.Tests
             game.Games = new LanGame[0];
             yield return null;
             Assert.That(Selected, Is.EqualTo("Open a new game"));
+        }
+
+        /// <summary>Enters a name at the left half of the keyboard.</summary>
+        /// <param name="wayThere">What selects typing in the list. Up from wherever it begins if nothing is given.</param>
+        IEnumerator TypeName(string name, params ButtonControl[] wayThere)
+        {
+            yield return Tap(keyboard.qKey);
+            if (wayThere.Length > 0) yield return Tap(wayThere);
+            else
+                while (!TestScene.Screen.Query("known-name").Where(TestScene.IsShown).ToList()[0].ClassListContains("selected") || TestScene.AllShown("known-name")[0] != Texts.Get("menu.type-name"))
+                    yield return Tap(keyboard.wKey);
+            yield return Tap(keyboard.spaceKey);
+            yield return Type(name);
+            yield return Tap(keyboard.enterKey);
+        }
+
+        IEnumerator Type(string text)
+        {
+            foreach (var letter in text) InputSystem.QueueTextEvent(keyboard, letter);
+            yield return null;
+            yield return null;
+        }
+
+        IEnumerator Times(int count, params ButtonControl[] buttons)
+        {
+            for (var i = 0; i < count; i++) yield return Tap(buttons);
         }
 
         /// <summary>They are ready, two on each PC.</summary>

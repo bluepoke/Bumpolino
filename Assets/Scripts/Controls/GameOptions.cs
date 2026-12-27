@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Bumpolino.Rules;
 using Bumpolino.Simulation;
 using UnityEngine;
 
@@ -27,6 +28,7 @@ namespace Bumpolino.Controls
         [SerializeField] bool hasSplitScreen;
         [SerializeField] bool areHalvesSwapped;
         [SerializeField] List<Remembered> choices = new List<Remembered>();
+        [SerializeField] List<Remembered> named = new List<Remembered>();
 
         /// <summary>Under which name they are kept. Tests have one of their own.</summary>
         public static string Key { get; set; } = "Options";
@@ -104,13 +106,40 @@ namespace Bumpolino.Controls
         public void Remember(IReadOnlyList<PlayerChoice> players)
         {
             // Those of more Players than there are today stay.
-            choices = players.Select(player => new Remembered { model = player.Model.name, marker = player.Marker })
-                .Concat(choices.Skip(players.Count)).ToList();
+            choices = players.Select(Describe).Concat(choices.Skip(players.Count)).ToList();
+            foreach (var player in players.Reverse().Where(player => player.Name != "")) Remember(player);
         }
+
+        /// <summary>All Player Names that were entered on this PC, the last used first.</summary>
+        public IEnumerable<string> Names => named.Select(player => player.name);
+
+        /// <summary>What a Player of this name chose the last time.</summary>
+        /// <returns>The name as it was entered, the name of the Vehicle Model and the number of the Player Marker. Null if there was none.</returns>
+        internal (string name, string model, int marker)? ChoiceOf(string name) =>
+            named.Where(player => PlayerName.AreSame(player.name, name)).Select(player => ((string, string, int)?)(player.name, player.model, player.marker)).FirstOrDefault();
+
+        /// <summary>Puts a Player who has a name at the beginning of the list.</summary>
+        internal void Remember(PlayerChoice player)
+        {
+            RemoveName(player.Name);
+            named.Insert(0, Describe(player));
+        }
+
+        internal void ForgetName(string name)
+        {
+            RemoveName(name);
+            Save();
+        }
+
+        void RemoveName(string name) => named.RemoveAll(player => PlayerName.AreSame(player.name, name));
+
+        static Remembered Describe(PlayerChoice player) => new Remembered { name = player.Name, model = player.Model.name, marker = player.Marker };
 
         [Serializable]
         struct Remembered
         {
+            // Only used in the list of names.
+            public string name;
             public string model;
             public int marker;
         }

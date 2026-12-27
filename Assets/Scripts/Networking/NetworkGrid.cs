@@ -40,7 +40,7 @@ namespace Bumpolino.Networking
             void LetInPlayer(int number, CupEntrant? entrant)
             {
                 var player = everybody[number];
-                var vehicle = Add(models.Numbered(player.Model), player.Marker, number + 1, entrant);
+                var vehicle = Add(models.Numbered(player.Model), player.Marker, number + 1, entrant, player.Name);
                 var numberAtPC = NumberAtPC(number);
                 vehicle.Assign(player.Marker, new NetworkId { Value = player.PC }, numberAtPC);
                 vehicle.AllowStandIn(() => NewBot(vehicle.GetComponent<Vehicle>(), standIns));
@@ -63,13 +63,13 @@ namespace Bumpolino.Networking
 
         Bot NewBot(Vehicle vehicle, BotLevel level) => new Bot(vehicle, race.Track, level, Random.Range(0, int.MaxValue), race);
 
-        NetworkVehicle Add(VehicleModel model, int? marker, int? playerNumber, CupEntrant? entrant)
+        NetworkVehicle Add(VehicleModel model, int? marker, int? playerNumber, CupEntrant? entrant, string playerName = "")
         {
             var vehicle = Object.Instantiate(vehiclePrefab);
             var driven = vehicle.GetComponent<Vehicle>();
             driven.Model = model;
-            race.Enter(driven, marker, playerNumber, entrant);
-            vehicle.DescribeForRace(playerNumber, entrant?.Points ?? 0);
+            race.Enter(driven, marker, playerNumber, entrant, playerName);
+            vehicle.DescribeForRace(playerNumber, playerName, entrant?.Points ?? 0);
             return vehicle;
         }
     }

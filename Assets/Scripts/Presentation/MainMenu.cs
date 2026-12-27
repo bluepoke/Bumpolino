@@ -158,15 +158,15 @@ namespace Bumpolino.Presentation
         string TextForHalves()
         {
             var (left, right) = options.AreHalvesSwapped ? (1, 0) : (0, 1);
-            return $"{Texts.Get("player", NumberOf(left))} | {Texts.Get("player", NumberOf(right))}";
+            return $"{NameOf(left)} | {NameOf(right)}";
         }
 
         /// <summary>The same as in the lobby, which counts those on all PCs.</summary>
         /// <param name="place">Counted from 0 on this PC.</param>
-        int NumberOf(int place)
+        string NameOf(int place)
         {
             var inLobby = NetworkPlay.Together?.Players.ToList().FindIndex(player => player.Marker == choices.Players[place].Marker) ?? -1;
-            return (inLobby < 0 ? place : inLobby) + 1;
+            return Texts.NameOf(choices.Players[place].Name, (inLobby < 0 ? place : inLobby) + 1);
         }
 
         void ChangeSoundVolume(int steps)

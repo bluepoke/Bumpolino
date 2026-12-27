@@ -12,7 +12,7 @@ namespace Bumpolino.Networking
         /// <summary>Counts up from 1, so that the PC knows which answer belongs to it.</summary>
         public int Number;
 
-        public FixedList512Bytes<LobbyPlayer> Players;
+        public FixedList512Bytes<SentPlayer> Players;
 
         /// <summary>The one from <see cref="Controls.GameOptions.IdOfPC"/>.</summary>
         public FixedString64Bytes IdOfPC;
@@ -24,7 +24,7 @@ namespace Bumpolino.Networking
         /// <summary>The number of the last <see cref="PlayersMessage"/> of this PC that is considered here.</summary>
         public int Answered;
 
-        public FixedList512Bytes<LobbyPlayer> Players;
+        public FixedList512Bytes<SentPlayer> Players;
         public bool IsCup;
 
         /// <summary>That of the Race while there is one.</summary>
@@ -63,20 +63,43 @@ namespace Bumpolino.Networking
         public int Race;
     }
 
+    /// <summary>A <see cref="LobbyPlayer"/> on the way to another PC.</summary>
+    public struct SentPlayer
+    {
+        public int PC;
+        public int Model;
+        public int Marker;
+        public bool IsReady;
+
+        /// <summary>Whatever another PC has sent. Only <see cref="PlayerName.Clean"/> makes sure that it is one.</summary>
+        public FixedString32Bytes Name;
+
+        public static SentPlayer Of(LobbyPlayer player) => new SentPlayer
+        {
+            PC = player.PC,
+            Model = player.Model,
+            Marker = player.Marker,
+            IsReady = player.IsReady,
+            Name = PlayerName.Clean(player.Name)
+        };
+
+        public LobbyPlayer ToPlayer() => new LobbyPlayer { PC = PC, Model = Model, Marker = Marker, IsReady = IsReady, Name = PlayerName.Clean(Name.ToString()) };
+    }
+
     static class PlayerLists
     {
         /// <summary>There are never more of them than a message has room for.</summary>
-        public static FixedList512Bytes<LobbyPlayer> ToMessage(this IEnumerable<LobbyPlayer> players)
+        public static FixedList512Bytes<SentPlayer> ToMessage(this IEnumerable<LobbyPlayer> players)
         {
-            var list = new FixedList512Bytes<LobbyPlayer>();
-            foreach (var player in players.Take(Lobby.MostPlayers)) list.Add(player);
+            var list = new FixedList512Bytes<SentPlayer>();
+            foreach (var player in players.Take(Lobby.MostPlayers)) list.Add(SentPlayer.Of(player));
             return list;
         }
 
-        public static LobbyPlayer[] ToPlayers(this FixedList512Bytes<LobbyPlayer> list)
+        public static LobbyPlayer[] ToPlayers(this FixedList512Bytes<SentPlayer> list)
         {
             var players = new LobbyPlayer[list.Length];
-            for (var i = 0; i < players.Length; i++) players[i] = list[i];
+            for (var i = 0; i < players.Length; i++) players[i] = list[i].ToPlayer();
             return players;
         }
     }

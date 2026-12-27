@@ -59,7 +59,7 @@ namespace Bumpolino.Tests
 
         public override void Share(PlayerChoices choices)
         {
-            here = IsIn ? choices.Players.Select(player => new LobbyPlayer { PC = int.MaxValue, Marker = player.Marker, IsReady = player.IsReady }).ToArray() : new LobbyPlayer[0];
+            here = IsIn ? choices.Players.Select(player => new LobbyPlayer { PC = int.MaxValue, Marker = player.Marker, IsReady = player.IsReady, Name = player.Name }).ToArray() : new LobbyPlayer[0];
             choices.Settle(null, IsIn ? Others.Select(player => player.Marker).ToArray() : new int[0]);
         }
 

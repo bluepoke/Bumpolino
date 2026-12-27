@@ -98,6 +98,28 @@ namespace Bumpolino.Tests
         }
 
         [UnityTest]
+        public IEnumerator Both_Halves_show_the_names_of_all_Players_who_are_in_their_picture()
+        {
+            yield return Load();
+            var vehicles = new[] { TestScene.Join("Anna"), TestScene.Join("Maximilianos") };
+            for (var i = 0; i < 4; i++) yield return null;
+            var line = track.CentreLine;
+            var farAway = Enumerable.Range(0, line.Count).OrderBy(i => Vector3.Distance(line[i], line[0])).Last();
+            foreach (var isTogether in new[] { true, false })
+            {
+                TestScene.PlaceOnRoad(track, vehicles[0], 0f);
+                TestScene.PlaceOnRoad(track, vehicles[1], isTogether ? 8f : farAway * track.Length / line.Count);
+                foreach (var half in new[] { Left, Right }) for (var i = 0; i < 240; i++) half.GetComponent<SharedZoom>().Follow(TestScene.DeltaTime);
+                for (var i = 0; i < 4; i++) yield return null;
+                var width = TestScene.Screen.layout.width;
+                var tags = TestScene.Screen.Query("name-tag").ToList().Where(tag => tag.visible).ToArray();
+                var (left, right) = (tags.Where(tag => tag.worldBound.xMax <= width / 2f + 1f).Select(tag => tag.Q<Label>().text), tags.Where(tag => tag.worldBound.xMin >= width / 2f - 1f).Select(tag => tag.Q<Label>().text));
+                Assert.That(left, Is.EquivalentTo(isTogether ? new[] { "Anna", "Maximilianos" } : new[] { "Anna" }));
+                Assert.That(right, Is.EquivalentTo(isTogether ? new[] { "Anna", "Maximilianos" } : new[] { "Maximilianos" }));
+            }
+        }
+
+        [UnityTest]
         public IEnumerator Only_whoever_has_missed_a_Checkpoint_sees_the_guide_to_it()
         {
             yield return Load();

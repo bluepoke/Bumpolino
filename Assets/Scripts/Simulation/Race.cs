@@ -83,6 +83,9 @@ namespace Bumpolino.Simulation
         /// <summary>Counted from 1 through all Players. Null for a Bot.</summary>
         public int? PlayerNumberOf(Vehicle vehicle) => EntryOf(vehicle).PlayerNumber;
 
+        /// <summary>The Player Name of whoever drives a Vehicle. Empty if they have none, and for a Bot.</summary>
+        public string PlayerNameOf(Vehicle vehicle) => EntryOf(vehicle).PlayerName;
+
         /// <summary>The points that a Vehicle brings along from the Races before in a Cup.</summary>
         public int CupPointsOf(Vehicle vehicle) => EntryOf(vehicle).CupPoints;
 
@@ -122,10 +125,11 @@ namespace Bumpolino.Simulation
         /// <param name="marker">The number of the Player Marker that it would like. It gets the first free one if that is taken.</param>
         /// <param name="playerNumber">Counted from 1. None for a Bot.</param>
         /// <param name="entrant">Only in a Cup, which also decides where it starts.</param>
-        public void Enter(Vehicle vehicle, int? marker = null, int? playerNumber = null, CupEntrant? entrant = null)
+        /// <param name="playerName">Empty for a Bot, and for a Player without one.</param>
+        public void Enter(Vehicle vehicle, int? marker = null, int? playerNumber = null, CupEntrant? entrant = null, string playerName = "")
         {
             var free = Enumerable.Range(0, StartPlaces).Except(entries.Select(other => other.Marker)).ToArray();
-            var entry = new RaceEntry(vehicle, marker is { } wanted && free.Contains(wanted) ? wanted : free[0], playerNumber, entrant?.Racer, entrant?.Points ?? 0);
+            var entry = new RaceEntry(vehicle, marker is { } wanted && free.Contains(wanted) ? wanted : free[0], playerNumber, playerName, entrant?.Racer, entrant?.Points ?? 0);
             var place = entrant is { } placed ? StartPlace(placed.StartPlace) : PlaceWithMostRoom(Enumerable.Range(0, StartPlaces).Select(StartPlace), entry);
             var point = track.NearestPoint(place);
             entry.PlaceAt(place, track.ForwardAt(point), track.UpAt(point));
@@ -135,7 +139,7 @@ namespace Bumpolino.Simulation
 
         /// <summary>Takes note of a Vehicle that takes part on the Host, who has placed it already.</summary>
         /// <param name="cupPoints">Those from the Races before in a Cup.</param>
-        public void Follow(Vehicle vehicle, int marker, int? playerNumber, int cupPoints = 0) => Add(new RaceEntry(vehicle, marker, playerNumber, null, cupPoints));
+        public void Follow(Vehicle vehicle, int marker, int? playerNumber, string playerName = "", int cupPoints = 0) => Add(new RaceEntry(vehicle, marker, playerNumber, playerName, null, cupPoints));
 
         /// <summary>Takes over how far a Vehicle has got for the Host.</summary>
         public void Accept(Vehicle vehicle, RaceProgress progress, int position)

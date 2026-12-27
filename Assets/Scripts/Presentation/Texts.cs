@@ -46,6 +46,9 @@ namespace Bumpolino.Presentation
             return key;
         }
 
+        /// <summary>What a Player is called on the screen: by their Player Name, or by their number if they have none.</summary>
+        public static string NameOf(string playerName, int number) => string.IsNullOrEmpty(playerName) ? Get("player", number) : playerName;
+
         public static Dictionary<string, string> Read(string file) =>
             file.Split('\n').Select(line => line.Split('=', 2)).Where(parts => parts.Length == 2)
                 .ToDictionary(parts => parts[0].Trim(), parts => parts[1].Trim(), StringComparer.Ordinal);

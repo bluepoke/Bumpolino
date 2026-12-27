@@ -33,6 +33,12 @@ namespace Bumpolino.Controls
         public static DeviceShare[] HalvesOf(Keyboard keyboard) =>
             new[] { new DeviceShare(keyboard, KeyboardLeft), new DeviceShare(keyboard, KeyboardRight) };
 
+        public bool IsGamepad => Device is Gamepad;
+
+        public bool IsLeftHalfOfKeyboard => Device is Keyboard && Bindings == KeyboardLeft;
+
+        public bool IsHeld(MenuButton button) => ButtonsFor(button).Any(control => control.isPressed && IsMeant(control));
+
         public bool Pressed(MenuButton button) => ButtonsFor(button).Any(control => control.wasPressedThisFrame && IsMeant(control));
 
         /// <summary>A stick that is pushed at an angle only means the direction in which it is pushed further.</summary>
@@ -53,6 +59,7 @@ namespace Bumpolino.Controls
                 MenuButton.Left => new[] { gamepad.dpad.left, gamepad.leftStick.left },
                 MenuButton.Right => new[] { gamepad.dpad.right, gamepad.leftStick.right },
                 MenuButton.Confirm => new[] { gamepad.buttonSouth, gamepad.startButton },
+                MenuButton.Name => new[] { gamepad.buttonNorth },
                 _ => new[] { gamepad.buttonEast }
             },
             Keyboard keyboard when Bindings == KeyboardLeft => new[] { button switch
@@ -62,6 +69,7 @@ namespace Bumpolino.Controls
                 MenuButton.Left => keyboard.aKey,
                 MenuButton.Right => keyboard.dKey,
                 MenuButton.Confirm => keyboard.spaceKey,
+                MenuButton.Name => keyboard.qKey,
                 _ => keyboard.escapeKey
             } },
             Keyboard keyboard => button switch
@@ -71,6 +79,7 @@ namespace Bumpolino.Controls
                 MenuButton.Left => new[] { keyboard.leftArrowKey },
                 MenuButton.Right => new[] { keyboard.rightArrowKey },
                 MenuButton.Confirm => new[] { keyboard.enterKey, keyboard.numpadEnterKey },
+                MenuButton.Name => new[] { keyboard.rightShiftKey },
                 _ => new[] { keyboard.backspaceKey }
             },
             _ => new ButtonControl[0]

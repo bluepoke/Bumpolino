@@ -8,6 +8,9 @@ namespace Bumpolino.Controls
         Left,
         Right,
         Confirm,
-        Back
+        Back,
+
+        /// <summary>To choose a Player Name, or to remove one from the list.</summary>
+        Name
     }
 }

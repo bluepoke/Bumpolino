@@ -13,6 +13,8 @@ namespace Bumpolino.Presentation
             element.name = kind;
             element.pickingMode = PickingMode.Ignore;
             element.AddToClassList(kind);
+            // Player Names and the names of PCs come from elsewhere.
+            if (element is Label label) label.enableRichText = false;
             parent.Add(element);
             return element;
         }
@@ -52,14 +54,27 @@ namespace Bumpolino.Presentation
 
         /// <summary>Moves an element to a place, but not over the edge of what the camera shows.</summary>
         /// <param name="place">From 0 to 1 across the picture of the camera, beginning at the lower left.</param>
-        public static void Put(VisualElement element, Vector2 screen, Camera view, Vector3 place)
+        /// <returns>Where it is now.</returns>
+        public static Rect Put(VisualElement element, Vector2 screen, Camera view, Vector3 place)
         {
-            var half = element.layout.size / 2f;
+            var size = element.layout.size;
             // Without a layout yet there is nowhere to put it.
-            if (float.IsNaN(half.x) || float.IsNaN(screen.x)) return;
-            var (left, right) = (view.rect.xMin * screen.x, view.rect.xMax * screen.x);
-            element.style.left = Mathf.Clamp(Mathf.LerpUnclamped(left, right, place.x), left + half.x, right - half.x) - half.x;
-            element.style.top = Mathf.Clamp((1f - place.y) * screen.y, half.y, screen.y - half.y) - half.y;
+            if (float.IsNaN(size.x) || float.IsNaN(screen.x)) return default;
+            var shown = OnScreen(screen, view);
+            var middle = OnScreen(screen, view, place);
+            var corner = new Vector2(
+                Mathf.Clamp(middle.x - size.x / 2f, shown.xMin, shown.xMax - size.x),
+                Mathf.Clamp(middle.y - size.y / 2f, shown.yMin, shown.yMax - size.y));
+            element.style.left = corner.x;
+            element.style.top = corner.y;
+            return new Rect(corner, size);
         }
+
+        /// <summary>The part of the screen that a camera fills.</summary>
+        public static Rect OnScreen(Vector2 screen, Camera view) => new Rect(view.rect.xMin * screen.x, 0f, view.rect.width * screen.x, screen.y);
+
+        /// <param name="place">From 0 to 1 across the picture of the camera, beginning at the lower left.</param>
+        public static Vector2 OnScreen(Vector2 screen, Camera view, Vector3 place) =>
+            new Vector2(Mathf.LerpUnclamped(view.rect.xMin, view.rect.xMax, place.x), 1f - place.y) * screen;
     }
 }

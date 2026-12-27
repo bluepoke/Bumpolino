@@ -51,9 +51,9 @@ namespace Bumpolino.Tests
         }
 
         /// <summary>A Vehicle in the Race that only moves when a test says so.</summary>
-        public static Vehicle Join()
+        public static Vehicle Join(string name = "")
         {
-            var vehicle = Object.FindAnyObjectByType<LocalPlayers>().Join(new ScriptedControls());
+            var vehicle = Object.FindAnyObjectByType<LocalPlayers>().Join(new ScriptedControls(), name: name);
             vehicle.GetComponent<PlayerControls>().enabled = false;
             return vehicle;
         }

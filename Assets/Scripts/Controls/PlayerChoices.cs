@@ -1,10 +1,11 @@
 using System.Collections.Generic;
 using System.Linq;
+using Bumpolino.Rules;
 using Bumpolino.Simulation;
 
 namespace Bumpolino.Controls
 {
-    /// <summary>Lets the Players on this PC join before a Race and choose a Vehicle and a Player Marker, all at the same time.</summary>
+    /// <summary>Lets the Players on this PC join before a Race and choose a Vehicle, a Player Marker and a Player Name, all at the same time.</summary>
     public sealed class PlayerChoices
     {
         readonly VehicleModels models;
@@ -21,7 +22,7 @@ namespace Bumpolino.Controls
             this.models = models;
             this.markers = markers;
             this.options = options;
-            foreach (var player in before) players.Add(new PlayerChoice(player.Share) { Model = player.Model, Marker = player.Marker });
+            foreach (var player in before) players.Add(new PlayerChoice(player.Share) { Model = player.Model, Marker = player.Marker, Name = player.Name });
         }
 
         /// <summary>In the order in which they have joined.</summary>
@@ -45,14 +46,17 @@ namespace Bumpolino.Controls
             // Whoever joins now begins to choose in the next frame.
             var before = players.ToArray();
             LetOthersJoin();
-            foreach (var player in before) Continue(player);
+            // Until the end of this frame, so that the key that ends the name does nothing else.
+            var typist = Typist;
+            foreach (var player in before)
+                if (typist == null || player == typist || player.Share.Device != typist.Share.Device) Continue(player);
         }
 
         /// <summary>Whoever does not play yet joins by pressing a button.</summary>
         public void LetOthersJoin()
         {
             foreach (var share in DeviceShare.Connected())
-                if (HasRoom && share.Pressed(MenuButton.Confirm) && !players.Any(player => player.Share.Equals(share))) Join(share);
+                if (HasRoom && share.Device != Typist?.Share.Device && share.Pressed(MenuButton.Confirm) && !players.Any(player => player.Share.Equals(share))) Join(share);
         }
 
         public void ThinkAgain()
@@ -71,12 +75,15 @@ namespace Bumpolino.Controls
             for (var i = 0; i < players.Count; i++) players[i].Marker = agreed[i];
         }
 
+        /// <summary>The one who types a name. Meanwhile the keys mean nothing else. Null if nobody does.</summary>
+        PlayerChoice Typist => players.Find(player => player.Naming is { NewName: { IsTyped: true } });
+
         void Join(DeviceShare share)
         {
             var (model, marker) = options.ChoiceOf(players.Count);
             players.Add(new PlayerChoice(share)
             {
-                Model = models.All.FirstOrDefault(known => known.name == model) ?? models.All[0],
+                Model = ModelNamed(model),
                 Marker = NextFree(marker, 1)
             });
         }
@@ -84,6 +91,15 @@ namespace Bumpolino.Controls
         void Continue(PlayerChoice player)
         {
             var share = player.Share;
+            if (player.Naming is { } naming)
+            {
+                if (!naming.Update(out var chosen)) return;
+                player.Naming = null;
+                if (chosen != null) Call(player, chosen);
+                // They have just removed their own.
+                else if (!options.Names.Contains(player.Name)) player.Name = "";
+                return;
+            }
             if (share.Pressed(MenuButton.Back))
             {
                 if (player.IsReady) player.IsReady = false;
@@ -97,7 +113,26 @@ namespace Bumpolino.Controls
             if (share.Pressed(MenuButton.Up)) player.Marker = NextFree(player.Marker - 1, -1, player);
             if (share.Pressed(MenuButton.Down)) player.Marker = NextFree(player.Marker + 1, 1, player);
             if (share.Pressed(MenuButton.Confirm)) player.IsReady = true;
+            else if (share.Pressed(MenuButton.Name))
+                player.Naming = new NameChoice(share, options, player.Name, name => players.Any(other => other != player && PlayerName.AreSame(other.Name, name)));
         }
+
+        /// <summary>Whoever has played here before also gets the Vehicle and the Player Marker from then.</summary>
+        void Call(PlayerChoice player, string name)
+        {
+            player.Name = name;
+            if (name == "") return;
+            if (options.ChoiceOf(name) is { } last)
+            {
+                player.Name = last.name;
+                player.Model = ModelNamed(last.model);
+                player.Marker = NextFree(last.marker, 1, player);
+            }
+            options.Remember(player);
+            options.Save();
+        }
+
+        VehicleModel ModelNamed(string name) => models.All.FirstOrDefault(known => known.name == name) ?? models.All[0];
 
         /// <summary>The first Player Marker from there on that nobody else has. Any if others were faster and none is left.</summary>
         int NextFree(int marker, int step, PlayerChoice asking = null)

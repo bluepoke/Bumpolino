@@ -22,7 +22,7 @@ namespace Bumpolino.Presentation
                 plate.AddToClassList("plate");
                 var symbol = Add(plate, new VisualElement(), "symbol");
                 var texts = Add(plate, new VisualElement(), "texts");
-                places.Add((plate, symbol, Add(texts, new Label(), "lobby-player-name"), Add(texts, new Label(), "lobby-player-state")));
+                places.Add((plate, symbol, Add(texts, new NameLabel(), "lobby-player-name"), Add(texts, new Label(), "lobby-player-state")));
             }
         }
 
@@ -37,7 +37,7 @@ namespace Bumpolino.Presentation
                 Show(plate, i < players.Count);
                 if (i >= players.Count) continue;
                 ShowMarker(symbol, markers.All[players[i].Marker]);
-                name.text = Texts.Get("player", i + 1);
+                name.text = Texts.NameOf(players[i].Name, i + 1);
                 state.text = Texts.Get(players[i].IsReady ? "menu.ready" : "menu.choosing");
                 plate.EnableInClassList("is-ready", players[i].IsReady);
             }

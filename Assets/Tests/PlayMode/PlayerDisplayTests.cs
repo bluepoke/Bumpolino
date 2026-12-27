@@ -85,6 +85,61 @@ namespace Bumpolino.Tests
         }
 
         [UnityTest]
+        public IEnumerator Names_are_above_the_Vehicles_at_every_distance_and_cover_nothing([Values] bool isFullTrackView)
+        {
+            TestScene.LeaveOutPowerUpCrates();
+            race.HasRefuelling = true;
+            var vehicles = new[] { TestScene.Join("Maximilianos"), TestScene.Join(), TestScene.Join("Anna") };
+            race.Enter(Object.Instantiate(UnityEditor.AssetDatabase.LoadAssetAtPath<Vehicle>("Assets/Prefabs/Vehicle.prefab")));
+            for (var i = 0; i < 3; i++) TestScene.PlaceOnRoad(track, vehicles[i], 10f + 12f * i);
+            yield return null;
+            zoom.enabled = false;
+            if (isFullTrackView) view.transform.SetPositionAndRotation(zoom.FullTrackView.position, zoom.FullTrackView.rotation);
+            for (var i = 0; i < 4; i++) yield return null;
+
+            var tags = TestScene.Screen.Query("name-tag").ToList();
+            Assert.That(tags.Select(TextOf), Is.EquivalentTo(new[] { "Maximilianos", "Anna" }), "nobody without a name has one");
+            vehicles[0].GetComponent<PowerUps>().TryCollect(PowerUp.Shield);
+            // It gets out of the way of the symbol.
+            yield return new WaitForSeconds(0.85f);
+            var symbol = TestScene.Screen.Query("found-power-up").ToList().Single(found => found.visible).worldBound;
+            foreach (var vehicle in new[] { vehicles[0], vehicles[2] })
+            {
+                var tag = tags.Single(shown => TextOf(shown) == race.PlayerNameOf(vehicle));
+                var seen = view.WorldToViewportPoint(vehicle.transform.position);
+                var size = tag.parent.layout.size;
+                Assert.That(tag.visible, Is.True);
+                Assert.That(tag.Q<Label>().resolvedStyle.fontSize, Is.GreaterThanOrEqualTo(28f));
+                Assert.That(tag.Q("symbol").resolvedStyle.backgroundImage.texture, Is.EqualTo(MarkerOf(vehicle).Symbol));
+                Assert.That(tag.worldBound.center.x, Is.EqualTo(seen.x * size.x).Within(size.x * 0.03f));
+                Assert.That(tag.worldBound.yMax, Is.LessThan((1f - seen.y) * size.y));
+                Assert.That(tag.worldBound.yMax, Is.GreaterThan((1f - seen.y) * size.y - 0.25f * size.y), "but not far away");
+                Assert.That(tag.worldBound.Overlaps(symbol), Is.False);
+            }
+            var numbers = TestScene.Screen.Query("place").ToList().Select(number => number.worldBound).ToArray();
+            Assert.That(numbers.Take(1).Concat(numbers.Skip(2)).Any(number => tags.Any(tag => tag.worldBound.Overlaps(number) && tag.resolvedStyle.opacity == 1f)), Is.False);
+            Assert.That(tags[0].worldBound.Overlaps(tags[1].worldBound), Is.False);
+
+            static string TextOf(VisualElement tag) => tag.Q<Label>().text;
+        }
+
+        [UnityTest]
+        public IEnumerator Eight_Vehicles_in_a_crowd_have_names_that_can_all_be_read()
+        {
+            for (var i = 0; i < LocalPlayers.MostPlayers; i++) TestScene.Join($"Maximilian {i}");
+            for (var i = LocalPlayers.MostPlayers; i < 8; i++)
+                race.Enter(Object.Instantiate(UnityEditor.AssetDatabase.LoadAssetAtPath<Vehicle>("Assets/Prefabs/Vehicle.prefab")), playerNumber: i + 1, playerName: $"Maximilian {i}");
+            yield return null;
+            zoom.enabled = false;
+            view.transform.SetPositionAndRotation(zoom.FullTrackView.position, zoom.FullTrackView.rotation);
+            for (var i = 0; i < 5; i++) yield return null;
+            yield return new WaitForSeconds(1f);
+            var tags = TestScene.Screen.Query("name-tag").ToList();
+            Assert.That(tags.Count(tag => tag.visible), Is.EqualTo(8));
+            Assert.That(tags.SelectMany((tag, i) => tags.Skip(i + 1).Where(other => other.worldBound.Overlaps(tag.worldBound))), Is.Empty);
+        }
+
+        [UnityTest]
         public IEnumerator The_symbol_of_a_found_Power_Up_flashes_above_the_Vehicle()
         {
             TestScene.LeaveOutPowerUpCrates();
@@ -155,9 +210,9 @@ namespace Bumpolino.Tests
         {
             RaceSetup.Current = new RaceSetup(new PlayerChoice[0], new GameOptions(), isCup ? new Cup(new[] { "RaceCircuit", "City" }, 1) : null);
             UseScreen(screenShape);
-            var winner = TestScene.Join();
+            var winner = TestScene.Join("Maximilianos");
             for (var i = 1; i < 8; i++)
-                race.Enter(Object.Instantiate(UnityEditor.AssetDatabase.LoadAssetAtPath<Vehicle>("Assets/Prefabs/Vehicle.prefab")));
+                race.Enter(Object.Instantiate(UnityEditor.AssetDatabase.LoadAssetAtPath<Vehicle>("Assets/Prefabs/Vehicle.prefab")), playerNumber: i + 1, playerName: i % 2 == 0 ? "Maximilianos" : "WWWWWWWWWWWW");
             LetWin(winner);
             for (var i = 0; i < 3; i++) yield return null;
 
@@ -170,6 +225,11 @@ namespace Bumpolino.Tests
                 Assert.That(row.xMax, Is.LessThanOrEqualTo(Lines * screenShape));
                 Assert.That(row.yMax, Is.LessThanOrEqualTo(Lines));
                 Assert.That(rows.Any(other => other != row && other.Overlaps(row)), Is.False);
+            }
+            foreach (var name in TestScene.Screen.Q("results").Query<Label>("name").ToList())
+            {
+                Assert.That(WidthOf(name), Is.LessThanOrEqualTo(name.contentRect.width + 1f), $"{name.text} fits");
+                Assert.That(name.resolvedStyle.fontSize, Is.GreaterThanOrEqualTo(name.text.StartsWith("W") ? 20f : 28f));
             }
         }
 
@@ -223,6 +283,9 @@ namespace Bumpolino.Tests
                 }
             }
         }
+
+        static float WidthOf(Label text) =>
+            text.MeasureTextSize(text.text, 0f, VisualElement.MeasureMode.Undefined, 0f, VisualElement.MeasureMode.Undefined).x;
 
         IEnumerable<Vector3> Road(int from, int count) => Enumerable.Range(from, count).SelectMany(
             i => new[] { -1f, 1f }.Select(side => track.PointBeside(i % track.CentreLine.Count, side * track.RoadWidth / 2f)));

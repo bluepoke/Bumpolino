@@ -138,6 +138,32 @@
     -unity-background-scale-mode: scale-to-fit;
 }
 
+/* Above the Vehicles. */
+.name-tag {
+    position: absolute;
+    flex-direction: row;
+    align-items: center;
+    padding: 0 8px 0 3px;
+    border-radius: 10px;
+    background-color: rgba(32, 44, 70, 0.6);
+}
+
+.name-tag > .symbol {
+    width: 28px;
+    height: 28px;
+    margin: 3px 6px 3px 0;
+    border-radius: 6px;
+}
+
+.name-tag-text {
+    margin: 0;
+    padding: 0;
+    -unity-font-style: bold;
+    -unity-text-align: middle-left;
+    font-size: 28px;
+    color: white;
+}
+
 /* Flashes above the Vehicle that has just found it. */
 .found-power-up {
     position: absolute;
@@ -283,8 +309,12 @@
     width: 110px;
 }
 
+/* Long names get smaller. */
 .name {
-    width: 300px;
+    width: 380px;
+    padding-right: 14px;
+    --largest-letters: 52;
+    --smallest-letters: 26;
 }
 
 .result > .lap {
@@ -319,7 +349,9 @@
 }
 
 .side-by-side .name {
-    width: 215px;
+    width: 290px;
+    --largest-letters: 42;
+    --smallest-letters: 22;
 }
 
 .side-by-side .result > .lap {
@@ -354,7 +386,9 @@
 }
 
 .beside-podium .name {
-    width: 190px;
+    width: 220px;
+    --largest-letters: 36;
+    --smallest-letters: 18;
 }
 
 .beside-podium .gained {
@@ -374,6 +408,11 @@
     align-items: center;
     font-size: 72px;
     color: rgb(255, 214, 92);
+}
+
+.champion > .winner {
+    --largest-letters: 72;
+    --smallest-letters: 40;
 }
 
 .champion > .symbol {

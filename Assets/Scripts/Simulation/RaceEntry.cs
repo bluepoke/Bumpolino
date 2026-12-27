@@ -22,6 +22,9 @@ namespace Bumpolino.Simulation
         /// <summary>Counted from 1 through all Players. Null for a Bot.</summary>
         public readonly int? PlayerNumber;
 
+        /// <summary>That of its Player. Empty if they have none, and for a Bot.</summary>
+        public readonly string PlayerName;
+
         /// <summary>By what a Cup recognises whoever drives it. Null in a single Race, and on a PC that follows the Host.</summary>
         public readonly string Racer;
 
@@ -35,12 +38,13 @@ namespace Bumpolino.Simulation
 
         Vector3 Place => Body.position;
 
-        public RaceEntry(Vehicle vehicle, int marker, int? playerNumber, string racer, int cupPoints)
+        public RaceEntry(Vehicle vehicle, int marker, int? playerNumber, string playerName, string racer, int cupPoints)
         {
             Racer = racer;
             CupPoints = cupPoints;
             Marker = marker;
             PlayerNumber = playerNumber;
+            PlayerName = playerName;
             Vehicle = vehicle;
             Body = vehicle.GetComponent<Rigidbody>();
             vehicle.IsHeld = true;

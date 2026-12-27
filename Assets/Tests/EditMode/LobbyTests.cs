@@ -111,6 +111,14 @@ namespace Bumpolino.Tests
             Assert.That(Markers(lobby).Distinct().Count(), Is.EqualTo(3));
         }
 
+        [Test]
+        public void Names_are_kept_but_never_trusted()
+        {
+            var lobby = new Lobby();
+            lobby.TrySettle(1, new LobbyPlayer { Marker = 0, Name = "Anna" }, new LobbyPlayer { Marker = 1, Name = "<size=900>A name without end" }, new LobbyPlayer { Marker = 2 });
+            Assert.That(lobby.Players.Select(player => player.Name), Is.EqualTo(new[] { "Anna", "size900A nam", "" }));
+        }
+
         static LobbyPlayer Wish(int marker, bool isReady = false) => new LobbyPlayer { Marker = marker, IsReady = isReady };
 
         static int[] Markers(Lobby lobby) => lobby.Players.Select(player => player.Marker).ToArray();

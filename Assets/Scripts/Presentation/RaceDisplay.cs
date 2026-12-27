@@ -18,6 +18,10 @@ namespace Bumpolino.Presentation
     {
         const float SecondsGreenIsShown = 1.5f;
 
+        // Of the plate for the winner of a Cup, as in its style.
+        const float ShareOfWidth = 0.96f;
+        const float RoomBesideWinner = 168f;
+
         [SerializeField] Race race;
         [SerializeField] LocalPlayers players;
         [SerializeField, Tooltip("None if there is no such thing")] CupCeremony ceremony;
@@ -35,6 +39,7 @@ namespace Bumpolino.Presentation
         VisualElement standings;
         (Vehicle vehicle, string howFar)[] listed = new (Vehicle, string)[0];
         VisualElement places;
+        VisualElement names;
         VisualElement champion;
         Label clock;
 
@@ -49,6 +54,7 @@ namespace Bumpolino.Presentation
             results = root.Q("race-results");
             standings = root.Q("cup-standings");
             places = root.Q("places");
+            names = root.Q("names");
             champion = root.Q("champion");
             clock = root.Q<Label>("clock");
             views = null;
@@ -157,7 +163,7 @@ namespace Bumpolino.Presentation
             {
                 var row = AddPlate(results, "result", vehicle);
                 Add(row, new Label(Ordinal(race.PositionOf(vehicle))), "position");
-                Add(row, new Label(NameOf(vehicle)), "name");
+                Add(row, new NameLabel { text = NameOf(vehicle) }, "name");
                 Add(row, new Label(HowFar(race.ProgressOf(vehicle))), "lap");
             }
         }
@@ -171,7 +177,7 @@ namespace Bumpolino.Presentation
                 var (vehicle, points) = overall[i];
                 var row = AddPlate(standings, "standing", vehicle);
                 Add(row, new Label(Ordinal(i + 1)), "position");
-                Add(row, new Label(NameOf(vehicle)), "name");
+                Add(row, new NameLabel { text = NameOf(vehicle) }, "name");
                 Add(row, new Label($"+{points - race.CupPointsOf(vehicle)}"), "gained");
                 Add(row, new Label(points.ToString()), "points");
             }
@@ -182,15 +188,16 @@ namespace Bumpolino.Presentation
         {
             Show(results, false);
             Show(places, false);
+            Show(names, false);
             standings.parent.RemoveFromClassList("side-by-side");
             standings.parent.AddToClassList("beside-podium");
             AddSymbol(champion, ceremony.Winner.GetComponent<MarkerBearer>().Marker);
-            Add(champion, new Label(Texts.Get("cup.winner", NameOf(ceremony.Winner))), "winner");
+            Add(champion, new NameLabel(() => ShareOfWidth * champion.parent.layout.width - RoomBesideWinner) { text = Texts.Get("cup.winner", NameOf(ceremony.Winner)) }, "winner");
             Show(champion, true);
         }
 
         string NameOf(Vehicle vehicle) =>
-            race.PlayerNumberOf(vehicle) is { } number ? Texts.Get("player", number) : Texts.Get("bot");
+            race.PlayerNumberOf(vehicle) is { } number ? Texts.NameOf(race.PlayerNameOf(vehicle), number) : Texts.Get("bot");
 
         static string MessageFor(RaceProgress progress) =>
             progress.SecondsLeftOfStartBoost > 0f ? Texts.Get("race.boost") : "";

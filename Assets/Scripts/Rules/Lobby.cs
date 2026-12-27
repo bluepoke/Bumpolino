@@ -38,6 +38,7 @@ namespace Bumpolino.Rules
             for (var i = 0; i < settled.Length; i++)
             {
                 settled[i].PC = pc;
+                settled[i].Name = PlayerName.Clean(settled[i].Name);
                 settled[i].Marker = NextFree(settled[i].Marker, taken);
                 taken.Add(settled[i].Marker);
             }

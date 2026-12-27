@@ -13,5 +13,8 @@ namespace Bumpolino.Rules
         public int Marker;
 
         public bool IsReady;
+
+        /// <summary>Their Player Name. Empty or null if they have none.</summary>
+        public string Name;
     }
 }
