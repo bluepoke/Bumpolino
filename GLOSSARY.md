@@ -167,7 +167,7 @@ A violent impact with a **Vehicle** or **Obstacle** that triggers an **Ejection*
 _Avoid_: Collision, accident
 
 **Ejection**:
-The sequence after a **Crash**: the **Driver** flies out through the windscreen, gets up, shakes their head, runs back and climbs in again.
+The sequence after a **Crash**: the **Driver** flies out through the windscreen, limp like a rag doll, tumbles over the ground, gets up, shakes their head, runs back and climbs in again.
 _Avoid_: Exit, knockout
 
 ### On the track

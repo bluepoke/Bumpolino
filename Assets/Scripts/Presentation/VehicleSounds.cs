@@ -112,6 +112,7 @@ namespace Bumpolino.Presentation
 
             int bumpsSeen;
             EjectionPhase phase;
+            bool hadLanded;
             bool wasShakingHead;
             PowerUpState powers;
             float timeOfRefuelling = float.NegativeInfinity;
@@ -159,7 +160,7 @@ namespace Bumpolino.Presentation
                     Play(Sound.Crash);
                     Say(Sound.Scream);
                 }
-                if (now != phase && now == EjectionPhase.GettingUp) Play(Sound.Thud);
+                if (driver.HasLanded && !hadLanded) Play(Sound.Thud);
                 if (driver.IsShakingHead && !wasShakingHead) Say(Sound.HeadShake);
                 if (bumps.BumpsSeenHere > bumpsSeen && !ejection.State.IsDriverOut) Say(Sound.Swearing);
             }
@@ -177,6 +178,7 @@ namespace Bumpolino.Presentation
             {
                 bumpsSeen = bumps.BumpsSeenHere;
                 phase = ejection.State.Phase;
+                hadLanded = driver.HasLanded;
                 wasShakingHead = driver.IsShakingHead;
                 powers = powerUps.State;
                 fuel = progress.Fuel;

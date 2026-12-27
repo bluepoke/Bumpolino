@@ -1,4 +1,6 @@
 using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
 using Bumpolino.Presentation;
 using Bumpolino.Rules;
 using Bumpolino.Simulation;
@@ -59,7 +61,7 @@ namespace Bumpolino.Tests
         {
             CrashIntoBlock(speed: 20f);
             var seconds = SecondsUntilSeated(FullThrottle, () => Assert.That(vehicle.ForwardSpeed, Is.LessThan(3f)));
-            Assert.That(seconds, Is.InRange(2.7f, 4f));
+            Assert.That(seconds, Is.InRange(3.7f, 4.8f));
 
             TestScene.Simulate(1.5f, (vehicle, new VehicleInput { Throttle = -1f }));
             Assert.That(vehicle.ForwardSpeed, Is.LessThan(-3f), "drives again");
@@ -78,14 +80,16 @@ namespace Bumpolino.Tests
 
             var driver = vehicle.transform.Find("Look/Driver");
             var before = body.position.z;
+            var landing = 0f;
             while (ejection.State.Phase == EjectionPhase.Flying)
             {
                 TestScene.Simulate(TestScene.DeltaTime, (vehicle, default), (other, default));
                 yield return null;
-                Assert.That(driver.position.z, Is.GreaterThan(before - 0.01f), "never turns round");
+                if (ejection.State.SecondsSinceCrash < EjectionRules.SecondsInAir) Assert.That(driver.position.z, Is.GreaterThan(before - 0.01f), "never turns round");
                 before = driver.position.z;
+                if (ejection.State.SecondsSinceCrash < EjectionRules.SecondsInAir) landing = driver.position.z - body.position.z;
             }
-            Assert.That(ejection.DriverPlace.z, Is.GreaterThan(body.position.z + 3f), "lands in front of it");
+            Assert.That(landing, Is.GreaterThan(1.5f), "lands in front of it");
         }
 
         [Test]
@@ -127,7 +131,7 @@ namespace Bumpolino.Tests
         public void Vehicles_pass_through_a_Driver_on_foot()
         {
             CrashIntoBlock(speed: 20f);
-            TestScene.Simulate(1.2f, (vehicle, default));
+            TestScene.Simulate(2.2f, (vehicle, default));
             Assert.That(ejection.State.Phase, Is.EqualTo(EjectionPhase.GettingUp));
             var place = ejection.DriverPlace;
             TestScene.Place(other, place + new Vector3(-6f, 0.75f, 0f), heading: 90f);
@@ -157,7 +161,7 @@ namespace Bumpolino.Tests
             yield return null;
             var seat = driver.localPosition;
             CrashIntoBlock(speed: 20f);
-            TestScene.Simulate(1.5f, (vehicle, default));
+            TestScene.Simulate(2.5f, (vehicle, default));
             yield return null;
             Assert.That(Flat(driver.position, body.position), Is.GreaterThan(3f));
             Assert.That(driver.position.y - ejection.DriverPlace.y, Is.InRange(0.3f, 1.8f));
@@ -188,6 +192,161 @@ namespace Bumpolino.Tests
                 Assert.That(Mathf.DeltaAngle(copy.DriverFacing, ejection.DriverFacing), Is.EqualTo(0f).Within(5f));
             }
             Assert.That(copy.TryBegin(new Impact(20f, 20f)), Is.False, "only the Host starts one");
+        }
+
+        [UnityTest]
+        public IEnumerator The_Driver_flies_limply_bounces_and_comes_to_rest_where_they_get_up()
+        {
+            CrashIntoBlock(speed: 22f);
+            var driver = vehicle.transform.Find("Look/Driver");
+            var limbs = new[] { "Head", "Arm", "Right Arm", "Left Leg", "Right Leg" }.Select(name => driver.Find(name)).ToArray();
+            var widest = new float[limbs.Length];
+            var before = Quaternion.identity;
+            var turned = 0f;
+            var heights = new List<float>();
+            yield return null;
+            var place = driver.position;
+            while (ejection.State.Phase == EjectionPhase.Flying)
+            {
+                yield return Step();
+                for (var i = 0; i < limbs.Length; i++) widest[i] = Mathf.Max(widest[i], Quaternion.Angle(limbs[i].localRotation, Quaternion.identity));
+                turned += Quaternion.Angle(before, driver.rotation);
+                before = driver.rotation;
+                heights.Add(driver.position.y);
+                AssertSmooth();
+            }
+            Assert.That(widest.Min(), Is.GreaterThan(20f), "all limbs swing");
+            Assert.That(widest[0], Is.LessThan(60f), "keeps their neck");
+            Assert.That(turned, Is.GreaterThan(270f), "tumbles");
+            Assert.That(heights.Max(), Is.GreaterThan(2.5f));
+            Assert.That(Bounces(heights), Is.GreaterThanOrEqualTo(1));
+            Assert.That(heights.Last(), Is.LessThan(0.7f), "lies on the ground");
+            Assert.That(Flat(driver.position, ejection.DriverPlace), Is.LessThan(0.8f));
+
+            while (ejection.State.Phase == EjectionPhase.GettingUp)
+            {
+                yield return Step();
+                AssertSmooth();
+            }
+            Assert.That(Vector3.Angle(driver.up, Vector3.up), Is.LessThan(1f), "stands");
+
+            void AssertSmooth()
+            {
+                Assert.That(Vector3.Distance(driver.position, place), Is.LessThan(0.7f), $"jumps after {ejection.State.SecondsSinceCrash} s");
+                Assert.That(driver.position.y, Is.GreaterThan(0.1f), "in the ground");
+                place = driver.position;
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator A_harder_Crash_looks_more_violent()
+        {
+            var highest = new List<float>();
+            foreach (var speed in new[] { 15f, 34f })
+            {
+                TestScene.Place(vehicle, TestScene.OpenGround, heading: 0f);
+                Assert.That(ejection.TryBegin(new Impact(speed, 0f, 1f)), Is.True);
+                var driver = vehicle.transform.Find("Look/Driver");
+                highest.Add(0f);
+                while (ejection.State.Phase == EjectionPhase.Flying)
+                {
+                    yield return Step();
+                    highest[^1] = Mathf.Max(highest[^1], driver.position.y);
+                }
+                SecondsUntilSeated(default, () => { });
+                TestScene.Simulate(3.1f, (vehicle, default));
+                yield return null;
+            }
+            Assert.That(highest[1], Is.GreaterThan(highest[0] + 0.5f));
+        }
+
+        [UnityTest]
+        public IEnumerator A_Vehicle_that_drives_into_a_Driver_on_the_ground_hurls_them_up_and_is_not_slowed_down()
+        {
+            CrashIntoBlock(speed: 20f);
+            while (ejection.State.SecondsInPhase < 1.2f) yield return Step();
+            var driver = vehicle.transform.Find("Look/Driver");
+            var otherBody = other.GetComponent<Rigidbody>();
+            TestScene.Place(other, new Vector3(driver.position.x - 5f, TestScene.RideHeight, driver.position.z), heading: 90f);
+            otherBody.linearVelocity = Vector3.right * 20f;
+            var highest = 0f;
+            var place = driver.position;
+            while (ejection.State.SecondsSinceCrash < 2.6f)
+            {
+                yield return Step((other, FullThrottle));
+                highest = Mathf.Max(highest, driver.position.y);
+                Assert.That(Vector3.Distance(driver.position, place), Is.LessThan(0.7f), "jumps");
+                place = driver.position;
+            }
+            Assert.That(highest, Is.GreaterThan(1.2f));
+            Assert.That(other.ForwardSpeed, Is.GreaterThan(18f));
+            Assert.That(Flat(driver.position, ejection.DriverPlace), Is.LessThan(1.5f), "still gets up at the same place");
+        }
+
+        [UnityTest]
+        public IEnumerator A_Reset_in_flight_puts_the_Driver_back_whole()
+        {
+            CrashIntoBlock(speed: 20f);
+            for (var i = 0; i < 40; i++) yield return Step();
+            vehicle.PlaceAt(TestScene.OpenGround + Vector3.right * 6f, Quaternion.identity);
+            yield return null;
+            var driver = vehicle.transform.Find("Look/Driver");
+            Assert.That(driver.localPosition, Is.EqualTo(vehicle.Model.DriverPlace));
+            Assert.That(driver.localRotation, Is.EqualTo(Quaternion.identity));
+            Assert.That(driver.Find("Head").localRotation, Is.EqualTo(Quaternion.identity));
+            Assert.That(driver.Find("Arm").localRotation, Is.EqualTo(Quaternion.identity));
+            Assert.That(driver.Find("Left Leg").gameObject.activeSelf, Is.False);
+        }
+
+        [UnityTest]
+        public IEnumerator Correcting_a_prediction_does_not_start_the_flight_again()
+        {
+            CrashIntoBlock(speed: 20f);
+            var driver = vehicle.transform.Find("Look/Driver");
+            for (var i = 0; i < 40; i++) yield return Step();
+            var place = driver.position;
+            for (var i = 0; i < 10; i++)
+            {
+                var state = ejection.State;
+                state.SecondsInPhase -= 0.1f;
+                state.SecondsSinceCrash -= 0.1f;
+                ejection.Accept(state, ejection.DriverPlace, ejection.DriverFacing);
+                yield return null;
+                // One of its own steps at most.
+                Assert.That(Vector3.Distance(driver.position, place), Is.LessThan(0.1f));
+                ejection.Step(0.1f);
+                yield return null;
+                Assert.That(Vector3.Distance(driver.position, place), Is.LessThan(0.2f));
+            }
+        }
+
+        object Step(params (Vehicle, VehicleInput)[] others)
+        {
+            TestScene.Simulate(TestScene.DeltaTime, others.Prepend((vehicle, default)).ToArray());
+            return null;
+        }
+
+        /// <summary>How often it rises again.</summary>
+        static int Bounces(List<float> heights)
+        {
+            var bounces = 0;
+            var lowest = float.PositiveInfinity;
+            var hasRisen = true;
+            for (var i = 1; i < heights.Count; i++)
+            {
+                if (heights[i] < heights[i - 1])
+                {
+                    if (hasRisen) lowest = heights[i];
+                    hasRisen = false;
+                    lowest = Mathf.Min(lowest, heights[i]);
+                }
+                else if (!hasRisen && heights[i] > lowest + 0.15f)
+                {
+                    bounces++;
+                    hasRisen = true;
+                }
+            }
+            return bounces;
         }
 
         void CrashHeadOn()

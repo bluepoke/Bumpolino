@@ -48,7 +48,7 @@ namespace Bumpolino.Simulation
         public bool TryBegin(Impact impact)
         {
             if (isDecidedByHost || !EjectionRules.IsCrash(State, impact)) return false;
-            State = EjectionRules.Begin();
+            State = EjectionRules.Begin(impact);
             DriverPlace = PlaceToLand();
             Face(DriverPlace - body.position);
             return true;
@@ -103,7 +103,7 @@ namespace Bumpolino.Simulation
         {
             var velocity = Quaternion.Inverse(Heading) * Vector3.ProjectOnPlane(body.linearVelocity, Vector3.up);
             velocity.z = Mathf.Max(0f, velocity.z);
-            return Heading * velocity * EjectionRules.SecondsOfFlying;
+            return Heading * velocity * EjectionRules.SecondsInAir;
         }
 
         void Face(Vector3 way)

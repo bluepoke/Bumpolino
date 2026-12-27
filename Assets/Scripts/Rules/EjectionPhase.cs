@@ -6,7 +6,7 @@ namespace Bumpolino.Rules
         /// <summary>Drives as usual.</summary>
         Seated,
 
-        /// <summary>Flies out through the windscreen and lands on the ground.</summary>
+        /// <summary>Flies out through the windscreen, tumbles over the ground and lies still for a moment.</summary>
         Flying,
 
         /// <summary>Gets up and shakes their head.</summary>

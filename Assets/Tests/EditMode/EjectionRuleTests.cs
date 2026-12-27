@@ -8,6 +8,8 @@ namespace Bumpolino.Tests
     {
         const float StepTime = 1f / 60f;
 
+        static readonly Impact Violent = new Impact(ownSpeed: 20f, othersSpeed: 20f);
+
         [Test]
         public void Driving_fast_into_a_fixed_Obstacle_is_a_Crash()
         {
@@ -31,14 +33,14 @@ namespace Bumpolino.Tests
         }
 
         [Test]
-        public void An_Ejection_goes_through_all_phases_in_about_three_seconds()
+        public void An_Ejection_goes_through_all_phases_in_about_four_seconds()
         {
             var (phases, secondsOut) = Eject(stepsToRun: 45);
             Assert.That(phases, Is.EqualTo(new[]
             {
                 EjectionPhase.Flying, EjectionPhase.GettingUp, EjectionPhase.RunningBack, EjectionPhase.ClimbingIn, EjectionPhase.Protected, EjectionPhase.Seated
             }));
-            Assert.That(secondsOut, Is.InRange(2.7f, 3.5f));
+            Assert.That(secondsOut, Is.InRange(3.7f, 4.4f));
         }
 
         [Test]
@@ -52,7 +54,7 @@ namespace Bumpolino.Tests
         [Test]
         public void The_Driver_hurries_when_the_Vehicle_is_far_away()
         {
-            var state = new EjectionState { Phase = EjectionPhase.RunningBack, SecondsSinceCrash = 2.1f };
+            var state = new EjectionState { Phase = EjectionPhase.RunningBack, SecondsSinceCrash = 3.1f };
             var near = EjectionRules.SpeedToRun(state, metres: 5f);
             var far = EjectionRules.SpeedToRun(state, metres: 40f);
             Assert.That(far, Is.GreaterThan(near));
@@ -62,32 +64,42 @@ namespace Bumpolino.Tests
         [Test]
         public void Nobody_is_ejected_again_while_out_or_for_three_seconds_afterwards()
         {
-            var violent = new Impact(ownSpeed: 20f, othersSpeed: 20f);
-            var state = EjectionRules.Begin();
+            var state = EjectionRules.Begin(Violent);
             var secondsProtected = 0f;
             while (state.Phase != EjectionPhase.Seated)
             {
-                Assert.That(EjectionRules.IsCrash(state, violent), Is.False, state.Phase.ToString());
+                Assert.That(EjectionRules.IsCrash(state, Violent), Is.False, state.Phase.ToString());
                 if (state.Phase == EjectionPhase.Protected) secondsProtected += StepTime;
                 state = EjectionRules.Step(state, hasReachedVehicle: true, StepTime);
             }
             Assert.That(secondsProtected, Is.EqualTo(3f).Within(0.1f));
-            Assert.That(EjectionRules.IsCrash(state, violent), Is.True, "afterwards");
+            Assert.That(EjectionRules.IsCrash(state, Violent), Is.True, "afterwards");
         }
 
         [Test]
         public void A_Reset_brings_the_Driver_back_at_once_and_protects_them()
         {
-            var state = EjectionRules.CutShort(EjectionRules.Step(EjectionRules.Begin(), false, StepTime));
+            var state = EjectionRules.CutShort(EjectionRules.Step(EjectionRules.Begin(Violent), false, StepTime));
             Assert.That(state.IsDriverOut, Is.False);
             Assert.That(state.Phase, Is.EqualTo(EjectionPhase.Protected));
             Assert.That(EjectionRules.CutShort(default), Is.EqualTo(default(EjectionState)), "nothing to do for one who sits");
         }
 
         [Test]
+        public void How_hard_the_Crash_was_is_known_until_the_Driver_sits_again()
+        {
+            var state = EjectionRules.Begin(Violent);
+            while (state.IsDriverOut)
+            {
+                Assert.That(state.Jolt, Is.EqualTo(20f));
+                state = EjectionRules.Step(state, hasReachedVehicle: true, StepTime);
+            }
+        }
+
+        [Test]
         public void Repeating_a_step_gives_the_same_result()
         {
-            var state = EjectionRules.Begin();
+            var state = EjectionRules.Begin(Violent);
             for (var i = 0; i < 400; i++)
             {
                 var next = EjectionRules.Step(state, i > 150, StepTime);
@@ -101,7 +113,7 @@ namespace Bumpolino.Tests
         /// <param name="stepsToRun">After how many steps of running the Driver reaches the Vehicle.</param>
         static (List<EjectionPhase> phases, float secondsOut) Eject(int stepsToRun)
         {
-            var state = EjectionRules.Begin();
+            var state = EjectionRules.Begin(Violent);
             var phases = new List<EjectionPhase> { state.Phase };
             var secondsOut = 0f;
             while (state.Phase != EjectionPhase.Seated)

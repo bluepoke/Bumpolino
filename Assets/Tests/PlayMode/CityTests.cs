@@ -170,7 +170,7 @@ namespace Bumpolino.Tests
             var vehicle = TestScene.Join();
             TestScene.PlaceOnRoad(track, vehicle, track.Roofs[0].stretch.from - 8f);
             yield return null;
-            vehicle.GetComponent<Ejection>().Accept(EjectionRules.Begin(), track.CentreLine[Mathf.RoundToInt(MiddleOfRoof)], 0f);
+            vehicle.GetComponent<Ejection>().Accept(EjectionRules.Begin(new Impact(20f, 20f)), track.CentreLine[Mathf.RoundToInt(MiddleOfRoof)], 0f);
             for (var frame = 0; frame < 20; frame++) yield return null;
             Assert.That(Object.FindAnyObjectByType<RoofLook>().Opacity, Is.LessThan(0.3f));
         }

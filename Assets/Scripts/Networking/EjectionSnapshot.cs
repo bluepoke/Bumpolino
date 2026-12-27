@@ -10,6 +10,7 @@ namespace Bumpolino.Networking
         public int Phase;
         public float SecondsInPhase;
         public float SecondsSinceCrash;
+        public float Jolt;
         public Vector3 DriverPlace;
         public float DriverFacing;
 
@@ -18,6 +19,7 @@ namespace Bumpolino.Networking
             Phase = (int)ejection.State.Phase,
             SecondsInPhase = ejection.State.SecondsInPhase,
             SecondsSinceCrash = ejection.State.SecondsSinceCrash,
+            Jolt = ejection.State.Jolt,
             DriverPlace = ejection.DriverPlace,
             DriverFacing = ejection.DriverFacing
         };
@@ -26,7 +28,8 @@ namespace Bumpolino.Networking
         {
             Phase = (EjectionPhase)Phase,
             SecondsInPhase = SecondsInPhase,
-            SecondsSinceCrash = SecondsSinceCrash
+            SecondsSinceCrash = SecondsSinceCrash,
+            Jolt = Jolt
         }, DriverPlace, DriverFacing);
     }
 }

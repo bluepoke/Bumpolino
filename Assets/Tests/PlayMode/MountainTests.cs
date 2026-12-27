@@ -136,8 +136,8 @@ namespace Bumpolino.Tests
             }
         }
 
-        [Test]
-        public void A_Driver_who_is_ejected_in_the_tunnel_stays_in_it([Values(-4f, 0f, 4f)] float beside, [Values(-90f, -45f, 45f, 90f)] float turnedBy)
+        [UnityTest]
+        public IEnumerator A_Driver_who_is_ejected_in_the_tunnel_stays_in_it([Values(-4f, 0f, 4f)] float beside, [Values(-90f, -45f, 45f, 90f)] float turnedBy)
         {
             var tunnel = track.Roofs.Single().stretch;
             var vehicle = TestScene.Join();
@@ -146,6 +146,20 @@ namespace Bumpolino.Tests
             var ejection = vehicle.GetComponent<Ejection>();
             Assert.That(ejection.TryBegin(new Impact(ownSpeed: 40f, othersSpeed: 0f, othersShareOfWeight: 1f)), Is.True);
             Assert.That(Mathf.Abs(track.LaneOf(ejection.DriverPlace, track.NearestPoint(ejection.DriverPlace))), Is.LessThan(track.RoadWidth / 2f));
+
+            var driver = vehicle.transform.Find("Look/Driver");
+            while (ejection.State.Phase == EjectionPhase.Flying)
+            {
+                ejection.Step(TestScene.DeltaTime);
+                yield return null;
+                var place = driver.position;
+                var nearest = track.NearestPoint(place);
+                // From below the Roof.
+                var ground = Ground.At(new Vector3(place.x, ejection.DriverPlace.y, place.z)).Value.point.y;
+                Assert.That(Mathf.Abs(track.LaneOf(place, nearest)), Is.LessThan(track.RoadWidth / 2f + 1.5f), "behind the wall");
+                Assert.That(place.y - ground, Is.InRange(0.05f, 7f));
+            }
+            Assert.That(Vector3.Distance(driver.position, ejection.DriverPlace), Is.LessThan(1.2f));
         }
     }
 }

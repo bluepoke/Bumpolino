@@ -5,7 +5,11 @@ namespace Bumpolino.Rules
     /// <summary>Decides which impacts are Crashes and leads through the Ejection. Repeatable like the other race rules.</summary>
     public static class EjectionRules
     {
-        public const float SecondsOfFlying = 0.8f;
+        /// <summary>Until the Driver hits the ground for the first time.</summary>
+        public const float SecondsInAir = 0.8f;
+
+        /// <summary>With tumbling and lying still.</summary>
+        public const float SecondsOfFlying = 1.8f;
         public const float SecondsToGetUp = 1.3f;
         public const float SecondsToClimbIn = 0.4f;
         public const float SecondsOfProtection = 3f;
@@ -14,7 +18,7 @@ namespace Bumpolino.Rules
         const float LatestToClimbIn = 4.5f;
 
         /// <summary>m/s. A concrete block is that hard at about half the top speed, another Vehicle only when both drive towards each other or it is much heavier.</summary>
-        const float WeakestCrash = 14f;
+        public const float WeakestCrash = 14f;
 
         /// <summary>m/s</summary>
         const float RunningSpeed = 7f;
@@ -23,7 +27,7 @@ namespace Bumpolino.Rules
         public static bool IsCrash(EjectionState state, Impact impact) => state.Phase == EjectionPhase.Seated && impact.Jolt >= WeakestCrash;
 
         /// <summary>What a Crash leads to.</summary>
-        public static EjectionState Begin() => new EjectionState { Phase = EjectionPhase.Flying };
+        public static EjectionState Begin(Impact impact) => new EjectionState { Phase = EjectionPhase.Flying, Jolt = impact.Jolt };
 
         /// <summary>Lets the Driver sit in the Vehicle at once if they are out, as after a Reset.</summary>
         public static EjectionState CutShort(EjectionState state) =>
@@ -47,7 +51,7 @@ namespace Bumpolino.Rules
                 _ => state
             };
 
-            EjectionState GoOnTo(EjectionPhase phase) => new EjectionState { Phase = phase, SecondsSinceCrash = state.SecondsSinceCrash };
+            EjectionState GoOnTo(EjectionPhase phase) => new EjectionState { Phase = phase, SecondsSinceCrash = state.SecondsSinceCrash, Jolt = state.Jolt };
         }
 
         /// <summary>How fast the Driver runs, in m/s. Hurries if the Vehicle is far away, to be there in time.</summary>

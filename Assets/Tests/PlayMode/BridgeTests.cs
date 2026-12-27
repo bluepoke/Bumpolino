@@ -206,19 +206,22 @@ namespace Bumpolino.Tests
             Assert.That(Ground.Beside(middle, place + Vector3.up * TestScene.RideHeight).point.y, Is.EqualTo(place.y).Within(0.2f));
         }
 
-        [Test]
-        public void A_Driver_who_is_ejected_at_the_parapet_stays_on_the_Bridge([Values(-1f, 1f)] float side)
+        [UnityTest]
+        public IEnumerator A_Driver_who_is_ejected_at_the_parapet_stays_on_the_Bridge([Values(-1f, 1f)] float side)
         {
             var vehicle = TestScene.Join();
             TestScene.StartRace(race);
             Place(vehicle, OnBridge, turnedBy: side * 90f, beside: side * 4f);
             var ejection = vehicle.GetComponent<Ejection>();
             Assert.That(ejection.TryBegin(new Rules.Impact(30f, 0f, 1f)), Is.True);
+            var driver = vehicle.transform.Find("Look/Driver");
             for (var seconds = 0f; ejection.State.IsDriverOut; seconds += TestScene.DeltaTime)
             {
                 Assert.That(seconds, Is.LessThan(15f), "never gets back in");
                 Assert.That(ejection.DriverPlace.y, Is.GreaterThan(track.CentreLine[OnBridge].y - 0.5f));
                 ejection.Step(TestScene.DeltaTime);
+                yield return null;
+                Assert.That(driver.position.y, Is.GreaterThan(track.CentreLine[OnBridge].y - 0.3f), "falls off");
             }
         }
 

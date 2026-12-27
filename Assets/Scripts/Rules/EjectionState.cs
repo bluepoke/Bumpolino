@@ -9,6 +9,9 @@ namespace Bumpolino.Rules
 
         public float SecondsSinceCrash;
 
+        /// <summary>m/s by which the Crash changed the speed of the Vehicle.</summary>
+        public float Jolt;
+
         /// <summary>Whether nobody drives the Vehicle at the moment.</summary>
         public bool IsDriverOut => Phase != EjectionPhase.Seated && Phase != EjectionPhase.Protected;
     }
