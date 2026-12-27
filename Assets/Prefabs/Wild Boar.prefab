@@ -582,7 +582,7 @@ MonoBehaviour:
   track: {fileID: 0}
   speed: 4.5
   startsAt: 0
-  beside: 0
-  swing: 4
+  beside: 2.2
+  swing: 2
   secondsOfSwing: 11
   route: 0
