@@ -209,7 +209,7 @@ namespace Bumpolino.Tests
         public IEnumerator Every_Setting_has_a_tune_of_its_own()
         {
             var tunes = new List<string>();
-            foreach (var scene in new[] { "RaceCircuit", "City", "Desert", "Beach", "Mountains", "Menu" })
+            foreach (var scene in new[] { "RaceCircuit", "City", "Desert", "Beach", "Mountains", "Forest", "Menu" })
             {
                 yield return TestScene.Load(scene);
                 var source = Object.FindAnyObjectByType<Music>().GetComponent<AudioSource>();

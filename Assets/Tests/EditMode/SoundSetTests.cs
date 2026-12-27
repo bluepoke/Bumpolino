@@ -19,7 +19,7 @@ namespace Bumpolino.Tests
         [Test]
         public void Every_sound_and_every_tune_is_in_the_licence_list()
         {
-            var recordings = new[] { "Assets/Sounds", "Assets/Music" }.SelectMany(Directory.GetFiles).Where(file => file.EndsWith(".wav") || file.EndsWith(".ogg"))
+            var recordings = new[] { "Assets/Sounds", "Assets/Music" }.SelectMany(Directory.GetFiles).Where(file => file.EndsWith(".wav") || file.EndsWith(".ogg") || file.EndsWith(".mp3"))
                 .Select(Path.GetFileNameWithoutExtension).ToArray();
             Assert.That(recordings, Is.Not.Empty);
             var list = File.ReadAllText("LICENSES.md");

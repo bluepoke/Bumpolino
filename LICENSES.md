@@ -30,6 +30,7 @@ All models that are not listed here were made for this game.
 | `Spaghetti Western` | Desert | https://opengameart.org/content/spaghetti-western | Spring Spring | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | `Feel Good Island` | Beach | https://opengameart.org/content/feel-good-island-loop | AntumDeluge, after Brandon Morris | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | `Children's March Theme` | Mountains | https://opengameart.org/content/childrens-march-theme | Cleyton Kauffman | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| `Gone Fishin'` | Forest | https://opengameart.org/content/gone-fishin | Memoraphile | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
 
 ## Sounds
 
