@@ -130,6 +130,7 @@ namespace Bumpolino.Presentation
             AddOption("halves", () => CanSplitScreen && options.HasSplitScreen, TextForHalves, _ => options.AreHalvesSwapped = !options.AreHalvesSwapped, isShared: false);
             AddOption("music", () => ShowsOptions, () => TextForVolume(options.MusicVolume), steps => options.MusicVolume += steps, isShared: false);
             AddOption("sounds", () => ShowsOptions, () => TextForVolume(options.SoundVolume), ChangeSoundVolume, isShared: false);
+            AddOption("resolution", () => ShowsOptions, TextForResolution, ChangeResolution, isShared: false);
             AddOption("language", () => ShowsOptions && IsAlone, () => Texts.Get("language"), steps => Texts.Language = options.Language = Next(Texts.Languages, Texts.Language, steps));
             rows.Add(start = new MenuRow(page, "start", () => ShowsOptions && !IsGuest, StartRace));
             rows.Add(new MenuRow(page, "lan", () => ShowsOptions && IsAlone && Play, ShowGames));
@@ -167,6 +168,19 @@ namespace Bumpolino.Presentation
         {
             var inLobby = NetworkPlay.Together?.Players.ToList().FindIndex(player => player.Marker == choices.Players[place].Marker) ?? -1;
             return Texts.NameOf(choices.Players[place].Name, (inLobby < 0 ? place : inLobby) + 1);
+        }
+
+        string TextForResolution()
+        {
+            var now = GameResolution.Of(options);
+            return now.Equals(GameResolution.Monitor.Own) ? Texts.Get("menu.own-resolution", now) : now.ToString();
+        }
+
+        void ChangeResolution(int steps)
+        {
+            var next = Next(GameResolution.Offered, GameResolution.Of(options), steps);
+            options.Resolution = next.Equals(GameResolution.Monitor.Own) ? null : next;
+            GameResolution.Set(options);
         }
 
         void ChangeSoundVolume(int steps)

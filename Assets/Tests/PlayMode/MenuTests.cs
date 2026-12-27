@@ -216,7 +216,7 @@ namespace Bumpolino.Tests
             yield return Tap(confirm);
 
             var options = TestScene.AllShown("caption");
-            Assert.That(options, Is.EqualTo(new[] { "Cup", "Track", "Laps", "Bots", "Refuelling", "Music", "Sounds", "Language", "Start the Race", "LAN game", "Quit" }));
+            Assert.That(options, Is.EqualTo(new[] { "Cup", "Track", "Laps", "Bots", "Refuelling", "Music", "Sounds", "Resolution", "Language", "Start the Race", "LAN game", "Quit" }));
             Assert.That(Selected, Is.EqualTo("Start the Race"), "one more press is enough");
             yield return Push(down);
             Assert.That(Selected, Is.EqualTo("LAN game"));
@@ -227,7 +227,7 @@ namespace Bumpolino.Tests
                 yield return Push(down);
                 Assert.That(Selected, Is.EqualTo(option));
             }
-            for (var i = 0; i < 8; i++) yield return Push(up);
+            for (var i = 0; i < 9; i++) yield return Push(up);
             Assert.That(Selected, Is.EqualTo("Laps"));
             yield return Push(right);
             Assert.That(ValueOf("Laps"), Is.EqualTo("< 6 >"));
@@ -303,6 +303,7 @@ namespace Bumpolino.Tests
             yield return SetUp("Refuelling", "Off");
             yield return SetUp("Music", "4");
             yield return SetUp("Sounds", "9");
+            yield return SetUp("Resolution", "1280 × 720");
             yield return SetUp("Language", "Deutsch");
             yield return StartRace(keyboard.spaceKey);
 
@@ -316,7 +317,7 @@ namespace Bumpolino.Tests
             yield return Tap(keyboard.spaceKey);
             Assert.That(LookOf(Vehicles()[0]), Is.EqualTo(chosen));
             yield return Tap(keyboard.spaceKey);
-            Assert.That(TestScene.AllShown("value"), Is.EqualTo(new[] { "< Aus >", "< Rennstrecke >", "< 7 >", "< Keine >", "< Aus >", "< 4 >", "< 9 >", "< Deutsch >" }));
+            Assert.That(TestScene.AllShown("value"), Is.EqualTo(new[] { "< Aus >", "< Rennstrecke >", "< 7 >", "< Keine >", "< Aus >", "< 4 >", "< 9 >", "< 1280 × 720 >", "< Deutsch >" }));
         }
 
         [UnityTest]
@@ -753,7 +754,7 @@ namespace Bumpolino.Tests
         }
 
         [UnityTest]
-        public IEnumerator A_guest_sees_what_the_Host_has_set_and_can_only_change_the_volumes_and_leave()
+        public IEnumerator A_guest_sees_what_the_Host_has_set_and_can_only_change_what_is_up_to_each_PC_and_leave()
         {
             var game = PretendedGame.Begin();
             game.Others = Everybody(2);
@@ -765,8 +766,8 @@ namespace Bumpolino.Tests
             Assert.That(TestScene.AllShown("caption"), Has.None.EqualTo("Start the Race"));
             Assert.That(TestScene.Shown("notice"), Is.EqualTo("The Host starts the Race"));
             Assert.That(Selected, Is.EqualTo("Leave the LAN game"));
-            yield return Tap(gamepads[0].dpad.up, gamepads[0].dpad.right, gamepads[0].dpad.up, gamepads[0].dpad.left);
-            Assert.That((ValueOf("Sounds"), ValueOf("Music")), Is.EqualTo(("< Off >", "< 7 >")));
+            yield return Tap(gamepads[0].dpad.up, gamepads[0].dpad.right, gamepads[0].dpad.up, gamepads[0].dpad.right, gamepads[0].dpad.up, gamepads[0].dpad.left);
+            Assert.That((ValueOf("Resolution"), ValueOf("Sounds"), ValueOf("Music")), Is.EqualTo(("< 1280 × 720 >", "< Off >", "< 7 >")));
             yield return Tap(gamepads[0].dpad.up);
             Assert.That(Selected, Is.EqualTo("Leave the LAN game"));
             Assert.That(ValueOf("Laps"), Is.EqualTo("7"));
@@ -797,6 +798,28 @@ namespace Bumpolino.Tests
             yield return null;
             Assert.That(Object.FindAnyObjectByType<Music>().GetComponent<AudioSource>().volume, Is.Zero);
             Assert.That(Volumes.Sounds, Is.InRange(0.01f, 0.5f));
+        }
+
+        [UnityTest]
+        public IEnumerator The_resolution_is_one_that_fits_the_screen_and_takes_effect_at_once()
+        {
+            var monitor = new PretendedMonitor();
+            GameResolution.Monitor = monitor;
+            yield return JoinAlone();
+            yield return SetUp("Resolution", "1920 × 1080 (screen)");
+            foreach (var (shown, drawn) in new[] { ("1280 × 720", new ScreenSize(1280, 720)), ("1366 × 768", new ScreenSize(1365, 768)), ("1920 × 1080 (screen)", monitor.Own), ("1280 × 720", new ScreenSize(1280, 720)) })
+            {
+                yield return Tap(keyboard.dKey);
+                Assert.That(ValueOf("Resolution"), Is.EqualTo($"< {shown} >"));
+                Assert.That(monitor.Shown, Is.EqualTo(drawn));
+            }
+
+            Assert.That(GameResolution.Of(GameOptions.Load()), Is.EqualTo(new ScreenSize(1280, 720)), "remembered");
+            monitor.Own = new ScreenSize(1920, 1200);
+            GameResolution.Set(GameOptions.Load());
+            Assert.That(monitor.Shown, Is.EqualTo(monitor.Own), "on another screen");
+            yield return null;
+            Assert.That(ValueOf("Resolution"), Is.EqualTo("< 1920 × 1200 (screen) >"));
         }
 
         [UnityTest]
@@ -922,7 +945,7 @@ namespace Bumpolino.Tests
         /// <summary>Selects an option and changes it until it has this value.</summary>
         IEnumerator SetUp(string option, string value)
         {
-            for (var i = 0; i < 12 && Selected != option; i++) yield return Tap(keyboard.sKey);
+            for (var i = 0; i < 14 && Selected != option; i++) yield return Tap(keyboard.sKey);
             Assert.That(Selected, Is.EqualTo(option));
             var row = TestScene.Screen.Query("row").ToList().First(shown => shown.ClassListContains("selected"));
             for (var i = 0; i < 10 && row.Q<Label>("value").text != $"< {value} >"; i++) yield return Tap(keyboard.dKey);
@@ -931,7 +954,7 @@ namespace Bumpolino.Tests
 
         IEnumerator StartRace(ButtonControl confirm)
         {
-            for (var i = 0; i < 12 && Selected != Texts.Get("menu.start"); i++) yield return Tap(keyboard.sKey);
+            for (var i = 0; i < 14 && Selected != Texts.Get("menu.start"); i++) yield return Tap(keyboard.sKey);
             yield return Tap(confirm);
             yield return null;
             Assert.That(Object.FindAnyObjectByType<Race>(), Is.Not.Null);

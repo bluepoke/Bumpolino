@@ -38,6 +38,7 @@ namespace Bumpolino.Tests
             PlayerPrefs.DeleteKey(Key);
             RaceSetup.Current = new RaceSetup(new PlayerChoice[0], new GameOptions());
             Texts.Language = "English";
+            GameResolution.Monitor = new PretendedMonitor();
         }
     }
 }
