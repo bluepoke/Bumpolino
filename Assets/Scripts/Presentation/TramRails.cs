@@ -19,7 +19,9 @@ namespace Bumpolino.Presentation
 
         protected override void Build()
         {
-            if (!tram || tram.Route is not { } route) return;
+            if (!tram || tram.RouteNumber == 0) return;
+            // The tram itself may not know its Track yet.
+            var route = Track.Routes[tram.RouteNumber - 1];
             var pieces = Mathf.CeilToInt(route.Length);
             var vertices = new List<Vector3>();
             var (steel, grooves) = (new List<int>(), new List<int>());

@@ -43,6 +43,16 @@ namespace Bumpolino.Tests
         }
 
         [UnityTest]
+        public IEnumerator Rails_are_shown_all_along_the_way_of_the_tram()
+        {
+            yield return LoadCity(withObstacles: true);
+            var route = track.Routes[Object.FindAnyObjectByType<MovingObstacle>().RouteNumber - 1];
+            var rails = Object.FindAnyObjectByType<TramRails>().GetComponent<MeshFilter>().sharedMesh.vertices;
+            for (var metres = 0; metres < route.Length; metres += 5)
+                Assert.That(rails.Min(place => Vector3.Distance(place, track.PoseAlong(route, metres).position)), Is.LessThan(2f), $"{metres} m after the start");
+        }
+
+        [UnityTest]
         public IEnumerator A_Bot_that_was_pushed_beside_the_underpass_finds_the_way_through_it(
             [Values(-5f, 1f, 8f, 28f)] float metresPastEntrance, [Values(-10f, 10f)] float beside, [Values(0f, 70f, 180f)] float turnedBy)
         {
@@ -83,7 +93,7 @@ namespace Bumpolino.Tests
             var size = tram.GetComponent<BoxCollider>().size;
             foreach (var obstacle in Object.FindObjectsByType<LooseObstacle>()) obstacle.gameObject.SetActive(false);
             tram.gameObject.SetActive(false);
-            var route = tram.Route;
+            var route = track.Routes[tram.RouteNumber - 1];
             var metresOnRoad = 0;
             for (var i = 0; i < route.Length; i++)
             {

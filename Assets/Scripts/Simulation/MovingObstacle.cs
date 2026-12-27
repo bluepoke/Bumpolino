@@ -41,8 +41,7 @@ namespace Bumpolino.Simulation
         /// <summary>Which Route of the Track it takes, counting from 1, or 0 for along the road. Several of a kind can have different ones.</summary>
         public int RouteNumber { get => route; set => route = value; }
 
-        /// <summary>Null if it moves along the road.</summary>
-        public Route Route => route > 0 ? track.Routes[route - 1] : null;
+        Route Route => route > 0 ? track.Routes[route - 1] : null;
 
         /// <summary>m from the front to the back.</summary>
         public float Length { get; private set; }
