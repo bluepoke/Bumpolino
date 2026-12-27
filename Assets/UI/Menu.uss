@@ -238,13 +238,14 @@
     flex-wrap: wrap;
     justify-content: center;
     width: 1408px;
+    max-width: 100%;
     margin-bottom: 10px;
 }
 
 .lobby-player {
     flex-direction: row;
     align-items: center;
-    width: 340px;
+    width: 24%;
     margin: 0 6px 10px 6px;
     padding: 6px 12px;
 }

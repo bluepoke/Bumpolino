@@ -92,6 +92,7 @@ namespace Bumpolino.Presentation
                 isSettingUpRace = false;
                 return;
             }
+            GameResolution.Follow(options);
             choices.LeaveOutDisconnected();
             if (isSettingUpRace) SetUpRace();
             else choices.Update();
@@ -173,15 +174,10 @@ namespace Bumpolino.Presentation
         string TextForResolution()
         {
             var now = GameResolution.Of(options);
-            return now.Equals(GameResolution.Monitor.Own) ? Texts.Get("menu.own-resolution", now) : now.ToString();
+            return GameResolution.IsOwn(now) ? Texts.Get("menu.own-resolution", now) : now.ToString();
         }
 
-        void ChangeResolution(int steps)
-        {
-            var next = Next(GameResolution.Offered, GameResolution.Of(options), steps);
-            options.Resolution = next.Equals(GameResolution.Monitor.Own) ? null : next;
-            GameResolution.Set(options);
-        }
+        void ChangeResolution(int steps) => GameResolution.Choose(options, Next(GameResolution.Offered, GameResolution.Of(options), steps));
 
         void ChangeSoundVolume(int steps)
         {

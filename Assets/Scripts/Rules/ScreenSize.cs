@@ -21,17 +21,19 @@ namespace Bumpolino.Rules
 
         float Ratio => (float)Width / Height;
 
-        /// <summary>From the smallest to the largest, each of them once.</summary>
+        /// <summary>From the smallest to the largest. Of several with the same height, which would all look the same, only the one that fits best.</summary>
         /// <param name="supported">In any order, and more than once if there are several refresh rates.</param>
         /// <param name="own">That of the screen itself, which is always part of them.</param>
         public static IReadOnlyList<ScreenSize> Fitting(IEnumerable<ScreenSize> supported, ScreenSize own) =>
-            supported.Where(size => size.Height >= FewestLines && size.HasShapeOf(own)).Append(own).Distinct()
-                .OrderBy(size => size.Height).ThenBy(size => size.Width).ToArray();
+            supported.Where(size => size.Height >= FewestLines && size.DifferenceTo(own) <= LargestDifference).Append(own)
+                .GroupBy(size => size.Height).OrderBy(sameHeight => sameHeight.Key)
+                .Select(sameHeight => sameHeight.OrderBy(size => size.DifferenceTo(own)).First()).ToArray();
 
         /// <summary>As high as this one but exactly in the shape of the screen, so that there are neither bars nor distortion.</summary>
         public ScreenSize InShapeOf(ScreenSize screen) => Equals(screen) ? this : new ScreenSize((int)Math.Round((double)Height * screen.Width / screen.Height), Height);
 
-        bool HasShapeOf(ScreenSize other) => Height > 0 && other.Height > 0 && Math.Abs(Ratio / other.Ratio - 1f) <= LargestDifference;
+        /// <summary>How much wider or narrower it is, as a share.</summary>
+        float DifferenceTo(ScreenSize screen) => Math.Abs(Ratio / screen.Ratio - 1f);
 
         public bool Equals(ScreenSize other) => Width == other.Width && Height == other.Height;
 

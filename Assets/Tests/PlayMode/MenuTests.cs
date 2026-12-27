@@ -366,7 +366,7 @@ namespace Bumpolino.Tests
 
         [UnityTest]
         public IEnumerator The_options_for_two_Players_fit_on_the_screen(
-            [Values(16f / 9f, 4f / 3f, 21f / 9f)] float screenShape, [Values("English", "German")] string language, [Values] bool isInLobby)
+            [Values(16f / 9f, 4f / 3f, 5f / 4f, 21f / 9f)] float screenShape, [Values("English", "German")] string language, [Values] bool isInLobby)
         {
             new GameOptions { HasSplitScreen = true }.Save();
             yield return SceneManager.LoadSceneAsync("Menu");
@@ -692,7 +692,7 @@ namespace Bumpolino.Tests
 
         [UnityTest]
         public IEnumerator Choosing_a_name_fits_on_the_screen_and_is_large_enough_for_a_TV(
-            [Values(16f / 9f, 4f / 3f, 21f / 9f)] float screenShape, [Values("English", "German")] string language)
+            [Values(16f / 9f, 4f / 3f, 5f / 4f, 21f / 9f)] float screenShape, [Values("English", "German")] string language)
         {
             Texts.Language = language;
             UseScreen(screenShape);
@@ -716,7 +716,7 @@ namespace Bumpolino.Tests
 
         [UnityTest]
         public IEnumerator Everything_fits_on_the_screen_and_is_large_enough_for_a_TV(
-            [Values(16f / 9f, 4f / 3f, 21f / 9f)] float screenShape, [Values("English", "German")] string language)
+            [Values(16f / 9f, 4f / 3f, 5f / 4f, 21f / 9f)] float screenShape, [Values("English", "German")] string language)
         {
             Texts.Language = language;
             UseScreen(screenShape);
@@ -730,7 +730,7 @@ namespace Bumpolino.Tests
 
         [UnityTest]
         public IEnumerator Every_text_about_a_network_game_can_be_read_from_the_sofa(
-            [Values(16f / 9f, 4f / 3f, 21f / 9f)] float screenShape, [Values("English", "German")] string language)
+            [Values(16f / 9f, 4f / 3f, 5f / 4f, 21f / 9f)] float screenShape, [Values("English", "German")] string language)
         {
             var game = PretendedGame.Begin();
             Texts.Language = language;
@@ -816,9 +816,9 @@ namespace Bumpolino.Tests
 
             Assert.That(GameResolution.Of(GameOptions.Load()), Is.EqualTo(new ScreenSize(1280, 720)), "remembered");
             monitor.Own = new ScreenSize(1920, 1200);
-            GameResolution.Set(GameOptions.Load());
-            Assert.That(monitor.Shown, Is.EqualTo(monitor.Own), "on another screen");
             yield return null;
+            yield return null;
+            Assert.That(monitor.Shown, Is.EqualTo(monitor.Own), "on another screen");
             Assert.That(ValueOf("Resolution"), Is.EqualTo("< 1920 × 1200 (screen) >"));
         }
 
