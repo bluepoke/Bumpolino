@@ -7,7 +7,7 @@ using UnityEngine;
 namespace Bumpolino.Presentation
 {
     /// <summary>
-    /// Gives each of two Players on this PC a half of the screen with a camera of their own, if that is what was chosen in
+    /// Gives each of two Players on this PC a Half of the screen with a camera of their own, if that is what was chosen in
     /// the menu. Otherwise there is a single view on the whole screen.
     /// </summary>
     // Before everything that asks what is shown where.
@@ -40,7 +40,7 @@ namespace Bumpolino.Presentation
         int everything;
         bool isUnited;
 
-        /// <summary>One, or the left and the right half. Always the same list as long as nothing changes.</summary>
+        /// <summary>One, or the left and the right Half. Always the same list as long as nothing changes.</summary>
         public static IReadOnlyList<PlayerView> Views => current && current.halves != null ? current.halves : Whole;
 
         /// <summary>Whether any of the views shows from the front how somebody wins.</summary>
@@ -74,11 +74,14 @@ namespace Bumpolino.Presentation
         void Update()
         {
             var isSplit = halves != null;
-            var isWanted = options.HasSplitScreen && !isUnited && players.Vehicles.Count == Halves;
+            var isWanted = options.HasSplitScreen && !isUnited && players.Vehicles.Count == Halves && !IsAnyoneMissing;
             if (isSplit == isWanted) return;
             if (isSplit) ShowWhole();
             else Split();
         }
+
+        /// <summary>In a network game the Vehicles arrive one after the other.</summary>
+        bool IsAnyoneMissing => RaceSetup.Current is { IsShared: true } setup && players.Vehicles.Count < setup.Players.Count;
 
         void Split()
         {

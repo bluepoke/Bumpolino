@@ -328,7 +328,7 @@ namespace Bumpolino.Tests
             yield return Tap(keyboard.enterKey, keyboard.enterKey);
             Assert.That(ValueOf("View"), Is.EqualTo("< Shared Zoom >"), "as long as nobody has changed it");
             Assert.That(TestScene.AllShown("caption"), Has.No.Member("Left | right half"));
-            yield return SetUp("View", "Split screen");
+            yield return SetUp("View", "Split Screen");
             Assert.That(ValueOf("Left | right half"), Is.EqualTo("< Player 1 | Player 2 >"));
             yield return SetUp("Left | right half", "Player 2 | Player 1");
 
@@ -343,7 +343,7 @@ namespace Bumpolino.Tests
             yield return SceneManager.LoadSceneAsync("Menu");
             yield return null;
             yield return Tap(keyboard.spaceKey, keyboard.enterKey, keyboard.spaceKey, keyboard.enterKey);
-            Assert.That(ValueOf("View"), Is.EqualTo("< Split screen >"), "remembered");
+            Assert.That(ValueOf("View"), Is.EqualTo("< Split Screen >"), "remembered");
             Assert.That(ValueOf("Left | right half"), Is.EqualTo("< Player 2 | Player 1 >"), "remembered");
         }
 
@@ -355,9 +355,10 @@ namespace Bumpolino.Tests
             game.SetByHost = new GameOptions { Track = "RaceCircuit" };
             game.IsIn = true;
             yield return Tap(keyboard.spaceKey, keyboard.enterKey, keyboard.spaceKey, keyboard.enterKey);
-            yield return SetUp("View", "Split screen");
+            yield return SetUp("View", "Split Screen");
             Assert.That(GameOptions.Load().HasSplitScreen, Is.True);
             Assert.That(game.SetByHost.HasSplitScreen, Is.False);
+            Assert.That(ValueOf("Left | right half"), Is.EqualTo("< Player 3 | Player 4 >"), "as in the lobby");
         }
 
         [UnityTest]

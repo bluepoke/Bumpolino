@@ -60,10 +60,10 @@ namespace Bumpolino.Controls
         /// <summary>Empty as long as nobody has chosen one.</summary>
         public string Language { get => language; set => language = value; }
 
-        /// <summary>Whether two Players on this PC get a half of the screen each. Means nothing for any other number of them.</summary>
+        /// <summary>Whether two Players on this PC get a Half of the screen each. Means nothing for any other number of them.</summary>
         public bool HasSplitScreen { get => hasSplitScreen; set => hasSplitScreen = value; }
 
-        /// <summary>Whether the one who has joined first gets the right half instead of the left one.</summary>
+        /// <summary>Whether the one who has joined first gets the right Half instead of the left one.</summary>
         public bool AreHalvesSwapped { get => areHalvesSwapped; set => areHalvesSwapped = value; }
 
         /// <summary>Tells this PC apart from others, even after it was switched off. It is random and says nothing else about it.</summary>

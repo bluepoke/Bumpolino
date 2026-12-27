@@ -11,7 +11,7 @@ namespace Bumpolino.Presentation
     /// <summary>
     /// Shows the Players on this PC their position and their fuel where they look anyway: with a Fuel Ring around
     /// their Vehicle and a number on it, or a blinking pump symbol once the tank is empty. In the finish
-    /// the number becomes a large badge. Above every Vehicle that finds a Power-Up its symbol flashes. In a split screen
+    /// the number becomes a large badge. Above every Vehicle that finds a Power-Up its symbol flashes. In a Split Screen
     /// everybody sees only their own ring and number, but all of the symbols.
     /// </summary>
     [RequireComponent(typeof(UIDocument))]

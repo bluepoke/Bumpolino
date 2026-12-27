@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Bumpolino.Presentation
 {
-    /// <summary>What a single camera shows to Players on this PC: the whole screen, or one half of the split screen.</summary>
+    /// <summary>What a single camera shows to Players on this PC: the whole screen, or one Half of the Split Screen.</summary>
     public sealed class PlayerView
     {
         readonly Camera half;

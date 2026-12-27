@@ -67,7 +67,7 @@ The view of one **PC** that follows its own **Players** and always shows all of 
 _Avoid_: Follow camera, auto zoom
 
 **Split Screen**:
-The view of one **PC** that two **Players** can choose instead of the **Shared Zoom**: each of them has a **Half** with a camera that follows only them.
+The view of one **PC** that two **Players** can choose instead of the **Shared Zoom**: each of them has a **Half** with a camera that moves like the **Shared Zoom** but follows only them.
 _Avoid_: Dual view, two-player mode
 
 **Half**:

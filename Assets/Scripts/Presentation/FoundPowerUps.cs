@@ -37,7 +37,7 @@ namespace Bumpolino.Presentation
                 }
                 var seconds = Time.time - found.Since;
                 var place = view.WorldToViewportPoint(vehicle.transform.position + Vector3.up * (Above * vehicle.Size));
-                // Nothing at the edge of the picture for those who are not in the picture.
+                // Nothing at its edge for those who are not in the picture.
                 var isInView = place is { z: > 0f, x: > 0f and < 1f, y: > 0f and < 1f };
                 found.Symbol.visible = isInView && seconds < SecondsToShow && Mathf.Repeat(seconds, SecondsOfBlink) < SecondsOfBlink * (1f - ShareOfBlinkHidden);
                 if (!found.Symbol.visible) continue;

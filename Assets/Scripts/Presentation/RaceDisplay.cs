@@ -11,7 +11,7 @@ namespace Bumpolino.Presentation
 {
     /// <summary>
     /// Tells the Players on this PC when to start, their laps and Power-Ups, and the result of the Race and of the Cup. In a
-    /// split screen what belongs to one Player is in their half.
+    /// Split Screen what belongs to one Player is in their Half.
     /// </summary>
     [RequireComponent(typeof(UIDocument))]
     public sealed class RaceDisplay : MonoBehaviour
@@ -107,7 +107,7 @@ namespace Bumpolino.Presentation
             personalMessages.Add(Add(AddPlate(PlaceFor(vehicle, messages), "personal", vehicle), new Label(), "message"));
         }
 
-        /// <summary>The part of an element across the screen that is in the half of a Player. All of it if the screen is not split.</summary>
+        /// <summary>The part of an element across the screen that is in the Half of a Player. All of it if the screen is not split.</summary>
         VisualElement PlaceFor(Vehicle vehicle, VisualElement across)
         {
             if (views.Count == 1) return across;

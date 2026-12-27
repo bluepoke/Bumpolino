@@ -58,7 +58,7 @@ namespace Bumpolino.Presentation
         /// <summary>What the Race will be like. Only the Host decides that.</summary>
         GameOptions Settled => IsGuest ? Play.Options : options;
 
-        /// <summary>Whether the Players here can choose to have a half of the screen each.</summary>
+        /// <summary>Whether the Players here can choose to have a Half of the screen each.</summary>
         bool CanSplitScreen => ShowsOptions && choices.Players.Count == SplitScreen.Halves;
 
         /// <summary>What the Race will be like, and not the list of games.</summary>
@@ -157,8 +157,16 @@ namespace Bumpolino.Presentation
         /// <summary>From left to right.</summary>
         string TextForHalves()
         {
-            var (left, right) = options.AreHalvesSwapped ? (2, 1) : (1, 2);
-            return $"{Texts.Get("player", left)} | {Texts.Get("player", right)}";
+            var (left, right) = options.AreHalvesSwapped ? (1, 0) : (0, 1);
+            return $"{Texts.Get("player", NumberOf(left))} | {Texts.Get("player", NumberOf(right))}";
+        }
+
+        /// <summary>The same as in the lobby, which counts those on all PCs.</summary>
+        /// <param name="place">Counted from 0 on this PC.</param>
+        int NumberOf(int place)
+        {
+            var inLobby = NetworkPlay.Together?.Players.ToList().FindIndex(player => player.Marker == choices.Players[place].Marker) ?? -1;
+            return (inLobby < 0 ? place : inLobby) + 1;
         }
 
         void ChangeSoundVolume(int steps)

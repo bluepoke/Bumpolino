@@ -115,7 +115,7 @@ namespace Bumpolino.Tests
                     race.Step(TestScene.DeltaTime);
                 }
             Assert.That(race.ProgressOf(second).HasMissedCheckpoint, Is.True);
-            yield return null;
+            for (var i = 0; i < 3; i++) yield return null;
 
             var guide = Object.FindObjectsByType<CheckpointGuide>().Single();
             foreach (var part in guide.GetComponentsInChildren<Renderer>()) AssertOnlyShownBy(Right, part.gameObject);

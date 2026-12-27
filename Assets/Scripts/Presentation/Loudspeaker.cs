@@ -67,14 +67,14 @@ namespace Bumpolino.Presentation
             var (loudest, sum) = (0f, 0f);
             foreach (var view in SplitScreen.Views)
             {
-                // Those who sit in front of the other half must not hear it from there.
+                // Those who sit in front of the other Half must not hear it from there.
                 if (view.Owner != vehicle && IsOwn(vehicle) && view.Owner) continue;
                 var (heard, side) = HearIn(view.Camera, vehicle.transform.position);
                 loudest = Mathf.Max(loudest, heard);
                 sum += heard;
                 pan += heard * side;
             }
-            // Between the two halves if it is in both, so that it never jumps from one to the other.
+            // Between the two Halves if it is in both, so that it never jumps from one to the other.
             if (sum > 0f) pan *= WidthOfStage / sum;
             return volume * loudest;
         }

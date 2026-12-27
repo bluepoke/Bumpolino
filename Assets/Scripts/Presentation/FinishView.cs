@@ -108,7 +108,7 @@ namespace Bumpolino.Presentation
             var aside = Vector3.Dot(offset, right);
             // Through the Pit Lane it is too far from the road to see both.
             if (Mathf.Abs(aside) < race.Track.RoadWidth / 2f) aside *= ShareOfWayAside;
-            var position = line.Position + forward * (Vector3.Dot(offset, forward) + MetresInFront * CameraFrame.TimesFurther(view)) + right * aside;
+            var position = line.Position + forward * (Vector3.Dot(offset, forward) + MetresInFront * (zoom.Only ? CameraFrame.TimesFurther(view) : 1f)) + right * aside;
             position.y = winner.transform.position.y + MetresAbove;
             if (Ground.At(position) is { } ground) position.y = Mathf.Max(position.y, ground.point.y + MetresAboveGround);
             return new Pose(position, Quaternion.LookRotation(-forward) * Quaternion.Euler(DownAngle, 0f, 0f));

@@ -9,7 +9,7 @@ namespace Bumpolino.Presentation
     /// <summary>
     /// Follows all Players on this PC and shows each of them as much of the road ahead as they need to find their way.
     /// Looks across the Track at a flat angle, swings to the side that the road leads to, and rises towards the Full
-    /// Track View when the Players are far apart. In a half of the split screen it follows only the Player there.
+    /// Track View when the Players are far apart. In a Half of the Split Screen it follows only the Player there.
     /// </summary>
     [RequireComponent(typeof(Camera))]
     public sealed class SharedZoom : MonoBehaviour
@@ -40,7 +40,6 @@ namespace Bumpolino.Presentation
         readonly Dictionary<Vehicle, (int nearest, bool looksBack)> places = new Dictionary<Vehicle, (int, bool)>();
         readonly List<Vector3> visibleRoad = new List<Vector3>();
         Camera view;
-        Vehicle only;
         Vehicle[] onlyOne;
         bool hasStarted;
 
@@ -50,14 +49,13 @@ namespace Bumpolino.Presentation
         float down, downVelocity;
         float aside, asideVelocity;
 
-        /// <summary>The one whom it follows in a half of the split screen, where it begins afresh. Null to follow all on this PC.</summary>
+        /// <summary>The one whom it follows in a Half of the Split Screen, where it begins afresh. Null to follow all on this PC.</summary>
         public Vehicle Only
         {
-            get => only;
+            get => onlyOne?[0];
             set
             {
-                if (value == only) return;
-                only = value;
+                if (value == Only) return;
                 onlyOne = value ? new[] { value } : null;
                 hasStarted = false;
             }

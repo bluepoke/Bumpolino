@@ -8,6 +8,8 @@ using UnityEngine;
 namespace Bumpolino.Presentation
 {
     /// <summary>Gives every Player on this PC who has missed a Checkpoint a guide back to it.</summary>
+    // After the cameras have moved, because the signs turn to them.
+    [DefaultExecutionOrder(100)]
     public sealed class MissedCheckpoints : MonoBehaviour
     {
         [SerializeField] Race race;
