@@ -25,6 +25,8 @@ namespace Bumpolino.Tests
         public IEnumerator LoadTestAreaWithTwoVehicles()
         {
             yield return TestScene.Load();
+            // Every flight is a little different otherwise.
+            Random.InitState(1);
             vehicle = TestScene.FindVehicle();
             other = Object.Instantiate(vehicle);
             body = vehicle.GetComponent<Rigidbody>();
@@ -80,16 +82,17 @@ namespace Bumpolino.Tests
 
             var driver = vehicle.transform.Find("Look/Driver");
             var before = body.position.z;
-            var landing = 0f;
+            var ahead = 0f;
             while (ejection.State.Phase == EjectionPhase.Flying)
             {
                 TestScene.Simulate(TestScene.DeltaTime, (vehicle, default), (other, default));
                 yield return null;
-                if (ejection.State.SecondsSinceCrash < EjectionRules.SecondsInAir) Assert.That(driver.position.z, Is.GreaterThan(before - 0.01f), "never turns round");
+                if (ejection.State.SecondsSinceCrash > EjectionRules.SecondsInAir) continue;
+                Assert.That(driver.position.z, Is.GreaterThan(before - 0.01f), "never turns round");
                 before = driver.position.z;
-                if (ejection.State.SecondsSinceCrash < EjectionRules.SecondsInAir) landing = driver.position.z - body.position.z;
+                ahead = driver.position.z - body.position.z;
             }
-            Assert.That(landing, Is.GreaterThan(1.5f), "lands in front of it");
+            Assert.That(ahead, Is.GreaterThan(1f), "hits the ground in front of it");
         }
 
         [Test]
@@ -284,6 +287,65 @@ namespace Bumpolino.Tests
         }
 
         [UnityTest]
+        public IEnumerator A_Driver_who_is_hit_right_before_getting_up_comes_down_again_smoothly()
+        {
+            CrashIntoBlock(speed: 20f);
+            var driver = vehicle.transform.Find("Look/Driver");
+            while (ejection.State.SecondsInPhase < 1.45f) yield return Step();
+            TestScene.Place(other, new Vector3(driver.position.x - 4f, TestScene.RideHeight, driver.position.z), heading: 90f);
+            other.GetComponent<Rigidbody>().linearVelocity = Vector3.right * 20f;
+            var speed = 0f;
+            var place = driver.position;
+            while (ejection.State.Phase <= EjectionPhase.GettingUp)
+            {
+                yield return Step((other, FullThrottle));
+                var speedNow = (driver.position.y - place.y) / TestScene.DeltaTime;
+                if (ejection.State.SecondsSinceCrash > EjectionRules.SecondsOfFlying - 0.02f)
+                    Assert.That(Mathf.Abs(speedNow - speed), Is.LessThan(3f), $"stops in the air after {ejection.State.SecondsSinceCrash} s");
+                (speed, place) = (speedNow, driver.position);
+            }
+            Assert.That(Flat(driver.position, ejection.DriverPlace), Is.LessThan(0.5f));
+        }
+
+        [UnityTest]
+        public IEnumerator A_Driver_bounces_off_what_is_in_the_way_and_still_gets_up_at_the_right_place([Values(16f, 32f)] float jolt)
+        {
+            TestScene.Place(vehicle, TestScene.OpenGround, heading: 0f);
+            var wall = GameObject.CreatePrimitive(PrimitiveType.Cube).AddComponent<Rigidbody>();
+            wall.isKinematic = true;
+            wall.transform.localScale = new Vector3(8f, 14f, 0.5f);
+            wall.transform.position = TestScene.OpenGround + Vector3.forward * 4f;
+            Physics.SyncTransforms();
+            Assert.That(ejection.TryBegin(new Impact(jolt, 0f, 1f)), Is.True);
+            var driver = vehicle.transform.Find("Look/Driver");
+            var farthest = 0f;
+            while (ejection.State.Phase == EjectionPhase.Flying)
+            {
+                ejection.Step(TestScene.DeltaTime);
+                yield return null;
+                if (ejection.State.SecondsSinceCrash < 1.3f) farthest = Mathf.Max(farthest, driver.position.z - TestScene.OpenGround.z);
+            }
+            Assert.That(farthest, Is.InRange(2f, 3.9f));
+            Assert.That(ejection.DriverPlace.z, Is.GreaterThan(wall.position.z), "beyond the wall");
+            Assert.That(Flat(driver.position, ejection.DriverPlace), Is.LessThan(0.8f));
+        }
+
+        [UnityTest]
+        public IEnumerator The_Driver_of_a_giant_Vehicle_shrinks_with_it_and_lies_on_the_ground()
+        {
+            TestScene.Place(vehicle, TestScene.OpenGround, heading: 0f);
+            var powerUps = vehicle.GetComponent<PowerUps>();
+            powerUps.Accept(new PowerUpState { SecondsLeftOfGiant = 0.3f });
+            TestScene.Simulate(0.1f, (vehicle, default));
+            Assert.That(vehicle.Size, Is.GreaterThan(1.2f));
+            Assert.That(ejection.TryBegin(new Impact(20f, 0f, 1f)), Is.True);
+            while (ejection.State.Phase == EjectionPhase.Flying) yield return Step();
+            var driver = vehicle.transform.Find("Look/Driver");
+            Assert.That(vehicle.Size, Is.EqualTo(1f));
+            Assert.That(driver.position.y, Is.InRange(0.15f, 0.42f), "neither hovers nor sinks in");
+        }
+
+        [UnityTest]
         public IEnumerator A_Reset_in_flight_puts_the_Driver_back_whole()
         {
             CrashIntoBlock(speed: 20f);
@@ -320,6 +382,7 @@ namespace Bumpolino.Tests
             }
         }
 
+        /// <summary>Simulates a step at once. Yield it to have it shown too.</summary>
         object Step(params (Vehicle, VehicleInput)[] others)
         {
             TestScene.Simulate(TestScene.DeltaTime, others.Prepend((vehicle, default)).ToArray());

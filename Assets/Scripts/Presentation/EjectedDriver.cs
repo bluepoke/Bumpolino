@@ -48,7 +48,7 @@ namespace Bumpolino.Presentation
         Vehicle vehicle;
         Ejection ejection;
         Transform[] limbs;
-        Rigidbody body;
+        Rigidbody ownBody;
         LimpBody limp;
         bool isShownOut;
         Vector3 aside;
@@ -62,8 +62,9 @@ namespace Bumpolino.Presentation
 
         void Awake()
         {
+            // In the order of the limp body.
             limbs = new[] { head, leftArm, rightArm, legs[0], legs[1] };
-            body = GetComponent<Rigidbody>();
+            ownBody = GetComponent<Rigidbody>();
             vehicle = GetComponent<Vehicle>();
             ejection = GetComponent<Ejection>();
             ShowLimbs(false);
@@ -101,7 +102,8 @@ namespace Bumpolino.Presentation
                     Fly(seat, place, state);
                     break;
                 case EjectionPhase.GettingUp:
-                    MoveLimpBody(place, EjectionRules.SecondsOfFlying);
+                    // It is still in the air if somebody has just driven into it.
+                    MoveLimpBody(place, EjectionRules.SecondsOfFlying + state.SecondsInPhase);
                     GetUp(place, heading, state.SecondsInPhase / EjectionRules.SecondsToGetUp);
                     break;
                 case EjectionPhase.RunningBack:
@@ -117,13 +119,13 @@ namespace Bumpolino.Presentation
         void Fly(Vector3 seat, Vector3 place, EjectionState state)
         {
             if (limp == null || limp.Seconds > state.SecondsSinceCrash + SecondsBetweenCrashes)
-                limp = new LimpBody(body, seat, driver.parent.rotation, driver.lossyScale.x, place, state.Jolt);
+                limp = new LimpBody(ownBody, seat, driver.parent.rotation, driver.lossyScale.x, place, state.Jolt);
             MoveLimpBody(place, state.SecondsInPhase);
             driver.SetPositionAndRotation(limp.Position, limp.Rotation);
             for (var i = 0; i < limbs.Length; i++) limbs[i].localRotation = limp.RotationOf(i);
         }
 
-        void MoveLimpBody(Vector3 place, float seconds) => limp?.MoveUntil(seconds, place);
+        void MoveLimpBody(Vector3 place, float seconds) => limp?.MoveUntil(seconds, place, driver.lossyScale.x);
 
         void GetUp(Vector3 place, Quaternion heading, float share)
         {

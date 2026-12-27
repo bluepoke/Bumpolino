@@ -85,6 +85,25 @@ namespace Bumpolino.Tests
             Assert.That(track.IsBesideRoad(vehicle.transform.position + Vector3.down * TestScene.RideHeight), Is.False, $"at {vehicle.transform.position}");
         }
 
+        [UnityTest]
+        public IEnumerator A_Driver_who_is_ejected_at_the_shore_stays_out_of_the_Sea([Values(28f, 31f, 34f)] float north, [Values(0f, 16f)] float speed)
+        {
+            var vehicle = TestScene.Join();
+            var place = new Vector3(-60f, 0f, north);
+            TestScene.Place(vehicle, Ground.At(place).Value.point + Vector3.up * TestScene.RideHeight, 0f);
+            vehicle.GetComponent<Rigidbody>().linearVelocity = Vector3.forward * speed;
+            var ejection = vehicle.GetComponent<Ejection>();
+            Assert.That(ejection.TryBegin(new Impact(ownSpeed: 25f, othersSpeed: 0f, othersShareOfWeight: 1f)), Is.True);
+            var driver = vehicle.transform.Find("Look/Driver");
+            while (ejection.State.Phase == EjectionPhase.Flying)
+            {
+                ejection.Step(TestScene.DeltaTime);
+                yield return null;
+            }
+            Assert.That(ejection.DriverPlace.y, Is.GreaterThan(track.WaterLevel - 0.5f));
+            Assert.That(driver.position.y, Is.GreaterThan(track.WaterLevel - 0.5f));
+        }
+
         [Test]
         public void Whoever_gets_beneath_the_Pier_is_brought_back()
         {

@@ -154,7 +154,7 @@ namespace Bumpolino.Tests
                 yield return null;
                 var place = driver.position;
                 var nearest = track.NearestPoint(place);
-                // From below the Roof.
+                // Looked for from below the Roof, which would be found otherwise.
                 var ground = Ground.At(new Vector3(place.x, ejection.DriverPlace.y, place.z)).Value.point.y;
                 Assert.That(Mathf.Abs(track.LaneOf(place, nearest)), Is.LessThan(track.RoadWidth / 2f + 1.5f), "behind the wall");
                 Assert.That(place.y - ground, Is.InRange(0.05f, 7f));

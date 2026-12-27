@@ -14,5 +14,8 @@ namespace Bumpolino.Simulation
         public float Grip => track.Grip;
 
         public bool IsWetAt(Vector3 place) => track.IsWet(place);
+
+        /// <summary>m of water above a place on the ground, in the River or the Sea. Not more than 0 on land.</summary>
+        public float DepthAt(Vector3 place) => track.WaterLevelAt(place) - place.y;
     }
 }

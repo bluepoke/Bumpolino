@@ -9,11 +9,14 @@ namespace Bumpolino.Simulation
     /// </summary>
     public sealed class Ejection : MonoBehaviour
     {
-        // m in front of the Vehicle where the Driver lands. The first one with ground below.
+        // m in front of the Vehicle where the Driver comes to rest. The first one with ground below.
         static readonly float[] LandingPlaces = { 6.5f, 5f, 3.5f };
 
         // m that a Driver needs in front of a wall.
         const float RoomToWall = 0.5f;
+
+        // m of water. A Driver can still get up in a ford.
+        const float Deepest = 0.4f;
 
         // m from the middle of the Vehicle. The door is on the left.
         const float BesideVehicle = 1.8f;
@@ -26,7 +29,7 @@ namespace Bumpolino.Simulation
 
         public EjectionState State { get; private set; }
 
-        /// <summary>Where the Driver is going to land, or stands afterwards. Only matters while they are out.</summary>
+        /// <summary>Where the Driver is going to come to rest and get up, or stands afterwards. Only matters while they are out.</summary>
         public Vector3 DriverPlace { get; private set; }
 
         /// <summary>Which way the Driver flies or looks, in degrees. Only matters while they are out.</summary>
@@ -90,15 +93,15 @@ namespace Bumpolino.Simulation
             var rolling = WayWhileFlying();
             var below = GroundAt(body.position) ?? body.position;
             foreach (var metres in LandingPlaces)
-                if (GroundAt(InWorld(new Vector2(0f, metres)) + rolling) is { } place && CanFlyTo(place)) return place;
+                if (DryGroundAt(InWorld(new Vector2(0f, metres)) + rolling) is { } place && CanFlyTo(place)) return place;
             foreach (var metres in LandingPlaces)
-                if (GroundAt(InWorld(new Vector2(0f, metres))) is { } place && CanFlyTo(place)) return place;
+                if (DryGroundAt(InWorld(new Vector2(0f, metres))) is { } place && CanFlyTo(place)) return place;
             return body.position;
 
             bool CanFlyTo(Vector3 place) => !Bridge.IsBetweenLevels(place - below) && !Ground.IsWallBetween(below, place + (place - below).normalized * RoomToWall);
         }
 
-        /// <summary>How far the impact has the Vehicle roll meanwhile, so that it doesn't overtake its Driver. Bouncing back doesn't count.</summary>
+        /// <summary>How far the impact has the Vehicle roll meanwhile, so that it doesn't overtake its Driver in the air. Bouncing back doesn't count.</summary>
         Vector3 WayWhileFlying()
         {
             var velocity = Quaternion.Inverse(Heading) * Vector3.ProjectOnPlane(body.linearVelocity, Vector3.up);
@@ -125,6 +128,9 @@ namespace Bumpolino.Simulation
         Vector3 InWorld(Vector2 place) => body.position + Heading * new Vector3(place.x, 0f, place.y);
 
         static Vector3? GroundAt(Vector3 place) => Ground.At(place)?.point;
+
+        static Vector3? DryGroundAt(Vector3 place) =>
+            Ground.At(place) is { } ground && !(ground.collider.TryGetComponent<TrackSurface>(out var surface) && surface.DepthAt(ground.point) > Deepest) ? ground.point : null;
 
         static float Distance(Vector3 from, Vector3 to) => Vector2.Distance(new Vector2(from.x, from.z), new Vector2(to.x, to.z));
     }
