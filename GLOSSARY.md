@@ -66,6 +66,14 @@ _Avoid_: Overview, wide shot
 The view of one **PC** that follows its own **Players** and always shows all of them with as much of the road ahead as they need to find their way. It swings to the side that the road leads to, and rises towards the **Full Track View** the further apart they are.
 _Avoid_: Follow camera, auto zoom
 
+**Split Screen**:
+The view of one **PC** that two **Players** can choose instead of the **Shared Zoom**: each of them has a **Half** with a camera that follows only them.
+_Avoid_: Dual view, two-player mode
+
+**Half**:
+The left or the right part of the **Split Screen**, which belongs to one **Player** and shows what concerns only them. The two can be swapped in the menu.
+_Avoid_: Side, viewport, pane
+
 ### Racing
 
 **Race**:

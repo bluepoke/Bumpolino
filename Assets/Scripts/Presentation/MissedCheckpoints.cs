@@ -26,9 +26,10 @@ namespace Bumpolino.Presentation
             {
                 guides[i].gameObject.SetActive(missed[i] != null);
                 if (!(missed[i] is { } checkpoint)) continue;
-                // Those who look for the same one get their marks side by side.
-                var number = missed.Take(i).Count(other => other == checkpoint);
-                guides[i].LeadTo(track, checkpoint, players.Vehicles[i], number, missed.Count(other => other == checkpoint));
+                // Those who look for the same one in the same view get their marks side by side.
+                var view = SplitScreen.ViewOf(players.Vehicles[i]);
+                var together = Enumerable.Range(0, guides.Count).Where(other => missed[other] == checkpoint && SplitScreen.ViewOf(players.Vehicles[other]) == view).ToList();
+                guides[i].LeadTo(track, checkpoint, players.Vehicles[i], together.IndexOf(i), together.Count, view);
             }
         }
 

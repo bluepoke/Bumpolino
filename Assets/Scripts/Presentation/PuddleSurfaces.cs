@@ -9,7 +9,7 @@ namespace Bumpolino.Presentation
 {
     /// <summary>
     /// Shows the puddles of a Track. They mirror what is above them, seen by a second camera from below, and carry
-    /// waves that run out in rings. Moves on after the main camera did.
+    /// waves that run out in rings. Moves on after the cameras of the Players did, each of which sees mirror images of its own.
     /// </summary>
     [ExecuteAlways, RequireComponent(typeof(Track)), DefaultExecutionOrder(100)]
     public sealed class PuddleSurfaces : MonoBehaviour
@@ -25,9 +25,6 @@ namespace Bumpolino.Presentation
         // More would cost too much where many puddles are in the picture.
         const int MostCalmPerFrame = 2;
 
-        // Built into Unity as "Water". Keeps the puddles out of their own mirror image.
-        const int Layer = 4;
-
         static readonly int WavesId = Shader.PropertyToID("_PuddleWaves");
         static readonly int WaveCountId = Shader.PropertyToID("_PuddleWaveCount");
         static readonly int MirrorId = Shader.PropertyToID("_Mirror");
@@ -42,6 +39,7 @@ namespace Bumpolino.Presentation
         readonly List<Surface> calm = new List<Surface>();
         readonly Vector4[] wavesForShader = new Vector4[MostWaves];
         Track track;
+        IReadOnlyList<PlayerView> views;
         Camera mirrorCamera;
 
         /// <summary>How many rings are running out at the moment.</summary>
@@ -90,21 +88,25 @@ namespace Bumpolino.Presentation
             }
             ShowWaves();
 
-            var view = Camera.main;
-            if (!view || SystemInfo.graphicsDeviceType == GraphicsDeviceType.Null) return;
-            var visible = GeometryUtility.CalculateFrustumPlanes(view);
+            if (views != SplitScreen.Views) Build();
+            if (!Camera.main || SystemInfo.graphicsDeviceType == GraphicsDeviceType.Null) return;
             calm.Clear();
-            foreach (var surface in surfaces)
+            foreach (var view in views)
             {
-                var wasVisible = surface.IsVisible;
-                surface.IsVisible = GeometryUtility.TestPlanesAABB(visible, surface.Renderer.bounds);
-                if (!surface.IsVisible) continue;
-                if (!wasVisible || IsAnythingNear(surface)) Mirror(surface, view.transform.position);
-                else calm.Add(surface);
+                var visible = GeometryUtility.CalculateFrustumPlanes(view.Camera);
+                foreach (var surface in surfaces)
+                {
+                    if (surface.View != view) continue;
+                    var wasVisible = surface.IsVisible;
+                    surface.IsVisible = GeometryUtility.TestPlanesAABB(visible, surface.Renderer.bounds);
+                    if (!surface.IsVisible) continue;
+                    if (!wasVisible || IsAnythingNear(surface)) Mirror(surface);
+                    else calm.Add(surface);
+                }
             }
             // The others take turns.
             calm.Sort((one, other) => one.MirroredInFrame.CompareTo(other.MirroredInFrame));
-            for (var i = 0; i < calm.Count && i < MostCalmPerFrame; i++) Mirror(calm[i], view.transform.position);
+            for (var i = 0; i < calm.Count && i < MostCalmPerFrame; i++) Mirror(calm[i]);
         }
 
         /// <summary>Otherwise nothing moves in the mirror image, so that nobody notices if it is a few frames old.</summary>
@@ -127,8 +129,9 @@ namespace Bumpolino.Presentation
         /// Looks at the puddle from where the viewer would be behind the mirror. The picture shows no more than the
         /// puddle, so that it can be small.
         /// </summary>
-        void Mirror(Surface surface, Vector3 viewer)
+        void Mirror(Surface surface)
         {
+            var viewer = surface.View.Camera.transform.position;
             var height = Vector3.Dot(viewer - surface.Middle, surface.Up);
             if (!mirrorCamera) mirrorCamera = MakeCamera();
             if (!surface.Image) surface.Image = new RenderTexture(MirrorResolution, MirrorResolution, 24) { name = "Puddle", hideFlags = HideFlags.HideAndDontSave };
@@ -149,6 +152,8 @@ namespace Bumpolino.Presentation
             var middle = toCamera.MultiplyPoint(surface.Middle);
             mirrorCamera.projectionMatrix = mirrorCamera.CalculateObliqueMatrix(new Vector4(up.x, up.y, up.z, -Vector3.Dot(middle, up)));
             mirrorCamera.targetTexture = surface.Image;
+            // Shows what the viewer sees, but keeps the puddles out of their own mirror image.
+            mirrorCamera.cullingMask = surface.View.Camera.cullingMask & ~SplitScreen.AllPuddles;
             mirrorCamera.Render();
 
             surface.Properties.SetTexture(MirrorId, surface.Image);
@@ -168,7 +173,6 @@ namespace Bumpolino.Presentation
             // Where nothing was drawn the shader shows the sky.
             made.clearFlags = CameraClearFlags.SolidColor;
             made.backgroundColor = Color.clear;
-            made.cullingMask = ~(1 << Layer);
             var data = made.GetUniversalAdditionalCameraData();
             data.renderShadows = false;
             data.renderPostProcessing = false;
@@ -180,12 +184,14 @@ namespace Bumpolino.Presentation
         void Build()
         {
             Clear();
-            foreach (var puddle in track.Puddles) surfaces.Add(MakeSurface(puddle));
+            views = SplitScreen.Views;
+            foreach (var view in views)
+                foreach (var puddle in track.Puddles) surfaces.Add(MakeSurface(puddle, view));
         }
 
-        Surface MakeSurface(Puddle puddle)
+        Surface MakeSurface(Puddle puddle, PlayerView view)
         {
-            var part = new GameObject("Puddle", typeof(MeshFilter), typeof(MeshRenderer)) { layer = Layer, hideFlags = HideFlags.HideAndDontSave };
+            var part = new GameObject("Puddle", typeof(MeshFilter), typeof(MeshRenderer)) { layer = view.LayerOfPuddles, hideFlags = HideFlags.HideAndDontSave };
             part.transform.SetParent(transform, false);
             var pose = track.PoseAt(puddle.metres, puddle.beside);
             var mesh = MakeMesh(puddle, pose.up);
@@ -195,6 +201,7 @@ namespace Bumpolino.Presentation
             shown.shadowCastingMode = ShadowCastingMode.Off;
             return new Surface
             {
+                View = view,
                 Mesh = mesh,
                 Renderer = shown,
                 Middle = pose.position + Vector3.up * HeightAboveRoad,
@@ -250,6 +257,7 @@ namespace Bumpolino.Presentation
         sealed class Surface
         {
             public readonly MaterialPropertyBlock Properties = new MaterialPropertyBlock();
+            public PlayerView View;
             public Mesh Mesh;
             public MeshRenderer Renderer;
             public RenderTexture Image;

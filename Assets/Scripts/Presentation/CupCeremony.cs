@@ -34,11 +34,7 @@ namespace Bumpolino.Presentation
         const float CameraSwaysPerSecond = 0.05f;
         const float SecondsBetweenBursts = 0.9f;
 
-        // Width by height of a screen for which the camera has its place. It is further away for narrower ones.
-        const float UsualScreen = 16f / 9f;
-
         [SerializeField] Race race;
-        [SerializeField] FinishView finishView;
         [SerializeField] FinishConfetti confetti;
         [SerializeField] Vehicle vehiclePrefab;
         [SerializeField, Tooltip("Hidden until then")] GameObject podium;
@@ -75,11 +71,12 @@ namespace Bumpolino.Presentation
             Move();
         }
 
-        bool IsTimeToBegin => race.Clock.Phase == RacePhase.Over && race.Clock.SecondsInPhase >= SecondsUntilBeginning && !finishView.IsShowing;
+        bool IsTimeToBegin => race.Clock.Phase == RacePhase.Over && race.Clock.SecondsInPhase >= SecondsUntilBeginning && !SplitScreen.IsFinishShown;
 
         void Begin()
         {
             IsShowing = true;
+            SplitScreen.Unite();
             ClearTrack();
             PlaceOnStraight();
             podium.SetActive(true);
@@ -139,7 +136,7 @@ namespace Bumpolino.Presentation
 
             var view = Camera.main.transform;
             var middle = podium.transform.position;
-            var distance = Mathf.Max(1f, UsualScreen / Camera.main.aspect);
+            var distance = CameraFrame.TimesFurther(Camera.main);
             var around = Quaternion.Euler(0f, Sway(CameraSwaysPerSecond, CameraSwayAngle), 0f);
             view.SetPositionAndRotation(middle + around * (cameraPlace.position - middle) * distance, around * cameraPlace.rotation);
 

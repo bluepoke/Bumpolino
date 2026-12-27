@@ -9547,10 +9547,6 @@ PrefabInstance:
       propertyPath: confetti
       value: 
       objectReference: {fileID: 49702466}
-    - target: {fileID: 7856517056380564452, guid: cc7841dd56f952d489d900378bfab302, type: 3}
-      propertyPath: finishView
-      value: 
-      objectReference: {fileID: 1077388923}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -10657,7 +10653,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Bumpolino.Presentation::Bumpolino.Presentation.FinishView
   race: {fileID: 2037007816}
-  players: {fileID: 2037007818}
 --- !u!1001 &1111527368
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -17046,6 +17041,7 @@ GameObject:
   - component: {fileID: 2004308977}
   - component: {fileID: 2004308980}
   - component: {fileID: 2004308981}
+  - component: {fileID: 2004309066}
   m_Layer: 0
   m_Name: Race Display
   m_TagString: Untagged
@@ -17068,7 +17064,6 @@ MonoBehaviour:
   race: {fileID: 2037007816}
   players: {fileID: 2037007818}
   ceremony: {fileID: 906293193}
-  finishView: {fileID: 1077388923}
 --- !u!114 &2004308978
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -17137,6 +17132,20 @@ MonoBehaviour:
   race: {fileID: 2037007816}
   players: {fileID: 2037007818}
   ringPrefab: {fileID: 3878378151039081197, guid: 4894be451108ab945b72e8f64ac37d34, type: 3}
+--- !u!114 &2004309066
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2004308976}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 698922b33b6a434fb1b8072527059245, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Bumpolino.Presentation::Bumpolino.Presentation.SplitScreen
+  players: {fileID: 2037007818}
+  zoom: {fileID: 1077388921}
 --- !u!1001 &2009954959
 PrefabInstance:
   m_ObjectHideFlags: 0

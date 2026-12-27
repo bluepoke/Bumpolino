@@ -64,12 +64,30 @@ namespace Bumpolino.Presentation
             pan = 0f;
             var volume = IsOwn(vehicle) ? 1f : VolumeOfOthers;
             if (!Camera.main) return volume;
-            var place = Camera.main.WorldToViewportPoint(vehicle.transform.position);
+            var (loudest, sum) = (0f, 0f);
+            foreach (var view in SplitScreen.Views)
+            {
+                // Those who sit in front of the other half must not hear it from there.
+                if (view.Owner != vehicle && IsOwn(vehicle) && view.Owner) continue;
+                var (heard, side) = HearIn(view.Camera, vehicle.transform.position);
+                loudest = Mathf.Max(loudest, heard);
+                sum += heard;
+                pan += heard * side;
+            }
+            // Between the two halves if it is in both, so that it never jumps from one to the other.
+            if (sum > 0f) pan *= WidthOfStage / sum;
+            return volume * loudest;
+        }
+
+        /// <returns>How loud, from 0 to 1, and from where on the whole screen, from -1 on the left to 1 on the right.</returns>
+        static (float heard, float side) HearIn(Camera view, Vector3 source)
+        {
+            var place = view.WorldToViewportPoint(source);
             // Behind the camera it would be mirrored.
-            if (place.z <= 0f) return 0f;
-            pan = Mathf.Clamp(2f * place.x - 1f, -1f, 1f) * WidthOfStage;
+            if (place.z <= 0f) return (0f, 0f);
             var beyond = Mathf.Max(Mathf.Abs(place.x - 0.5f), Mathf.Abs(place.y - 0.5f)) - 0.5f;
-            return volume / (1f + Mathf.Pow(Mathf.Max(0f, beyond) / HalfAsLoud, 2f));
+            var across = Mathf.Lerp(view.rect.xMin, view.rect.xMax, place.x);
+            return (1f / (1f + Mathf.Pow(Mathf.Max(0f, beyond) / HalfAsLoud, 2f)), 2f * across - 1f);
         }
 
         /// <summary>One for a sound that goes on.</summary>

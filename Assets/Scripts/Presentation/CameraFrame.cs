@@ -5,6 +5,9 @@ namespace Bumpolino.Presentation
     /// <summary>Finds positions from which a camera sees a number of places without being turned any further.</summary>
     struct CameraFrame
     {
+        // Width by height.
+        const float UsualScreen = 16f / 9f;
+
         readonly Quaternion rotation;
         readonly Quaternion toView;
         readonly Vector2 slope;
@@ -51,6 +54,9 @@ namespace Bumpolino.Presentation
                 Mathf.Clamp(camera.y, top + slope.y * distance, -bottom - slope.y * distance),
                 distance);
         }
+
+        /// <summary>How many times as far away a camera has to be as on a usual screen, if its picture is narrower, to show as much from left to right.</summary>
+        public static float TimesFurther(Camera view) => Mathf.Max(1f, UsualScreen / view.aspect);
 
         /// <summary>How steeply the edges of the picture lead away from its middle.</summary>
         static Vector2 SlopeOf(Camera view, float shareOfScreen)

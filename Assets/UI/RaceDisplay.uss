@@ -11,6 +11,32 @@
     padding: 6px 28px;
 }
 
+/* Between the halves of the split screen. */
+.divider {
+    display: none;
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: 12px;
+    margin-left: -6px;
+    border-left-width: 3px;
+    border-right-width: 3px;
+    border-color: white;
+    background-color: rgb(20, 24, 36);
+}
+
+/* The part of a row or column across the screen that is in one of the halves. */
+.half {
+    position: absolute;
+    top: 0;
+    align-items: center;
+}
+
+.player-displays > .half {
+    align-items: flex-start;
+}
+
 /* The numbers beside the Vehicles. */
 .places {
     position: absolute;

@@ -1,12 +1,11 @@
 using System.Linq;
-using Bumpolino.Controls;
 using Bumpolino.Simulation;
 using UnityEngine;
 
 namespace Bumpolino.Presentation
 {
     /// <summary>
-    /// Swings the camera round for a moment when a Player on this PC is about to win, and shows from the front how they
+    /// Swings the camera round for a moment when a Player whom it follows is about to win, and shows from the front how they
     /// cross the finish line between the confetti. Then hands the picture back to the Shared Zoom.
     /// </summary>
     [RequireComponent(typeof(SharedZoom))]
@@ -31,8 +30,9 @@ namespace Bumpolino.Presentation
         const float ShareOfWayAside = 0.35f;
 
         [SerializeField] Race race;
-        [SerializeField] LocalPlayers players;
 
+        SharedZoom zoom;
+        Camera view;
         Vehicle winner;
         float secondsShown;
         float secondsSinceFinish;
@@ -40,6 +40,12 @@ namespace Bumpolino.Presentation
 
         /// <summary>From the beginning of the swing until the usual picture is back.</summary>
         public bool IsShowing => share > 0f || winner;
+
+        void Awake()
+        {
+            zoom = GetComponent<SharedZoom>();
+            view = GetComponent<Camera>();
+        }
 
         void LateUpdate() => Follow(Time.deltaTime);
 
@@ -64,12 +70,12 @@ namespace Bumpolino.Presentation
 
         bool HasSomebodyFinished => race.Standings.Any(vehicle => race.ProgressOf(vehicle).HasFinished);
 
-        /// <summary>Whoever leads and is about to cross the line for the last time, if that is a Player on this PC.</summary>
+        /// <summary>Whoever leads and is about to cross the line for the last time, if the camera follows them.</summary>
         Vehicle FindWinner()
         {
             if (!race.Clock.IsRunning || HasSomebodyFinished) return null;
             var first = race.Standings.FirstOrDefault();
-            if (!first || !players.Vehicles.Contains(first)) return null;
+            if (!first || !zoom.Followed.Contains(first)) return null;
 
             var configuration = race.Configuration;
             // One more than those that are left may be missing, because a single one is forgiven.
@@ -102,7 +108,7 @@ namespace Bumpolino.Presentation
             var aside = Vector3.Dot(offset, right);
             // Through the Pit Lane it is too far from the road to see both.
             if (Mathf.Abs(aside) < race.Track.RoadWidth / 2f) aside *= ShareOfWayAside;
-            var position = line.Position + forward * (Vector3.Dot(offset, forward) + MetresInFront) + right * aside;
+            var position = line.Position + forward * (Vector3.Dot(offset, forward) + MetresInFront * CameraFrame.TimesFurther(view)) + right * aside;
             position.y = winner.transform.position.y + MetresAbove;
             if (Ground.At(position) is { } ground) position.y = Mathf.Max(position.y, ground.point.y + MetresAboveGround);
             return new Pose(position, Quaternion.LookRotation(-forward) * Quaternion.Euler(DownAngle, 0f, 0f));

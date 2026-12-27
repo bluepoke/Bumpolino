@@ -58,6 +58,9 @@ namespace Bumpolino.Presentation
         /// <summary>What the Race will be like. Only the Host decides that.</summary>
         GameOptions Settled => IsGuest ? Play.Options : options;
 
+        /// <summary>Whether the Players here can choose to have a half of the screen each.</summary>
+        bool CanSplitScreen => ShowsOptions && choices.Players.Count == SplitScreen.Halves;
+
         /// <summary>What the Race will be like, and not the list of games.</summary>
         bool ShowsOptions => !isLookingForGames;
 
@@ -123,6 +126,8 @@ namespace Bumpolino.Presentation
             AddOption("bots", () => ShowsOptions, () => Texts.Get($"bots.{Settled.Bots?.ToString() ?? "none"}"), steps => options.Bots = Next(BotChoices, options.Bots, steps));
             AddOption("refuelling", () => ShowsOptions, () => Texts.Get(Settled.HasRefuelling ? "menu.on" : "menu.off"), _ => options.HasRefuelling = !options.HasRefuelling);
             // Those are up to each PC.
+            AddOption("view", () => CanSplitScreen, () => Texts.Get(options.HasSplitScreen ? "menu.split-screen" : "menu.shared-zoom"), _ => options.HasSplitScreen = !options.HasSplitScreen, isShared: false);
+            AddOption("halves", () => CanSplitScreen && options.HasSplitScreen, TextForHalves, _ => options.AreHalvesSwapped = !options.AreHalvesSwapped, isShared: false);
             AddOption("music", () => ShowsOptions, () => TextForVolume(options.MusicVolume), steps => options.MusicVolume += steps, isShared: false);
             AddOption("sounds", () => ShowsOptions, () => TextForVolume(options.SoundVolume), ChangeSoundVolume, isShared: false);
             AddOption("language", () => ShowsOptions && IsAlone, () => Texts.Get("language"), steps => Texts.Language = options.Language = Next(Texts.Languages, Texts.Language, steps));
@@ -148,6 +153,13 @@ namespace Bumpolino.Presentation
         }
 
         static string TextForVolume(int volume) => volume == 0 ? Texts.Get("menu.off") : volume.ToString();
+
+        /// <summary>From left to right.</summary>
+        string TextForHalves()
+        {
+            var (left, right) = options.AreHalvesSwapped ? (2, 1) : (1, 2);
+            return $"{Texts.Get("player", left)} | {Texts.Get("player", right)}";
+        }
 
         void ChangeSoundVolume(int steps)
         {
@@ -259,6 +271,7 @@ namespace Bumpolino.Presentation
         {
             Show(playerPage, !isSettingUpRace);
             Show(racePage, isSettingUpRace);
+            racePage.EnableInClassList("crowded", CanSplitScreen);
             for (var i = 0; i < cards.Count; i++) cards[i].Display(i, i < choices.Players.Count ? choices.Players[i] : null, choices.HasRoom, markers);
             for (var i = 0; i < rows.Count; i++) rows[i].Display(rows[i] == selected);
             show.Display(choices.Players);

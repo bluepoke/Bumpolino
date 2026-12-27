@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Bumpolino.Simulation;
 using UnityEngine;
 
@@ -19,6 +20,8 @@ namespace Bumpolino.Presentation
         [SerializeField, Tooltip("Degrees around the forward axis from hanging down to fully raised")] float raisedAngle = -125f;
         [SerializeField] Transform bubble;
 
+        // One for each view, because it turns to the camera.
+        readonly List<Transform> bubbles = new List<Transform>();
         BumpCounter bumps;
         Ejection ejection;
         Vehicle vehicle;
@@ -32,6 +35,7 @@ namespace Bumpolino.Presentation
             bumps = GetComponent<BumpCounter>();
             ejection = GetComponent<Ejection>();
             vehicle = GetComponent<Vehicle>();
+            bubbles.Add(bubble);
         }
 
         void LateUpdate()
@@ -54,11 +58,23 @@ namespace Bumpolino.Presentation
             // A full-size arm would stick out through the floor while it hangs down.
             arm.localScale = Vector3.one * Mathf.Lerp(RestingArmSize, 1f, raised);
 
-            bubble.gameObject.SetActive(IsSwearing);
-            if (!IsSwearing || !Camera.main) return;
-            var view = Camera.main.transform;
-            bubble.SetPositionAndRotation(transform.position + Vector3.up * (BubbleHeight * vehicle.Size) + view.up * BubbleAbove, view.rotation);
-            bubble.localScale = Vector3.one * raised;
+            var views = SplitScreen.Views;
+            while (IsSwearing && bubbles.Count < views.Count) bubbles.Add(Instantiate(bubble, bubble.parent));
+            for (var i = 0; i < bubbles.Count; i++)
+            {
+                var isShown = IsSwearing && i < views.Count;
+                bubbles[i].gameObject.SetActive(isShown);
+                if (isShown) Show(bubbles[i], views[i], raised);
+            }
+        }
+
+        void Show(Transform shown, PlayerView view, float size)
+        {
+            if (!view.Camera) return;
+            view.Claim(shown.gameObject);
+            var camera = view.Camera.transform;
+            shown.SetPositionAndRotation(transform.position + Vector3.up * (BubbleHeight * vehicle.Size) + camera.up * BubbleAbove, camera.rotation);
+            shown.localScale = Vector3.one * size;
         }
     }
 }

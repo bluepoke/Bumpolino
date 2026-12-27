@@ -9,7 +9,10 @@ using static Bumpolino.Presentation.Elements;
 
 namespace Bumpolino.Presentation
 {
-    /// <summary>Tells the Players on this PC when to start, their laps and Power-Ups, and the result of the Race and of the Cup.</summary>
+    /// <summary>
+    /// Tells the Players on this PC when to start, their laps and Power-Ups, and the result of the Race and of the Cup. In a
+    /// split screen what belongs to one Player is in their half.
+    /// </summary>
     [RequireComponent(typeof(UIDocument))]
     public sealed class RaceDisplay : MonoBehaviour
     {
@@ -18,11 +21,12 @@ namespace Bumpolino.Presentation
         [SerializeField] Race race;
         [SerializeField] LocalPlayers players;
         [SerializeField, Tooltip("None if there is no such thing")] CupCeremony ceremony;
-        [SerializeField, Tooltip("The results wait until it is over. None if there is no such view")] FinishView finishView;
 
         readonly List<Label> laps = new List<Label>();
         readonly List<VisualElement> powerUps = new List<VisualElement>();
         readonly List<Label> personalMessages = new List<Label>();
+        IReadOnlyList<PlayerView> views;
+        VisualElement divider;
         VisualElement playerDisplays;
         VisualElement messages;
         VisualElement lights;
@@ -37,6 +41,7 @@ namespace Bumpolino.Presentation
         void OnEnable()
         {
             var root = GetComponent<UIDocument>().rootVisualElement;
+            divider = root.Q("divider");
             playerDisplays = root.Q("player-displays");
             messages = root.Q("messages");
             lights = root.Q("lights");
@@ -46,13 +51,12 @@ namespace Bumpolino.Presentation
             places = root.Q("places");
             champion = root.Q("champion");
             clock = root.Q<Label>("clock");
-            laps.Clear();
-            powerUps.Clear();
-            personalMessages.Clear();
+            views = null;
         }
 
         void Update()
         {
+            if (views != SplitScreen.Views) StartAfresh();
             for (var i = laps.Count; i < players.Vehicles.Count; i++) AddPlayer(players.Vehicles[i]);
 
             var progresses = players.Vehicles.Select(race.ProgressOf).ToArray();
@@ -65,8 +69,7 @@ namespace Bumpolino.Presentation
             }
             ShowLights(race.Clock);
             Show(clock, TextFor(race.Clock));
-            var isStillShown = finishView && finishView.IsShowing;
-            if (isOver && !isStillShown && champion.childCount == 0 && HaveResultsChanged())
+            if (isOver && !SplitScreen.IsFinishShown && champion.childCount == 0 && HaveResultsChanged())
             {
                 results.Clear();
                 standings.Clear();
@@ -84,12 +87,35 @@ namespace Bumpolino.Presentation
         /// <summary>Null in a single Race.</summary>
         static CupStage? Stage => RaceSetup.Current?.Stage;
 
+        /// <summary>For other views than before.</summary>
+        void StartAfresh()
+        {
+            views = SplitScreen.Views;
+            Show(divider, views.Count > 1);
+            playerDisplays.Clear();
+            messages.Clear();
+            laps.Clear();
+            powerUps.Clear();
+            personalMessages.Clear();
+        }
+
         void AddPlayer(Vehicle vehicle)
         {
-            var plate = AddPlate(playerDisplays, "player", vehicle);
+            var plate = AddPlate(PlaceFor(vehicle, playerDisplays), "player", vehicle);
             laps.Add(Add(plate, new Label(), "lap"));
             powerUps.Add(Add(plate, new VisualElement(), "power-up"));
-            personalMessages.Add(Add(AddPlate(messages, "personal", vehicle), new Label(), "message"));
+            personalMessages.Add(Add(AddPlate(PlaceFor(vehicle, messages), "personal", vehicle), new Label(), "message"));
+        }
+
+        /// <summary>The part of an element across the screen that is in the half of a Player. All of it if the screen is not split.</summary>
+        VisualElement PlaceFor(Vehicle vehicle, VisualElement across)
+        {
+            if (views.Count == 1) return across;
+            var part = SplitScreen.ViewOf(vehicle).Camera.rect;
+            var half = Add(across, new VisualElement(), "half");
+            half.style.left = Length.Percent(100f * part.xMin);
+            half.style.width = Length.Percent(100f * part.width);
+            return half;
         }
 
         void ShowLights(RaceClock now)

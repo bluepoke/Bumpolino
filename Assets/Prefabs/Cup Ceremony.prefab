@@ -46,7 +46,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Bumpolino.Presentation::Bumpolino.Presentation.CupCeremony
   race: {fileID: 0}
-  finishView: {fileID: 0}
   confetti: {fileID: 0}
   vehiclePrefab: {fileID: 7832184715862345550, guid: f74b05854b8f1a840b4b17a948001169, type: 3}
   podium: {fileID: 6294166397232644480}

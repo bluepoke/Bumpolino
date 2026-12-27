@@ -40,15 +40,17 @@ namespace Bumpolino.Presentation
 
         /// <param name="number">Which of the guides to this Checkpoint it is, from 0.</param>
         /// <param name="count">How many guides lead to this Checkpoint.</param>
-        public void LeadTo(Track track, int checkpoint, Vehicle vehicle, int number, int count)
+        /// <param name="view">The only one that shows it.</param>
+        public void LeadTo(Track track, int checkpoint, Vehicle vehicle, int number, int count, PlayerView view)
         {
+            view.Claim(gameObject);
             if (shown != (checkpoint, number, count))
             {
                 shown = (checkpoint, number, count);
                 Wear(vehicle.GetComponent<MarkerBearer>().Marker);
                 Build(track, checkpoint, number, count);
             }
-            if (Camera.main) sign.rotation = Camera.main.transform.rotation;
+            if (view.Camera) sign.rotation = view.Camera.transform.rotation;
             PointTo(track.Checkpoints[checkpoint], vehicle.transform.position);
         }
 

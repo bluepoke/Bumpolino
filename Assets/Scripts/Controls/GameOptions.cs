@@ -24,6 +24,8 @@ namespace Bumpolino.Controls
         [SerializeField] int musicVolume = 8;
         [SerializeField] int soundVolume = LoudestVolume;
         [SerializeField] string language = "";
+        [SerializeField] bool hasSplitScreen;
+        [SerializeField] bool areHalvesSwapped;
         [SerializeField] List<Remembered> choices = new List<Remembered>();
 
         /// <summary>Under which name they are kept. Tests have one of their own.</summary>
@@ -57,6 +59,12 @@ namespace Bumpolino.Controls
 
         /// <summary>Empty as long as nobody has chosen one.</summary>
         public string Language { get => language; set => language = value; }
+
+        /// <summary>Whether two Players on this PC get a half of the screen each. Means nothing for any other number of them.</summary>
+        public bool HasSplitScreen { get => hasSplitScreen; set => hasSplitScreen = value; }
+
+        /// <summary>Whether the one who has joined first gets the right half instead of the left one.</summary>
+        public bool AreHalvesSwapped { get => areHalvesSwapped; set => areHalvesSwapped = value; }
 
         /// <summary>Tells this PC apart from others, even after it was switched off. It is random and says nothing else about it.</summary>
         public static string IdOfPC

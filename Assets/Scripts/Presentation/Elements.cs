@@ -50,14 +50,15 @@ namespace Bumpolino.Presentation
             slot.EnableInClassList("boxing-glove", carried == PowerUp.BoxingGlove);
         }
 
-        /// <summary>Moves an element to a place, but not over the edge of the screen.</summary>
-        /// <param name="place">From 0 to 1 across the screen, beginning at the lower left.</param>
-        public static void Put(VisualElement element, Vector2 screen, Vector3 place)
+        /// <summary>Moves an element to a place, but not over the edge of what the camera shows.</summary>
+        /// <param name="place">From 0 to 1 across the picture of the camera, beginning at the lower left.</param>
+        public static void Put(VisualElement element, Vector2 screen, Camera view, Vector3 place)
         {
             var half = element.layout.size / 2f;
             // Without a layout yet there is nowhere to put it.
             if (float.IsNaN(half.x) || float.IsNaN(screen.x)) return;
-            element.style.left = Mathf.Clamp(place.x * screen.x, half.x, screen.x - half.x) - half.x;
+            var (left, right) = (view.rect.xMin * screen.x, view.rect.xMax * screen.x);
+            element.style.left = Mathf.Clamp(Mathf.LerpUnclamped(left, right, place.x), left + half.x, right - half.x) - half.x;
             element.style.top = Mathf.Clamp((1f - place.y) * screen.y, half.y, screen.y - half.y) - half.y;
         }
     }

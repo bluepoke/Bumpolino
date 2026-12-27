@@ -320,6 +320,68 @@ namespace Bumpolino.Tests
         }
 
         [UnityTest]
+        public IEnumerator Only_two_Players_on_this_PC_can_split_the_screen_and_swap_the_halves()
+        {
+            yield return JoinAlone();
+            Assert.That(TestScene.AllShown("caption"), Has.No.Member("View"));
+
+            yield return Tap(keyboard.enterKey, keyboard.enterKey);
+            Assert.That(ValueOf("View"), Is.EqualTo("< Shared Zoom >"), "as long as nobody has changed it");
+            Assert.That(TestScene.AllShown("caption"), Has.No.Member("Left | right half"));
+            yield return SetUp("View", "Split screen");
+            Assert.That(ValueOf("Left | right half"), Is.EqualTo("< Player 1 | Player 2 >"));
+            yield return SetUp("Left | right half", "Player 2 | Player 1");
+
+            foreach (var gamepad in gamepads.Take(2))
+            {
+                yield return Tap(gamepad.buttonSouth, gamepad.buttonSouth);
+                Assert.That(TestScene.AllShown("caption"), Has.No.Member("View"));
+                Assert.That(TestScene.AllShown("caption"), Has.No.Member("Left | right half"));
+            }
+
+            RaceSetup.Current = null;
+            yield return SceneManager.LoadSceneAsync("Menu");
+            yield return null;
+            yield return Tap(keyboard.spaceKey, keyboard.enterKey, keyboard.spaceKey, keyboard.enterKey);
+            Assert.That(ValueOf("View"), Is.EqualTo("< Split screen >"), "remembered");
+            Assert.That(ValueOf("Left | right half"), Is.EqualTo("< Player 2 | Player 1 >"), "remembered");
+        }
+
+        [UnityTest]
+        public IEnumerator Two_Players_who_are_guests_choose_their_view_themselves()
+        {
+            var game = PretendedGame.Begin();
+            game.Others = Everybody(2);
+            game.SetByHost = new GameOptions { Track = "RaceCircuit" };
+            game.IsIn = true;
+            yield return Tap(keyboard.spaceKey, keyboard.enterKey, keyboard.spaceKey, keyboard.enterKey);
+            yield return SetUp("View", "Split screen");
+            Assert.That(GameOptions.Load().HasSplitScreen, Is.True);
+            Assert.That(game.SetByHost.HasSplitScreen, Is.False);
+        }
+
+        [UnityTest]
+        public IEnumerator The_options_for_two_Players_fit_on_the_screen(
+            [Values(16f / 9f, 4f / 3f, 21f / 9f)] float screenShape, [Values("English", "German")] string language, [Values] bool isInLobby)
+        {
+            new GameOptions { HasSplitScreen = true }.Save();
+            yield return SceneManager.LoadSceneAsync("Menu");
+            yield return null;
+            var game = PretendedGame.Begin();
+            Texts.Language = language;
+            UseScreen(screenShape);
+            if (isInLobby)
+            {
+                game.Others = Everybody(6);
+                game.SetByHost = new GameOptions { Track = "RaceCircuit" };
+                game.IsIn = game.IsHere = true;
+            }
+            yield return Tap(keyboard.spaceKey, keyboard.enterKey, keyboard.spaceKey, keyboard.enterKey);
+            Assert.That(TestScene.AllShown("caption"), Has.Member(Texts.Get("menu.halves")));
+            yield return AssertReadable(screenShape);
+        }
+
+        [UnityTest]
         public IEnumerator The_language_changes_in_the_menu_and_in_the_Race()
         {
             yield return JoinAlone();

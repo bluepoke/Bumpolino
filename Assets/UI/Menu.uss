@@ -123,6 +123,13 @@
     background-color: rgba(32, 44, 70, 0.9);
 }
 
+/* With the options for two Players on this PC there are more rows, and the lobby may be above them. */
+.crowded .row {
+    margin-bottom: 5px;
+    padding: 2px 40px;
+    font-size: 30px;
+}
+
 .row > .caption {
     flex-shrink: 1;
     overflow: hidden;
