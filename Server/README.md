@@ -34,7 +34,7 @@ In Portainer: **Stacks → Add stack**, and paste `compose.yaml`. Set these vari
 | `DOMAIN` | `bumpolino.schicht8.eu` | The address that the game asks |
 | `MOST_GAMES_PER_ADDRESS` | `2` | How many games one internet connection can have open |
 
-`https://bumpolino.schicht8.eu/games` then shows the version and an empty list.
+`https://bumpolino.schicht8.eu/games` then shows the version and an empty list. The address without `/games` leads to the project on GitHub.
 
 ## Update
 

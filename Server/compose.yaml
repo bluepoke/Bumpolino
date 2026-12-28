@@ -21,6 +21,14 @@ services:
       - traefik.http.routers.bumpolino.entrypoints=${TRAEFIK_ENTRYPOINT:-websecure}
       - traefik.http.routers.bumpolino.tls.certresolver=${TRAEFIK_CERTRESOLVER:-letsencrypt}
       - traefik.http.services.bumpolino.loadbalancer.server.port=8080
+      # Whoever opens the address in a browser gets to the project. Only the PCs need /games.
+      - traefik.http.routers.bumpolino-home.rule=Host(`${DOMAIN:-bumpolino.schicht8.eu}`) && Path(`/`)
+      - traefik.http.routers.bumpolino-home.entrypoints=${TRAEFIK_ENTRYPOINT:-websecure}
+      - traefik.http.routers.bumpolino-home.tls.certresolver=${TRAEFIK_CERTRESOLVER:-letsencrypt}
+      - traefik.http.routers.bumpolino-home.service=bumpolino
+      - traefik.http.routers.bumpolino-home.middlewares=bumpolino-github
+      - traefik.http.middlewares.bumpolino-github.redirectregex.regex=^https://[^/]+/.*
+      - traefik.http.middlewares.bumpolino-github.redirectregex.replacement=https://github.com/bluepoke/Bumpolino
     logging:
       options:
         max-size: 10m
