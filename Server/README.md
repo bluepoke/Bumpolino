@@ -15,10 +15,10 @@ Runs games over the internet. A small service (`Manager`) keeps the list of game
 2. Pack what Docker needs, in the root of the repository:
 
    ```
-   tar -czf Builds/bumpolino-server.tar.gz --exclude=bin --exclude=obj --exclude="*_BackUpThisFolder*" Server/Dockerfile Server/Manager Server/game Assets/Scripts/Rules
+   tar -czf Builds/bumpolino-server.tar.gz --exclude=bin --exclude=obj --exclude="*_BackUpThisFolder*" -C Server Dockerfile -C .. Server/Manager Server/game Assets/Scripts/Rules
    ```
 
-3. In Portainer: **Images → Build a new image → Upload**. Name `bumpolino-server:latest`, the file from step 2, Dockerfile path `Server/Dockerfile`.
+3. In Portainer: **Images → Build a new image → Upload**. Name `bumpolino-server:latest`, the file from step 2. It has the Dockerfile at the top, where Portainer looks for it.
 
 With Docker at hand, `docker build -t bumpolino-server -f Server/Dockerfile .` does the same as steps 2 and 3.
 
