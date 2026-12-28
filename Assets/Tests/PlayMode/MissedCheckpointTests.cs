@@ -1,10 +1,8 @@
 using System.Collections;
 using System.Linq;
-using Bumpolino.Controls;
 using Bumpolino.Presentation;
 using Bumpolino.Simulation;
 using NUnit.Framework;
-using UnityEditor;
 using UnityEngine;
 using UnityEngine.TestTools;
 using UnityEngine.UIElements;
@@ -176,9 +174,7 @@ namespace Bumpolino.Tests
         public IEnumerator Nobody_is_led_back_for_a_Bot()
         {
             TestScene.Join();
-            var other = Object.Instantiate(AssetDatabase.LoadAssetAtPath<Vehicle>("Assets/Prefabs/Vehicle.prefab"));
-            other.GetComponent<PlayerControls>().enabled = false;
-            race.Enter(other);
+            var other = TestScene.JoinFromElsewhere(race);
             TestScene.StartRace(race);
             PassUpTo(3, other);
             Miss(3, other);

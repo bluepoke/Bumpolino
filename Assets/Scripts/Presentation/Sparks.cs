@@ -17,6 +17,7 @@ namespace Bumpolino.Presentation
 
         const int Fewest = 16;
         const int Most = 50;
+        const float ShareOfSpeedKept = 0.4f;
 
         [SerializeField] Race race;
 
@@ -53,7 +54,7 @@ namespace Bumpolino.Presentation
             var force = Mathf.InverseLerp(weakest, HardestHit, hit.Speed);
             // Both Vehicles notice the same collision, so each adds its half.
             var count = Mathf.RoundToInt(Mathf.Lerp(Fewest, Most, force) * (isVehicle ? 0.5f : 1f));
-            var along = Vector3.ProjectOnPlane(body.linearVelocity, hit.Normal) * 0.4f;
+            var along = Vector3.ProjectOnPlane(body.linearVelocity, hit.Normal) * ShareOfSpeedKept;
             for (var i = 0; i < count; i++)
                 sparks.Emit(new ParticleSystem.EmitParams
                 {

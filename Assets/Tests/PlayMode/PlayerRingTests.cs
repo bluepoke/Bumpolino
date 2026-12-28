@@ -1,10 +1,8 @@
 using System.Collections;
 using System.Linq;
-using Bumpolino.Controls;
 using Bumpolino.Presentation;
 using Bumpolino.Simulation;
 using NUnit.Framework;
-using UnityEditor;
 using UnityEngine;
 using UnityEngine.TestTools;
 using UnityEngine.UIElements;
@@ -115,9 +113,7 @@ namespace Bumpolino.Tests
         {
             TestScene.Join();
             TestScene.Join();
-            var bot = Object.Instantiate(AssetDatabase.LoadAssetAtPath<Vehicle>("Assets/Prefabs/Vehicle.prefab"));
-            bot.GetComponent<PlayerControls>().enabled = false;
-            race.Enter(bot);
+            TestScene.JoinFromElsewhere(race);
             yield return null;
             Assert.That(Rings.Length, Is.EqualTo(2));
             Assert.That(TestScene.AllShown("place"), Is.EqualTo(new[] { "1", "2" }));

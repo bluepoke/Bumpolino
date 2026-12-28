@@ -78,6 +78,8 @@ namespace Bumpolino.Presentation
             IsShowing = true;
             SplitScreen.Unite();
             ClearTrack();
+            // Whoever still drives must not be noticed.
+            if (Camera.main.TryGetComponent<CameraShake>(out var shake)) shake.enabled = false;
             PlaceOnStraight();
             podium.SetActive(true);
             var standings = race.CupStandings;
@@ -85,12 +87,15 @@ namespace Bumpolino.Presentation
             for (var i = 0; i < steps.Length && i < standings.Count; i++) vehicles.Add(PutUp(standings[i].vehicle, steps[i]));
         }
 
-        /// <summary>Hides whatever could stand in front of the podium or drive through it.</summary>
+        /// <summary>Hides whatever could stand in front of the podium or drive through it, with all that it throws up.</summary>
         void ClearTrack()
         {
             var inTheWay = race.Standings.Cast<Component>()
                 .Concat(FindObjectsByType<Obstacle>())
-                .Concat(FindObjectsByType<PowerUpCrate>());
+                .Concat(FindObjectsByType<PowerUpCrate>())
+                .Concat(FindObjectsByType<ExhaustFumes>())
+                .Concat(FindObjectsByType<WheelDust>())
+                .Concat(FindObjectsByType<Sparks>());
             foreach (var shown in inTheWay.SelectMany(thing => thing.GetComponentsInChildren<Renderer>(true))) shown.forceRenderingOff = true;
         }
 

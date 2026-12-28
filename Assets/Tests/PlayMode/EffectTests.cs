@@ -4,7 +4,6 @@ using Bumpolino.Presentation;
 using Bumpolino.Rules;
 using Bumpolino.Simulation;
 using NUnit.Framework;
-using UnityEditor;
 using UnityEngine;
 using UnityEngine.TestTools;
 
@@ -95,7 +94,7 @@ namespace Bumpolino.Tests
         {
             yield return Load("RaceCircuit");
             var shake = Camera.main.GetComponent<CameraShake>();
-            var other = JoinFromElsewhere();
+            var other = TestScene.JoinFromElsewhere(race);
             TestScene.PlaceOnRoad(track, other, 200f);
             yield return Drive(0.2f);
             Crash(other);
@@ -135,15 +134,6 @@ namespace Bumpolino.Tests
             TestScene.StartRace(race);
             Time.captureDeltaTime = TestScene.DeltaTime;
             yield return null;
-        }
-
-        /// <summary>One that nobody on this PC drives.</summary>
-        Vehicle JoinFromElsewhere()
-        {
-            var other = Object.Instantiate(AssetDatabase.LoadAssetAtPath<Vehicle>("Assets/Prefabs/Vehicle.prefab"));
-            other.GetComponent<PlayerControls>().enabled = false;
-            race.Enter(other);
-            return other;
         }
 
         static void Crash(Vehicle who) => Assert.That(who.GetComponent<Ejection>().TryBegin(new Impact(20f, 0f, othersShareOfWeight: 1f)), Is.True);

@@ -26,16 +26,20 @@ namespace Bumpolino.Presentation
         const float ShareOfSpeedKept = 0.15f;
         const float ShareAboveGround = 0.4f;
 
-        // Thin enough for a Vehicle to be seen through the dust of all others.
         const float ThickestDust = 0.62f;
+
+        // So that a whole row of Vehicles can be seen through the dust of those in front. m between two of them.
+        const float ShareInFrontOfOthers = 0.25f;
+        const float CloseBehind = 7f;
+        const float FarBehind = 22f;
 
         static readonly Color Snow = new Color(0.95f, 0.97f, 1f);
         static readonly Color OfHardGround = new Color(0.82f, 0.81f, 0.79f);
 
         [SerializeField] Race race;
         [SerializeField] WheelSounds grounds;
-        [SerializeField, Tooltip("Only matters where the road has no asphalt")] Color road = new Color(0.82f, 0.68f, 0.5f);
-        [SerializeField] Color land = new Color(0.8f, 0.75f, 0.56f);
+        [SerializeField, Tooltip("Only matters where the road has no asphalt")] Color colourOfRoad = new Color(0.82f, 0.68f, 0.5f);
+        [SerializeField] Color colourOfLand = new Color(0.8f, 0.75f, 0.56f);
 
         readonly Dictionary<Vehicle, Flight> flights = new Dictionary<Vehicle, Flight>();
         ParticleSystem puffs;
@@ -58,7 +62,7 @@ namespace Bumpolino.Presentation
                 flight.Fall = -velocity.y;
                 return;
             }
-            if (flight.Seconds > SecondsOfFlight && flight.Fall > SlowestFall) Land(vehicle, velocity, Mathf.InverseLerp(SlowestFall, FallForMost, flight.Fall));
+            if (flight.Seconds > SecondsOfFlight && flight.Fall > SlowestFall) TouchDown(vehicle, velocity, Mathf.InverseLerp(SlowestFall, FallForMost, flight.Fall));
             flight.Seconds = 0f;
             Roll(vehicle, velocity, flight);
         }
@@ -69,16 +73,31 @@ namespace Bumpolino.Presentation
             if (speed < SlowestRaising) return;
             var force = Mathf.InverseLerp(SlowestRaising, SpeedForMost, speed);
             flight.PuffsDue += PuffsPerMetre * speed * Time.deltaTime;
+            if (flight.PuffsDue < 1f) return;
+            var thickness = Mathf.Lerp(0.6f, 1f, force) * Mathf.Lerp(ShareInFrontOfOthers, 1f, Mathf.InverseLerp(CloseBehind, FarBehind, MetresToNextBehind(vehicle, velocity)));
             for (; flight.PuffsDue >= 1f; flight.PuffsDue--)
                 for (var wheel = FirstRearWheel; wheel < Wheels; wheel++)
                 {
                     var place = PlaceOf(vehicle, wheel);
                     if (!IsLoose(grounds.GroundAt(place), out var colour)) continue;
-                    Raise(place - velocity * (Random.value * Time.deltaTime), velocity * ShareOfSpeedKept + Vector3.up * Random.Range(0.4f, 1.2f), Mathf.Lerp(1.2f, 2.4f, force), colour, Mathf.Lerp(0.6f, 1f, force));
+                    Raise(place - velocity * (Random.value * Time.deltaTime), velocity * ShareOfSpeedKept + Vector3.up * Random.Range(0.4f, 1.2f), Mathf.Lerp(1.2f, 2.4f, force), colour, thickness);
                 }
         }
 
-        void Land(Vehicle vehicle, Vector3 velocity, float force)
+        /// <summary>Infinite if nobody follows.</summary>
+        float MetresToNextBehind(Vehicle vehicle, Vector3 velocity)
+        {
+            var least = float.PositiveInfinity;
+            foreach (var other in race.Standings)
+            {
+                if (!other || other == vehicle) continue;
+                var way = other.transform.position - vehicle.transform.position;
+                if (Vector3.Dot(way, velocity) < 0f) least = Mathf.Min(least, way.magnitude);
+            }
+            return least;
+        }
+
+        void TouchDown(Vehicle vehicle, Vector3 velocity, float force)
         {
             for (var wheel = 0; wheel < Wheels; wheel++)
             {
@@ -92,13 +111,14 @@ namespace Bumpolino.Presentation
             }
         }
 
+        /// <param name="colour">That of its dust. Means nothing if there is none.</param>
         bool IsLoose(WheelGround ground, out Color colour)
         {
             colour = ground switch
             {
                 WheelGround.Snow => Snow,
-                WheelGround.Gravel when race.Track.IsUnpaved => road,
-                _ => land
+                WheelGround.Gravel when race.Track.IsUnpaved => colourOfRoad,
+                _ => colourOfLand
             };
             return ground is WheelGround.Grass or WheelGround.Sand or WheelGround.Gravel or WheelGround.Snow;
         }

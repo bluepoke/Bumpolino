@@ -22,7 +22,7 @@
 | All in `Symbols` | Player Markers, crates, fuel and finish | drawn for this game | | |
 | `Icon 16` to `Icon 1024` | Icon of the program | drawn for this game, without a font | | |
 
-All models that are not listed here were made for this game.
+All models that are not listed here were made for this game. The font of all texts comes with Unity.
 
 ## Music
 

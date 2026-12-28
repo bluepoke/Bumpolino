@@ -3503,8 +3503,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Bumpolino.Presentation::Bumpolino.Presentation.WheelDust
   race: {fileID: 2037007816}
   grounds: {fileID: 48935460}
-  road: {r: 1, g: 0.87, b: 0.66, a: 1}
-  land: {r: 1, g: 0.87, b: 0.66, a: 1}
+  colourOfRoad: {r: 1, g: 0.87, b: 0.66, a: 1}
+  colourOfLand: {r: 1, g: 0.87, b: 0.66, a: 1}
 --- !u!199 &143237785
 ParticleSystemRenderer:
   serializedVersion: 7

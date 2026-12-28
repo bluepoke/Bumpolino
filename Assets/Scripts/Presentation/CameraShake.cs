@@ -35,7 +35,7 @@ namespace Bumpolino.Presentation
         void Awake()
         {
             zoom = GetComponent<SharedZoom>();
-            // Those of this PC, not those of the Host in a network game.
+            // Those of this PC, not those of the Leader in a network game.
             isWanted = GameOptions.Load().HasScreenShake;
         }
 
@@ -62,13 +62,12 @@ namespace Bumpolino.Presentation
         /// <returns>From -1 to 1.</returns>
         static float Swing(float row) => Mathf.Clamp(2f * Mathf.PerlinNoise(Time.time * ShakesPerSecond, row) - 1f, -1f, 1f);
 
-        /// <summary>A Vehicle that is followed, and whomever it has run into just now.</summary>
+        /// <summary>A Vehicle that is followed, and everybody whom it has run into just now.</summary>
         sealed class Watched
         {
             readonly BumpCounter bumps;
             readonly Ejection own;
-            Ejection other;
-            float timeOfHit;
+            readonly List<(Ejection ejection, float time)> met = new List<(Ejection, float)>();
             bool wasFlying;
 
             public Watched(Vehicle vehicle)
@@ -84,24 +83,23 @@ namespace Bumpolino.Presentation
                 if (bumps) bumps.HitSomething -= Remember;
             }
 
-            /// <summary>Whether a Driver of the two has been ejected since the last frame.</summary>
+            /// <summary>Whether its Driver, or that of somebody whom it has run into, has been ejected since the last frame.</summary>
             public bool HasCrashed()
             {
-                var secondsSinceHit = Time.time - timeOfHit;
-                // Not if the other Driver was in the air already.
-                var hasOtherCrashed = other && IsFlying(other) && other.State.SecondsSinceCrash < secondsSinceHit + SecondsOfChance;
-                if (hasOtherCrashed || secondsSinceHit > SecondsToTurnOut) other = null;
-                var hasCrashed = hasOtherCrashed || IsFlying(own) && !wasFlying;
+                met.RemoveAll(other => !other.ejection || Time.time - other.time > SecondsToTurnOut);
+                var hasCrashed = met.RemoveAll(HasEjected) > 0 || IsFlying(own) && !wasFlying;
                 wasFlying = IsFlying(own);
                 return hasCrashed;
             }
 
             void Remember(BumpCounter.Hit hit)
             {
-                if (!hit.Other || !hit.Other.TryGetComponent<Ejection>(out var met)) return;
-                other = met;
-                timeOfHit = Time.time;
+                if (hit.Other && hit.Other.TryGetComponent<Ejection>(out var other)) met.Add((other, Time.time));
             }
+
+            /// <summary>Not if the Driver was in the air already.</summary>
+            static bool HasEjected((Ejection ejection, float time) other) =>
+                IsFlying(other.ejection) && other.ejection.State.SecondsSinceCrash < Time.time - other.time + SecondsOfChance;
 
             static bool IsFlying(Ejection ejection) => ejection.State.Phase == EjectionPhase.Flying;
         }

@@ -2,6 +2,7 @@ using System.Collections;
 using System.Linq;
 using Bumpolino.Controls;
 using Bumpolino.Simulation;
+using UnityEditor;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UIElements;
@@ -55,6 +56,15 @@ namespace Bumpolino.Tests
         {
             var vehicle = Object.FindAnyObjectByType<LocalPlayers>().Join(new ScriptedControls(), name: name);
             vehicle.GetComponent<PlayerControls>().enabled = false;
+            return vehicle;
+        }
+
+        /// <summary>One in the Race that no Player on this PC drives.</summary>
+        public static Vehicle JoinFromElsewhere(Race race)
+        {
+            var vehicle = Object.Instantiate(AssetDatabase.LoadAssetAtPath<Vehicle>("Assets/Prefabs/Vehicle.prefab"));
+            vehicle.GetComponent<PlayerControls>().enabled = false;
+            race.Enter(vehicle);
             return vehicle;
         }
 
