@@ -89,7 +89,7 @@ _Avoid_: Side, viewport, pane
 ### Racing
 
 **Race**:
-A contest over a fixed number of laps on one **Track**.
+A contest over a fixed number of laps on one **Track**. Only the one of **Bots** behind the title screen is endless.
 _Avoid_: Match, game, round
 
 **Cup**:

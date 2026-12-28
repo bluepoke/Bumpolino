@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace Bumpolino.Controls
 {
-    /// <summary>Sets up the Race on this Track as chosen in the menu. Whoever starts the game here comes to the menu first.</summary>
+    /// <summary>Sets up the Race on this Track as chosen in the menu, or the one behind the title. Whoever starts the game here comes to the menu first.</summary>
     [RequireComponent(typeof(Race), typeof(LocalPlayers), typeof(Bots))]
     public sealed class RaceFromMenu : MonoBehaviour
     {

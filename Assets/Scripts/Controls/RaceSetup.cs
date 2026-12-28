@@ -13,6 +13,9 @@ namespace Bumpolino.Controls
         /// <summary>The name of its scene.</summary>
         public const string Menu = "Menu";
 
+        /// <summary>The name of the scene that the game starts with.</summary>
+        public const string Title = "Title";
+
         public readonly IReadOnlyList<PlayerChoice> Players;
         public readonly GameOptions Options;
 

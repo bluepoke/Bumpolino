@@ -136,17 +136,15 @@ namespace Bumpolino.Tests
 
         static IEnumerator WaitForTrack()
         {
-            for (var giveUp = Time.realtimeSinceStartup + 20f; !Object.FindAnyObjectByType<Race>();)
-            {
-                Assert.That(Time.realtimeSinceStartup, Is.LessThan(giveUp));
-                yield return null;
-            }
+            yield return WaitFor<Race>();
             for (var i = 0; i < 3; i++) yield return null;
         }
 
-        static IEnumerator ArriveInMenu()
+        static IEnumerator ArriveInMenu() => WaitFor<MainMenu>();
+
+        static IEnumerator WaitFor<T>() where T : Object
         {
-            for (var giveUp = Time.realtimeSinceStartup + 20f; !Object.FindAnyObjectByType<MainMenu>();)
+            for (var giveUp = Time.realtimeSinceStartup + 20f; !Object.FindAnyObjectByType<T>();)
             {
                 Assert.That(Time.realtimeSinceStartup, Is.LessThan(giveUp));
                 yield return null;

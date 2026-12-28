@@ -1,6 +1,7 @@
 {
     "name": "Bumpolino.Editor",
     "rootNamespace": "Bumpolino.Editor",
+    "references": ["Bumpolino.Controls"],
     "includePlatforms": [
         "Editor"
     ]

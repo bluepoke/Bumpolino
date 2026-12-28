@@ -19,7 +19,7 @@ namespace Bumpolino.Controls
 
         [SerializeField] bool isCup;
         [SerializeField] string track = "";
-        [SerializeField] int laps = 5;
+        [SerializeField] int laps = RaceConfiguration.UsualLaps;
         [SerializeField] bool hasBots = true;
         [SerializeField] BotLevel botLevel = BotLevel.Medium;
         [SerializeField] bool hasRefuelling = true;

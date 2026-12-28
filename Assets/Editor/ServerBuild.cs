@@ -1,5 +1,6 @@
 using System.IO;
 using System.Linq;
+using Bumpolino.Controls;
 using UnityEditor;
 using UnityEditor.Build.Reporting;
 using UnityEngine;
@@ -10,14 +11,13 @@ namespace Bumpolino.Editor
     public static class ServerBuild
     {
         const string Folder = "Server/game";
-        const string TitleScreen = "Title";
 
         [MenuItem("Bumpolino/Build for the Server")]
         public static void Build()
         {
             var isSupported = BuildPipeline.IsBuildTargetSupported(BuildTargetGroup.Standalone, BuildTarget.StandaloneLinux64);
             // Nobody is there to press a button.
-            var scenes = EditorBuildSettings.scenes.Where(scene => scene.enabled && Path.GetFileNameWithoutExtension(scene.path) != TitleScreen);
+            var scenes = EditorBuildSettings.scenes.Where(scene => scene.enabled && Path.GetFileNameWithoutExtension(scene.path) != RaceSetup.Title);
             var report = !isSupported ? null : BuildPipeline.BuildPlayer(new BuildPlayerOptions
             {
                 scenes = scenes.Select(scene => scene.path).ToArray(),

@@ -8,8 +8,8 @@ namespace Bumpolino.Rules
         /// <summary>So many laps that nobody ever gets to the last one.</summary>
         public const int Endless = 1_000_000;
 
-        // The tank of an endless Race is made for as many.
-        const int UsualLaps = 5;
+        /// <summary>As long as nobody chooses anything else. The tank in an endless Race is made for as many.</summary>
+        public const int UsualLaps = 5;
 
         const float ShareOfRacePerTank = 0.6f;
 
@@ -37,9 +37,9 @@ namespace Bumpolino.Rules
             Laps = laps;
             Checkpoints = checkpoints;
             HasRefuelling = hasRefuelling;
-            if (laps == Endless) laps = UsualLaps;
+            var lapsWithTank = laps == Endless ? UsualLaps : laps;
             // Vehicles pass the Pit Lane once per lap, so the longer half of an odd number of laps has to fit.
-            MetresPerTank = Math.Max(ShareOfRacePerTank * laps, (laps + 1) / 2 + LapsInReserve) * metresPerLap;
+            MetresPerTank = Math.Max(ShareOfRacePerTank * lapsWithTank, (lapsWithTank + 1) / 2 + LapsInReserve) * metresPerLap;
         }
     }
 }
