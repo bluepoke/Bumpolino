@@ -1,0 +1,77 @@
+# Bumpolino
+
+A cute arcade racing game in a toy world. Up to eight Vehicles race on compact Tracks, seen from above at a slight angle. They bump each other, their Drivers swear, and whoever crashes too hard flies out through the windscreen, runs back and climbs in again.
+
+![Eight Vehicles right after the start on the race circuit](docs/images/race.jpg)
+
+## What is in it
+
+- **Six Tracks:** race circuit, city, desert, beach, mountains and forest, with bridges, tunnels, jumps, puddles and moving Obstacles. Drive them one at a time or as a Cup.
+- **Four Vehicle Models:** buggy, mini, pickup and sports car, which differ in shape and handling.
+- **Six Power-Ups:** Turbo, Oil Slick, Shield, Giant Car, Jump Spring and Boxing Glove.
+- **Refuelling:** whoever runs out of fuel can only crawl to the Pit Lane. It can be switched off.
+- **Up to four Players on one PC,** with a shared picture, or a split screen for two.
+- **Up to eight Vehicles in a network game** of several PCs, on the LAN or over the internet.
+- **Bots** in three strengths that fill the free places.
+- **Colours and symbols** that tell the Vehicles apart, also for people who can't distinguish all colours.
+- **German and English.**
+
+The game is still in development. There is no download yet, and the server for games over the internet is not running yet. [The open issues](https://github.com/bluepoke/Bumpolino/issues) show what comes next.
+
+## Controls
+
+Everybody joins in the menu with the device they want to drive with. Two Players can share a keyboard.
+
+| | Keyboard, left | Keyboard, right | Gamepad |
+| --- | --- | --- | --- |
+| Join, confirm | Space | Enter | A |
+| Back | Esc | Backspace | B |
+| Choose a name | Q | Right Shift | Y |
+| Steer | A, D | Left, Right | Left stick |
+| Accelerate | W | Up | Right trigger |
+| Brake, reverse | S | Down | Left trigger |
+| Handbrake, to drift | Space | Right Ctrl | X |
+| Use a Power-Up | E | Enter | A |
+
+Whoever accelerates at the right moment of the traffic lights gets a Start Boost.
+
+## Play together
+
+- **On the LAN:** one PC opens a LAN game in the menu, and the others find it in their list. Windows may ask whether the game may use the network. It needs UDP ports 7978 to 7986.
+- **Over the internet:** games have a name and, if you like, a Join Code. They run on a server of our own. [Server/README.md](Server/README.md) explains how to set one up. Start the game with `-server https://your.address` to use it.
+
+All PCs need the same version of the game.
+
+## Build it
+
+You need Windows and [Unity](https://unity.com/download) 6000.7.1f1.
+
+1. Clone this repository and add its folder in the Unity Hub.
+2. Open the scene `Assets/Scenes/Menu.unity` and press Play.
+3. For a version of its own, choose **File → Build Profiles → Windows → Build**.
+
+The tests are in **Window → General → Test Runner**. Those of the service for the internet run with `dotnet test Server/Manager.Tests`.
+
+## Find your way around
+
+| Folder | What is in it |
+| --- | --- |
+| `Assets/Scripts/Rules` | Laps, points and other rules, without Unity |
+| `Assets/Scripts/Simulation` | Driving, collisions and everything that happens on the Track |
+| `Assets/Scripts/Controls` | Devices, Players, Bots and the options of a game |
+| `Assets/Scripts/Presentation` | Cameras, effects, sounds, displays and menus |
+| `Assets/Scripts/Networking` | Games on the LAN and over the internet |
+| `Assets/Tests` | Edit Mode and Play Mode tests |
+| `Server` | The service that runs games over the internet |
+
+[GLOSSARY.md](GLOSSARY.md) explains the words that the game and its code use, and [docs/adr](docs/adr) why some things are the way they are.
+
+## Licence
+
+- **Code:** [MIT License](LICENSE)
+- **Models, Tracks, textures, sounds and everything else to see or hear:** [CC BY-NC-SA 4.0](LICENSE-ASSETS.md)
+- **Assets by others:** listed in [LICENSES.md](LICENSES.md), all of them CC0
+
+Unity and its packages have their own terms.
+
+© 2026 Peter Kossek
