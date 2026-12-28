@@ -9,8 +9,8 @@ namespace Bumpolino.Controls
     /// <summary>What one Player needs to drive: a gamepad, the keyboard or one half of it.</summary>
     public readonly struct DeviceShare
     {
-        const string KeyboardLeft = "Keyboard Left";
-        const string KeyboardRight = "Keyboard Right";
+        internal const string KeyboardLeft = "Keyboard Left";
+        internal const string KeyboardRight = "Keyboard Right";
 
         public readonly InputDevice Device;
 

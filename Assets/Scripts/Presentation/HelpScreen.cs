@@ -1,0 +1,132 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Bumpolino.Controls;
+using Bumpolino.Rules;
+using UnityEngine.InputSystem;
+using UnityEngine.UIElements;
+using static Bumpolino.Presentation.Elements;
+
+namespace Bumpolino.Presentation
+{
+    /// <summary>Explains on several pages how to drive, what the Power-Ups do and what else to know before the first Race.</summary>
+    sealed class HelpScreen
+    {
+        const int LampsOfLights = 3;
+
+        readonly VisualElement screen;
+        readonly InputActionAsset actions;
+        readonly (string heading, Action<VisualElement> fill)[] pages;
+        int? shown;
+
+        public HelpScreen(VisualElement screen, InputActionAsset actions)
+        {
+            this.screen = screen;
+            this.actions = actions;
+            pages = new (string, Action<VisualElement>)[] { ("help.controls", AddControls), ("help.power-ups", AddPowerUps), ("help.race", AddRace) };
+        }
+
+        public int Pages => pages.Length;
+
+        /// <param name="page">Counted from 0. Null if nobody has opened the help.</param>
+        public void Display(int? page)
+        {
+            Show(screen, page != null);
+            if (page == shown) return;
+            shown = page;
+            // Each time afresh, because the language can be another one now.
+            screen.Clear();
+            if (page is not { } number) return;
+            Label(screen, "help-heading", $"< {Texts.Get(pages[number].heading)} >").AddToClassList("plate");
+            pages[number].fill(Add(screen, new VisualElement(), "help-page"));
+            var dots = Add(screen, new VisualElement(), "help-dots");
+            for (var i = 0; i < pages.Length; i++) Add(dots, new VisualElement(), "help-dot").EnableInClassList("here", i == number);
+        }
+
+        void AddControls(VisualElement page)
+        {
+            var heading = Line("");
+            foreach (var group in DrivingButtons.Groups) Label(heading, "help-device", Texts.Get($"help.{group}"));
+            foreach (DrivingAction action in Enum.GetValues(typeof(DrivingAction)))
+            {
+                var line = Line(Texts.Get($"help.{action}"));
+                foreach (var group in DrivingButtons.Groups)
+                {
+                    var keys = Add(line, new VisualElement(), "help-keys");
+                    foreach (var button in DrivingButtons.For(actions, action, group)) Label(keys, "help-key", NameOf(button));
+                }
+            }
+
+            VisualElement Line(string caption)
+            {
+                var line = Add(page, new VisualElement(), "help-line");
+                Label(line, "help-action", caption);
+                return line;
+            }
+        }
+
+        static string NameOf(string button) => button.Length == 1 ? button.ToUpperInvariant() : Texts.Get($"control.{button}");
+
+        static void AddPowerUps(VisualElement page)
+        {
+            page.AddToClassList("help-power-ups");
+            foreach (var kind in Enum.GetValues(typeof(PowerUp)).Cast<PowerUp>().Where(kind => kind != PowerUp.None))
+            {
+                var card = Add(page, new VisualElement(), "help-power-up");
+                card.AddToClassList("plate");
+                ShowPowerUp(Add(card, new VisualElement(), "help-symbol"), kind);
+                AddTexts(Add(card, new VisualElement(), "help-texts"), $"power-up.{kind}");
+            }
+        }
+
+        static void AddRace(VisualElement page)
+        {
+            page.AddToClassList("help-race");
+            var refuelling = Card("refuelling");
+            Picture(refuelling, "fuel-ring");
+            Picture(refuelling, "refuelling-bay");
+            AddTexts(refuelling, "help.refuelling");
+            var boost = Card("start-boost");
+            AddLights(boost, "red", "help.wait");
+            AddLights(boost, "green", "help.now");
+            AddTexts(boost, "help.start-boost");
+            var guide = Card("checkpoint-guide");
+            Picture(guide, "guide-arrow");
+            Picture(guide, "guide-arch");
+            AddTexts(guide, "help.checkpoint-guide");
+
+            VisualElement Card(string about)
+            {
+                var card = Add(page, new VisualElement(), "help-card");
+                card.AddToClassList("plate");
+                card.AddToClassList(about);
+                return card;
+            }
+
+            static void Picture(VisualElement card, string of) => Add(card, new VisualElement(), "help-picture").AddToClassList(of);
+        }
+
+        /// <summary>The traffic lights of the start and what to do then.</summary>
+        static void AddLights(VisualElement card, string colour, string what)
+        {
+            var picture = Add(card, new VisualElement(), "help-picture");
+            var lights = Add(picture, new VisualElement(), "lights");
+            for (var i = 0; i < LampsOfLights; i++) Add(lights, new VisualElement(), "lamp").AddToClassList(colour);
+            Label(picture, "help-moment", Texts.Get(what));
+        }
+
+        /// <param name="key">Of the heading. What there is to say about it has the same one with ".about" behind it.</param>
+        static void AddTexts(VisualElement card, string key)
+        {
+            Label(card, "help-name", Texts.Get(key));
+            Label(card, "help-about", Texts.Get($"{key}.about"));
+        }
+
+        static Label Label(VisualElement parent, string kind, string text)
+        {
+            var label = Add(parent, new Label(), kind);
+            label.text = text;
+            return label;
+        }
+    }
+}

@@ -2,10 +2,13 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
+using Bumpolino.Controls;
 using Bumpolino.Presentation;
+using Bumpolino.Rules;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 namespace Bumpolino.Tests
 {
@@ -36,7 +39,7 @@ namespace Bumpolino.Tests
         public void Every_text_that_the_code_names_exists()
         {
             var asked = Directory.GetFiles("Assets/Scripts", "*.cs", SearchOption.AllDirectories)
-                .SelectMany(file => Regex.Matches(File.ReadAllText(file), "\"((?:menu|race)\\.[a-z-]+|player|bot|language)\"").Select(match => match.Groups[1].Value)).Distinct().ToArray();
+                .SelectMany(file => Regex.Matches(File.ReadAllText(file), "\"((?:menu|race|help)\\.[a-z-]+|player|bot|language)\"").Select(match => match.Groups[1].Value)).Distinct().ToArray();
             Assert.That(asked, Is.Not.Empty);
             Assert.That(asked, Is.SubsetOf(TextsIn("English").Keys));
         }
@@ -47,6 +50,27 @@ namespace Bumpolino.Tests
             var models = AssetDatabase.LoadAssetAtPath<Simulation.VehicleModels>("Assets/Vehicles/Vehicle Models.asset").All.Select(model => $"vehicle.{model.name}");
             var tracks = EditorBuildSettings.scenes.Select(scene => Path.GetFileNameWithoutExtension(scene.path)).Where(name => name != "Menu" && !name.Contains("Test")).Select(name => $"track.{name}");
             Assert.That(models.Concat(tracks), Is.SubsetOf(TextsIn("English").Keys));
+        }
+
+        [Test]
+        public void The_help_explains_every_Power_Up()
+        {
+            var kinds = System.Enum.GetValues(typeof(PowerUp)).Cast<PowerUp>().Where(kind => kind != PowerUp.None);
+            Assert.That(kinds.SelectMany(kind => new[] { $"power-up.{kind}", $"power-up.{kind}.about" }), Is.SubsetOf(TextsIn("English").Keys));
+        }
+
+        [Test]
+        public void The_help_can_name_everything_that_a_Player_drives_with()
+        {
+            var actions = AssetDatabase.LoadAssetAtPath<InputActionAsset>("Assets/InputSystem_Actions.inputactions");
+            foreach (var group in DrivingButtons.Groups)
+                foreach (DrivingAction action in System.Enum.GetValues(typeof(DrivingAction)))
+                {
+                    var buttons = DrivingButtons.For(actions, action, group);
+                    Assert.That(buttons, Is.Not.Empty, $"{action} with {group}");
+                    // Letters are their own names.
+                    Assert.That(buttons.Where(button => button.Length > 1).Select(button => $"control.{button}").Append($"help.{group}").Append($"help.{action}"), Is.SubsetOf(TextsIn("English").Keys));
+                }
         }
 
         static Dictionary<string, string> TextsIn(string language) => Texts.Read(Resources.Load<TextAsset>($"Texts/{language}").text);

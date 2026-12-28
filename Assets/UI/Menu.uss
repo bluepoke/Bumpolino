@@ -212,7 +212,7 @@
     background-color: rgba(32, 44, 70, 0.9);
 }
 
-/* With the options for two Players on this PC there are more rows, and the lobby may be above them. */
+/* There are many options, and the lobby may be above them. */
 .crowded .row {
     margin-bottom: 5px;
     padding: 2px 40px;
@@ -300,4 +300,182 @@
     max-width: 96%;
     white-space: normal;
     font-size: 30px;
+}
+
+/* Covers everything but the hint. */
+.help {
+    position: absolute;
+    top: 24px;
+    bottom: 80px;
+    left: 0;
+    right: 0;
+    align-items: center;
+    background-color: rgba(20, 24, 36, 0.55);
+}
+
+.help-heading {
+    margin-top: 10px;
+    font-size: 60px;
+    color: rgb(255, 214, 92);
+}
+
+.help-page {
+    flex-grow: 1;
+    justify-content: center;
+    width: 96%;
+    max-width: 1800px;
+}
+
+/* Tells how many pages there are and which one this is. */
+.help-dots {
+    flex-direction: row;
+    margin-bottom: 14px;
+}
+
+.help-dot {
+    width: 24px;
+    height: 24px;
+    margin: 0 10px;
+    border-radius: 12px;
+    background-color: rgb(130, 145, 175);
+}
+
+.help-dot.here {
+    background-color: rgb(255, 214, 92);
+}
+
+/* What it does and the keys for it on each device. */
+.help-line {
+    flex-direction: row;
+    align-items: center;
+    height: 110px;
+    margin-bottom: 8px;
+    border-radius: 18px;
+    background-color: rgba(32, 44, 70, 0.9);
+    -unity-font-style: bold;
+    font-size: 34px;
+    color: white;
+}
+
+.help-action {
+    width: 25%;
+    margin: 0;
+    padding-left: 24px;
+    white-space: normal;
+    -unity-text-align: middle-left;
+}
+
+.help-device {
+    width: 25%;
+    margin: 0;
+    padding: 0 4px;
+    white-space: normal;
+    -unity-text-align: middle-center;
+    color: rgb(255, 214, 92);
+}
+
+.help-keys {
+    flex-direction: row;
+    justify-content: center;
+    width: 25%;
+}
+
+.help-key {
+    min-width: 64px;
+    margin: 0 5px;
+    padding: 6px 12px 10px 12px;
+    border-width: 2px;
+    border-bottom-width: 7px;
+    border-color: rgb(150, 160, 185);
+    border-radius: 12px;
+    -unity-text-align: middle-center;
+    font-size: 30px;
+    color: rgb(32, 44, 70);
+    background-color: white;
+}
+
+.help-power-ups {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-content: center;
+}
+
+.help-power-up {
+    flex-direction: row;
+    align-items: center;
+    width: 48%;
+    height: 220px;
+    margin: 8px 1%;
+    padding: 12px 24px;
+    background-color: rgba(32, 44, 70, 0.9);
+}
+
+.help-symbol {
+    flex-shrink: 0;
+    width: 130px;
+    height: 130px;
+    margin-right: 24px;
+    border-width: 5px;
+    border-color: white;
+    border-radius: 28px;
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.help-texts {
+    flex-grow: 1;
+    flex-basis: 0;
+}
+
+.help-name {
+    font-size: 44px;
+    white-space: normal;
+    -unity-text-align: middle-left;
+    color: rgb(255, 214, 92);
+}
+
+.help-about {
+    font-size: 32px;
+    white-space: normal;
+    -unity-text-align: upper-left;
+}
+
+.help-race {
+    flex-direction: row;
+    align-items: stretch;
+}
+
+.help-card {
+    width: 32%;
+    margin: 12px 0.66%;
+    padding: 16px 20px;
+    background-color: rgba(32, 44, 70, 0.9);
+}
+
+.help-picture {
+    align-items: center;
+    justify-content: center;
+    height: 220px;
+    margin-bottom: 14px;
+    border-radius: 14px;
+    -unity-background-scale-mode: scale-and-crop;
+}
+
+.fuel-ring {
+    background-image: url("project://database/Assets/Textures/Help/Fuel%20Ring.png");
+}
+
+.refuelling-bay {
+    background-image: url("project://database/Assets/Textures/Help/Refuelling%20Bay.png");
+}
+
+.guide-arrow {
+    background-image: url("project://database/Assets/Textures/Help/Guide%20Arrow.png");
+}
+
+.guide-arch {
+    background-image: url("project://database/Assets/Textures/Help/Guide%20Arch.png");
+}
+
+.help-moment {
+    font-size: 36px;
 }

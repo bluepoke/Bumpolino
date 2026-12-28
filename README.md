@@ -14,6 +14,7 @@ A cute arcade racing game in a toy world. Up to eight Vehicles race on compact T
 - **Up to eight Vehicles in a network game** of several PCs, on the LAN or over the internet.
 - **Bots** in three strengths that fill the free places.
 - **Colours and symbols** that tell the Vehicles apart, also for people who can't distinguish all colours.
+- **Help in the menu** with the controls, the Power-Ups and what else to know before the first Race.
 - **German and English.**
 
 The game is still in development. There is no download yet. [The open issues](https://github.com/bluepoke/Bumpolino/issues) show what comes next.

@@ -85,7 +85,7 @@ namespace Bumpolino.Tests
             Assert.That(NetworkPlay.Together.IsLeader, Is.True);
             Assert.That(TestScene.AllShown("lobby-player-name"), Is.EqualTo(new[] { "Player 1", "Player 2" }));
             Assert.That(TestScene.AllShown("lobby-player-state"), Is.All.EqualTo("Ready!"));
-            Assert.That(Rows().Select(row => row.Split(':')[0]), Is.EqualTo(new[] { "Cup", "Track", "Laps", "Bots", "Refuelling", "View", "Music", "Sounds", "Resolution", "Start the Race", "Close the LAN game" }));
+            Assert.That(Rows().Select(row => row.Split(':')[0]), Is.EqualTo(new[] { "Cup", "Track", "Laps", "Bots", "Refuelling", "View", "Music", "Sounds", "Resolution", "Start the Race", "Help", "Close the LAN game" }));
             Assert.That(Selected, Is.EqualTo("Start the Race"));
 
             yield return Tap(gamepads[1].buttonEast);
@@ -94,7 +94,7 @@ namespace Bumpolino.Tests
             yield return Tap(gamepads[0].dpad.down);
             Assert.That(NetworkPlay.Current.Players[0].Marker, Is.EqualTo(2), "the others see what is chosen");
             yield return Tap(gamepads[0].buttonSouth, gamepads[1].buttonSouth);
-            yield return Tap(gamepads[0].dpad.down, gamepads[0].buttonSouth);
+            yield return Tap(gamepads[0].dpad.down, gamepads[0].dpad.down, gamepads[0].buttonSouth);
             Assert.That(NetworkPlay.Together, Is.Null);
             Assert.That(Rows().Last(), Is.EqualTo("Quit"));
         }

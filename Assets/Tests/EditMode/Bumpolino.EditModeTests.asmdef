@@ -4,7 +4,9 @@
     "references": [
         "Bumpolino.Simulation",
         "Bumpolino.Rules",
+        "Bumpolino.Controls",
         "Bumpolino.Presentation",
+        "Unity.InputSystem",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],

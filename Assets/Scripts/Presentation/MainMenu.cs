@@ -5,6 +5,7 @@ using Bumpolino.Controls;
 using Bumpolino.Rules;
 using Bumpolino.Simulation;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.UIElements;
 using static Bumpolino.Presentation.Elements;
 
@@ -29,6 +30,7 @@ namespace Bumpolino.Presentation
         [SerializeField] VehicleShow show;
         [SerializeField, Tooltip("The names of the scenes")] string[] tracks;
         [SerializeField, Tooltip("Lets the volume of the sounds be heard when it is changed")] AudioSource example;
+        [SerializeField, Tooltip("What the help says about driving")] InputActionAsset actions;
 
         readonly List<PlayerCard> cards = new List<PlayerCard>();
         readonly List<MenuRow> rows = new List<MenuRow>();
@@ -43,7 +45,9 @@ namespace Bumpolino.Presentation
         Label notice;
         Label end;
         LobbyDisplay lobby;
+        HelpScreen help;
         MenuRow start;
+        MenuRow openHelp;
         MenuRow open;
         MenuRow create;
         MenuRow gameName;
@@ -54,6 +58,7 @@ namespace Bumpolino.Presentation
         bool isSettingUpRace;
         bool isTooFull;
         Page page;
+        int pageOfHelp;
 
         // Of a new game on the Server.
         string newName = "";
@@ -105,6 +110,7 @@ namespace Bumpolino.Presentation
             notice = root.Q<Label>("notice");
             end = root.Q<Label>("end");
             lobby = new LobbyDisplay(root.Q("lobby"), markers);
+            help = new HelpScreen(root.Q("help"), actions);
             for (var i = 0; i < LocalPlayers.MostPlayers; i++) cards.Add(new PlayerCard(playerPage));
             AddRows();
         }
@@ -133,10 +139,10 @@ namespace Bumpolino.Presentation
                 Remember();
             }
             isSettingUpRace = choices.AreAllReady;
-            if (!isSettingUpRace || !IsAlone) page = Page.Options;
+            if (!isSettingUpRace || !IsAlone && page != Page.Help) page = Page.Options;
             if (page != Page.NewGame && page != Page.JoinCode) StopWriting();
             if (IsLookingForGames) LookForGames();
-            if (!selected.CanBeSelected) selected = page == Page.LanGames ? open : page == Page.NewGame ? confirmGame : page == Page.JoinCode ? joinCode : create.CanBeSelected ? create : start.CanBeSelected ? start : rows.Find(row => row.CanBeSelected && row.Do != null);
+            if (page != Page.Help && !selected.CanBeSelected) selected = page == Page.LanGames ? open : page == Page.NewGame ? confirmGame : page == Page.JoinCode ? joinCode : create.CanBeSelected ? create : start.CanBeSelected ? start : rows.Find(row => row.CanBeSelected && row.Do != null && row != openHelp);
             Display();
         }
 
@@ -164,6 +170,7 @@ namespace Bumpolino.Presentation
             rows.Add(start = new MenuRow(list, "start", () => ShowsOptions && !IsGuest, StartRace));
             rows.Add(new MenuRow(list, "lan", () => ShowsOptions && IsAlone && Play, () => GoTo(Page.LanGames)));
             rows.Add(new MenuRow(list, "online", () => ShowsOptions && IsAlone && Play, () => GoTo(Page.ServerGames)));
+            rows.Add(openHelp = new MenuRow(list, "help", () => ShowsOptions, OpenHelp));
             rows.Add(new MenuRow(list, "quit", () => ShowsOptions && IsAlone, () => Quit()));
             rows.Add(new MenuRow(list, "close-game", () => !IsAlone && !IsGuest && !Play.IsOnServer, () => Play.Leave()));
             rows.Add(new MenuRow(list, "leave-game", () => IsGuest && !Play.IsOnServer, () => Play.Leave()));
@@ -228,6 +235,37 @@ namespace Bumpolino.Presentation
             isTooFull = false;
             // Whatever went wrong before, it is something else that they want now.
             Play.Leave();
+        }
+
+        /// <summary>Only on this PC. Whatever goes on in a network game goes on.</summary>
+        void OpenHelp()
+        {
+            page = Page.Help;
+            pageOfHelp = 0;
+        }
+
+        void CloseHelp()
+        {
+            page = Page.Options;
+            selected = openHelp;
+        }
+
+        void ReadHelp()
+        {
+            foreach (var share in choices.Players.Select(player => player.Share))
+            {
+                if (share.Pressed(MenuButton.Left)) Turn(-1);
+                if (share.Pressed(MenuButton.Right)) Turn(1);
+                var goesOn = share.Pressed(MenuButton.Confirm);
+                if (share.Pressed(MenuButton.Back) || goesOn && pageOfHelp == help.Pages - 1)
+                {
+                    CloseHelp();
+                    return;
+                }
+                if (goesOn) Turn(1);
+            }
+
+            void Turn(int steps) => pageOfHelp = (pageOfHelp + steps + help.Pages) % help.Pages;
         }
 
         /// <summary>Nobody has to think of a name.</summary>
@@ -342,6 +380,11 @@ namespace Bumpolino.Presentation
                 GoOnWriting();
                 return;
             }
+            if (page == Page.Help)
+            {
+                ReadHelp();
+                return;
+            }
             // Then all go back, because the new Player still has to choose.
             choices.LetOthersJoin();
             if (!choices.AreAllReady) return;
@@ -411,19 +454,21 @@ namespace Bumpolino.Presentation
         void Display()
         {
             Show(playerPage, !isSettingUpRace);
-            Show(racePage, isSettingUpRace);
-            racePage.EnableInClassList("crowded", CanSplitScreen);
+            var isReading = page == Page.Help;
+            Show(racePage, isSettingUpRace && !isReading);
+            help.Display(isReading ? pageOfHelp : null);
+            racePage.EnableInClassList("crowded", ShowsOptions);
             for (var i = 0; i < cards.Count; i++) cards[i].Display(i, i < choices.Players.Count ? choices.Players[i] : null, choices.HasRoom, markers);
             for (var i = 0; i < rows.Count; i++) rows[i].Display(rows[i] == selected);
             show.Display(choices.Players);
             lobby.Display(NetworkPlay.Together?.Players);
             var isOnServer = NetworkPlay.Together is { IsOnServer: true };
-            Show(title, !isOnServer);
-            Show(gameTitle, isOnServer ? TitleOfGame() : "");
+            Show(title, !isOnServer && !isReading);
+            Show(gameTitle, isOnServer && !isReading ? TitleOfGame() : "");
             Show(notice, Notice());
             Show(end, isSettingUpRace || !IsAlone ? "" : WhyEnded());
             hint.text = entry != null ? entry.IsTyped ? Texts.Get("menu.how-to-type") : Texts.Get("menu.how-to-spell", NamePanel.KeyFor(writer, MenuButton.Confirm))
-                : Texts.Get(isSettingUpRace ? "menu.how-to-set" : choices.Players.Count > 0 ? "menu.how-to-choose" : "menu.how-to-join");
+                : Texts.Get(isReading ? "menu.how-to-read" : isSettingUpRace ? "menu.how-to-set" : choices.Players.Count > 0 ? "menu.how-to-choose" : "menu.how-to-join");
         }
 
         /// <summary>With the Join Code for those who still want to come.</summary>
@@ -466,7 +511,10 @@ namespace Bumpolino.Presentation
             NewGame,
 
             /// <summary>Asks for the one of the selected game.</summary>
-            JoinCode
+            JoinCode,
+
+            /// <summary>How to play.</summary>
+            Help
         }
     }
 }

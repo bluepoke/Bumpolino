@@ -17,6 +17,7 @@
 | `Gravel`, `Gravel Normal` | Road of the beach | made for this game | | |
 | `Earth`, `Earth Normal` | Road of the forest | made for this game | | |
 | `Banner Bumpolino`, `Banner Bump`, `Banner Vroom` | Boards beside the road | made for this game | | |
+| `Fuel Ring`, `Refuelling Bay`, `Guide Arrow`, `Guide Arch` | Pictures of the help | taken in this game | | |
 
 All models that are not listed here were made for this game.
 

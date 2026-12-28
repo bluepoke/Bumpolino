@@ -216,19 +216,18 @@ namespace Bumpolino.Tests
             yield return Tap(confirm);
 
             var options = TestScene.AllShown("caption");
-            Assert.That(options, Is.EqualTo(new[] { "Cup", "Track", "Laps", "Bots", "Refuelling", "Music", "Sounds", "Resolution", "Language", "Start the Race", "LAN game", "Internet game", "Quit" }));
+            Assert.That(options, Is.EqualTo(new[] { "Cup", "Track", "Laps", "Bots", "Refuelling", "Music", "Sounds", "Resolution", "Language", "Start the Race", "LAN game", "Internet game", "Help", "Quit" }));
             Assert.That(Selected, Is.EqualTo("Start the Race"), "one more press is enough");
             yield return Push(down);
             Assert.That(Selected, Is.EqualTo("LAN game"));
-            yield return Push(down);
-            yield return Push(down);
+            for (var i = 0; i < 3; i++) yield return Push(down);
             Assert.That(Selected, Is.EqualTo("Quit"));
             foreach (var option in options)
             {
                 yield return Push(down);
                 Assert.That(Selected, Is.EqualTo(option));
             }
-            for (var i = 0; i < 10; i++) yield return Push(up);
+            for (var i = 0; i < 11; i++) yield return Push(up);
             Assert.That(Selected, Is.EqualTo("Laps"));
             yield return Push(right);
             Assert.That(ValueOf("Laps"), Is.EqualTo("< 6 >"));
@@ -268,9 +267,7 @@ namespace Bumpolino.Tests
             try
             {
                 yield return JoinAlone();
-                yield return Tap(keyboard.sKey);
-                yield return Tap(keyboard.sKey);
-                yield return Tap(keyboard.sKey);
+                yield return Select("Quit");
                 yield return Tap(keyboard.aKey, keyboard.dKey);
                 Assert.That(closed, Is.Zero, "only when it is confirmed");
                 yield return Tap(keyboard.spaceKey);
@@ -278,6 +275,104 @@ namespace Bumpolino.Tests
                 Assert.That(SceneManager.GetActiveScene().name, Is.EqualTo("Menu"));
             }
             finally { MainMenu.Quit = usual; }
+        }
+
+        [UnityTest]
+        public IEnumerator The_help_can_be_read_with_every_device([Values(0, 1, 2)] int device)
+        {
+            var (left, right, down, confirm, back) = new (ButtonControl, ButtonControl, ButtonControl, ButtonControl, ButtonControl)[]
+            {
+                (gamepads[0].dpad.left, gamepads[0].dpad.right, gamepads[0].dpad.down, gamepads[0].buttonSouth, gamepads[0].buttonEast),
+                (keyboard.aKey, keyboard.dKey, keyboard.sKey, keyboard.spaceKey, keyboard.escapeKey),
+                (keyboard.leftArrowKey, keyboard.rightArrowKey, keyboard.downArrowKey, keyboard.enterKey, keyboard.backspaceKey)
+            }[device];
+            yield return Tap(confirm, confirm);
+            for (var i = 0; i < 20 && Selected != "Help"; i++) yield return Push(down);
+            var before = (GameOptions.Load().Track, LookOf(Vehicles()[0]), string.Join("|", TestScene.AllShown("value")));
+
+            yield return Push(confirm);
+            Assert.That(HelpPage, Is.EqualTo("< Controls >"));
+            Assert.That(TestScene.Shown("caption"), Is.Empty);
+            yield return Push(right);
+            Assert.That(HelpPage, Is.EqualTo("< Power-Ups >"));
+            yield return Push(left);
+            yield return Push(left);
+            Assert.That(HelpPage, Is.EqualTo("< Good to know >"));
+            yield return Push(back);
+            Assert.That(HelpPage, Is.Empty);
+            Assert.That(Selected, Is.EqualTo("Help"));
+
+            for (var i = 0; i < 4; i++) yield return Push(confirm);
+            Assert.That(HelpPage, Is.Empty, "confirming leads through all pages and out again");
+            Assert.That((GameOptions.Load().Track, LookOf(Vehicles()[0]), string.Join("|", TestScene.AllShown("value"))), Is.EqualTo(before));
+            Assert.That(Joined, Is.EqualTo(0), "nobody has to choose again");
+        }
+
+        [UnityTest]
+        public IEnumerator Nobody_joins_while_somebody_reads_the_help()
+        {
+            yield return OpenHelp();
+            yield return Tap(gamepads[0].buttonSouth);
+            Assert.That(HelpPage, Is.EqualTo("< Controls >"));
+            yield return Tap(keyboard.escapeKey);
+            Assert.That(Vehicles().Length, Is.EqualTo(1));
+        }
+
+        [UnityTest]
+        public IEnumerator The_help_shows_the_keys_that_the_game_uses()
+        {
+            var handbrake = ActionsOfGame().FindAction("Driving/Handbrake");
+            handbrake.ApplyBindingOverride("<Keyboard>/f", group: "Keyboard Left");
+            yield return OpenHelp();
+            handbrake.RemoveAllBindingOverrides();
+            var lines = TestScene.Screen.Query("help-line").ToList().Select(line => string.Join(" ", line.Query<Label>("help-key").ToList().Select(key => key.text))).ToArray();
+            Assert.That(lines, Is.EqualTo(new[] { "", "A D Left Right Left stick", "W Up Right trigger", "S Down Left trigger", "F Right Ctrl X", "E Enter A" }));
+        }
+
+        [UnityTest]
+        public IEnumerator The_help_shows_every_Power_Up_with_its_symbol()
+        {
+            yield return OpenHelp();
+            yield return Tap(keyboard.dKey);
+            Assert.That(TestScene.AllShown("help-name"), Is.EqualTo(new[] { "Turbo", "Oil Slick", "Shield", "Giant Car", "Jump Spring", "Boxing Glove" }));
+            var symbols = TestScene.Screen.Query("help-symbol").ToList().Select(symbol => symbol.resolvedStyle.backgroundImage.texture).ToArray();
+            Assert.That(symbols.Distinct().Count(), Is.EqualTo(System.Enum.GetValues(typeof(PowerUp)).Length - 1));
+            Assert.That(symbols, Has.None.Null);
+        }
+
+        [UnityTest]
+        public IEnumerator The_help_is_easy_to_read_on_every_screen([Values(16f / 9f, 4f / 3f, 5f / 4f, 21f / 9f)] float screenShape, [Values("English", "German")] string language)
+        {
+            Texts.Language = language;
+            UseScreen(screenShape);
+            yield return OpenHelp();
+            for (var page = 0; page < 3; page++)
+            {
+                yield return AssertReadable(screenShape);
+                foreach (var plate in TestScene.Screen.Query(className: "help-card").ToList().Concat(TestScene.Screen.Query("help-power-up").ToList()).Concat(TestScene.Screen.Query("help-line").ToList()))
+                    foreach (var label in plate.Query<Label>().ToList())
+                        {
+                        var (inside, outside) = (label.worldBound, plate.worldBound);
+                        Assert.That(inside.xMax <= outside.xMax + 0.5f && inside.yMin >= outside.yMin - 0.5f && inside.yMax <= outside.yMax + 0.5f, $"{label.text} stays on its plate");
+                    }
+                yield return Tap(keyboard.dKey);
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator Each_PC_can_read_the_help_in_the_lobby()
+        {
+            var game = PretendedGame.Begin();
+            game.Others = Everybody(2);
+            game.SetByHost = new GameOptions { Track = "RaceCircuit" };
+            game.IsIn = true;
+            yield return null;
+            yield return OpenHelp();
+            Assert.That(HelpPage, Is.EqualTo("< Controls >"));
+            Assert.That(game.Players.All(player => player.IsReady), Is.True, "nobody has to wait for them");
+            yield return Tap(keyboard.escapeKey);
+            Assert.That(game.IsIn, Is.True);
+            Assert.That(TestScene.AllShown("lobby-player-name").Length, Is.EqualTo(3));
         }
 
         [UnityTest]
@@ -920,7 +1015,7 @@ namespace Bumpolino.Tests
             Assert.That(TestScene.AllShown("caption"), Has.None.EqualTo("Start the Race"));
             Assert.That(TestScene.Shown("notice"), Is.EqualTo("The Host starts the Race"));
             Assert.That(Selected, Is.EqualTo("Leave the LAN game"));
-            yield return Tap(gamepads[0].dpad.up, gamepads[0].dpad.right, gamepads[0].dpad.up, gamepads[0].dpad.right, gamepads[0].dpad.up, gamepads[0].dpad.left);
+            yield return Tap(gamepads[0].dpad.up, gamepads[0].dpad.up, gamepads[0].dpad.right, gamepads[0].dpad.up, gamepads[0].dpad.right, gamepads[0].dpad.up, gamepads[0].dpad.left);
             Assert.That((ValueOf("Resolution"), ValueOf("Sounds"), ValueOf("Music")), Is.EqualTo(("< 1280 × 720 >", "< Off >", "< 7 >")));
             yield return Tap(gamepads[0].dpad.up);
             Assert.That(Selected, Is.EqualTo("Leave the LAN game"));
@@ -1105,11 +1200,16 @@ namespace Bumpolino.Tests
             yield return Tap(keyboard.spaceKey);
         }
 
+        IEnumerator Select(string row)
+        {
+            for (var i = 0; i < 20 && Selected != row; i++) yield return Tap(keyboard.sKey);
+            Assert.That(Selected, Is.EqualTo(row));
+        }
+
         /// <summary>Selects an option and changes it until it has this value.</summary>
         IEnumerator SetUp(string option, string value)
         {
-            for (var i = 0; i < 14 && Selected != option; i++) yield return Tap(keyboard.sKey);
-            Assert.That(Selected, Is.EqualTo(option));
+            yield return Select(option);
             var row = TestScene.Screen.Query("row").ToList().First(shown => shown.ClassListContains("selected"));
             for (var i = 0; i < 10 && row.Q<Label>("value").text != $"< {value} >"; i++) yield return Tap(keyboard.dKey);
             Assert.That(row.Q<Label>("value").text, Is.EqualTo($"< {value} >"));
@@ -1117,7 +1217,7 @@ namespace Bumpolino.Tests
 
         IEnumerator StartRace(ButtonControl confirm)
         {
-            for (var i = 0; i < 14 && Selected != Texts.Get("menu.start"); i++) yield return Tap(keyboard.sKey);
+            yield return Select(Texts.Get("menu.start"));
             yield return Tap(confirm);
             yield return null;
             Assert.That(Object.FindAnyObjectByType<Race>(), Is.Not.Null);
@@ -1198,6 +1298,17 @@ namespace Bumpolino.Tests
 
         static string ValueOf(string option) =>
             TestScene.Screen.Query("row").ToList().First(row => row.Q<Label>("caption").text == option).Q<Label>("value").text;
+
+        static string HelpPage => TestScene.Shown("help-heading");
+
+        static InputActionAsset ActionsOfGame() => Resources.FindObjectsOfTypeAll<InputActionAsset>().First(asset => asset.name == "InputSystem_Actions" && UnityEditor.AssetDatabase.Contains(asset));
+
+        IEnumerator OpenHelp()
+        {
+            yield return JoinAlone();
+            yield return Select(Texts.Get("menu.help"));
+            yield return Tap(keyboard.spaceKey);
+        }
 
         static string[] AllTexts() => TestScene.Screen.Query<Label>().Where(TestScene.IsShown).ToList().Select(label => label.text).ToArray();
     }
