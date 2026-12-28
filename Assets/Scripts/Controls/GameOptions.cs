@@ -30,6 +30,7 @@ namespace Bumpolino.Controls
         [SerializeField] int screenHeight;
         [SerializeField] bool hasSplitScreen;
         [SerializeField] bool areHalvesSwapped;
+        [SerializeField] bool hasScreenShake = true;
         [SerializeField] List<Remembered> choices = new List<Remembered>();
         [SerializeField] List<Remembered> named = new List<Remembered>();
 
@@ -77,6 +78,9 @@ namespace Bumpolino.Controls
 
         /// <summary>Whether the one who has joined first gets the right Half instead of the left one.</summary>
         public bool AreHalvesSwapped { get => areHalvesSwapped; set => areHalvesSwapped = value; }
+
+        /// <summary>Whether the screen shakes at a Crash of a Player on this PC.</summary>
+        public bool HasScreenShake { get => hasScreenShake; set => hasScreenShake = value; }
 
         /// <summary>Tells this PC apart from others, even after it was switched off. It is random and says nothing else about it.</summary>
         public static string IdOfPC

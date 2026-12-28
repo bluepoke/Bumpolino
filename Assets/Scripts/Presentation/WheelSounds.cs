@@ -77,7 +77,8 @@ namespace Bumpolino.Presentation
             }
         }
 
-        WheelGround GroundAt(Vector3 place)
+        /// <summary>What a wheel at this place rolls on.</summary>
+        public WheelGround GroundAt(Vector3 place)
         {
             var track = race.Track;
             if (track.IsWet(place)) return WheelGround.Water;

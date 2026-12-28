@@ -21,7 +21,6 @@ namespace Bumpolino.Presentation
 
         // A light touch must not hide a hard one.
         const float ClearlyHarder = 1.5f;
-        const float SteepestGround = 45f;
 
         // The news about the tank come less often than frames.
         const float SecondsToStopRefuelling = 0.25f;
@@ -73,7 +72,7 @@ namespace Bumpolino.Presentation
         /// <summary>Both Vehicles of a collision notice it, but it is heard only once.</summary>
         void Hear(Vehicle vehicle, BumpCounter.Hit hit)
         {
-            if (hit.Speed < SofterThanHeard || !hit.Other && Vector3.Angle(hit.Normal, Vector3.up) < SteepestGround) return;
+            if (hit.Speed < SofterThanHeard || hit.IsOnGround) return;
             Object other = hit.Other;
             var (one, two) = (vehicle.gameObject, other ? hit.Other.gameObject : null);
             if (IsHeard((one, two), hit.Speed) || other && IsHeard((two, one), hit.Speed)) return;

@@ -1,0 +1,136 @@
+using System.Collections.Generic;
+using Bumpolino.Simulation;
+using UnityEngine;
+
+namespace Bumpolino.Presentation
+{
+    /// <summary>
+    /// Lets the rear wheels raise dust on whatever is loose, in its colour and the more the faster they roll. Whoever lands
+    /// after a flight raises a cloud of it all around, on every ground but water.
+    /// </summary>
+    [RequireComponent(typeof(ParticleSystem))]
+    public sealed class WheelDust : MonoBehaviour
+    {
+        const int FirstRearWheel = 2;
+        const int Wheels = 4;
+
+        // m/s
+        const float SlowestRaising = 4f;
+        const float SpeedForMost = 20f;
+        const float SlowestFall = 2.5f;
+        const float FallForMost = 9f;
+
+        const float PuffsPerMetre = 1.4f;
+        const int MostPuffsPerWheel = 11;
+        const float SecondsOfFlight = 0.3f;
+        const float ShareOfSpeedKept = 0.15f;
+        const float ShareAboveGround = 0.4f;
+
+        // Thin enough for a Vehicle to be seen through the dust of all others.
+        const float ThickestDust = 0.62f;
+
+        static readonly Color Snow = new Color(0.95f, 0.97f, 1f);
+        static readonly Color OfHardGround = new Color(0.82f, 0.81f, 0.79f);
+
+        [SerializeField] Race race;
+        [SerializeField] WheelSounds grounds;
+        [SerializeField, Tooltip("Only matters where the road has no asphalt")] Color road = new Color(0.82f, 0.68f, 0.5f);
+        [SerializeField] Color land = new Color(0.8f, 0.75f, 0.56f);
+
+        readonly Dictionary<Vehicle, Flight> flights = new Dictionary<Vehicle, Flight>();
+        ParticleSystem puffs;
+
+        void Awake() => puffs = GetComponent<ParticleSystem>();
+
+        void LateUpdate()
+        {
+            foreach (var vehicle in race.Standings)
+                if (vehicle) Follow(vehicle);
+        }
+
+        void Follow(Vehicle vehicle)
+        {
+            if (!flights.TryGetValue(vehicle, out var flight)) flights[vehicle] = flight = new Flight();
+            var velocity = vehicle.GetComponent<Rigidbody>().linearVelocity;
+            if (!vehicle.IsGrounded)
+            {
+                flight.Seconds += Time.deltaTime;
+                flight.Fall = -velocity.y;
+                return;
+            }
+            if (flight.Seconds > SecondsOfFlight && flight.Fall > SlowestFall) Land(vehicle, velocity, Mathf.InverseLerp(SlowestFall, FallForMost, flight.Fall));
+            flight.Seconds = 0f;
+            Roll(vehicle, velocity, flight);
+        }
+
+        void Roll(Vehicle vehicle, Vector3 velocity, Flight flight)
+        {
+            var speed = velocity.magnitude;
+            if (speed < SlowestRaising) return;
+            var force = Mathf.InverseLerp(SlowestRaising, SpeedForMost, speed);
+            flight.PuffsDue += PuffsPerMetre * speed * Time.deltaTime;
+            for (; flight.PuffsDue >= 1f; flight.PuffsDue--)
+                for (var wheel = FirstRearWheel; wheel < Wheels; wheel++)
+                {
+                    var place = PlaceOf(vehicle, wheel);
+                    if (!IsLoose(grounds.GroundAt(place), out var colour)) continue;
+                    Raise(place - velocity * (Random.value * Time.deltaTime), velocity * ShareOfSpeedKept + Vector3.up * Random.Range(0.4f, 1.2f), Mathf.Lerp(1.2f, 2.4f, force), colour, Mathf.Lerp(0.6f, 1f, force));
+                }
+        }
+
+        void Land(Vehicle vehicle, Vector3 velocity, float force)
+        {
+            for (var wheel = 0; wheel < Wheels; wheel++)
+            {
+                var place = PlaceOf(vehicle, wheel);
+                var ground = grounds.GroundAt(place);
+                if (ground == WheelGround.Water) continue;
+                if (!IsLoose(ground, out var colour)) colour = OfHardGround;
+                var outwards = Vector3.ProjectOnPlane(place - vehicle.transform.position, Vector3.up).normalized;
+                for (var i = Mathf.RoundToInt(Mathf.Lerp(3f, MostPuffsPerWheel, force)); i > 0; i--)
+                    Raise(place, Quaternion.Euler(0f, Random.Range(-60f, 60f), 0f) * outwards * Random.Range(1.5f, 4.5f) + velocity * ShareOfSpeedKept + Vector3.up * Random.Range(0.3f, 1.3f), Mathf.Lerp(1.8f, 2.8f, force), colour, 1f);
+            }
+        }
+
+        bool IsLoose(WheelGround ground, out Color colour)
+        {
+            colour = ground switch
+            {
+                WheelGround.Snow => Snow,
+                WheelGround.Gravel when race.Track.IsUnpaved => road,
+                _ => land
+            };
+            return ground is WheelGround.Grass or WheelGround.Sand or WheelGround.Gravel or WheelGround.Snow;
+        }
+
+        static Vector3 PlaceOf(Vehicle vehicle, int wheel) => vehicle.transform.TransformPoint(vehicle.WheelContactPoint(wheel));
+
+        /// <param name="thickness">A share of the thickest there is.</param>
+        void Raise(Vector3 place, Vector3 velocity, float size, Color colour, float thickness)
+        {
+            size *= Random.Range(0.8f, 1.25f);
+            colour *= Random.Range(0.92f, 1.08f);
+            colour.a = ThickestDust * thickness;
+            puffs.Emit(new ParticleSystem.EmitParams
+            {
+                // So that the ground doesn't cut off its lower half.
+                position = place + Vector3.up * (size * ShareAboveGround),
+                velocity = velocity + Random.insideUnitSphere * 0.5f,
+                startLifetime = Random.Range(0.7f, 1.3f),
+                startSize = size,
+                startColor = colour
+            }, 1);
+        }
+
+        sealed class Flight
+        {
+            /// <summary>Since the wheels have left the ground. 0 as long as they are on it.</summary>
+            public float Seconds;
+
+            /// <summary>m/s downwards when it was last in the air.</summary>
+            public float Fall;
+
+            public float PuffsDue;
+        }
+    }
+}

@@ -56,7 +56,7 @@ namespace Bumpolino.Simulation
         {
             var hit = collision.rigidbody;
             var contact = collision.GetContact(0);
-            if (!IsStepRepeated) HitSomething?.Invoke(new Hit(hit, contact.normal, Mathf.Abs(Vector3.Dot(collision.relativeVelocity, contact.normal))));
+            if (!IsStepRepeated) HitSomething?.Invoke(new Hit(hit, contact.point, contact.normal, Mathf.Abs(Vector3.Dot(collision.relativeVelocity, contact.normal))));
             if (!hit || powerUps.State.IsShielded) return;
 
             var ownSpeed = -Vector3.Dot(vehicle.VelocityBeforeStep(contact.point), contact.normal);
@@ -83,8 +83,12 @@ namespace Bumpolino.Simulation
         /// <summary>How the Vehicle has touched something.</summary>
         public readonly struct Hit
         {
+            const float SteepestGround = 45f;
+
             /// <summary>None if it never moves.</summary>
             public readonly Rigidbody Other;
+
+            public readonly Vector3 Point;
 
             /// <summary>Points away from the other.</summary>
             public readonly Vector3 Normal;
@@ -92,7 +96,10 @@ namespace Bumpolino.Simulation
             /// <summary>m/s at which they came together.</summary>
             public readonly float Speed;
 
-            public Hit(Rigidbody other, Vector3 normal, float speed) => (Other, Normal, Speed) = (other, normal, speed);
+            /// <summary>Whether it only came down on the ground, as after a flight.</summary>
+            public bool IsOnGround => !Other && Vector3.Angle(Normal, Vector3.up) < SteepestGround;
+
+            public Hit(Rigidbody other, Vector3 point, Vector3 normal, float speed) => (Other, Point, Normal, Speed) = (other, point, normal, speed);
         }
     }
 }

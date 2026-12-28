@@ -49,7 +49,7 @@ You need Windows and [Unity](https://unity.com/download) 6000.7.1f1.
 
 1. Clone this repository and add its folder in the Unity Hub.
 2. Open the scene `Assets/Scenes/Title.unity` and press Play. `Menu.unity` leads straight to the menu.
-3. For a version of its own, choose **File → Build Profiles → Windows → Build**.
+3. For a version of its own, choose **File → Build Profiles → Windows → Build**. The whole folder also runs on a PC without Unity.
 
 The tests are in **Window → General → Test Runner**. Those of the service for the internet run with `dotnet test Server/Manager.Tests`.
 

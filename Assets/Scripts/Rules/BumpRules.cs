@@ -6,7 +6,7 @@ namespace Bumpolino.Rules
     public static class BumpRules
     {
         /// <summary>m/s. Anything weaker is just a light touch.</summary>
-        const float WeakestBump = 4f;
+        public const float WeakestBump = 4f;
 
         /// <summary>Only who caused less than this share of the impact counts as the one who was Bumped.</summary>
         const float LargestOwnShare = 0.6f;

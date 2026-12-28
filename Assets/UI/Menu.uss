@@ -214,8 +214,8 @@
 
 /* There are many options, and the lobby may be above them. */
 .crowded .row {
-    margin-bottom: 5px;
-    padding: 2px 40px;
+    margin-bottom: 3px;
+    padding: 1px 40px;
     font-size: 30px;
 }
 

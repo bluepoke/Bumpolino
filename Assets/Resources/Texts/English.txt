@@ -20,6 +20,7 @@ menu.view = View
 menu.shared-zoom = Shared Zoom
 menu.split-screen = Split Screen
 menu.halves = Left | right half
+menu.screen-shake = Screen shake
 menu.music = Music
 menu.sounds = Sounds
 menu.resolution = Resolution
