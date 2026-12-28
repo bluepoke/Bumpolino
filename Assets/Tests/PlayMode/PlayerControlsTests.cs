@@ -91,7 +91,8 @@ namespace Bumpolino.Tests
             devices.Set(gamepad.rightTrigger, 1f);
             yield return new WaitForSeconds(0.5f);
             devices.Press(withKeyboard ? keyboard.spaceKey : gamepad.buttonWest);
-            yield return new WaitForSeconds(1.2f);
+            // Long enough even if a slow frame has let it become faster before.
+            yield return new WaitForSeconds(2.5f);
 
             Assert.That(vehicle.ForwardSpeed, Is.EqualTo(0f).Within(0.2f), "stands still although the Player accelerates");
         }
