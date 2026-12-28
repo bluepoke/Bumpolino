@@ -24,7 +24,8 @@ namespace Bumpolino.Controls
                 // The keyboard has one axis for both.
                 DrivingAction.Brake => Bindings("Throttle").Where(IsBackwards).Concat(Bindings("Brake")),
                 DrivingAction.Handbrake => Bindings("Handbrake"),
-                _ => Bindings("Use Power-Up")
+                DrivingAction.UsePowerUp => Bindings("Use Power-Up"),
+                _ => throw new ArgumentOutOfRangeException(nameof(action))
             }).Select(binding => binding.effectivePath.Split('/', 2)[1]).ToArray();
 
             IEnumerable<InputBinding> Bindings(string name) => driving.FindAction(name, throwIfNotFound: true).bindings

@@ -47,7 +47,7 @@ namespace Bumpolino.Presentation
         LobbyDisplay lobby;
         HelpScreen help;
         MenuRow start;
-        MenuRow openHelp;
+        MenuRow helpRow;
         MenuRow open;
         MenuRow create;
         MenuRow gameName;
@@ -58,7 +58,6 @@ namespace Bumpolino.Presentation
         bool isSettingUpRace;
         bool isTooFull;
         Page page;
-        int pageOfHelp;
 
         // Of a new game on the Server.
         string newName = "";
@@ -142,7 +141,7 @@ namespace Bumpolino.Presentation
             if (!isSettingUpRace || !IsAlone && page != Page.Help) page = Page.Options;
             if (page != Page.NewGame && page != Page.JoinCode) StopWriting();
             if (IsLookingForGames) LookForGames();
-            if (page != Page.Help && !selected.CanBeSelected) selected = page == Page.LanGames ? open : page == Page.NewGame ? confirmGame : page == Page.JoinCode ? joinCode : create.CanBeSelected ? create : start.CanBeSelected ? start : rows.Find(row => row.CanBeSelected && row.Do != null && row != openHelp);
+            if (page != Page.Help && !selected.CanBeSelected) selected = page == Page.LanGames ? open : page == Page.NewGame ? confirmGame : page == Page.JoinCode ? joinCode : create.CanBeSelected ? create : start.CanBeSelected ? start : rows.Find(row => row.CanBeSelected && row.Do != null && row != helpRow);
             Display();
         }
 
@@ -170,7 +169,7 @@ namespace Bumpolino.Presentation
             rows.Add(start = new MenuRow(list, "start", () => ShowsOptions && !IsGuest, StartRace));
             rows.Add(new MenuRow(list, "lan", () => ShowsOptions && IsAlone && Play, () => GoTo(Page.LanGames)));
             rows.Add(new MenuRow(list, "online", () => ShowsOptions && IsAlone && Play, () => GoTo(Page.ServerGames)));
-            rows.Add(openHelp = new MenuRow(list, "help", () => ShowsOptions, OpenHelp));
+            rows.Add(helpRow = new MenuRow(list, "help", () => ShowsOptions, OpenHelp));
             rows.Add(new MenuRow(list, "quit", () => ShowsOptions && IsAlone, () => Quit()));
             rows.Add(new MenuRow(list, "close-game", () => !IsAlone && !IsGuest && !Play.IsOnServer, () => Play.Leave()));
             rows.Add(new MenuRow(list, "leave-game", () => IsGuest && !Play.IsOnServer, () => Play.Leave()));
@@ -241,31 +240,29 @@ namespace Bumpolino.Presentation
         void OpenHelp()
         {
             page = Page.Help;
-            pageOfHelp = 0;
+            help.GoToFirstPage();
         }
 
         void CloseHelp()
         {
             page = Page.Options;
-            selected = openHelp;
+            selected = helpRow;
         }
 
         void ReadHelp()
         {
             foreach (var share in choices.Players.Select(player => player.Share))
             {
-                if (share.Pressed(MenuButton.Left)) Turn(-1);
-                if (share.Pressed(MenuButton.Right)) Turn(1);
+                if (share.Pressed(MenuButton.Left)) help.Turn(-1);
+                if (share.Pressed(MenuButton.Right)) help.Turn(1);
                 var goesOn = share.Pressed(MenuButton.Confirm);
-                if (share.Pressed(MenuButton.Back) || goesOn && pageOfHelp == help.Pages - 1)
+                if (share.Pressed(MenuButton.Back) || goesOn && help.IsOnLastPage)
                 {
                     CloseHelp();
                     return;
                 }
-                if (goesOn) Turn(1);
+                if (goesOn) help.Turn(1);
             }
-
-            void Turn(int steps) => pageOfHelp = (pageOfHelp + steps + help.Pages) % help.Pages;
         }
 
         /// <summary>Nobody has to think of a name.</summary>
@@ -456,7 +453,7 @@ namespace Bumpolino.Presentation
             Show(playerPage, !isSettingUpRace);
             var isReading = page == Page.Help;
             Show(racePage, isSettingUpRace && !isReading);
-            help.Display(isReading ? pageOfHelp : null);
+            help.Display(isReading);
             racePage.EnableInClassList("crowded", ShowsOptions);
             for (var i = 0; i < cards.Count; i++) cards[i].Display(i, i < choices.Players.Count ? choices.Players[i] : null, choices.HasRoom, markers);
             for (var i = 0; i < rows.Count; i++) rows[i].Display(rows[i] == selected);

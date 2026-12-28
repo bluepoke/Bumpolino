@@ -17,30 +17,36 @@ namespace Bumpolino.Presentation
         readonly VisualElement screen;
         readonly InputActionAsset actions;
         readonly (string heading, Action<VisualElement> fill)[] pages;
+        int page;
         int? shown;
 
         public HelpScreen(VisualElement screen, InputActionAsset actions)
         {
             this.screen = screen;
             this.actions = actions;
-            pages = new (string, Action<VisualElement>)[] { ("help.controls", AddControls), ("help.power-ups", AddPowerUps), ("help.race", AddRace) };
+            pages = new (string, Action<VisualElement>)[] { ("help.controls", AddControls), ("help.power-ups", AddPowerUps), ("help.race", AddGoodToKnow) };
         }
 
-        public int Pages => pages.Length;
+        public bool IsOnLastPage => page == pages.Length - 1;
 
-        /// <param name="page">Counted from 0. Null if nobody has opened the help.</param>
-        public void Display(int? page)
+        public void GoToFirstPage() => page = 0;
+
+        /// <summary>Over the last page to the first one and the other way round.</summary>
+        public void Turn(int steps) => page = (page + steps + pages.Length) % pages.Length;
+
+        public void Display(bool isOpen)
         {
-            Show(screen, page != null);
-            if (page == shown) return;
-            shown = page;
+            Show(screen, isOpen);
+            var wanted = isOpen ? page : (int?)null;
+            if (wanted == shown) return;
+            shown = wanted;
             // Each time afresh, because the language can be another one now.
             screen.Clear();
-            if (page is not { } number) return;
-            Label(screen, "help-heading", $"< {Texts.Get(pages[number].heading)} >").AddToClassList("plate");
-            pages[number].fill(Add(screen, new VisualElement(), "help-page"));
+            if (!isOpen) return;
+            Label(screen, "help-heading", $"< {Texts.Get(pages[page].heading)} >").AddToClassList("plate");
+            pages[page].fill(Add(screen, new VisualElement(), "help-page"));
             var dots = Add(screen, new VisualElement(), "help-dots");
-            for (var i = 0; i < pages.Length; i++) Add(dots, new VisualElement(), "help-dot").EnableInClassList("here", i == number);
+            for (var i = 0; i < pages.Length; i++) Add(dots, new VisualElement(), "help-dot").EnableInClassList("here", i == page);
         }
 
         void AddControls(VisualElement page)
@@ -79,7 +85,7 @@ namespace Bumpolino.Presentation
             }
         }
 
-        static void AddRace(VisualElement page)
+        static void AddGoodToKnow(VisualElement page)
         {
             page.AddToClassList("help-race");
             var refuelling = Card("refuelling");

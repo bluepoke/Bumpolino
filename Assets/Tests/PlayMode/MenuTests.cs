@@ -351,7 +351,7 @@ namespace Bumpolino.Tests
                 yield return AssertReadable(screenShape);
                 foreach (var plate in TestScene.Screen.Query(className: "help-card").ToList().Concat(TestScene.Screen.Query("help-power-up").ToList()).Concat(TestScene.Screen.Query("help-line").ToList()))
                     foreach (var label in plate.Query<Label>().ToList())
-                        {
+                    {
                         var (inside, outside) = (label.worldBound, plate.worldBound);
                         Assert.That(inside.xMax <= outside.xMax + 0.5f && inside.yMin >= outside.yMin - 0.5f && inside.yMax <= outside.yMax + 0.5f, $"{label.text} stays on its plate");
                     }
@@ -360,7 +360,7 @@ namespace Bumpolino.Tests
         }
 
         [UnityTest]
-        public IEnumerator Each_PC_can_read_the_help_in_the_lobby()
+        public IEnumerator A_guest_can_read_the_help_in_the_lobby()
         {
             var game = PretendedGame.Begin();
             game.Others = Everybody(2);
