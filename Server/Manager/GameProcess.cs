@@ -14,7 +14,8 @@ public sealed class GameProcess : IGameProcess
             EnableRaisingEvents = true,
             StartInfo = new ProcessStartInfo(path)
             {
-                ArgumentList = { "-batchmode", "-nographics", "-logFile", "-", "-serve", order.Port.ToString() },
+                // With the usual number of workers, one for each core, eight games took about a quarter more of the processor.
+                ArgumentList = { "-batchmode", "-nographics", "-logFile", "-", "-serve", order.Port.ToString(), "-job-worker-count", "1" },
                 RedirectStandardOutput = true,
                 RedirectStandardError = true,
                 UseShellExecute = false

@@ -80,7 +80,7 @@ namespace Bumpolino.Tests
         public IEnumerator A_game_on_the_Server_is_open_without_Players_of_its_own()
         {
             var session = (NetworkSession)NetworkPlay.Current;
-            Assert.That(session.Serve(FreePort(), "", "COW7"), Is.True);
+            Assert.That(session.Serve(FreePortForGames(), "", "COW7"), Is.True);
             yield return null;
             yield return null;
             Assert.That(session.Players, Is.Empty);
@@ -114,6 +114,14 @@ namespace Bumpolino.Tests
                 using var writer = new StreamWriter(question.Response.OutputStream);
                 await writer.WriteAsync(text);
             }
+        }
+
+        /// <summary>Games use UDP, for which Windows keeps other ports to itself.</summary>
+        static ushort FreePortForGames()
+        {
+            using var socket = new Socket(AddressFamily.InterNetwork, SocketType.Dgram, ProtocolType.Udp);
+            socket.Bind(new IPEndPoint(IPAddress.Any, 0));
+            return (ushort)((IPEndPoint)socket.LocalEndPoint).Port;
         }
 
         static ushort FreePort()

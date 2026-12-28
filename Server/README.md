@@ -7,6 +7,7 @@ Runs games over the internet. A small service (`Manager`) keeps the list of game
 - A DNS record of type A for `bumpolino.schicht8.eu` that points directly to the Server.
 - UDP ports 7979 to 7986 open in the firewall, one for each game.
 - The module "Linux Dedicated Server Build Support" for the Unity version of this project (Unity Hub → Installs → Add modules).
+- About half a core of a fast processor and 350 MB of memory for each game: four cores and 3 GB for eight games with 8 Vehicles each.
 
 ## Build
 
@@ -14,7 +15,7 @@ Runs games over the internet. A small service (`Manager`) keeps the list of game
 2. Pack what Docker needs, in the root of the repository:
 
    ```
-   tar -czf Builds/bumpolino-server.tar.gz --exclude=bin --exclude=obj Server/Dockerfile Server/Manager Server/game Assets/Scripts/Rules
+   tar -czf Builds/bumpolino-server.tar.gz --exclude=bin --exclude=obj --exclude="*_BackUpThisFolder*" Server/Dockerfile Server/Manager Server/game Assets/Scripts/Rules
    ```
 
 3. In Portainer: **Images → Build a new image → Upload**. Name `bumpolino-server:latest`, the file from step 2, Dockerfile path `Server/Dockerfile`.

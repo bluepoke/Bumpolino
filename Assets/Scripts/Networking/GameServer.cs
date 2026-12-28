@@ -3,6 +3,8 @@ using Bumpolino.Rules;
 using Bumpolino.Simulation;
 using Unity.Netcode;
 using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.UIElements;
 
 namespace Bumpolino.Networking
 {
@@ -38,9 +40,18 @@ namespace Bumpolino.Networking
             Application.targetFrameRate = FramesPerSecond;
             QualitySettings.vSyncCount = 0;
             AudioListener.volume = 0f;
+            HideDisplays();
+            SceneManager.sceneLoaded += (_, _) => HideDisplays();
             var server = new GameObject("Game Server").AddComponent<GameServer>();
             server.port = port;
             DontDestroyOnLoad(server.gameObject);
+        }
+
+        /// <summary>Nobody sees them, and the build for the Server lacks what is needed to lay out their texts.</summary>
+        static void HideDisplays()
+        {
+            foreach (var display in FindObjectsByType<UIDocument>())
+                if (display.rootVisualElement != null) display.rootVisualElement.style.display = DisplayStyle.None;
         }
 
         void Update()

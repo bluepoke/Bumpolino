@@ -453,8 +453,9 @@ namespace Bumpolino.Networking
                 foreach (var message in Netcode.RPC.Query<TrackLoadedMessage>(connection))
                 {
                     if (message.Race != raceNumber || !racing.Contains(pc)) continue;
-                    connection.EnableGhostReplication(true);
                     onTrack.Add(pc);
+                    // Otherwise it would get the Vehicles of the last Race, which are still here.
+                    if (raceShown == raceNumber) connection.EnableGhostReplication(true);
                 }
             }
             if (isServer) LetIn();
@@ -678,6 +679,8 @@ namespace Bumpolino.Networking
                 var waitsUntil = Time.realtimeSinceStartup + LongestWaitForTracks;
                 yield return new WaitUntil(() => racing.All(pc => pc == Here || onTrack.Contains(pc)) || Time.realtimeSinceStartup > waitsUntil);
                 Populate(things);
+                foreach (var connection in Netcode.AllConnections)
+                    if (onTrack.Contains(connection.NetworkId.Value) && racing.Contains(connection.NetworkId.Value)) connection.EnableGhostReplication(true);
             }
             else if (Netcode.LocalConnection.IsValid())
             {
