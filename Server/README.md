@@ -7,7 +7,7 @@ Runs games over the internet. A small service (`Manager`) keeps the list of game
 - A DNS record of type A for `bumpolino.schicht8.eu` that points directly to the Server.
 - UDP ports 7979 to 7986 open in the firewall, one for each game.
 - The module "Linux Dedicated Server Build Support" for the Unity version of this project (Unity Hub → Installs → Add modules).
-- About half a core of a fast processor and 350 MB of memory for each game: four cores and 3 GB for eight games with 8 Vehicles each.
+- About half a core of a fast processor and 350 MB of memory for each game: at least four cores and 3 GB for eight games with 8 Vehicles each.
 
 ## Build
 

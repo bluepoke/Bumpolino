@@ -679,8 +679,12 @@ namespace Bumpolino.Networking
                 var waitsUntil = Time.realtimeSinceStartup + LongestWaitForTracks;
                 yield return new WaitUntil(() => racing.All(pc => pc == Here || onTrack.Contains(pc)) || Time.realtimeSinceStartup > waitsUntil);
                 Populate(things);
+                // Those that were faster have waited for the new Vehicles.
                 foreach (var connection in Netcode.AllConnections)
-                    if (onTrack.Contains(connection.NetworkId.Value) && racing.Contains(connection.NetworkId.Value)) connection.EnableGhostReplication(true);
+                {
+                    var pc = connection.NetworkId.Value;
+                    if (onTrack.Contains(pc) && racing.Contains(pc)) connection.EnableGhostReplication(true);
+                }
             }
             else if (Netcode.LocalConnection.IsValid())
             {

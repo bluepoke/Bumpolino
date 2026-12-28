@@ -1,0 +1,9 @@
+# For "docker build" in the root of the repository, which holds much more than the image needs.
+*
+!Server/Dockerfile
+!Server/Manager
+!Server/game
+!Assets/Scripts/Rules
+**/bin
+**/obj
+**/*_BackUpThisFolder*
