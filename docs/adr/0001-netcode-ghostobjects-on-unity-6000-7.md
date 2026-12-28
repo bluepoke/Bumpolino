@@ -24,4 +24,5 @@ An early prototype had to show that this works, or the decision would have been 
 - Without rendering, a joined instance needed 5 to 7 ms per frame and less than 10.5 ms in 99 % of them. The Host needed less than 2.5 ms.
 - While driving, each joined PC received about 25 kB/s, up to 35 kB/s in the busiest second. With seven joined PCs the Host sent about 160 kB/s. Packet headers come on top.
 - The Linux server ran eight games at once with 8 Vehicles each, limited to four threads of a fast PC (#24). Together they took about three of them and 2.5 GB. Most Races kept 60 steps per second throughout, and the others fell below for a moment.
+- The real server ran eight games at once with one PC, seven Bots and 8 Vehicles each (#24). Measured on the PCs, every game kept about 60 steps per second, with never less than 59 over four seconds.
 - The limit stays at 25. With 50 the frames took hardly longer, but no more of them moved at once, so that run doesn't prove that twice as many are safe. Slower PCs also need the headroom: at high latency they may already miss 60 frames per second.

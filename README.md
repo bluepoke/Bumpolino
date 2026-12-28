@@ -16,7 +16,7 @@ A cute arcade racing game in a toy world. Up to eight Vehicles race on compact T
 - **Colours and symbols** that tell the Vehicles apart, also for people who can't distinguish all colours.
 - **German and English.**
 
-The game is still in development. There is no download yet, and the server for games over the internet is not running yet. [The open issues](https://github.com/bluepoke/Bumpolino/issues) show what comes next.
+The game is still in development. There is no download yet. [The open issues](https://github.com/bluepoke/Bumpolino/issues) show what comes next.
 
 ## Controls
 
@@ -38,7 +38,7 @@ Whoever accelerates at the right moment of the traffic lights gets a Start Boost
 ## Play together
 
 - **On the LAN:** one PC opens a LAN game in the menu, and the others find it in their list. Windows may ask whether the game may use the network. It needs UDP ports 7978 to 7986.
-- **Over the internet:** games have a name and, if you like, a Join Code. They run on a server of our own. [Server/README.md](Server/README.md) explains how to set one up. Start the game with `-server https://your.address` to use it.
+- **Over the internet:** games have a name and, if you like, a Join Code. They run on our own server, `bumpolino.schicht8.eu`. [Server/README.md](Server/README.md) explains how to set up another one. Start the game with `-server https://your.address` to use it.
 
 All PCs need the same version of the game.
 
