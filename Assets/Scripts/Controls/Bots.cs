@@ -29,6 +29,12 @@ namespace Bumpolino.Controls
             while (race.HasRoom) Add();
         }
 
+        /// <summary>Does not wait for the red light.</summary>
+        public void TakePlaces(int count)
+        {
+            for (var i = 0; i < count; i++) Add();
+        }
+
         void Add()
         {
             // The front of the grid does not always look the same.

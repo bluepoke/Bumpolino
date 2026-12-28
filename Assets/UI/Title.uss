@@ -1,0 +1,17 @@
+.title-screen {
+    align-items: center;
+    justify-content: center;
+}
+
+.lettering {
+    width: 1120px;
+    height: 320px;
+    background-image: url("project://database/Assets/Textures/Title/Title.png");
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.press {
+    margin-top: 24px;
+    padding: 10px 40px;
+    font-size: 52px;
+}

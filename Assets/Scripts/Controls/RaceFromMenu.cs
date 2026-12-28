@@ -1,4 +1,5 @@
 using System.Linq;
+using Bumpolino.Rules;
 using Bumpolino.Simulation;
 using UnityEngine;
 
@@ -8,11 +9,18 @@ namespace Bumpolino.Controls
     [RequireComponent(typeof(Race), typeof(LocalPlayers), typeof(Bots))]
     public sealed class RaceFromMenu : MonoBehaviour
     {
+        const int BotsForShow = 4;
+
         void Start()
         {
             if (RaceSetup.Current is not { } setup)
             {
                 RaceSetup.GoToMenu();
+                return;
+            }
+            if (setup.IsForShow)
+            {
+                PutOnShow();
                 return;
             }
             // Only in tests, which let them in themselves.
@@ -43,6 +51,16 @@ namespace Bumpolino.Controls
             var grid = setup.Cup == null ? null : new CupGrid(setup.Cup, players.Select(i => CupGrid.RacerAt("", i)), bots.enabled);
             bots.Grid = grid;
             for (var i = 0; i < players.Length; i++) GetComponent<LocalPlayers>().Join(setup.Players[players[i]], grid?.Players[i]);
+        }
+
+        /// <summary>Nobody has to get ready, so the Bots are off at once.</summary>
+        void PutOnShow()
+        {
+            var race = GetComponent<Race>();
+            race.Laps = RaceConfiguration.Endless;
+            race.HasRefuelling = true;
+            GetComponent<Bots>().TakePlaces(BotsForShow);
+            race.SkipStart();
         }
     }
 }

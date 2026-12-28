@@ -25,6 +25,9 @@ namespace Bumpolino.Controls
         /// <summary>Null in a single Race.</summary>
         public readonly CupStage? Stage;
 
+        /// <summary>Whether only Bots race, and endlessly, to be watched.</summary>
+        public bool IsForShow { get; private set; }
+
         public RaceSetup(IReadOnlyList<PlayerChoice> players, GameOptions options, Cup cup = null) : this(players, options, false, cup, cup?.Stage)
         {
         }
@@ -42,6 +45,9 @@ namespace Bumpolino.Controls
         /// <param name="cup">Only the Host has it.</param>
         public static RaceSetup Shared(IReadOnlyList<PlayerChoice> players, GameOptions options, Cup cup, CupStage? stage) =>
             new RaceSetup(players, options, true, cup, stage);
+
+        /// <summary>Without anybody who plays. It has nothing to do with what is set on this PC.</summary>
+        public static RaceSetup ForShow(string track) => new RaceSetup(new PlayerChoice[0], new GameOptions { Track = track }) { IsForShow = true };
 
         /// <summary>A Cup on these Tracks if that is what was set, or else null.</summary>
         public static Cup NewCup(GameOptions options, IReadOnlyList<string> tracks) => options.IsCup ? NewCup(tracks) : null;

@@ -18,6 +18,7 @@
 | `Earth`, `Earth Normal` | Road of the forest | made for this game | | |
 | `Banner Bumpolino`, `Banner Bump`, `Banner Vroom` | Boards beside the road | made for this game | | |
 | `Fuel Ring`, `Refuelling Bay`, `Guide Arrow`, `Guide Arch` | Pictures of the help | taken in this game | | |
+| `Title` | Lettering of the title screen | drawn for this game, without a font | | |
 
 All models that are not listed here were made for this game.
 

@@ -38,6 +38,13 @@ namespace Bumpolino.Tests
         }
 
         [Test]
+        public void In_an_endless_Race_a_tank_lasts_as_long_as_in_a_usual_one()
+        {
+            var endless = new RaceConfiguration(RaceConfiguration.Endless, checkpoints: 20, metresPerLap: 400f, hasRefuelling: true);
+            Assert.That(endless.MetresPerTank, Is.EqualTo(WithRefuelling.MetresPerTank));
+        }
+
+        [Test]
         public void Fuel_depends_on_the_distance_and_not_on_the_speed([Values(3f, 25f)] float speed)
         {
             Drive(640f, speed);

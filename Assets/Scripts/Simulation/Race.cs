@@ -182,6 +182,9 @@ namespace Bumpolino.Simulation
             if (Clock.IsRunning) UpdateStandings();
         }
 
+        /// <summary>Turns the light green at once for all who have entered.</summary>
+        public void SkipStart() => Clock = new RaceClock { Phase = RacePhase.Underway };
+
         void StepClock(RaceFacts facts, float deltaTime)
         {
             Clock = RaceRules.StepClock(Clock, facts, deltaTime);
