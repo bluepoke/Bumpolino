@@ -100,6 +100,19 @@ namespace Bumpolino.Tests
             Assert.That(StartPlaces(cup, "c", "a", "b"), Is.EqualTo(new[] { 1, 0, 2 }));
         }
 
+        [Test]
+        public void Whoever_was_away_keeps_what_was_counted_for_the_Awards()
+        {
+            var cup = NewCup(races: 3);
+            cup.CountRace(new[] { "a", "b" }, new[] { new AwardCounts { BumpsCaused = 4, SecondsInWater = 2.5f }, new AwardCounts { BumpsCaused = 1 } });
+            cup.CountRace(new[] { "b", "c" }, new[] { new AwardCounts { BumpsCaused = 3 }, new AwardCounts { Ejections = 2 } });
+            var back = cup.LineUp(new[] { "a", "b", "c", "d" });
+            Assert.That(back.Select(entrant => entrant.Counts), Is.EqualTo(new[]
+            {
+                new AwardCounts { BumpsCaused = 4, SecondsInWater = 2.5f }, new AwardCounts { BumpsCaused = 3 }, new AwardCounts { Ejections = 2 }, new AwardCounts()
+            }));
+        }
+
         static int[] StartPlaces(Cup cup, params string[] racers) => cup.LineUp(racers).Select(entrant => entrant.StartPlace).ToArray();
 
         static Cup NewCup(int races) => new Cup(Enumerable.Range(1, races).Select(number => $"Track {number}").ToArray(), lot: 1);

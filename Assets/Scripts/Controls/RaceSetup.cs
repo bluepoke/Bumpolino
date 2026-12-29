@@ -95,12 +95,12 @@ namespace Bumpolino.Controls
             }
         }
 
-        /// <summary>Gives the points for a Race that is over. To be called only once for each.</summary>
+        /// <summary>Gives the points for a Race that is over and notes what counts for the Awards. To be called only once for each.</summary>
         /// <returns>The Cup to go on with, which is a new one after the last Race. Null in a single Race.</returns>
         public static Cup CountRace(Race race)
         {
             if (Current?.Cup is not { } cup) return null;
-            cup.CountRace(race.Standings.Select(race.RacerOf).ToArray());
+            cup.CountRace(race.Standings.Select(race.RacerOf).ToArray(), race.Standings.Select(race.CountsOf).ToArray());
             return cup.IsOver ? NewCup(cup.Tracks) : cup;
         }
 

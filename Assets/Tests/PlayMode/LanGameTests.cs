@@ -203,6 +203,10 @@ namespace Bumpolino.Tests
             yield return WaitUntil(() => race.Clock.IsRunning, 12f);
             yield return FinishRace(race);
             Assert.That(race.Clock.Phase, Is.EqualTo(RacePhase.Over));
+            yield return WaitUntil(() => TestScene.Shown("awards-continue") != "", 12f);
+            Assert.That(TestScene.AllShown("award-player-name"), Is.EqualTo(new[] { "A", "Player 2" }));
+            Assert.That(Object.FindObjectsByType<NetworkVehicle>().Select(vehicle => vehicle.Award), Is.All.Not.EqualTo(Award.None), "the other PCs are told");
+            yield return Tap(gamepads[1].buttonSouth);
             yield return WaitUntil(() => TestScene.Shown("again") != "", 10f);
             Assert.That(TestScene.Results(), Is.EqualTo(new[] { "1st, A, Finished!", "2nd, Player 2, Finished!" }));
             Assert.That(TestScene.Shown("menu"), Is.EqualTo("Back to the lobby"));

@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using Bumpolino.Presentation;
 using Bumpolino.Simulation;
 using NUnit.Framework;
@@ -55,6 +56,39 @@ namespace Bumpolino.Tests
             Assert.That(IsSwearing(bumped), Is.False, "calms down");
         }
 
+        [Test]
+        public void Whoever_drives_into_the_other_has_caused_the_Bump()
+        {
+            var causes = NoteCauses();
+            MetresPushed();
+            Assert.That(causes, Is.EqualTo(new[] { (bumped, bumping) }));
+        }
+
+        [Test]
+        public void Both_have_caused_a_Bump_when_they_drive_into_each_other_equally_hard()
+        {
+            var causes = NoteCauses();
+            RunIntoEachOther();
+            Assert.That(causes, Is.EquivalentTo(new[] { (bumped, bumping), (bumping, bumped) }));
+        }
+
+        [Test]
+        public void Nobody_has_caused_anything_by_a_light_touch()
+        {
+            var causes = NoteCauses();
+            MetresPushed(distance: 4f, throttle: 0.08f, seconds: 1.5f);
+            Assert.That(causes, Is.Empty);
+        }
+
+        [Test]
+        public void A_PC_that_follows_the_Host_decides_nothing_about_causes()
+        {
+            var causes = NoteCauses();
+            foreach (var vehicle in new[] { bumping, bumped }) vehicle.GetComponent<BumpCounter>().Accept(0);
+            RunIntoEachOther();
+            Assert.That(causes, Is.Empty);
+        }
+
         [UnityTest]
         public IEnumerator Nobody_swears_at_a_light_touch()
         {
@@ -93,6 +127,24 @@ namespace Bumpolino.Tests
             yield return null;
             Assert.That(IsSwearing(justSeen), Is.True);
             Assert.That(justSeen.GetComponentInChildren<TextMesh>().text, Is.EqualTo("#@%!"));
+        }
+
+        /// <summary>Fills up with who is Bumped from now on and who caused it.</summary>
+        List<(Vehicle bumped, Vehicle cause)> NoteCauses()
+        {
+            var causes = new List<(Vehicle, Vehicle)>();
+            foreach (var vehicle in new[] { bumping, bumped }) vehicle.GetComponent<BumpCounter>().Bumped += cause => causes.Add((vehicle, cause));
+            return causes;
+        }
+
+        /// <summary>Head-on and equally fast, but too slowly for a Crash.</summary>
+        void RunIntoEachOther()
+        {
+            TestScene.Place(bumped, TestScene.OpenGround + Vector3.forward * 4f, heading: 180f);
+            TestScene.Place(bumping, TestScene.OpenGround + Vector3.back * 4f, heading: 0f);
+            bumped.GetComponent<Rigidbody>().linearVelocity = Vector3.back * 8f;
+            bumping.GetComponent<Rigidbody>().linearVelocity = Vector3.forward * 8f;
+            TestScene.Simulate(0.6f, (bumping, default), (bumped, default));
         }
 
         static bool IsSwearing(Vehicle vehicle) => vehicle.GetComponent<SwearingDriver>().IsSwearing;

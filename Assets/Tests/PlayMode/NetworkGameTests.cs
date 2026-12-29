@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using System.Linq;
 using Bumpolino.Controls;
 using Bumpolino.Networking;
@@ -166,11 +167,14 @@ namespace Bumpolino.Tests
             game.Host(Port, new ScriptedControls(), controls);
             yield return new WaitForSeconds(0.2f);
             var vehicles = VehiclesInOrder();
+            var causes = new List<Vehicle>();
+            foreach (var vehicle in vehicles) vehicle.GetComponent<BumpCounter>().Bumped += causes.Add;
             vehicles[1].transform.position = vehicles[0].transform.TransformPoint(0f, 0f, -10f);
             controls.Input.Throttle = 1f;
             yield return new WaitForSeconds(1.2f);
 
             Assert.That(vehicles.Select(vehicle => vehicle.GetComponent<BumpCounter>().BumpsTaken), Is.EqualTo(new[] { 1, 0 }));
+            Assert.That(causes, Is.EqualTo(new[] { vehicles[1].GetComponent<Vehicle>() }), "caused once");
             Assert.That(vehicles.Select(vehicle => vehicle.GetComponent<SwearingDriver>().IsSwearing), Is.EqualTo(new[] { true, false }));
         }
 
@@ -182,11 +186,14 @@ namespace Bumpolino.Tests
             yield return new WaitForSeconds(0.2f);
             var vehicles = VehiclesInOrder();
             var ejections = vehicles.Select(vehicle => vehicle.GetComponent<Ejection>()).ToArray();
+            var causes = new List<Vehicle>();
+            foreach (var vehicle in vehicles) vehicle.GetComponent<BumpCounter>().Crashed += causes.Add;
             var start = vehicles[0].transform;
             vehicles[1].transform.SetPositionAndRotation(start.TransformPoint(0f, 0f, 24f), start.rotation * Quaternion.Euler(0f, 180f, 0f));
             foreach (var control in controls) control.Input.Throttle = 1f;
             for (var waited = 0f; waited < 3f && !ejections[0].State.IsDriverOut; waited += Time.deltaTime) yield return null;
             Assert.That(ejections.Select(ejection => ejection.State.IsDriverOut), Is.EqualTo(new[] { true, true }));
+            Assert.That(causes, Is.EquivalentTo(vehicles.Select(vehicle => vehicle.GetComponent<Vehicle>())), "each has caused one");
 
             foreach (var control in controls) control.Input.Throttle = -1f;
             yield return new WaitForSeconds(5f);

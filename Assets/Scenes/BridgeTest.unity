@@ -12962,6 +12962,7 @@ GameObject:
   - component: {fileID: 2004308981}
   - component: {fileID: 2004309066}
   - component: {fileID: 2004309067}
+  - component: {fileID: 2004309143}
   m_Layer: 0
   m_Name: Race Display
   m_TagString: Untagged
@@ -13035,6 +13036,20 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 02e1a00e0bbfa704a974a61a8080ae5a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Bumpolino.Presentation::Bumpolino.Presentation.WhatNext
+  race: {fileID: 2037007816}
+  ceremony: {fileID: 0}
+--- !u!114 &2004309143
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2004308976}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2e508a8c104049d3aa7a2181698f1f04, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Bumpolino.Presentation::Bumpolino.Presentation.AwardsScreen
   race: {fileID: 2037007816}
   ceremony: {fileID: 0}
 --- !u!114 &2004309067

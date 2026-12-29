@@ -421,6 +421,176 @@
     margin: 6px 28px 6px -12px;
 }
 
+/* Instead of everything else, with room for eight. */
+.awards {
+    display: none;
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    align-items: center;
+    background-color: rgba(20, 24, 48, 0.6);
+}
+
+.shows-awards > .player-displays, .shows-awards > .places, .shows-awards > .results, .shows-awards > .champion {
+    opacity: 0;
+}
+
+.awards-list {
+    flex-grow: 1;
+    width: 100%;
+    align-items: center;
+    justify-content: center;
+}
+
+.award-plates {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+}
+
+.award {
+    flex-direction: row;
+    align-items: center;
+    width: 640px;
+    margin: 8px 12px;
+    padding: 12px 20px 12px 14px;
+    background-color: rgba(32, 44, 70, 0.92);
+}
+
+.award-picture {
+    width: 136px;
+    height: 136px;
+    margin-right: 20px;
+    border-radius: 22px;
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.award-texts {
+    flex-grow: 1;
+    flex-shrink: 1;
+    -unity-text-align: middle-left;
+}
+
+.award-player {
+    flex-direction: row;
+    align-items: center;
+}
+
+.award-player > .symbol {
+    width: 40px;
+    height: 40px;
+}
+
+.award-player-name {
+    flex-grow: 1;
+    flex-basis: 0;
+    --largest-letters: 34;
+    --smallest-letters: 24;
+}
+
+.award-name {
+    font-size: 46px;
+    color: rgb(255, 214, 92);
+}
+
+.award-reason {
+    font-size: 30px;
+}
+
+.few {
+    flex-direction: column;
+    flex-wrap: nowrap;
+}
+
+.few > .award {
+    width: 860px;
+}
+
+.few .award-picture {
+    width: 164px;
+    height: 164px;
+    margin-right: 28px;
+}
+
+.few .award-player > .symbol {
+    width: 48px;
+    height: 48px;
+}
+
+.few .award-player-name {
+    --largest-letters: 42;
+}
+
+.few .award-name {
+    font-size: 58px;
+}
+
+.few .award-reason {
+    font-size: 36px;
+}
+
+.awards > .option {
+    margin-bottom: 20px;
+}
+
+.award-BatteringRam {
+    background-color: rgb(206, 44, 58);
+    background-image: url("project://database/Assets/Textures/Awards/Battering%20Ram.png");
+}
+
+.award-ChampionSwearer {
+    background-color: rgb(126, 74, 186);
+    background-image: url("project://database/Assets/Textures/Awards/Champion%20Swearer.png");
+}
+
+.award-WreckingBall {
+    background-color: rgb(96, 104, 124);
+    background-image: url("project://database/Assets/Textures/Awards/Wrecking%20Ball.png");
+}
+
+.award-CrashTestDummy {
+    background-color: rgb(226, 170, 20);
+    background-image: url("project://database/Assets/Textures/Awards/Crash%20Test%20Dummy.png");
+}
+
+.award-Collector {
+    background-color: rgb(176, 108, 52);
+    background-image: url("project://database/Assets/Textures/Awards/Collector.png");
+}
+
+.award-FlightCaptain {
+    background-color: rgb(32, 142, 214);
+    background-image: url("project://database/Assets/Textures/Awards/Flight%20Captain.png");
+}
+
+.award-ThirstyTank {
+    background-color: rgb(240, 110, 32);
+    background-image: url("project://database/Assets/Textures/Awards/Thirsty%20Tank.png");
+}
+
+.award-Bather {
+    background-color: rgb(24, 160, 178);
+    background-image: url("project://database/Assets/Textures/Awards/Bather.png");
+}
+
+.award-OffRoader {
+    background-color: rgb(46, 158, 84);
+    background-image: url("project://database/Assets/Textures/Awards/Off-Roader.png");
+}
+
+.award-LostSoul {
+    background-color: rgb(76, 86, 176);
+    background-image: url("project://database/Assets/Textures/Awards/Lost%20Soul.png");
+}
+
+.award-CleanDriver {
+    background-color: rgb(226, 96, 150);
+    background-image: url("project://database/Assets/Textures/Awards/Clean%20Driver.png");
+}
+
 .what-next {
     position: absolute;
     bottom: 20px;
