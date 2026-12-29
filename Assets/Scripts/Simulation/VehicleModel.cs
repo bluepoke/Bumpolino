@@ -16,11 +16,23 @@ namespace Bumpolino.Simulation
         [SerializeField, Tooltip("m"), Min(0.1f)] float wheelRadius = 0.45f;
         [SerializeField, Tooltip("Where the Driver sits (m)")] Vector3 driverPlace = new(-0.3f, 0.3f, 0.02f);
         [SerializeField, Tooltip("How high the engine sounds. 1 for a medium one, more for a small one"), Min(0.1f)] float enginePitch = 1f;
+        [SerializeField, Tooltip("None for the usual one")] AudioClip engineSound;
+        [SerializeField, Tooltip("Lightning flashes at the tip of its pole instead of exhaust fumes and flames")] bool isElectric;
+        [SerializeField, Tooltip("m from the middle of the Vehicle. Only if it is electric")] Vector3 poleTip;
 
         public VehicleStats Stats => stats;
 
         /// <summary>1 for a medium engine, more for a small one.</summary>
         public float EnginePitch => enginePitch;
+
+        /// <summary>Null for the usual one.</summary>
+        public AudioClip EngineSound => engineSound;
+
+        /// <summary>Has lightning at the tip of its pole instead of exhaust fumes and flames.</summary>
+        public bool IsElectric => isElectric;
+
+        /// <summary>In local space. Only if it is electric.</summary>
+        public Vector3 PoleTip => poleTip;
 
         public IReadOnlyList<Mesh> Parts => parts;
 

@@ -340,7 +340,7 @@ namespace Bumpolino.Simulation
             var up = body.rotation * Vector3.up;
             var rate = Vector3.Dot(body.angularVelocity, up);
             // Softened, so that a heavy one can still get around the others.
-            var agility = TurnInRate * Mathf.Sqrt(ReferenceWeight / Stats.weight);
+            var agility = TurnInRate * Stats.agility * Mathf.Sqrt(ReferenceWeight / Stats.weight);
             var change = Mathf.MoveTowards(rate, targetRate, agility * groundedShare * deltaTime) - rate;
             body.AddTorque(up * change, ForceMode.VelocityChange);
         }

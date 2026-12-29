@@ -3131,6 +3131,7 @@ GameObject:
   - component: {fileID: 5801023823881756333}
   - component: {fileID: 2770472930459371502}
   - component: {fileID: 4182736450918273645}
+  - component: {fileID: 4021876530917264458}
   m_Layer: 0
   m_Name: Vehicle
   m_TagString: Untagged
@@ -3481,6 +3482,20 @@ MonoBehaviour:
   rearWheels:
   - {fileID: 1581851428822086010}
   - {fileID: 2421573751442747711}
+--- !u!114 &4021876530917264458
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7074496503779627857}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e4b98750a2714cf894507ff07a17c872, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Bumpolino.Presentation::Bumpolino.Presentation.PoleLightning
+  material: {fileID: 2100000, guid: 713ee1cf3ffb452294f097c102c011ea, type: 2}
+  look: {fileID: 5705362328753794702}
 --- !u!1 &7198477215768813956
 GameObject:
   m_ObjectHideFlags: 0

@@ -91,6 +91,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Bumpolino.Presentation::Bumpolino.Presentation.EngineSounds
   race: {fileID: 0}
   engine: {fileID: 8300000, guid: a7a1808d06f396b458c5a706e5886bca, type: 3}
+  crackling: {fileID: 8300000, guid: fe5a85ea4c0a4199b47325bb7b1aac0a, type: 3}
 --- !u!114 &8566072591179702902
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -8,7 +8,7 @@ using UnityEngine;
 namespace Bumpolino.Tests
 {
     /// <summary>The shapes and the materials of the Vehicles.</summary>
-    [TestFixture("Buggy"), TestFixture("Mini"), TestFixture("Pickup"), TestFixture("Sports Car")]
+    [TestFixture("Buggy"), TestFixture("Mini"), TestFixture("Pickup"), TestFixture("Sports Car"), TestFixture("Bumper Car")]
     public class VehicleLookTests
     {
         readonly string model;

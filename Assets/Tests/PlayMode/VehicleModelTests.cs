@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using System.Linq;
 using Bumpolino.Simulation;
 using NUnit.Framework;
@@ -15,6 +16,7 @@ namespace Bumpolino.Tests
         const string Mini = "Mini";
         const string Pickup = "Pickup";
         const string SportsCar = "Sports Car";
+        const string BumperCar = "Bumper Car";
 
         VehicleModels models;
 
@@ -25,11 +27,11 @@ namespace Bumpolino.Tests
         public void RestorePhysics() => TestScene.RestorePhysics();
 
         [Test]
-        public void There_are_a_buggy_a_mini_a_pickup_and_a_sports_car() =>
-            Assert.That(models.All.Select(model => model.name), Is.EquivalentTo(new[] { Buggy, Mini, Pickup, SportsCar }));
+        public void There_are_a_buggy_a_mini_a_pickup_a_sports_car_and_a_Bumper_Car() =>
+            Assert.That(models.All.Select(model => model.name), Is.EquivalentTo(new[] { Buggy, Mini, Pickup, SportsCar, BumperCar }));
 
         [UnityTest]
-        public IEnumerator The_buggy_is_the_fastest_on_rough_ground()
+        public IEnumerator The_buggy_is_the_fastest_on_rough_ground_and_the_Bumper_Car_the_slowest()
         {
             yield return TestScene.Load("RaceCircuit");
             var track = Object.FindAnyObjectByType<Track>();
@@ -37,58 +39,86 @@ namespace Bumpolino.Tests
             TestScene.StartRace(Object.FindAnyObjectByType<Race>());
             var beside = Meadow(track);
 
-            AssertStandsOut(Buggy, by: 1.3f, model =>
+            var speeds = Measure(model =>
             {
                 Prepare(vehicle, model, beside, heading: 0f);
                 TestScene.Simulate(1.6f, (vehicle, new VehicleInput { Throttle = 1f }));
                 Assert.That(track.IsBesideRoad(vehicle.transform.position), Is.True);
                 return vehicle.ForwardSpeed;
             });
+            AssertIsAhead(speeds, Buggy, by: 1.3f);
+            foreach (var other in speeds.Keys.Where(other => other != BumperCar))
+                Assert.That(speeds[BumperCar], Is.LessThan(speeds[other] / 1.1f), $"against {other}");
         }
 
         [UnityTest]
-        public IEnumerator The_mini_turns_in_the_fastest()
+        public IEnumerator The_Bumper_Car_turns_in_the_fastest_and_the_mini_comes_next()
         {
             yield return TestScene.Load();
             var vehicle = TestScene.FindVehicle();
 
-            AssertStandsOut(Mini, by: 1.1f, model =>
+            var turned = Measure(model =>
             {
                 Prepare(vehicle, model, TestScene.OpenGround, heading: 0f);
                 TestScene.Simulate(0.7f, (vehicle, new VehicleInput { Throttle = 1f }));
                 TestScene.Simulate(0.15f, (vehicle, new VehicleInput { Throttle = 1f, Steer = 1f }));
                 return vehicle.transform.eulerAngles.y;
             });
+            AssertIsAhead(turned, BumperCar, by: 1.1f);
+            turned.Remove(BumperCar);
+            AssertIsAhead(turned, Mini, by: 1.1f);
         }
 
         [UnityTest]
-        public IEnumerator The_pickup_Bumps_the_hardest()
+        public IEnumerator The_Bumper_Car_needs_the_least_room_to_turn_around()
+        {
+            yield return TestScene.Load();
+            var vehicle = TestScene.FindVehicle();
+
+            var room = Measure(model =>
+            {
+                Prepare(vehicle, model, TestScene.OpenGround, heading: 0f);
+                TestScene.Simulate(1.2f, (vehicle, new VehicleInput { Throttle = 1f }));
+                var start = vehicle.transform.position.z;
+                while (vehicle.GetComponent<Rigidbody>().linearVelocity.z > 0f) TestScene.Simulate(TestScene.DeltaTime, (vehicle, new VehicleInput { Throttle = 1f, Steer = 1f }));
+                return vehicle.transform.position.z - start;
+            });
+            foreach (var other in room.Keys.Where(other => other != BumperCar))
+                Assert.That(room[BumperCar], Is.LessThan(room[other] / 1.1f), $"against {other}");
+        }
+
+        [UnityTest]
+        public IEnumerator The_pickup_Bumps_the_hardest_and_the_Bumper_Car_harder_than_the_mini_and_the_buggy()
         {
             yield return TestScene.Load();
             var vehicle = TestScene.FindVehicle();
             var bumped = Object.Instantiate(vehicle);
 
-            AssertStandsOut(Pickup, by: 1.15f, model =>
+            var pushed = Measure(model =>
             {
                 Prepare(vehicle, model, TestScene.OpenGround + Vector3.back * 9f, heading: 0f);
                 TestScene.Place(bumped, TestScene.OpenGround, heading: 90f);
                 TestScene.Simulate(1.2f, (vehicle, new VehicleInput { Throttle = 1f }), (bumped, default));
                 return bumped.transform.position.z - TestScene.OpenGround.z;
             });
+            AssertIsAhead(pushed, Pickup, by: 1.15f);
+            foreach (var other in new[] { Mini, Buggy }) Assert.That(pushed[BumperCar], Is.GreaterThan(pushed[other] * 1.15f), $"against {other}");
         }
 
         [UnityTest]
-        public IEnumerator The_sports_car_is_the_fastest_on_a_straight()
+        public IEnumerator The_sports_car_is_the_fastest_on_a_straight_and_the_Bumper_Car_the_slowest()
         {
             yield return TestScene.Load();
             var vehicle = TestScene.FindVehicle();
 
-            AssertStandsOut(SportsCar, by: 1.05f, model =>
+            var speeds = Measure(model =>
             {
                 Prepare(vehicle, model, TestScene.OpenGround, heading: 90f);
                 TestScene.Simulate(1.7f, (vehicle, new VehicleInput { Throttle = 1f }));
                 return vehicle.ForwardSpeed;
             });
+            AssertIsAhead(speeds, SportsCar, by: 1.05f);
+            Assert.That(speeds.OrderBy(entry => entry.Value).First().Key, Is.EqualTo(BumperCar));
         }
 
         [UnityTest]
@@ -132,10 +162,18 @@ namespace Bumpolino.Tests
         }
 
         /// <summary>One is ahead of all others in something, by at least this factor.</summary>
-        void AssertStandsOut(string name, float by, System.Func<VehicleModel, float> measure)
+        void AssertStandsOut(string name, float by, System.Func<VehicleModel, float> measure) => AssertIsAhead(Measure(measure), name, by);
+
+        /// <summary>By the names of the Vehicle Models.</summary>
+        Dictionary<string, float> Measure(System.Func<VehicleModel, float> measure)
         {
             var measured = models.All.ToDictionary(model => model.name, measure);
             TestContext.WriteLine(string.Join(", ", measured.Select(entry => $"{entry.Key} {entry.Value:F2}")));
+            return measured;
+        }
+
+        static void AssertIsAhead(Dictionary<string, float> measured, string name, float by)
+        {
             foreach (var other in measured.Keys.Where(other => other != name))
                 Assert.That(measured[name], Is.GreaterThan(measured[other] * by), $"{name} against {other}");
         }
