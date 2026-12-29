@@ -214,9 +214,18 @@
 
 /* There are many options, and the lobby may be above them. */
 .crowded .row {
-    margin-bottom: 3px;
-    padding: 1px 40px;
+    margin-bottom: 2px;
+    padding: 0 40px;
     font-size: 30px;
+}
+
+.crowded .lobby {
+    margin-bottom: 4px;
+}
+
+.crowded .lobby-player {
+    margin-bottom: 4px;
+    padding: 2px 12px;
 }
 
 .row > .caption {
