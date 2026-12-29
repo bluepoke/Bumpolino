@@ -40,7 +40,7 @@ In Portainer: **Stacks → Add stack**, and paste `compose.yaml`. Set these vari
 
 ## Update
 
-Every PC needs the same version of the game as the Server. Raise the version in Unity (Project Settings → Player → Version), build and upload the image again, and choose **Update the stack**. That ends all running games. Then give the new version of the game to everybody.
+Every PC needs the same version of the game as the Server. Upload the package of the new release, or raise the version in Unity (Project Settings → Player → Version) and build one. Then choose **Update the stack**. That ends all running games. Then give the new version of the game to everybody.
 
 ## Look after it
 
