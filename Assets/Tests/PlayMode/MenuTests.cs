@@ -535,8 +535,7 @@ namespace Bumpolino.Tests
             var race = Object.FindAnyObjectByType<Race>();
             Assert.That(Players.Select(race.CupPointsOf), Is.EqualTo(new[] { 10, 8 }));
             Assert.That(MetresBehindLine(race, Players[1]), Is.EqualTo(5f).Within(0.5f), "the last one starts at the front");
-            Assert.That(MetresBehindLine(race, Players[0]), Is.EqualTo(5f).Within(0.5f), "right beside them");
-            Assert.That(race.Track.LaneOf(Players[1].transform.position, race.Track.NearestPoint(Players[1].transform.position)), Is.LessThan(0f), "on the first place");
+            Assert.That(MetresBehindLine(race, Players[0]), Is.EqualTo(10f).Within(0.5f), "on the place behind them");
 
             yield return FinishRace(winner: 1);
             Assert.That(OverallStandings(), Is.EqualTo(new[] { "1st, Player 2, +10, 18", "2nd, Player 1, +8, 18" }), "the last Race decides");
@@ -582,7 +581,7 @@ namespace Bumpolino.Tests
             race = Object.FindAnyObjectByType<Race>();
             Assert.That(race.Standings.ToDictionary(LookOf, race.CupPointsOf), Is.EquivalentTo(before));
             Assert.That(LevelsOfBots(), Is.EqualTo(levels));
-            var grid = race.Standings.OrderBy(vehicle => Mathf.Round(MetresBehindLine(race, vehicle))).ThenBy(vehicle => race.Track.LaneOf(vehicle.transform.position, race.Track.NearestPoint(vehicle.transform.position)));
+            var grid = race.Standings.OrderBy(vehicle => MetresBehindLine(race, vehicle));
             Assert.That(grid.Select(race.CupPointsOf), Is.Ordered);
         }
 

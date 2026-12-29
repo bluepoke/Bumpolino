@@ -9,7 +9,7 @@ using UnityEngine.TestTools;
 
 namespace Bumpolino.Tests
 {
-    /// <summary>The dust, the sparks and the shaking screen.</summary>
+    /// <summary>The dust, the sparks, the shaking screen and the push of a Start Boost.</summary>
     public class EffectTests
     {
         Track track;
@@ -124,6 +124,26 @@ namespace Bumpolino.Tests
             Assert.That(SplitScreen.ViewOf(other).Camera.GetComponent<CameraShake>().IsShaking, Is.True);
             Assert.That(SplitScreen.ViewOf(vehicle).Camera.GetComponent<CameraShake>().IsShaking, Is.False);
         }
+
+        [UnityTest]
+        public IEnumerator A_Start_Boost_lifts_the_front_wheels_for_a_moment()
+        {
+            yield return Load("RaceCircuit");
+            yield return Drive(0.5f);
+            Assert.That(RiseOfFrontWheels(), Is.EqualTo(0f).Within(0.05f));
+
+            // All that another PC hears of it from the Host.
+            race.Accept(vehicle, new RaceProgress { SecondsLeftOfStartBoost = 1.2f }, 1);
+            yield return Drive(0.3f);
+            Assert.That(RiseOfFrontWheels(), Is.GreaterThan(0.4f));
+            Assert.That(vehicle.transform.up.y, Is.GreaterThan(0.999f), "only to look at");
+            yield return Drive(0.8f);
+            Assert.That(vehicle.IsBoosted, Is.True);
+            Assert.That(RiseOfFrontWheels(), Is.EqualTo(0f).Within(0.05f), "over before the Start Boost is");
+        }
+
+        /// <summary>m above the rear ones.</summary>
+        float RiseOfFrontWheels() => vehicle.transform.Find("Wheel Front Left").position.y - vehicle.transform.Find("Wheel Rear Left").position.y;
 
         IEnumerator Load(string scene)
         {

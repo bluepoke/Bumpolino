@@ -57,6 +57,15 @@ namespace Bumpolino.Simulation
             lastPosition = position;
         }
 
+        /// <summary>Settles which Checkpoints it has to pass on the way to the start line, so that it does not miss them there.</summary>
+        /// <param name="checkpoints">How many of them there are.</param>
+        public void StartBehind(int checkpoints)
+        {
+            var progress = Progress;
+            progress.CheckpointsGoneBack = checkpoints;
+            Progress = progress;
+        }
+
         /// <summary>Looks at what has happened since the last step.</summary>
         /// <returns>The share of the step after which the Vehicle has passed a Checkpoint, or 1.</returns>
         public float Observe(Track track)

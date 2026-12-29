@@ -10,7 +10,7 @@ namespace Bumpolino.Rules
         /// <summary>Counts those passed in the right order, over all laps. A single one left out in between counts as well.</summary>
         public int CheckpointsPassed;
 
-        /// <summary>How many of the last passed Checkpoints lie ahead again, because the Vehicle has turned around.</summary>
+        /// <summary>How many of the last passed Checkpoints lie ahead again, because the Vehicle has turned around or starts behind them.</summary>
         public int CheckpointsGoneBack;
 
         /// <summary>The Vehicle has left out at least two Checkpoints in a row and has to go back.</summary>

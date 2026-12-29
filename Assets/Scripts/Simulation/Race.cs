@@ -23,8 +23,13 @@ namespace Bumpolino.Simulation
         public const int StartPlaces = 8;
 
         const int MetresToStartLine = 5;
-        const int MetresBetweenStartRows = 5;
-        const float MetresBetweenStartColumns = 4.4f;
+
+        // Longer than a Vehicle, so that nobody starts beside anybody else. The next one in the same column is so far away
+        // that not even the fastest reaches it during a Start Boost.
+        const int MetresBetweenStartPlaces = 5;
+
+        // m to the right of the middle of the road, from the front to the back and over again.
+        static readonly float[] StartColumns = { -3.4f, 0f, 3.4f };
 
         // Enough for a Driver who comes along to notice a Vehicle that appears.
         const float SecondsToReact = 1.5f;
@@ -132,7 +137,8 @@ namespace Bumpolino.Simulation
             var entry = new RaceEntry(vehicle, marker is { } wanted && free.Contains(wanted) ? wanted : free[0], playerNumber, playerName, entrant?.Racer, entrant?.Points ?? 0);
             var place = entrant is { } placed ? StartPlace(placed.StartPlace) : PlaceWithMostRoom(Enumerable.Range(0, StartPlaces).Select(StartPlace), entry);
             var point = track.NearestPoint(place);
-            entry.PlaceAt(place, track.ForwardAt(point), track.UpAt(point));
+            entry.PlaceAt(place, track.ForwardAt(0), track.UpAt(point));
+            entry.StartBehind(CheckpointsUpToLine(point));
             Add(entry);
             somebodyEntered = true;
         }
@@ -206,11 +212,17 @@ namespace Bumpolino.Simulation
             entry.PlaceAt(PlaceWithMostRoom(ResetLanes.Select(metres => middle + checkpoint.Right * metres), entry), checkpoint.Forward, checkpoint.Up);
         }
 
+        /// <summary>Counted from 0 at the front. In a straight line behind the others of its column, even where the road still bends.</summary>
         Vector3 StartPlace(int number)
         {
-            var point = track.CentreLine.Count - MetresToStartLine - number / 2 * MetresBetweenStartRows;
-            return track.PointBeside(point, (number % 2 - 0.5f) * MetresBetweenStartColumns) + Vector3.up * RideHeight;
+            var behind = MetresToStartLine + number * MetresBetweenStartPlaces;
+            var place = track.CentreLine[0] - track.ForwardAt(0) * behind + track.RightAt(0) * StartColumns[number % StartColumns.Length];
+            var point = track.NearestPoint(place, track.CentreLine.Count - behind);
+            return track.PointBeside(point, track.LaneOf(place, point)) + Vector3.up * RideHeight;
         }
+
+        /// <summary>How many Checkpoints there are between a point of the centre line and the start line. One right there is among them.</summary>
+        int CheckpointsUpToLine(int point) => Enumerable.Range(1, track.Checkpoints.Count - 1).Count(checkpoint => track.PointOf(checkpoint) >= point);
 
         /// <summary>The first one that is free, or else the one that all other Vehicles and the Obstacles stay furthest away from.</summary>
         Vector3 PlaceWithMostRoom(IEnumerable<Vector3> places, RaceEntry entry)
