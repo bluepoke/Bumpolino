@@ -129,7 +129,7 @@ namespace Bumpolino.Simulation
             var state = State;
             (state.PunchAside, state.PunchAhead) = (way.x, way.z);
             State = state;
-            if (!target.State.IsShielded) target.vehicle.TakePunch(body.rotation * (way.x < 0f ? Vector3.left : Vector3.right));
+            if (!target.State.IsShielded) target.vehicle.TakePunch(body.rotation * (way.x < 0f ? Vector3.left : Vector3.right), vehicle);
         }
 
         void DropOilSlick()
