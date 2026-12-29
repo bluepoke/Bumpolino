@@ -187,6 +187,7 @@ namespace Bumpolino.Tests
             yield return FinishRace();
             InputSystem.RemoveDevice(gamepads[0]);
             yield return WaitForQuestion();
+            yield return SkipAwards(keyboard.spaceKey);
             yield return Tap(keyboard.spaceKey);
             yield return null;
             Assert.That(Object.FindAnyObjectByType<Race>().Clock.Phase, Is.EqualTo(RacePhase.Gathering));
@@ -718,6 +719,7 @@ namespace Bumpolino.Tests
             Assert.That(TestScene.Results().Count(result => result.Contains(", Bo,") || result.Contains(", Al,") || result.Contains(", Player 3,")), Is.EqualTo(3));
 
             yield return WaitForQuestion();
+            yield return SkipAwards();
             yield return Tap(gamepads[0].dpad.right, gamepads[0].buttonSouth);
             yield return null;
             Assert.That(TestScene.AllShown("player"), Is.EqualTo(new[] { "Bo", "Al", "Player 3", "Player 4" }), "still there");
@@ -1298,7 +1300,8 @@ namespace Bumpolino.Tests
         }
 
         /// <summary>Waits for them first.</summary>
-        IEnumerator SkipAwards()
+        /// <param name="button">That of the first gamepad if there is none.</param>
+        IEnumerator SkipAwards(ButtonControl button = null)
         {
             Object.FindAnyObjectByType<Race>().Step(6f);
             yield return null;
@@ -1306,7 +1309,7 @@ namespace Bumpolino.Tests
             Assert.That(TestScene.AllShown("award-name").Length, Is.EqualTo(Players.Count()));
             Object.FindAnyObjectByType<Race>().Step(1f);
             yield return null;
-            yield return Tap(gamepads[0].buttonSouth);
+            yield return Tap(button ?? gamepads[0].buttonSouth);
         }
 
         IEnumerator AssertDrivesAlone(int player, ButtonControl throttle)
