@@ -6,6 +6,7 @@ bot = Bot
 menu.join = Press Space, Enter or A
 menu.no-place = The game is full
 title.press = Press button
+title.version = Version {0}
 menu.how-to-join = Join: Space (WASD), Enter (arrows) or A (gamepad)
 menu.how-to-choose = Left/right: Vehicle   Up/down: symbol   Space, Enter, A: ready   Esc, Backspace, B: back
 menu.how-to-read = Left/right: other pages   Esc, Backspace, B: back

@@ -11,11 +11,13 @@ Runs games over the internet. A small service (`Manager`) keeps the list of game
 
 ## Build
 
+[The latest release](https://github.com/bluepoke/Bumpolino/releases/latest) has this package ready as `bumpolino-server.tar.gz`. With it, only step 3 is left.
+
 1. In Unity: **Bumpolino → Build for the Server**. The game ends up in `Server/game`.
 2. Pack what Docker needs, in the root of the repository:
 
    ```
-   tar -czf Builds/bumpolino-server.tar.gz --exclude=bin --exclude=obj --exclude="*_BackUpThisFolder*" -C Server Dockerfile -C .. Server/Manager Server/game Assets/Scripts/Rules
+   tar -czf Builds/bumpolino-server.tar.gz --exclude=bin --exclude=obj --exclude="*_BackUpThisFolder*" -C Server Dockerfile -C .. Server/Manager Server/game Assets/Scripts/Rules LICENSE LICENSE-ASSETS.md LICENSES.md
    ```
 
 3. In Portainer: **Images → Build a new image → Upload**. Name `bumpolino-server:latest`, the file from step 2. It has the Dockerfile at the top, where Portainer looks for it.

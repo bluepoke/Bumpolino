@@ -61,14 +61,14 @@ namespace Bumpolino.Tests
         }
 
         [UnityTest]
-        public IEnumerator Only_the_title_and_what_to_do_can_be_read([Values("English", "German")] string language)
+        public IEnumerator Only_the_title_what_to_do_and_the_version_can_be_read([Values("English", "German")] string language)
         {
             Texts.Language = language;
             yield return StartGame();
             var screens = Object.FindObjectsByType<UIDocument>().Select(document => document.rootVisualElement).Where(TestScene.IsShown).ToArray();
             Assert.That(screens.Length, Is.EqualTo(1));
             Assert.That(screens[0].Q("lettering").resolvedStyle.backgroundImage.texture, Is.Not.Null);
-            Assert.That(screens[0].Query<Label>().ToList().Select(label => label.text), Is.EqualTo(new[] { language == "English" ? "Press button" : "Taste drücken" }));
+            Assert.That(screens[0].Query<Label>().ToList().Select(label => label.text), Is.EqualTo(new[] { language == "English" ? "Press button" : "Taste drücken", $"Version {Application.version}" }));
         }
 
         [UnityTest]

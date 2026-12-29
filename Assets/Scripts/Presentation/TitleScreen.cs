@@ -28,8 +28,10 @@ namespace Bumpolino.Presentation
 
         IEnumerator Start()
         {
-            press = GetComponent<UIDocument>().rootVisualElement.Q<Label>("press");
+            var root = GetComponent<UIDocument>().rootVisualElement;
+            press = root.Q<Label>("press");
             press.text = Texts.Get("title.press");
+            root.Q<Label>("version").text = Texts.Get("title.version", Application.version);
             // The Track takes the place of everything else.
             DontDestroyOnLoad(gameObject);
             SceneManager.sceneLoaded += Arrive;

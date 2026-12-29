@@ -17,7 +17,9 @@ A cute arcade racing game in a toy world. Up to eight Vehicles race on compact T
 - **Help in the menu** with the controls, the Power-Ups and what else to know before the first Race.
 - **German and English.**
 
-The game is still in development. There is no download yet. [The open issues](https://github.com/bluepoke/Bumpolino/issues) show what comes next.
+## Download
+
+[The latest release](https://github.com/bluepoke/Bumpolino/releases/latest) has the game for Windows as `bumpolino-windows.zip`. Unpack it and start `Bumpolino.exe`. Nothing has to be installed. Windows may warn at the first start, because the program is not signed.
 
 ## Controls
 
@@ -41,7 +43,7 @@ Whoever accelerates at the right moment of the traffic lights gets a Start Boost
 - **On the LAN:** one PC opens a LAN game in the menu, and the others find it in their list. Windows may ask whether the game may use the network. It needs UDP ports 7978 to 7986.
 - **Over the internet:** games have a name and, if you like, a Join Code. They run on our own server, `bumpolino.schicht8.eu`. [Server/README.md](Server/README.md) explains how to set up another one. Start the game with `-server https://your.address` to use it.
 
-All PCs need the same version of the game.
+All PCs and the Server need the same version of the game. The title screen shows it.
 
 ## Build it
 

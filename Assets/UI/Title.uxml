@@ -4,5 +4,6 @@
     <ui:VisualElement class="screen title-screen" picking-mode="Ignore">
         <ui:VisualElement name="lettering" class="lettering" picking-mode="Ignore" />
         <ui:Label name="press" class="plate press" picking-mode="Ignore" />
+        <ui:Label name="version" class="plate version" picking-mode="Ignore" />
     </ui:VisualElement>
 </ui:UXML>

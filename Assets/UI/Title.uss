@@ -15,3 +15,11 @@
     padding: 10px 40px;
     font-size: 52px;
 }
+
+.version {
+    position: absolute;
+    right: 28px;
+    bottom: 24px;
+    padding: 4px 18px;
+    font-size: 26px;
+}
