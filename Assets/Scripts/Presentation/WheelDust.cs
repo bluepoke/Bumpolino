@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Bumpolino.Rules;
 using Bumpolino.Simulation;
 using UnityEngine;
 
@@ -6,7 +7,8 @@ namespace Bumpolino.Presentation
 {
     /// <summary>
     /// Lets the rear wheels raise dust on whatever is loose, in its colour and the more the faster they roll. Whoever lands
-    /// after a flight raises a cloud of it all around, on every ground but water.
+    /// after a flight raises a cloud of it all around, on every ground but water. In the rain it is spray instead, on hard
+    /// ground too.
     /// </summary>
     [RequireComponent(typeof(ParticleSystem))]
     public sealed class WheelDust : MonoBehaviour
@@ -27,6 +29,7 @@ namespace Bumpolino.Presentation
         const float ShareAboveGround = 0.4f;
 
         const float ThickestDust = 0.62f;
+        const float ThickestSpray = 0.45f;
 
         // So that a whole row of Vehicles can be seen through the dust of those in front. m between two of them.
         const float ShareInFrontOfOthers = 0.25f;
@@ -35,6 +38,7 @@ namespace Bumpolino.Presentation
 
         static readonly Color Snow = new Color(0.95f, 0.97f, 1f);
         static readonly Color OfHardGround = new Color(0.82f, 0.81f, 0.79f);
+        static readonly Color Spray = new Color(0.86f, 0.93f, 1f);
 
         [SerializeField] Contest race;
         [SerializeField] WheelSounds grounds;
@@ -79,7 +83,7 @@ namespace Bumpolino.Presentation
                 for (var wheel = FirstRearWheel; wheel < Wheels; wheel++)
                 {
                     var place = PlaceOf(vehicle, wheel);
-                    if (!IsLoose(grounds.GroundAt(place), out var colour)) continue;
+                    if (!IsRaisedFrom(grounds.GroundAt(place), out var colour)) continue;
                     Raise(place - velocity * (Random.value * Time.deltaTime), velocity * ShareOfSpeedKept + Vector3.up * Random.Range(0.4f, 1.2f), Mathf.Lerp(1.2f, 2.4f, force), colour, thickness);
                 }
         }
@@ -104,16 +108,24 @@ namespace Bumpolino.Presentation
                 var place = PlaceOf(vehicle, wheel);
                 var ground = grounds.GroundAt(place);
                 if (ground == WheelGround.Water) continue;
-                if (!IsLoose(ground, out var colour)) colour = OfHardGround;
+                if (!IsRaisedFrom(ground, out var colour)) colour = OfHardGround;
                 var outwards = Vector3.ProjectOnPlane(place - vehicle.transform.position, Vector3.up).normalized;
                 for (var i = Mathf.RoundToInt(Mathf.Lerp(3f, MostPuffsPerWheel, force)); i > 0; i--)
                     Raise(place, Quaternion.Euler(0f, Random.Range(-60f, 60f), 0f) * outwards * Random.Range(1.5f, 4.5f) + velocity * ShareOfSpeedKept + Vector3.up * Random.Range(0.3f, 1.3f), Mathf.Lerp(1.8f, 2.8f, force), colour, 1f);
             }
         }
 
-        /// <param name="colour">That of its dust. Means nothing if there is none.</param>
-        bool IsLoose(WheelGround ground, out Color colour)
+        bool IsRaining => race.Venue.Weather == Weather.Rain;
+
+        /// <param name="colour">That of its dust or spray. Means nothing if there is none.</param>
+        bool IsRaisedFrom(WheelGround ground, out Color colour)
         {
+            if (IsRaining)
+            {
+                colour = Spray;
+                // There the drops fly.
+                return ground != WheelGround.Water;
+            }
             colour = ground switch
             {
                 WheelGround.Snow => Snow,
@@ -130,7 +142,7 @@ namespace Bumpolino.Presentation
         {
             size *= Random.Range(0.8f, 1.25f);
             colour *= Random.Range(0.92f, 1.08f);
-            colour.a = ThickestDust * thickness;
+            colour.a = (IsRaining ? ThickestSpray : ThickestDust) * thickness;
             puffs.Emit(new ParticleSystem.EmitParams
             {
                 // So that the ground doesn't cut off its lower half.

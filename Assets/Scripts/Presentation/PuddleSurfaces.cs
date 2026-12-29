@@ -8,10 +8,10 @@ using UnityEngine.Splines;
 namespace Bumpolino.Presentation
 {
     /// <summary>
-    /// Shows the puddles of a Track. They mirror what is above them, seen by a second camera from below, and carry
+    /// Shows the puddles of a Track or an Arena. They mirror what is above them, seen by a second camera from below, and carry
     /// waves that run out in rings. Moves on after the cameras of the Players did, each of which sees mirror images of its own.
     /// </summary>
-    [ExecuteAlways, RequireComponent(typeof(Track)), DefaultExecutionOrder(100)]
+    [ExecuteAlways, RequireComponent(typeof(Venue)), DefaultExecutionOrder(100)]
     public sealed class PuddleSurfaces : MonoBehaviour
     {
         const float HeightAboveRoad = 0.08f;
@@ -38,7 +38,7 @@ namespace Bumpolino.Presentation
         readonly Collider[] near = new Collider[32];
         readonly List<Surface> calm = new List<Surface>();
         readonly Vector4[] wavesForShader = new Vector4[MostWaves];
-        Track track;
+        Venue venue;
         IReadOnlyList<PlayerView> views;
         Camera mirrorCamera;
 
@@ -47,14 +47,16 @@ namespace Bumpolino.Presentation
 
         void OnEnable()
         {
-            track = GetComponent<Track>();
+            venue = GetComponent<Venue>();
             Spline.Changed += FollowCurve;
+            venue.WeatherChanged += Build;
             Build();
         }
 
         void OnDisable()
         {
             Spline.Changed -= FollowCurve;
+            venue.WeatherChanged -= Build;
             Clear();
             if (mirrorCamera) Remove(mirrorCamera.gameObject);
             waves.Clear();
@@ -63,7 +65,7 @@ namespace Bumpolino.Presentation
 
         void FollowCurve(Spline changed, int knot, SplineModification modification)
         {
-            if (changed != GetComponent<SplineContainer>().Spline) return;
+            if (venue is not Track track || changed != GetComponent<SplineContainer>().Spline) return;
             track.Refresh();
             Build();
         }
@@ -186,14 +188,14 @@ namespace Bumpolino.Presentation
             Clear();
             views = SplitScreen.Views;
             foreach (var view in views)
-                foreach (var puddle in track.Puddles) surfaces.Add(MakeSurface(puddle, view));
+                foreach (var puddle in venue.Puddles) surfaces.Add(MakeSurface(puddle, view));
         }
 
         Surface MakeSurface(Puddle puddle, PlayerView view)
         {
             var part = new GameObject("Puddle", typeof(MeshFilter), typeof(MeshRenderer)) { layer = view.LayerOfPuddles, hideFlags = HideFlags.HideAndDontSave };
             part.transform.SetParent(transform, false);
-            var pose = track.PoseAt(puddle.metres, puddle.beside);
+            var pose = venue.MiddleOf(puddle);
             var mesh = MakeMesh(puddle, pose.up);
             part.GetComponent<MeshFilter>().sharedMesh = mesh;
             var shown = part.GetComponent<MeshRenderer>();
@@ -220,7 +222,7 @@ namespace Bumpolino.Presentation
                 for (var corner = 0; corner < Corners; corner++)
                 {
                     var share = ring / (float)Rings;
-                    vertices.Add(transform.InverseTransformPoint(track.PointIn(puddle, corner * 2f * Mathf.PI / Corners, share) + Vector3.up * HeightAboveRoad));
+                    vertices.Add(transform.InverseTransformPoint(venue.PointIn(puddle, corner * 2f * Mathf.PI / Corners, share) + Vector3.up * HeightAboveRoad));
                     shares.Add(new Vector2(share, 0f));
                     if (ring == Rings) continue;
                     var (inner, nextInner) = (ring * Corners + corner, ring * Corners + (corner + 1) % Corners);

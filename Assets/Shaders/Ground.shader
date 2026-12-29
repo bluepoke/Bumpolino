@@ -17,6 +17,7 @@ Shader "Bumpolino/Ground"
         _PatchStrength("Strength of the Patches", Range(0, 1)) = 0.6
         _Mixing("Mixing with Copies in other Sizes and Directions", Range(0, 1)) = 1
         _Smoothness("Smoothness", Range(0, 1)) = 0
+        _ShineInRain("How much it shines in the rain", Range(0, 1)) = 0.2
         _Rocks("How much bare Rock, first where it is steep", Range(0, 1)) = 0
         _RockColor("Colour of the Rock", Color) = (0.5, 0.48, 0.45, 1)
         _SnowFrom("Snow from this Height on (m)", Float) = 1000
@@ -46,6 +47,7 @@ Shader "Bumpolino/Ground"
             half _PatchStrength;
             half _Mixing;
             half _Smoothness;
+            half _ShineInRain;
             half _Rocks;
             half4 _RockColor;
             float _SnowFrom;

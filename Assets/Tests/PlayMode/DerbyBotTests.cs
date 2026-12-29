@@ -47,6 +47,17 @@ namespace Bumpolino.Tests
         }
 
         [UnityTest]
+        public IEnumerator They_hunt_each_other_in_the_rain_too()
+        {
+            if (scene == "RectangularArena") Assert.Ignore("It never rains there");
+            yield return Drive(BotChoice.Medium, blocks: 0, Weather.Rain);
+
+            Assert.That(bumps + crashes, Is.GreaterThan(Minutes * 10f), "hunt each other");
+            Assert.That(longestStop, Is.LessThan(15f), "nobody stays in one place");
+            Assert.That(resets, Is.LessThanOrEqualTo(MostResets), "seldom stuck");
+        }
+
+        [UnityTest]
         public IEnumerator They_drive_around_Obstacles()
         {
             yield return Drive(BotChoice.Hard, blocks: 5);
@@ -85,12 +96,13 @@ namespace Bumpolino.Tests
 
         /// <summary>Lets eight Bots drive a whole Derby and notes what happens.</summary>
         /// <param name="blocks">How many fixed Obstacles stand around.</param>
-        IEnumerator Drive(BotChoice choice, int blocks)
+        IEnumerator Drive(BotChoice choice, int blocks, Weather weather = Weather.Sun)
         {
             yield return SceneManager.LoadSceneAsync(scene);
             derby = Object.FindAnyObjectByType<Derby>();
             arena = Object.FindAnyObjectByType<Arena>();
             bots = Object.FindAnyObjectByType<Bots>();
+            arena.Weather = weather;
             Random.InitState(1);
             bots.Choice = choice;
             var block = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Concrete Block.prefab");

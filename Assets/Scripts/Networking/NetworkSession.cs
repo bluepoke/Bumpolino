@@ -51,6 +51,7 @@ namespace Bumpolino.Networking
         readonly Dictionary<int, string> idsOfPCs = new Dictionary<int, string>();
         Lobby lobby;
         Cup cup;
+        Weather weather;
         LanBeacon beacon;
         ushort port;
         float newsAt;
@@ -382,6 +383,7 @@ namespace Bumpolino.Networking
             racing.UnionWith(lobby.ReadyPCs);
             if (cup != null) cupPCs.UnionWith(racing.Select(pc => idsOfPCs[pc]));
             onTrack.Clear();
+            weather = RaceSetup.DrawWeather(options, cup);
             raceNumber++;
             TellNews();
         }
@@ -575,6 +577,7 @@ namespace Bumpolino.Networking
                     Options = SentOptions.Of(options, NextTrack),
                     Stage = cup?.Stage,
                     IsRaceRunning = racing.Count > 0,
+                    Weather = weather,
                     Race = racing.Contains(pc) ? raceNumber : 0
                 };
                 if (lastNews.TryGetValue(pc, out var last) && message.IsSameAs(last)) continue;
@@ -663,7 +666,7 @@ namespace Bumpolino.Networking
             isOnTheWay = true;
             vehiclesFollowed = 0;
             yield return LetVehiclesGo();
-            RaceSetup.Current = RaceSetup.Shared(playersHere.ToArray(), raceOptions, cup, stage);
+            RaceSetup.Current = RaceSetup.Shared(playersHere.ToArray(), raceOptions, cup, stage, isHost ? weather : news.Weather);
             yield return SceneManager.LoadSceneAsync(track);
             // So that the Track has set itself up.
             yield return null;

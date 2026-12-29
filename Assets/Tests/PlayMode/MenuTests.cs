@@ -217,7 +217,7 @@ namespace Bumpolino.Tests
             yield return Tap(confirm);
 
             var options = TestScene.AllShown("caption");
-            Assert.That(options, Is.EqualTo(new[] { "Cup", "Track", "Laps", "Bots", "Refuelling", "Screen shake", "Music", "Sounds", "Resolution", "Language", "Start the Race", "LAN game", "Internet game", "Help", "Quit" }));
+            Assert.That(options, Is.EqualTo(new[] { "Cup", "Track", "Weather", "Laps", "Bots", "Refuelling", "Screen shake", "Music", "Sounds", "Resolution", "Language", "Start the Race", "LAN game", "Internet game", "Help", "Quit" }));
             Assert.That(Selected, Is.EqualTo("Start the Race"), "one more press is enough");
             yield return Push(down);
             Assert.That(Selected, Is.EqualTo("LAN game"));
@@ -242,6 +242,7 @@ namespace Bumpolino.Tests
         {
             yield return JoinAlone();
             yield return SetUp("Track", "City");
+            yield return SetUp("Weather", "Rain");
             yield return SetUp("Laps", "2");
             yield return SetUp("Bots", "Hard");
             yield return SetUp("Refuelling", "Off");
@@ -249,6 +250,7 @@ namespace Bumpolino.Tests
 
             var race = Object.FindAnyObjectByType<Race>();
             Assert.That(SceneManager.GetActiveScene().name, Is.EqualTo("City"));
+            Assert.That(race.Track.Weather, Is.EqualTo(Weather.Rain));
             Assert.That(race.Configuration.Laps, Is.EqualTo(2));
             Assert.That(race.HasRefuelling, Is.False);
             Assert.That(Object.FindAnyObjectByType<Bots>().Choice, Is.EqualTo(BotChoice.Hard));
@@ -433,6 +435,7 @@ namespace Bumpolino.Tests
             yield return Tap(keyboard.sKey);
             var chosen = LookOf(Vehicles()[0]);
             yield return Tap(keyboard.spaceKey);
+            yield return SetUp("Weather", "Random");
             yield return SetUp("Laps", "7");
             yield return SetUp("Bots", "None");
             yield return SetUp("Refuelling", "Off");
@@ -453,7 +456,7 @@ namespace Bumpolino.Tests
             yield return Tap(keyboard.spaceKey);
             Assert.That(LookOf(Vehicles()[0]), Is.EqualTo(chosen));
             yield return Tap(keyboard.spaceKey);
-            Assert.That(TestScene.AllShown("value"), Is.EqualTo(new[] { "< Aus >", "< Rennstrecke >", "< 7 >", "< Keine >", "< Aus >", "< Aus >", "< 4 >", "< 9 >", "< 1280 × 720 >", "< Deutsch >" }));
+            Assert.That(TestScene.AllShown("value"), Is.EqualTo(new[] { "< Aus >", "< Rennstrecke >", "< Zufällig >", "< 7 >", "< Keine >", "< Aus >", "< Aus >", "< 4 >", "< 9 >", "< 1280 × 720 >", "< Deutsch >" }));
         }
 
         [UnityTest]

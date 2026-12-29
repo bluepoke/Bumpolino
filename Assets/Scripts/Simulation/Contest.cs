@@ -52,7 +52,8 @@ namespace Bumpolino.Simulation
 
         private protected int Finished => entries.Count(entry => entry.Progress.HasFinished);
 
-        private protected abstract Venue Venue { get; }
+        /// <summary>The Track or the Arena.</summary>
+        public abstract Venue Venue { get; }
 
         /// <summary>Where a Vehicle starts and which way it faces.</summary>
         /// <param name="number">Counted from 0.</param>

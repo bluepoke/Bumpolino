@@ -80,9 +80,9 @@ namespace Bumpolino.Presentation
         /// <summary>What a wheel at this place rolls on.</summary>
         public WheelGround GroundAt(Vector3 place)
         {
+            if (race.Venue.IsWet(place)) return WheelGround.Water;
             // An Arena is all land.
             if (race is not Race { Track: var track }) return land;
-            if (track.IsWet(place)) return WheelGround.Water;
             if (track.IsBesideRoad(place)) return place.y > snowFrom ? WheelGround.Snow : land;
             if (track.IsPlanked(track.NearestPoint(place))) return WheelGround.Wood;
             return track.IsUnpaved ? WheelGround.Gravel : WheelGround.Asphalt;

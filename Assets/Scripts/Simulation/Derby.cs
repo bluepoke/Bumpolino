@@ -19,7 +19,7 @@ namespace Bumpolino.Simulation
         /// <summary>Until everything ends.</summary>
         public float SecondsLeft => DerbyRules.SecondsLeft(Clock);
 
-        private protected override Venue Venue => arena;
+        public override Venue Venue => arena;
 
         public override IVehicleControls NewBot(Vehicle vehicle, BotLevel level, int seed) => new DerbyBot(vehicle, this, level, seed);
 

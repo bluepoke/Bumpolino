@@ -50,6 +50,7 @@ Material:
     - _Cull: 2
     - _PatchSize: 14
     - _PatchStrength: 0.7
+    - _ShineInRain: 1
     - _Smoothness: 0.1
     - _TextureSize: 5
     - _TextureStrength: 0.9

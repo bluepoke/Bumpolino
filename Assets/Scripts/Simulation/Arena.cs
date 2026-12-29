@@ -54,7 +54,8 @@ namespace Bumpolino.Simulation
         void Awake()
         {
             outline = null;
-            AddBox("Ground", Middle + Vector3.down * (DepthOfGround / 2f), Quaternion.identity, new Vector3(size.x + 2f * ThicknessOfWalls, DepthOfGround, size.y + 2f * ThicknessOfWalls));
+            var ground = AddBox("Ground", Middle + Vector3.down * (DepthOfGround / 2f), Quaternion.identity, new Vector3(size.x + 2f * ThicknessOfWalls, DepthOfGround, size.y + 2f * ThicknessOfWalls));
+            ground.AddComponent<TrackSurface>().Belong(this);
             for (var i = 0; i < Outline.Count; i++)
             {
                 var (from, to) = (Outline[i], Outline[(i + 1) % Outline.Count]);
@@ -65,12 +66,13 @@ namespace Bumpolino.Simulation
             }
         }
 
-        void AddBox(string what, Vector3 middle, Quaternion rotation, Vector3 dimensions)
+        GameObject AddBox(string what, Vector3 middle, Quaternion rotation, Vector3 dimensions)
         {
             var box = new GameObject(what);
             box.transform.SetParent(transform);
             box.transform.SetPositionAndRotation(middle, rotation);
             box.AddComponent<BoxCollider>().size = dimensions;
+            return box;
         }
 
         // In the Editor, where the size can change at any time.
@@ -190,6 +192,20 @@ namespace Bumpolino.Simulation
 
         public override bool CanLandAt(Vector3 place, Vector3 forward) => RoomAt(place) >= RoomToLand;
 
-        public override bool IsPuddleBelow(Vector3 place) => false;
+        // Its length leads away from the camera, and so do the metres, beginning at the lower edge of the picture.
+        public override Pose MiddleOf(Puddle puddle)
+        {
+            var (ground, up) = GroundAt(Middle + new Vector3(puddle.beside, 0f, puddle.metres - size.y / 2f));
+            return new Pose(ground, Quaternion.FromToRotation(Vector3.up, up));
+        }
+
+        public override Vector3 PointIn(Puddle puddle, float angle, float share)
+        {
+            var middle = MiddleOf(puddle);
+            var edge = puddle.EdgeAt(angle);
+            return middle.position + middle.rotation * new Vector3(edge.x, 0f, edge.y) * share;
+        }
+
+        public override bool IsPuddleBelow(Vector3 place) => IsInPuddle(GroundAt(place).point);
     }
 }

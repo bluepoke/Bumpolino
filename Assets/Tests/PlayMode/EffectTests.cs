@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Linq;
 using Bumpolino.Controls;
 using Bumpolino.Presentation;
 using Bumpolino.Rules;
@@ -38,6 +39,18 @@ namespace Bumpolino.Tests
             Assert.That(Dust, Is.Zero, "settles");
             yield return Roll(aside: track.RoadWidth / 2f + 3f);
             Assert.That(Dust > 0, Is.EqualTo(scene != "City"), "beside the road");
+        }
+
+        [UnityTest]
+        public IEnumerator In_the_rain_wheels_raise_spray_instead_of_dust([Values("RaceCircuit", "Beach")] string scene, [Values(0f, 10f)] float aside)
+        {
+            yield return Load(scene);
+            track.Weather = Weather.Rain;
+            yield return Roll(aside);
+            var raised = new ParticleSystem.Particle[Dust];
+            Object.FindAnyObjectByType<WheelDust>().GetComponent<ParticleSystem>().GetParticles(raised);
+            Assert.That(raised, Is.Not.Empty);
+            Assert.That(raised.All(drop => drop.startColor.b >= drop.startColor.r), "is of water, and dust is yellowish");
         }
 
         [UnityTest]

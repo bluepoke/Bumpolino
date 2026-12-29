@@ -74,6 +74,8 @@ Shader "Bumpolino/Puddle"
                 return frac((p.x + p.y) * p.z);
             }
 
+            #include "Wetness.hlsl"
+
             float Noise(float2 place)
             {
                 float2 cell = floor(place);
@@ -105,6 +107,7 @@ Shader "Bumpolino/Puddle"
                     float height = wave.w * _WaveHeight * exp(-1.1 * wave.z) * exp(-beyondCrest * beyondCrest * 9);
                     slope += away / max(distance, 0.05) * height * sin(beyondCrest * 14);
                 }
+                if (_Wetness > 0) slope += 0.5 * (SlopeOfDrops(place, 0.7) + SlopeOfDrops(place + 31.7, 1.1));
                 return slope;
             }
 
@@ -127,7 +130,7 @@ Shader "Bumpolino/Puddle"
 
                 float2 above = mirrored.xz / max(mirrored.y, 0.2) * 7;
                 half clouds = smoothstep(0.4, 0.8, Noise(above) * 0.75 + Noise(above * 2.3 + 7) * 0.25);
-                half3 image = lerp(_SkyColor.rgb, _CloudColor.rgb, clouds * 0.8);
+                half3 image = lerp(lerp(_SkyColor.rgb, RainySky, _Wetness), _CloudColor.rgb, clouds * lerp(0.8, 0.35, _Wetness));
 
                 float4 place = mul(_MirrorMatrix, float4(input.positionWS - float3(slope.x, 0, slope.y) * _Bend * 10, 1));
                 half4 things = SAMPLE_TEXTURE2D(_Mirror, sampler_LinearClamp, place.xy / place.w * 0.5 + 0.5);

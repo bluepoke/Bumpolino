@@ -23,6 +23,7 @@ namespace Bumpolino.Controls
                 PutOnShow();
                 return;
             }
+            GetComponent<Contest>().Venue.Weather = setup.Weather;
             // Only in tests, which let them in themselves.
             if (setup.Players.Count == 0 && !setup.IsShared) return;
 

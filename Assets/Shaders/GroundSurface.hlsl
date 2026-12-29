@@ -20,6 +20,8 @@ float Hash(float2 cell)
     return frac((p.x + p.y) * p.z);
 }
 
+#include "Wetness.hlsl"
+
 // Smooth random values between 0 and 1, one per unit.
 float Noise(float2 place)
 {
@@ -78,6 +80,20 @@ Varyings Vertex(Attributes input)
     return output;
 }
 
+// A film of water that mirrors the cloudy sky, thicker in some places than in others.
+half3 Shining(half3 colour, Varyings input, half3 normal, half3 view)
+{
+    float2 place = input.positionWS.xz;
+    float2 drops = SlopeOfDrops(place, 0.9) + SlopeOfDrops(place + 31.7, 1.3);
+    half film = _ShineInRain * _Wetness * lerp(0.3, 1, smoothstep(0.35, 0.65, FractalNoise(place / 6 + 9.1))) * smoothstep(0.7, 0.9, normal.y);
+    // As if all of it was level. The normals of the road have a step where its slope changes, and so would the mirrored sky.
+    half3 level = normalize(half3(-drops.x * 0.35, 1, -drops.y * 0.35));
+    half3 mirrored = reflect(-view, level);
+    half clouds = smoothstep(0.42, 0.7, Noise(mirrored.xz / max(mirrored.y, 0.2) * 5 + place * 0.05));
+    half glancing = pow(1 - saturate(dot(level, view)), 4);
+    return lerp(colour, lerp(RainySky, RainyClouds, clouds), film * saturate(0.1 + 0.22 * clouds + 0.7 * glancing));
+}
+
 // What the ground looks like in the light.
 half3 LitGround(Varyings input)
 {
@@ -122,6 +138,9 @@ half3 LitGround(Varyings input)
         normal = normalize(normal + half3(bump.x - crags.x, 0, bump.y - crags.y));
     }
 
+    // Wet ground is darker.
+    colour *= 1 - _Wetness * lerp(0.14, 0.34, _ShineInRain);
+
     InputData inputData = (InputData)0;
     inputData.positionWS = input.positionWS;
     inputData.positionCS = input.positionCS;
@@ -138,7 +157,8 @@ half3 LitGround(Varyings input)
     surface.occlusion = 1;
     surface.alpha = 1;
     surface.normalTS = half3(0, 0, 1);
-    return UniversalFragmentBlinnPhong(inputData, surface).rgb;
+    half3 lit = UniversalFragmentBlinnPhong(inputData, surface).rgb;
+    return _Wetness > 0 ? Shining(lit, input, normalize(input.normalWS), inputData.viewDirectionWS) : lit;
 }
 
 #endif

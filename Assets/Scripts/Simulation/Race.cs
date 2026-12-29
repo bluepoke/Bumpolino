@@ -39,7 +39,7 @@ namespace Bumpolino.Simulation
 
         public Track Track => track;
 
-        private protected override Venue Venue => track;
+        public override Venue Venue => track;
 
         public override IVehicleControls NewBot(Vehicle vehicle, BotLevel level, int seed) => new Bot(vehicle, track, level, seed, this);
 

@@ -268,6 +268,25 @@ namespace Bumpolino.Tests
         }
 
         [Test]
+        public void Every_choice_of_the_Weather_reaches_the_other_PCs([Values] WeatherChoice choice)
+        {
+            var sent = SentOptions.Of(new GameOptions { Weather = choice }, "City");
+            Assert.That(sent.IsPossible(new[] { "City" }), Is.True);
+            Assert.That(sent.ToOptions().Weather, Is.EqualTo(choice));
+            sent.Weather = (WeatherChoice)77;
+            Assert.That(sent.IsPossible(new[] { "City" }), Is.False, "another PC can send anything");
+        }
+
+        [Test]
+        public void The_other_PCs_hear_of_it_when_the_Host_has_drawn_other_Weather()
+        {
+            var before = new LobbyMessage { Race = 2, Options = SentOptions.Of(new GameOptions { Weather = WeatherChoice.Random }, "City") };
+            var after = before;
+            after.Weather = Weather.Rain;
+            Assert.That(after.IsSameAs(before), Is.False);
+        }
+
+        [Test]
         public void The_Host_shares_everything_about_Power_Ups()
         {
             object state = new PowerUpState();

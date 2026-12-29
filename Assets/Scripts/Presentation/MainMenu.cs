@@ -22,6 +22,8 @@ namespace Bumpolino.Presentation
 
         static readonly BotChoice?[] BotChoices = { null, BotChoice.Easy, BotChoice.Medium, BotChoice.Hard, BotChoice.Mixed };
 
+        static readonly WeatherChoice[] WeatherChoices = { WeatherChoice.Sun, WeatherChoice.Rain, WeatherChoice.Random };
+
         /// <summary>Closes the game. Tests, which would end with it, put something else here.</summary>
         public static Action Quit { get; set; } = Close;
 
@@ -160,6 +162,7 @@ namespace Bumpolino.Presentation
             var list = racePage.Q("rows");
             AddOption("cup", () => ShowsOptions, () => Texts.Get(Settled.IsCup ? "menu.on" : "menu.off"), _ => Settled.IsCup = !Settled.IsCup);
             AddOption("track", () => ShowsOptions && !Settled.IsCup, () => Texts.Get($"track.{Settled.Track}"), steps => Settled.Track = Next(IsAlone ? tracks.Concat(arenas).ToArray() : tracks, Settled.Track, steps));
+            AddOption("weather", () => ShowsOptions, () => Texts.Get($"weather.{Settled.Weather}"), steps => Settled.Weather = Next(WeatherChoices, Settled.Weather, steps));
             AddOption("laps", () => ShowsOptions && !IsDerby, () => Settled.Laps.ToString(), steps => Settled.Laps += steps);
             AddOption("bots", () => ShowsOptions, () => Texts.Get($"bots.{Settled.Bots?.ToString() ?? "none"}"), steps => Settled.Bots = Next(BotChoices, Settled.Bots, steps));
             AddOption("refuelling", () => ShowsOptions && !IsDerby, () => Texts.Get(Settled.HasRefuelling ? "menu.on" : "menu.off"), _ => Settled.HasRefuelling = !Settled.HasRefuelling);
