@@ -6,6 +6,6 @@ namespace Bumpolino.Simulation
         Easy = BotLevel.Easy,
         Medium = BotLevel.Medium,
         Hard = BotLevel.Hard,
-        Mixed
+        Mixed = 3
     }
 }

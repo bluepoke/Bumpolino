@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using Bumpolino.Rules;
 using Bumpolino.Simulation;
 using NUnit.Framework;
 
@@ -8,7 +9,7 @@ namespace Bumpolino.Tests
     /// <summary>Which Bot drives how well.</summary>
     public class BotLevelTests
     {
-        const int MostBots = 7;
+        const int MostBots = Race.StartPlaces - 1;
 
         [TestCase(BotChoice.Easy, BotLevel.Easy)]
         [TestCase(BotChoice.Medium, BotLevel.Medium)]
@@ -39,6 +40,19 @@ namespace Bumpolino.Tests
         public void Mixed_Bots_keep_their_level_as_long_as_the_lot_is_the_same_even_if_there_are_fewer()
         {
             Assert.That(Levels(BotChoice.Mixed, 5, 42), Is.EqualTo(Levels(BotChoice.Mixed, MostBots, 42).Take(5)));
+        }
+
+        [Test]
+        public void The_place_on_the_grid_of_a_Cup_does_not_give_away_the_level([Range(0, Race.StartPlaces - 1)] int place)
+        {
+            const int lots = 3000;
+            var racers = Enumerable.Range(0, Race.StartPlaces).Select(number => $"{number}").ToArray();
+            // The first one is a Player.
+            var levels = Enumerable.Range(0, lots)
+                .Select(lot => (lot, bot: new Cup(new[] { "City" }, lot).LineUp(racers).ToList().FindIndex(entrant => entrant.StartPlace == place) - 1))
+                .Where(start => start.bot >= 0)
+                .Select(start => new BotLevels(BotChoice.Mixed, start.lot).Of(start.bot)).ToArray();
+            foreach (var group in levels.GroupBy(level => level)) Assert.That(group.Count() / (float)levels.Length, Is.EqualTo(1f / 3f).Within(0.05f), $"{group.Key}");
         }
 
         [Test]

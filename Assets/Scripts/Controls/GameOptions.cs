@@ -21,6 +21,7 @@ namespace Bumpolino.Controls
         [SerializeField] string track = "";
         [SerializeField] int laps = RaceConfiguration.UsualLaps;
         [SerializeField] bool hasBots = true;
+        // Named as in the options that are already saved.
         [SerializeField] BotChoice botLevel = BotChoice.Medium;
         [SerializeField] bool hasRefuelling = true;
         [SerializeField] int musicVolume = 8;
