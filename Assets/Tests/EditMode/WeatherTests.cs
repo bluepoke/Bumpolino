@@ -12,6 +12,7 @@ namespace Bumpolino.Tests
 
         [TestCase(WeatherChoice.Sun, Weather.Sun)]
         [TestCase(WeatherChoice.Rain, Weather.Rain)]
+        [TestCase(WeatherChoice.Night, Weather.Night)]
         public void Whatever_was_chosen_is_not_left_to_chance(WeatherChoice choice, Weather expected)
         {
             Assert.That(Lots.Select(lot => WeatherRules.Draw(choice, WeatherRules.All, lot)), Is.All.EqualTo(expected));
@@ -38,6 +39,16 @@ namespace Bumpolino.Tests
         {
             var races = Lots.Select(_ => new RaceSetup(new PlayerChoice[0], new GameOptions { Track = "RectangularArena", Weather = choice }));
             Assert.That(races.Select(race => race.Weather), Has.None.EqualTo(Weather.Rain));
+        }
+
+        [Test]
+        public void The_Arena_with_a_roof_has_the_sun_and_the_night()
+        {
+            Assert.That(DrawnUnderRoof(WeatherChoice.Night), Is.EqualTo(new[] { Weather.Night }));
+            Assert.That(DrawnUnderRoof(WeatherChoice.Random), Is.EquivalentTo(new[] { Weather.Sun, Weather.Night }));
+
+            static Weather[] DrawnUnderRoof(WeatherChoice choice) =>
+                Lots.Select(_ => new RaceSetup(new PlayerChoice[0], new GameOptions { Track = "RectangularArena", Weather = choice }).Weather).Distinct().ToArray();
         }
 
         [Test]

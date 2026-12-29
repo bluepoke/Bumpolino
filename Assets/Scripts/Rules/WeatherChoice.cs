@@ -7,6 +7,7 @@ namespace Bumpolino.Rules
         Rain = 1,
 
         /// <summary>Anew for every Race.</summary>
-        Random = 2
+        Random = 2,
+        Night = 3
     }
 }

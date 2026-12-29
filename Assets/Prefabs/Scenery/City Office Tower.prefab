@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 1254150886041134762}
   - component: {fileID: 1155057791838569136}
   - component: {fileID: 955517417345172851}
+  - component: {fileID: 7503022924705698069}
   m_Layer: 0
   m_Name: City Office Tower
   m_TagString: Untagged
@@ -146,3 +147,20 @@ Rigidbody:
   m_Interpolate: 0
   m_Constraints: 0
   m_CollisionDetection: 0
+--- !u!114 &7503022924705698069
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7958248752674091774}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4cbb4939a2d0bb24bb940cc3c9f6a717, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Bumpolino.Presentation::Bumpolino.Presentation.LitAtNight
+  onlyAtNight: []
+  lamps: {fileID: 1254150886041134762}
+  unlit: {fileID: 2100000, guid: a73d54cf9510c8c449b8680f9d54ebfc, type: 2}
+  lit: {fileID: 2100000, guid: c79e287249520444aa40ea685f286ae3, type: 2}
+  share: 0.6

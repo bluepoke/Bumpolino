@@ -87,7 +87,7 @@ namespace Bumpolino.Presentation
             for (var i = 0; i < steps.Length && i < standings.Count; i++) vehicles.Add(PutUp(standings[i].vehicle, steps[i]));
         }
 
-        /// <summary>Hides whatever could stand in front of the podium or drive through it, with all that it throws up.</summary>
+        /// <summary>Hides whatever could stand in front of the podium or drive through it, with its lights and all that it throws up.</summary>
         void ClearTrack()
         {
             var inTheWay = race.Standings.Cast<Component>()
@@ -95,8 +95,10 @@ namespace Bumpolino.Presentation
                 .Concat(FindObjectsByType<PowerUpCrate>())
                 .Concat(FindObjectsByType<ExhaustFumes>())
                 .Concat(FindObjectsByType<WheelDust>())
-                .Concat(FindObjectsByType<Sparks>());
+                .Concat(FindObjectsByType<Sparks>())
+                .ToArray();
             foreach (var shown in inTheWay.SelectMany(thing => thing.GetComponentsInChildren<Renderer>(true))) shown.forceRenderingOff = true;
+            foreach (var shining in inTheWay.SelectMany(thing => thing.GetComponentsInChildren<Light>(true))) shining.enabled = false;
         }
 
         /// <summary>Its front looks along the road, so that the finish line is behind it.</summary>
