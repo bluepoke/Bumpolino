@@ -99,11 +99,12 @@ namespace Bumpolino.Tests
         [Test]
         public void Positions_follow_the_road_and_not_who_is_above_whom()
         {
-            var behind = TestScene.Join();
+            // In front from the start, so that it does not drive into the one that waits.
             var ahead = TestScene.Join();
+            var behind = TestScene.Join();
             TestScene.StartRace(race);
             var autopilots = new[] { behind, ahead }.Select(vehicle => new Autopilot(vehicle, track.CentreLine)).ToArray();
-            // The first one waits, so that the other one is above it half a lap later.
+            // One waits, so that the other one is above it half a lap later.
             var steps = 0;
             for (; race.ProgressOf(behind).CheckpointsPassed < CheckpointBeneath + 1 || race.ProgressOf(ahead).CheckpointsPassed < CheckpointOnBridge + 1; steps++)
             {

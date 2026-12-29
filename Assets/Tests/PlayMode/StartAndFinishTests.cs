@@ -56,7 +56,10 @@ namespace Bumpolino.Tests
             TestContext.WriteLine($"{gained:F1} m gained, {first.ForwardSpeed:F0} instead of {second.ForwardSpeed:F0} m/s");
             Assert.That(gained, Is.InRange(3f, 12f));
 
-            DriveUntil(4f, _ => FullThrottle, _ => FullThrottle);
+            // Once more from behind the line, because the Puddle on the straight would slow down only one of them.
+            TestScene.PlaceOnRoad(track, first, track.CentreLine.Count - 20f);
+            TestScene.PlaceOnRoad(track, second, track.CentreLine.Count - 30f);
+            Drive(1.8f, _ => FullThrottle, _ => FullThrottle);
             Assert.That(first.ForwardSpeed, Is.EqualTo(second.ForwardSpeed).Within(0.5f), "it does not last");
         }
 
