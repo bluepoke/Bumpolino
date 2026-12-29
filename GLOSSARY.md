@@ -218,7 +218,7 @@ _Avoid_: Water, wet patch
 
 **Weather**:
 Whether the sun shines or it rains during a **Race** or a **Derby**. It is an option like the number of laps, can be drawn at random, and does not change before the end. In the rain **Vehicles** have less grip. In an **Arena** with a roof it never rains.
-_Avoid_: Climate, conditions
+_Avoid_: Time of day, condition
 
 **Scenery**:
 What stands around a **Track** to make its **Setting** come alive, such as grandstands, buildings and trucks. **Vehicles** cannot drive through it, but it is too far from the road to be an **Obstacle**.
