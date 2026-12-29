@@ -171,11 +171,11 @@ _Avoid_: Break, options, in-game menu
 ### Collisions
 
 **Bump**:
-A collision between two **Vehicles**, stronger than a mere touch and weaker than a **Crash**, after which the **Driver** who was hit swears. Whoever drove into the other was not hit. When both drove into each other equally hard, both were.
+A collision between two **Vehicles**, stronger than a mere touch and weaker than a **Crash**, after which the **Driver** who was hit swears. Whoever drove into the other was not hit, but has caused it. When both drove into each other equally hard, both were hit and each has caused one.
 _Avoid_: Collision, accident
 
 **Crash**:
-A violent impact with a **Vehicle** or **Obstacle** that triggers an **Ejection**.
+A violent impact with a **Vehicle** or **Obstacle** that triggers an **Ejection**. The other **Vehicle** has caused it, and nobody has if it was an **Obstacle**.
 _Avoid_: Collision, accident
 
 **Ejection**:
@@ -237,5 +237,5 @@ A **Power-Up** that lets the **Vehicle** hop over whatever is in the way. It can
 _Avoid_: Jump, trampoline
 
 **Boxing Glove**:
-A **Power-Up** that pushes the nearest **Vehicle** in front off its line, whatever its position in the **Race**, which counts as a **Bump**. As long as nobody is within reach, or a wall is in between, it is kept.
+A **Power-Up** that pushes the nearest **Vehicle** in front off its line, whatever its position in the **Race**, which counts as a **Bump** that its user has caused. As long as nobody is within reach, or a wall is in between, it is kept.
 _Avoid_: Fist

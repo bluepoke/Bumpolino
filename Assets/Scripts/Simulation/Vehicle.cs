@@ -165,11 +165,12 @@ namespace Bumpolino.Simulation
 
         /// <summary>A boxing glove throws it off its line.</summary>
         /// <param name="sideways">The way it is pushed.</param>
-        public void TakePunch(Vector3 sideways)
+        /// <param name="cause">The one that used the glove.</param>
+        public void TakePunch(Vector3 sideways, Vehicle cause)
         {
             var push = (sideways * PunchSideways + Vector3.up * PunchUpwards) * Mathf.Sqrt(ReferenceWeight / Weight);
             body.AddForce(push - Vector3.ProjectOnPlane(body.linearVelocity, Vector3.up) * ShareOfSpeedLostToPunch, ForceMode.VelocityChange);
-            bumps.TakePunch();
+            bumps.TakePunch(cause);
         }
 
         void TakeOnSize()
