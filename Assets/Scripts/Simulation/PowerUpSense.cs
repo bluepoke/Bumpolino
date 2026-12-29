@@ -24,23 +24,22 @@ namespace Bumpolino.Simulation
         const float SlowestForHop = 12f;
         const float WidthInTheWay = 2.2f;
         const float RoomToLand = 2f;
-        const float WidestTurnWhileFlying = 15f;
 
         static readonly Collider[] Found = new Collider[64];
 
         readonly Vehicle vehicle;
         readonly Rigidbody body;
         readonly PowerUps powerUps;
-        readonly Track track;
+        readonly Venue venue;
         readonly float reaction;
 
         float secondsSuitable;
 
         /// <param name="reaction">s until it uses an opportunity.</param>
-        public PowerUpSense(Vehicle vehicle, Track track, float reaction)
+        public PowerUpSense(Vehicle vehicle, Venue venue, float reaction)
         {
             this.vehicle = vehicle;
-            this.track = track;
+            this.venue = venue;
             this.reaction = reaction / 2f;
             body = vehicle.GetComponent<Rigidbody>();
             powerUps = vehicle.GetComponent<PowerUps>();
@@ -50,17 +49,21 @@ namespace Bumpolino.Simulation
 
         public bool HasTurbo => powerUps.State.HasTurbo;
 
+        /// <summary>Whether nobody is in the way of a Turbo on the road.</summary>
         /// <param name="straightAhead">m that it could drive at full speed.</param>
-        public bool WantsToUse(int straightAhead, float seconds)
+        public bool IsFreeForTurbo(int straightAhead) => straightAhead >= StraightForTurbo && !IsAnybodyWithin(-1f, ClearForTurbo, WidthOfWay);
+
+        /// <param name="isTimeForTurbo">Depends on what it is up to.</param>
+        public bool WantsToUse(bool isTimeForTurbo, float seconds)
         {
-            secondsSuitable = IsSuitable(straightAhead) ? secondsSuitable + seconds : 0f;
+            secondsSuitable = IsSuitable(isTimeForTurbo) ? secondsSuitable + seconds : 0f;
             // Has to press the button anew each time.
             return secondsSuitable >= reaction && !powerUps.State.IsButtonDown;
         }
 
-        bool IsSuitable(int straightAhead) => powerUps.State.Carried switch
+        bool IsSuitable(bool isTimeForTurbo) => powerUps.State.Carried switch
         {
-            PowerUp.Turbo => straightAhead >= StraightForTurbo && !IsAnybodyWithin(-1f, ClearForTurbo, WidthOfWay),
+            PowerUp.Turbo => isTimeForTurbo,
             PowerUp.OilSlick => IsAnybodyWithin(-FarthestForOil, -ClosestForOil, WidthOfWay),
             PowerUp.Shield => IsThreatened(),
             PowerUp.GiantCar => IsAnybodyWithin(0f, ReachOfGiant, WidthOfGiant),
@@ -96,19 +99,16 @@ namespace Bumpolino.Simulation
             return false;
         }
 
-        /// <summary>A puddle or something slower is right in front of it and there is road to land on behind that.</summary>
+        /// <summary>A puddle or something slower is right in front of it and there is room to land behind that.</summary>
         bool CanHopOverSomething()
         {
             var pace = vehicle.ForwardSpeed;
             if (pace < SlowestForHop) return false;
 
             var ahead = body.rotation * Vector3.forward;
-            var landing = body.position + ahead * (pace * PowerUps.SecondsOfHop);
-            var point = track.NearestPoint(landing);
-            var beside = Mathf.Abs(track.LaneOf(landing, point));
-            if (beside > track.RoadWidth / 2f - RoomToLand || Vector3.Angle(track.ForwardAt(point), ahead) > WidestTurnWhileFlying) return false;
+            if (!venue.CanLandAt(body.position + ahead * (pace * PowerUps.SecondsOfHop), ahead)) return false;
 
-            var isInTheWay = IsPuddleBelow((EarliestOverhead + LatestOverhead) / 2f * PowerUps.SecondsOfHop * pace);
+            var isInTheWay = venue.IsPuddleBelow(body.position + ahead * ((EarliestOverhead + LatestOverhead) / 2f * PowerUps.SecondsOfHop * pace));
             var count = Physics.OverlapSphereNonAlloc(body.position, pace * PowerUps.SecondsOfHop + RoomToLand, Found, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
             for (var i = 0; i < count; i++)
             {
@@ -119,14 +119,6 @@ namespace Bumpolino.Simulation
                 isInTheWay |= secondsUntil > EarliestOverhead * PowerUps.SecondsOfHop && secondsUntil < LatestOverhead * PowerUps.SecondsOfHop;
             }
             return isInTheWay;
-        }
-
-        /// <param name="metres">In front of the Vehicle.</param>
-        bool IsPuddleBelow(float metres)
-        {
-            var place = body.position + body.rotation * Vector3.forward * metres;
-            var point = track.NearestPoint(place);
-            return track.IsInPuddle(place - Vector3.Project(place - track.CentreLine[point], track.UpAt(point)));
         }
 
         /// <summary>Where another one is, as seen from this Vehicle.</summary>

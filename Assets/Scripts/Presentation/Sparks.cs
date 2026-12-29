@@ -19,7 +19,7 @@ namespace Bumpolino.Presentation
         const int Most = 50;
         const float ShareOfSpeedKept = 0.4f;
 
-        [SerializeField] Race race;
+        [SerializeField] Contest race;
 
         readonly Dictionary<BumpCounter, Action<BumpCounter.Hit>> known = new Dictionary<BumpCounter, Action<BumpCounter.Hit>>();
         ParticleSystem sparks;

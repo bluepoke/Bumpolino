@@ -36,7 +36,7 @@ namespace Bumpolino.Presentation
         static readonly Color Snow = new Color(0.95f, 0.97f, 1f);
         static readonly Color OfHardGround = new Color(0.82f, 0.81f, 0.79f);
 
-        [SerializeField] Race race;
+        [SerializeField] Contest race;
         [SerializeField] WheelSounds grounds;
         [SerializeField, Tooltip("Only matters where the road has no asphalt")] Color colourOfRoad = new Color(0.82f, 0.68f, 0.5f);
         [SerializeField] Color colourOfLand = new Color(0.8f, 0.75f, 0.56f);
@@ -117,7 +117,7 @@ namespace Bumpolino.Presentation
             colour = ground switch
             {
                 WheelGround.Snow => Snow,
-                WheelGround.Gravel when race.Track.IsUnpaved => colourOfRoad,
+                WheelGround.Gravel when race is Race { Track: { IsUnpaved: true } } => colourOfRoad,
                 _ => colourOfLand
             };
             return ground is WheelGround.Grass or WheelGround.Sand or WheelGround.Gravel or WheelGround.Snow;

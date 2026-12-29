@@ -16,7 +16,7 @@ namespace Bumpolino.Presentation
         // The handbrake is the same button as the one to confirm.
         const float SecondsToLetGo = 3f;
 
-        [SerializeField] Race race;
+        [SerializeField] Contest race;
         [SerializeField, Tooltip("Nobody is asked before it. None if there is no such thing")] CupCeremony ceremony;
 
         AwardsScreen awards;
@@ -59,7 +59,7 @@ namespace Bumpolino.Presentation
             menu.EnableInClassList("selected", isMenuSelected);
         }
 
-        static string Again => RaceSetup.Current?.Stage is not { } stage ? "race.again" : stage.IsLastRace ? "cup.again" : "cup.next";
+        string Again => RaceSetup.Current?.Stage is not { } stage ? race is Derby ? "derby.again" : "race.again" : stage.IsLastRace ? "cup.again" : "cup.next";
 
         void LeadOn()
         {

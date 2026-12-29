@@ -24,7 +24,7 @@ namespace Bumpolino.Presentation
             Leave
         }
 
-        [SerializeField] Race race;
+        [SerializeField] Contest race;
 
         VisualElement menu;
         Label heading;
@@ -154,9 +154,9 @@ namespace Bumpolino.Presentation
             Show(menu, true);
         }
 
-        static string TextFor(Choice choice) => Texts.Get(choice switch
+        string TextFor(Choice choice) => Texts.Get(choice switch
         {
-            Choice.Restart => "race.restart",
+            Choice.Restart => race is Derby ? "derby.restart" : "race.restart",
             Choice.Menu => "race.menu",
             Choice.Lobby => "race.lobby",
             // Without the Host it is over for everybody.

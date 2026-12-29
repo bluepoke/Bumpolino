@@ -27,7 +27,7 @@ namespace Bumpolino.Presentation
         /// <summary>So many get larger plates below each other.</summary>
         const int MostInOneColumn = 4;
 
-        [SerializeField] Race race;
+        [SerializeField] Contest race;
         [SerializeField, Tooltip("Comes before them. None if there is no such thing")] CupCeremony ceremony;
 
         VisualElement whole;

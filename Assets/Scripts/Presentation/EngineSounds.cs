@@ -28,7 +28,7 @@ namespace Bumpolino.Presentation
         const float SputtersPerSecond = 9f;
         const float VolumeOfCrackling = 0.16f;
 
-        [SerializeField] Race race;
+        [SerializeField] Contest race;
         [SerializeField] AudioClip engine;
         [SerializeField, Tooltip("Of the lightning of electric Vehicles")] AudioClip crackling;
 
