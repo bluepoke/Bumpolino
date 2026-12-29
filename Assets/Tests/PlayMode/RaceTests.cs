@@ -69,7 +69,8 @@ namespace Bumpolino.Tests
             Assert.That(Lap, Is.EqualTo(1));
         }
 
-        [Test]
+        // Tries hundreds of ways, which takes almost the usual three minutes.
+        [Test, Timeout(600000)]
         public void Cutting_across_the_grass_misses_too_much_or_gains_little()
         {
             var road = track.RacingLine;
