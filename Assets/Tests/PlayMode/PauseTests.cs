@@ -140,6 +140,21 @@ namespace Bumpolino.Tests
         }
 
         [UnityTest]
+        public IEnumerator Whoever_holds_the_handbrake_all_along_still_does_afterwards()
+        {
+            yield return StartRace(share: new DeviceShare(gamepad));
+            TestScene.StartRace(Race);
+            Player.GetComponent<Rigidbody>().linearVelocity = Player.transform.forward * 15f;
+            devices.Press(gamepad.buttonWest, queueEventOnly: true);
+            yield return null;
+            yield return Tap(keyboard.escapeKey, keyboard.spaceKey);
+            Assert.That(Options, Is.Empty);
+            var speed = Player.ForwardSpeed;
+            yield return new WaitForSeconds(0.4f);
+            Assert.That(Player.ForwardSpeed, Is.LessThan(speed - 3f));
+        }
+
+        [UnityTest]
         public IEnumerator Restarting_a_Race_of_a_Cup_counts_nothing_and_keeps_the_grid()
         {
             yield return StartRace(laps: 1, bots: BotChoice.Mixed, cup: new Cup(new[] { "City", "RaceCircuit" }, 7));

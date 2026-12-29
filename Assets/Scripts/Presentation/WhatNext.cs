@@ -1,5 +1,4 @@
 using Bumpolino.Controls;
-using Bumpolino.Rules;
 using Bumpolino.Simulation;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -35,7 +34,7 @@ namespace Bumpolino.Presentation
 
         void Update()
         {
-            var isAsked = race.Clock.Phase == RacePhase.Over && race.Clock.SecondsInPhase >= SecondsToLetGo && !SplitScreen.IsFinishShown && !(ceremony && ceremony.IsAwaited);
+            var isAsked = SplitScreen.AreResultsDue(race) && race.Clock.SecondsInPhase >= SecondsToLetGo && !(ceremony && ceremony.IsAwaited);
             Show(question, isAsked);
             if (!isAsked) return;
 

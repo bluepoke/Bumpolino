@@ -165,7 +165,7 @@ The short burst of speed for a **Player** who accelerates at the right moment of
 _Avoid_: Turbo start, turbo
 
 **Pause Menu**:
-What any **Player** can open during a **Race** to interrupt it, restart it or leave. On a single **PC** everything stands still meanwhile. A network game goes on, and the **Vehicles** of that **PC** get no input.
+What any **Player** can open during a **Race** to interrupt it. On a single **PC** everything stands still meanwhile, and the **Race** can be restarted. A network game goes on without input for the **Vehicles** of that **PC**, which can leave, and the **Leader** can end the **Race** for all.
 _Avoid_: Break, options, in-game menu
 
 ### Collisions

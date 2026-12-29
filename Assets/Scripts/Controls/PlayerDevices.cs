@@ -11,12 +11,6 @@ namespace Bumpolino.Controls
     {
         const float TriggerDeadZone = 0.1f;
 
-        static bool areHandsOff;
-        static int returns;
-
-        int returnsSeen = returns;
-        bool isStillConfirming;
-
         readonly InputActionAsset actions;
         readonly InputAction steer;
         readonly InputAction throttle;
@@ -24,16 +18,11 @@ namespace Bumpolino.Controls
         readonly InputAction handbrake;
         readonly InputAction usePowerUp;
 
+        // Pressed in the Pause Menu, maybe to close it, and must not do anything else until they are released.
+        readonly HashSet<InputAction> pressedInMenu = new HashSet<InputAction>();
+
         /// <summary>Whether nobody on this PC drives for the moment, because the Pause Menu is open.</summary>
-        public static bool AreHandsOff
-        {
-            get => areHandsOff;
-            set
-            {
-                if (areHandsOff && !value) returns++;
-                areHandsOff = value;
-            }
-        }
+        public static bool AreHandsOff { get; set; }
 
         /// <summary>For a Player who is alone at their PC and can use every device.</summary>
         public PlayerDevices(InputActionAsset actions) : this(actions, default) { }
@@ -50,6 +39,14 @@ namespace Bumpolino.Controls
             brake = driving.FindAction("Brake", throwIfNotFound: true);
             handbrake = driving.FindAction("Handbrake", throwIfNotFound: true);
             usePowerUp = driving.FindAction("Use Power-Up", throwIfNotFound: true);
+            foreach (var button in new[] { handbrake, usePowerUp })
+            {
+                button.started += _ =>
+                {
+                    if (AreHandsOff) pressedInMenu.Add(button);
+                };
+                button.canceled += _ => pressedInMenu.Remove(button);
+            }
             this.actions.Enable();
         }
 
@@ -75,20 +72,18 @@ namespace Bumpolino.Controls
 
         public VehicleInput ReadInput()
         {
-            if (areHandsOff) return default;
-            // The button that has closed the Pause Menu may be one of these, and must not do anything else.
-            isStillConfirming |= returnsSeen != returns;
-            isStillConfirming &= handbrake.IsPressed() || usePowerUp.IsPressed();
-            returnsSeen = returns;
+            if (AreHandsOff) return default;
             var braking = brake.ReadValue<float>();
             return new VehicleInput
             {
                 Steer = steer.ReadValue<float>(),
                 Throttle = braking > TriggerDeadZone ? -braking : throttle.ReadValue<float>(),
-                Handbrake = !isStillConfirming && handbrake.IsPressed(),
-                UsePowerUp = !isStillConfirming && usePowerUp.IsPressed()
+                Handbrake = IsHeld(handbrake),
+                UsePowerUp = IsHeld(usePowerUp)
             };
         }
+
+        bool IsHeld(InputAction button) => button.IsPressed() && !pressedInMenu.Contains(button);
 
         public void Dispose()
         {

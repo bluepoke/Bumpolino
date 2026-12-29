@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using Bumpolino.Controls;
+using Bumpolino.Rules;
 using Bumpolino.Simulation;
 using UnityEngine;
 
@@ -45,6 +46,9 @@ namespace Bumpolino.Presentation
 
         /// <summary>Whether any of the views shows from the front how somebody wins.</summary>
         public static bool IsFinishShown => Views.Any(view => view.Camera && view.Camera.TryGetComponent<FinishView>(out var finish) && finish.IsShowing);
+
+        /// <summary>Whether it is time for the results: the Race is over, and nobody sees the finish any more.</summary>
+        public static bool AreResultsDue(Race race) => race.Clock.Phase == RacePhase.Over && !IsFinishShown;
 
         /// <summary>Where a Player on this PC looks.</summary>
         public static PlayerView ViewOf(Vehicle own) => Views.FirstOrDefault(view => view.Owner == own) ?? Views[0];

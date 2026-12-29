@@ -71,7 +71,7 @@ namespace Bumpolino.Presentation
             Move();
         }
 
-        bool IsTimeToBegin => race.Clock.Phase == RacePhase.Over && race.Clock.SecondsInPhase >= SecondsUntilBeginning && !SplitScreen.IsFinishShown;
+        bool IsTimeToBegin => SplitScreen.AreResultsDue(race) && race.Clock.SecondsInPhase >= SecondsUntilBeginning;
 
         void Begin()
         {

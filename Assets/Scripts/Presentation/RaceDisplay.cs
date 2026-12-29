@@ -75,7 +75,7 @@ namespace Bumpolino.Presentation
             }
             ShowLights(race.Clock);
             Show(clock, TextFor(race.Clock));
-            if (isOver && !SplitScreen.IsFinishShown && champion.childCount == 0 && HaveResultsChanged())
+            if (SplitScreen.AreResultsDue(race) && champion.childCount == 0 && HaveResultsChanged())
             {
                 results.Clear();
                 standings.Clear();

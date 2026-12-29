@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
 using Bumpolino.Controls;
-using Bumpolino.Rules;
 using Bumpolino.Simulation;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -68,8 +67,7 @@ namespace Bumpolino.Presentation
         }
 
         /// <summary>From the moment that everybody is on the Track until the results are there.</summary>
-        bool CanBeOpen => RaceSetup.Current is not { IsForShow: true } && NetworkPlay.Together is not { IsTravelling: true }
-            && (race.Clock.Phase != RacePhase.Over || SplitScreen.IsFinishShown);
+        bool CanBeOpen => RaceSetup.Current is { IsForShow: false } && NetworkPlay.Together is not { IsTravelling: true } && !SplitScreen.AreResultsDue(race);
 
         void Open()
         {
