@@ -57,8 +57,12 @@ What a **Player** or **Bot** drives in a **Race**.
 _Avoid_: Car, kart
 
 **Vehicle Model**:
-One of the kinds of **Vehicle** to choose from: buggy, mini, pickup or sports car. They differ in shape and handling.
+One of the kinds of **Vehicle** to choose from: buggy, mini, pickup, sports car or **Bumper Car**. They differ in shape and handling.
 _Avoid_: Class, car type
+
+**Bumper Car**:
+The **Vehicle Model** with a rubber ring all around and a pole with lightning at its tip. It is electric, so it has no exhaust fumes. Slow, but it turns better than any other.
+_Avoid_: Dodgem
 
 **Track**:
 A closed circuit that is completely visible in the **Full Track View**.

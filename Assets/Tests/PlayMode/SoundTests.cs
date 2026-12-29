@@ -145,6 +145,36 @@ namespace Bumpolino.Tests
         }
 
         [UnityTest]
+        public IEnumerator A_Bumper_Car_hums_and_crackles_quietly_and_eight_are_hardly_louder_than_one()
+        {
+            var bumperCar = UnityEditor.AssetDatabase.LoadAssetAtPath<VehicleModel>("Assets/Vehicles/Bumper Car.asset");
+            yield return Load(model: bumperCar);
+            TestScene.PlaceOnRoad(race.Track, vehicle, 50f);
+            yield return Drive(0.6f);
+            Assert.That(Sources("Engine"), Is.Empty);
+            var crackling = VolumeOf("Lightning");
+            Assert.That(crackling, Is.GreaterThan(0f), "while it stands");
+            var pitch = Sources("Electric Motor").Single().pitch;
+            yield return Drive(0.6f, FullThrottle);
+            Assert.That(Sources("Electric Motor").Single().pitch, Is.GreaterThan(1.1f * pitch));
+            Assert.That(VolumeOf("Lightning"), Is.GreaterThan(1.5f * crackling).And.LessThan(VolumeOf("Electric Motor") / 2f));
+
+            var one = Volume();
+            for (var i = 1; i < Race.StartPlaces; i++)
+            {
+                var other = TestScene.Join();
+                other.Model = bumperCar;
+                TestScene.PlaceOnRoad(race.Track, other, 50f + 8f * i);
+            }
+            yield return null;
+            Assert.That(Sources("Electric Motor").Length, Is.EqualTo(Race.StartPlaces));
+            Assert.That(Volume(), Is.InRange(one, 1.4f * one));
+
+            // Independent sounds add up as their squares do.
+            float Volume() => Mathf.Sqrt(Sources("Electric Motor").Concat(Sources("Lightning")).Sum(source => source.volume * source.volume));
+        }
+
+        [UnityTest]
         public IEnumerator An_engine_turns_faster_when_the_Vehicle_accelerates()
         {
             yield return Load();
@@ -233,12 +263,13 @@ namespace Bumpolino.Tests
         Sound[] Sounds() => heard.Select(what => what.sound).ToArray();
 
         /// <summary>One Player is there, and everything after that is written down.</summary>
-        IEnumerator Load(string scene = "RaceCircuit", bool isStarted = true, bool withRefuelling = false)
+        IEnumerator Load(string scene = "RaceCircuit", bool isStarted = true, bool withRefuelling = false, VehicleModel model = null)
         {
             yield return TestScene.Load(scene, withRefuelling: withRefuelling);
             TestScene.LeaveOutPowerUpCrates();
             race = Object.FindAnyObjectByType<Race>();
             vehicle = TestScene.Join();
+            if (model) vehicle.Model = model;
             if (isStarted) TestScene.StartRace(race);
             race.enabled = false;
             Time.captureDeltaTime = 0.05f;

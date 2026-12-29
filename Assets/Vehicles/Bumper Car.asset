@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 75de513b8b6b241428a49b02f0fb2ae9, type: 3}
+  m_Name: Bumper Car
+  m_EditorClassIdentifier: Bumpolino.Simulation::Bumpolino.Simulation.VehicleModel
+  stats: {fileID: 11400000, guid: e1434d2ebb122db428f3fb0868f4870b, type: 2}
+  parts:
+  - {fileID: 4300000, guid: 75414fea01edeb145993207e81ae60f9, type: 2}
+  - {fileID: 635783682823206401, guid: 75414fea01edeb145993207e81ae60f9, type: 2}
+  - {fileID: 5842067784001440711, guid: 75414fea01edeb145993207e81ae60f9, type: 2}
+  - {fileID: 0}
+  - {fileID: -7709948680201009372, guid: 75414fea01edeb145993207e81ae60f9, type: 2}
+  - {fileID: -1656110497619342567, guid: 75414fea01edeb145993207e81ae60f9, type: 2}
+  - {fileID: 6923196839514808283, guid: 75414fea01edeb145993207e81ae60f9, type: 2}
+  - {fileID: -3498179299239152673, guid: 75414fea01edeb145993207e81ae60f9, type: 2}
+  - {fileID: -3609274895481929519, guid: 75414fea01edeb145993207e81ae60f9, type: 2}
+  paint: {fileID: 2100000, guid: 7dd56f821a2d40ae92425b215e413a80, type: 2}
+  roof: {fileID: 2100000, guid: f964fa289f1091d4b90cea74f5b7fccb, type: 2}
+  tyre: {fileID: -295174724967971171, guid: 75414fea01edeb145993207e81ae60f9, type: 2}
+  rim: {fileID: 3991326256399587927, guid: 75414fea01edeb145993207e81ae60f9, type: 2}
+  wheelRadius: 0.3
+  driverPlace: {x: -0.3, y: 0.3, z: 0.02}
+  enginePitch: 1.2
+  engineSound: {fileID: 8300000, guid: 488e8c6187cd49e69ac8eca4db8149bb, type: 3}
+  isElectric: 1
+  poleTip: {x: 0, y: 2.26, z: -1.6}

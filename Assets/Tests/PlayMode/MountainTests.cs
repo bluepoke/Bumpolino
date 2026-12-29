@@ -12,7 +12,7 @@ namespace Bumpolino.Tests
     /// <summary>The mountain Track with its tunnel and its slopes.</summary>
     public class MountainTests
     {
-        static readonly string[] Models = { "Mini", "Buggy", "Pickup", "Sports Car" };
+        static readonly string[] Models = { "Mini", "Buggy", "Pickup", "Sports Car", "Bumper Car" };
 
         Track track;
         Race race;

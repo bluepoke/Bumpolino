@@ -3,28 +3,31 @@ using System.Collections.Generic;
 using System.Linq;
 using Bumpolino.Controls;
 using Bumpolino.Rules;
+using Bumpolino.Simulation;
 using UnityEngine.InputSystem;
 using UnityEngine.UIElements;
 using static Bumpolino.Presentation.Elements;
 
 namespace Bumpolino.Presentation
 {
-    /// <summary>Explains on several pages how to drive, what the Power-Ups do and what else to know before the first Race.</summary>
+    /// <summary>Explains on several pages how to drive, what the Power-Ups do, how the Vehicle Models differ and what else to know before the first Race.</summary>
     sealed class HelpScreen
     {
         const int LampsOfLights = 3;
 
         readonly VisualElement screen;
         readonly InputActionAsset actions;
+        readonly VehicleModels models;
         readonly (string heading, Action<VisualElement> fill)[] pages;
         int page;
         int? shown;
 
-        public HelpScreen(VisualElement screen, InputActionAsset actions)
+        public HelpScreen(VisualElement screen, InputActionAsset actions, VehicleModels models)
         {
             this.screen = screen;
             this.actions = actions;
-            pages = new (string, Action<VisualElement>)[] { ("help.controls", AddControls), ("help.power-ups", AddPowerUps), ("help.race", AddGoodToKnow) };
+            this.models = models;
+            pages = new (string, Action<VisualElement>)[] { ("help.controls", AddControls), ("help.power-ups", AddPowerUps), ("help.vehicles", AddVehicles), ("help.race", AddGoodToKnow) };
         }
 
         public bool IsOnLastPage => page == pages.Length - 1;
@@ -85,6 +88,17 @@ namespace Bumpolino.Presentation
                 card.AddToClassList("plate");
                 ShowPowerUp(Add(card, new VisualElement(), "help-symbol"), kind);
                 AddTexts(Add(card, new VisualElement(), "help-texts"), $"power-up.{kind}");
+            }
+        }
+
+        void AddVehicles(VisualElement page)
+        {
+            page.AddToClassList("help-vehicles");
+            foreach (var model in models.All)
+            {
+                var card = Add(page, new VisualElement(), "help-vehicle");
+                card.AddToClassList("plate");
+                AddTexts(Add(card, new VisualElement(), "help-texts"), $"vehicle.{model.name}");
             }
         }
 

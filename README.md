@@ -8,7 +8,7 @@ A cute arcade racing game in a toy world. Up to eight Vehicles race on compact T
 
 - **Six Tracks:** race circuit, city, desert, beach, mountains and forest, with bridges, tunnels, jumps, puddles and moving Obstacles. Drive them one at a time or as a Cup.
 - **Weather:** sun, rain or left to chance. Rain makes every Track slippery and leaves more puddles.
-- **Four Vehicle Models:** buggy, mini, pickup and sports car, which differ in shape and handling.
+- **Five Vehicle Models:** buggy, mini, pickup, sports car and Bumper Car, which differ in shape and handling.
 - **Six Power-Ups:** Turbo, Oil Slick, Shield, Giant Car, Jump Spring and Boxing Glove.
 - **Awards:** after a Race or a Cup every Player gets a funny title, from Battering Ram to Clean Driver, so that whoever came last has something to laugh about too.
 - **Refuelling:** whoever runs out of fuel can only crawl to the Pit Lane. It can be switched off.
@@ -16,7 +16,7 @@ A cute arcade racing game in a toy world. Up to eight Vehicles race on compact T
 - **Up to eight Vehicles in a network game** of several PCs, on the LAN or over the internet.
 - **Bots** that fill the free places, in three strengths or mixed.
 - **Colours and symbols** that tell the Vehicles apart, also for people who can't distinguish all colours.
-- **Help in the menu** with the controls, the Power-Ups and what else to know before the first Race.
+- **Help in the menu** with the controls, the Power-Ups, the Vehicle Models and what else to know before the first Race.
 - **German and English.**
 
 ## Download

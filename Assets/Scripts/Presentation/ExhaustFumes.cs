@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Bumpolino.Presentation
 {
-    /// <summary>Lets every Vehicle puff small clouds out of its exhausts, some while it stands and far more when it accelerates.</summary>
+    /// <summary>Lets every Vehicle with an engine puff small clouds out of its exhausts, some while it stands and far more when it accelerates.</summary>
     [RequireComponent(typeof(ParticleSystem))]
     public sealed class ExhaustFumes : MonoBehaviour
     {
@@ -37,7 +37,7 @@ namespace Bumpolino.Presentation
         }
 
         /// <summary>Not with an empty tank, and with a Turbo there are flames instead.</summary>
-        static bool HasRunningEngine(Vehicle vehicle) => vehicle.isActiveAndEnabled && !vehicle.IsLimping && !vehicle.IsBoosted;
+        static bool HasRunningEngine(Vehicle vehicle) => vehicle.isActiveAndEnabled && !vehicle.Model.IsElectric && !vehicle.IsLimping && !vehicle.IsBoosted;
 
         void Puff(Vehicle vehicle)
         {

@@ -3,8 +3,8 @@ using UnityEngine;
 
 namespace Bumpolino.Presentation
 {
-    /// <summary>Shows the turbo as flames behind the Vehicle and the shield as a bubble around it.</summary>
-    [RequireComponent(typeof(PowerUps))]
+    /// <summary>Shows the turbo as flames behind the Vehicle, unless it is electric, and the shield as a bubble around it.</summary>
+    [RequireComponent(typeof(PowerUps), typeof(Vehicle))]
     public sealed class PowerUpEffects : MonoBehaviour
     {
         const float FlickersPerSecond = 14f;
@@ -18,12 +18,14 @@ namespace Bumpolino.Presentation
         [SerializeField] Transform bubble;
 
         PowerUps powerUps;
+        Vehicle vehicle;
         Vector3 bubbleSize;
         float sizeShown;
 
         void Awake()
         {
             powerUps = GetComponent<PowerUps>();
+            vehicle = GetComponent<Vehicle>();
             bubbleSize = bubble.localScale;
             LateUpdate();
         }
@@ -33,7 +35,7 @@ namespace Bumpolino.Presentation
             var state = powerUps.State;
             for (var i = 0; i < flames.Length; i++)
             {
-                flames[i].gameObject.SetActive(state.HasTurbo);
+                flames[i].gameObject.SetActive(state.HasTurbo && !vehicle.Model.IsElectric);
                 var length = 1f - ShareOfFlicker * Mathf.PerlinNoise(Time.time * FlickersPerSecond, i * 10f);
                 flames[i].localScale = new Vector3(1f, 1f, length);
             }
