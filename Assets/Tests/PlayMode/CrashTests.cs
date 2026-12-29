@@ -46,6 +46,44 @@ namespace Bumpolino.Tests
         }
 
         [Test]
+        public void Each_has_caused_the_Crash_of_the_other_and_no_Bump_as_well()
+        {
+            var causes = NoteCauses();
+            CrashHeadOn();
+            Assert.That(causes, Is.EquivalentTo(new[] { ("Crash", vehicle, other), ("Crash", other, vehicle) }));
+        }
+
+        [Test]
+        public void Nobody_has_caused_a_Crash_into_an_Obstacle()
+        {
+            var causes = NoteCauses();
+            CrashIntoBlock(speed: 20f);
+            Assert.That(causes, Is.EqualTo(new[] { ("Crash", vehicle, (Vehicle)null) }));
+        }
+
+        [Test]
+        public void Nobody_has_caused_a_Crash_from_which_a_shield_protects()
+        {
+            var causes = NoteCauses();
+            CrashHeadOn(isShielded: true);
+            Assert.That(ejection.State.IsDriverOut, Is.False);
+            Assert.That(causes, Is.EqualTo(new[] { ("Crash", other, vehicle) }), "only the one without a shield was hit");
+        }
+
+        [Test]
+        public void A_PC_that_follows_the_Host_decides_nothing_about_causes()
+        {
+            var causes = NoteCauses();
+            foreach (var each in new[] { vehicle, other })
+            {
+                each.GetComponent<BumpCounter>().Accept(0);
+                each.GetComponent<Ejection>().Accept(default, default, 0f);
+            }
+            CrashHeadOn();
+            Assert.That(causes, Is.Empty);
+        }
+
+        [Test]
         public void A_fixed_Obstacle_ejects_whoever_hits_it_hard_and_not_whoever_touches_it()
         {
             CrashIntoBlock(speed: 6f);
@@ -412,8 +450,22 @@ namespace Bumpolino.Tests
             return bounces;
         }
 
-        void CrashHeadOn()
+        /// <summary>Fills up with who is hit from now on and who caused it.</summary>
+        List<(string kind, Vehicle hit, Vehicle cause)> NoteCauses()
         {
+            var causes = new List<(string, Vehicle, Vehicle)>();
+            foreach (var each in new[] { vehicle, other })
+            {
+                var bumps = each.GetComponent<BumpCounter>();
+                bumps.Bumped += cause => causes.Add(("Bump", each, cause));
+                bumps.Crashed += cause => causes.Add(("Crash", each, cause));
+            }
+            return causes;
+        }
+
+        void CrashHeadOn(bool isShielded = false)
+        {
+            if (isShielded) vehicle.GetComponent<PowerUps>().Accept(new PowerUpState { SecondsLeftOfShield = 3f });
             TestScene.Place(vehicle, TestScene.OpenGround + Vector3.back * 6f, heading: 0f);
             TestScene.Place(other, TestScene.OpenGround + Vector3.forward * 6f, heading: 180f);
             body.linearVelocity = Vector3.forward * 20f;

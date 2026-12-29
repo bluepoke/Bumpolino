@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using System.Linq;
 using Bumpolino.Rules;
 using Bumpolino.Simulation;
@@ -199,11 +200,21 @@ namespace Bumpolino.Tests
         }
 
         [Test]
+        public void Whoever_uses_the_boxing_glove_has_caused_the_Bump()
+        {
+            var causes = NoteCausesOfBumpingOther();
+            PunchAhead(isShielded: false);
+            Assert.That(causes, Is.EqualTo(new[] { vehicle }));
+        }
+
+        [Test]
         public void A_shield_protects_from_the_boxing_glove()
         {
+            var causes = NoteCausesOfBumpingOther();
             var (aside, bumps) = PunchAhead(isShielded: true);
             Assert.That(aside, Is.LessThan(0.3f));
             Assert.That(bumps, Is.Zero);
+            Assert.That(causes, Is.Empty);
             Assert.That(powerUps.State.Carried, Is.EqualTo(PowerUp.None), "is used all the same");
         }
 
@@ -296,6 +307,14 @@ namespace Bumpolino.Tests
             body.linearVelocity = Vector3.forward * 12f;
             TestScene.Simulate(1f, (vehicle, default), (other, default));
             return otherBody.position.z - TestScene.OpenGround.z;
+        }
+
+        /// <summary>Fills up with who Bumps the other one from now on.</summary>
+        List<Vehicle> NoteCausesOfBumpingOther()
+        {
+            var causes = new List<Vehicle>();
+            other.GetComponent<BumpCounter>().Bumped += causes.Add;
+            return causes;
         }
 
         (float metresAside, int bumps) PunchAhead(bool isShielded)

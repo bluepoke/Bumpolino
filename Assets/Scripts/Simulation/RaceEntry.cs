@@ -36,6 +36,12 @@ namespace Bumpolino.Simulation
 
         public RaceProgress Progress { get; private set; }
 
+        /// <summary>For the Awards, with those from the Races before in a Cup. Only known on the Host.</summary>
+        public AwardCounts Counts;
+
+        /// <summary>Null until the end of the Race, and for a Bot.</summary>
+        public GivenAward? Award { get; set; }
+
         Vector3 Place => Body.position;
 
         public RaceEntry(Vehicle vehicle, int marker, int? playerNumber, string playerName, string racer, int cupPoints)
@@ -86,8 +92,18 @@ namespace Bumpolino.Simulation
             facts.AlreadyFinished = finished;
             RaceEvents events;
             (Progress, events) = RaceRules.Step(configuration, clock, Progress, facts, deltaTime);
+            if (events.HasFlag(RaceEvents.CheckpointMissed)) Counts.CheckpointsMissed++;
+            // Whoever has finished may wait wherever they like.
+            if (clock.IsRunning && !Progress.HasFinished) CountSeconds(deltaTime);
             AffectVehicle(clock);
             return events;
+        }
+
+        void CountSeconds(float deltaTime)
+        {
+            if (Progress.IsLimping) Counts.SecondsLimping += deltaTime;
+            if (Vehicle.IsInWater) Counts.SecondsInWater += deltaTime;
+            if (Vehicle.IsBesideRoad) Counts.SecondsBesideRoad += deltaTime;
         }
 
         /// <summary>Takes over what the Host has decided.</summary>

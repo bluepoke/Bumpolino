@@ -21,6 +21,15 @@ namespace Bumpolino.Simulation
         /// <summary>Raised for everything the Vehicle touches, however lightly. Not in a step that is repeated.</summary>
         public event Action<Hit> HitSomething;
 
+        /// <summary>Raised when this Vehicle was Bumped, with the one that caused it. Only where that is decided, so never on a PC that follows the Host.</summary>
+        public event Action<Vehicle> Bumped;
+
+        /// <summary>
+        /// Raised like <see cref="Bumped"/> when the Driver was ejected by a Crash. Nobody has caused one into an Obstacle, so
+        /// there it comes with null. How hard it was is in the state of the Ejection.
+        /// </summary>
+        public event Action<Vehicle> Crashed;
+
         /// <summary>Whether the current step only corrects a prediction.</summary>
         public bool IsStepRepeated { get; set; }
 
@@ -49,7 +58,8 @@ namespace Bumpolino.Simulation
         public void Step(float deltaTime) => Judge(null, deltaTime);
 
         /// <summary>Was hit by a boxing glove, which counts as a Bump.</summary>
-        public void TakePunch() => Judge(new Impact(0f, SpeedOfGlove), 0f);
+        /// <param name="cause">The one that used it.</param>
+        public void TakePunch(Vehicle cause) => Judge(new Impact(0f, SpeedOfGlove), 0f, cause);
 
         // Each impact is judged on its own, so that a light touch can't hide a Bump in the same step.
         void OnCollisionEnter(Collision collision)
@@ -65,19 +75,32 @@ namespace Bumpolino.Simulation
                 var othersSpeed = Vector3.Dot(other.VelocityBeforeStep(contact.point), contact.normal);
                 var impact = new Impact(ownSpeed, othersSpeed, ShareOfWeight(other));
                 // Nobody is left to swear after a Crash. Who was ejected a moment ago swears instead, however violent it was.
-                if (!ejection.TryBegin(impact) && !ejection.State.IsDriverOut) Judge(impact, 0f);
+                if (!TryCrash(impact, other) && !ejection.State.IsDriverOut) Judge(impact, 0f, other);
             }
             // Loose Obstacles give way.
             else if (hit.TryGetComponent<Obstacle>(out var obstacle) && obstacle is not LooseObstacle)
-                ejection.TryBegin(new Impact(ownSpeed, Vector3.Dot(hit.GetPointVelocity(contact.point), contact.normal), othersShareOfWeight: 1f));
+                TryCrash(new Impact(ownSpeed, Vector3.Dot(hit.GetPointVelocity(contact.point), contact.normal), othersShareOfWeight: 1f), null);
+        }
+
+        /// <param name="cause">None for an Obstacle.</param>
+        /// <returns>Whether it was one.</returns>
+        bool TryCrash(Impact impact, Vehicle cause)
+        {
+            if (!ejection.TryBegin(impact)) return false;
+            Crashed?.Invoke(cause);
+            return true;
         }
 
         /// <summary>Without what a shield adds, so that it ejects nobody else.</summary>
         float ShareOfWeight(Vehicle other) => other.Weight / (other.Weight + vehicle.Weight);
 
-        void Judge(Impact? impact, float seconds)
+        /// <param name="cause">The one that the impact came from, if there was any.</param>
+        void Judge(Impact? impact, float seconds, Vehicle cause = null)
         {
-            if (!isDecidedByHost) state = BumpRules.Step(state, impact, seconds);
+            if (isDecidedByHost) return;
+            var bumpsBefore = state.BumpsTaken;
+            state = BumpRules.Step(state, impact, seconds);
+            if (state.BumpsTaken > bumpsBefore) Bumped?.Invoke(cause);
         }
 
         /// <summary>How the Vehicle has touched something.</summary>
