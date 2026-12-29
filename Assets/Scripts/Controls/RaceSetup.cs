@@ -16,6 +16,10 @@ namespace Bumpolino.Controls
         /// <summary>The name of the scene that the game starts with.</summary>
         public const string Title = "Title";
 
+        // The names of the scenes. The rink has a roof, which is left out of the picture (#51).
+        static readonly string[] Roofed = { "RectangularArena" };
+        static readonly Weather[] WithoutRain = WeatherRules.All.Where(weather => weather != Weather.Rain).ToArray();
+
         public readonly IReadOnlyList<PlayerChoice> Players;
         public readonly GameOptions Options;
 
@@ -62,8 +66,8 @@ namespace Bumpolino.Controls
         public static Weather DrawWeather(GameOptions options, Cup cup) =>
             WeatherRules.Draw(options.Weather, WeatherOn(cup?.Track ?? options.Track), Random.Range(0, int.MaxValue));
 
-        /// <summary>The kinds of Weather that there are on a Track. So far every one has all of them.</summary>
-        static IReadOnlyList<Weather> WeatherOn(string track) => WeatherRules.All;
+        /// <summary>The kinds of Weather that there are on a Track or in an Arena.</summary>
+        static IReadOnlyList<Weather> WeatherOn(string venue) => Roofed.Contains(venue) ? WithoutRain : WeatherRules.All;
 
         /// <summary>A Cup on these Tracks if that is what was set, or else null.</summary>
         public static Cup NewCup(GameOptions options, IReadOnlyList<string> tracks) => options.IsCup ? NewCup(tracks) : null;
@@ -85,7 +89,7 @@ namespace Bumpolino.Controls
 
         /// <summary>Goes on with the Cup, or else races on the same Track again.</summary>
         /// <param name="race">The one that is over.</param>
-        public static void RaceOn(Race race)
+        public static void RaceOn(Contest race)
         {
             if (CountRace(race) is { } cup) new RaceSetup(Current.Players, Current.Options, cup).StartRace();
             else
@@ -97,7 +101,7 @@ namespace Bumpolino.Controls
 
         /// <summary>Gives the points for a Race that is over and notes what counts for the Awards. To be called only once for each.</summary>
         /// <returns>The Cup to go on with, which is a new one after the last Race. Null in a single Race.</returns>
-        public static Cup CountRace(Race race)
+        public static Cup CountRace(Contest race)
         {
             if (Current?.Cup is not { } cup) return null;
             cup.CountRace(race.Standings.Select(race.RacerOf).ToArray(), race.Standings.Select(race.CountsOf).ToArray());

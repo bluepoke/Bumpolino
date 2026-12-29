@@ -48,7 +48,7 @@ namespace Bumpolino.Presentation
         public static bool IsFinishShown => Views.Any(view => view.Camera && view.Camera.TryGetComponent<FinishView>(out var finish) && finish.IsShowing);
 
         /// <summary>Whether it is time for the results: the Race is over, and nobody sees the finish any more.</summary>
-        public static bool AreResultsDue(Race race) => race.Clock.Phase == RacePhase.Over && !IsFinishShown;
+        public static bool AreResultsDue(Contest race) => race.Clock.Phase == RacePhase.Over && !IsFinishShown;
 
         /// <summary>Where a Player on this PC looks.</summary>
         public static PlayerView ViewOf(Vehicle own) => Views.FirstOrDefault(view => view.Owner == own) ?? Views[0];

@@ -47,7 +47,7 @@ namespace Bumpolino.Presentation
         /// <param name="rings">Those in this view, by the Vehicles that have them.</param>
         /// <param name="found">The symbols that flash in this view.</param>
         /// <param name="arrows">Those to missed Checkpoints in this view.</param>
-        public void Show(Race race, VisualElement layer, Camera view, IReadOnlyDictionary<Vehicle, RingOnScreen> rings, FoundPowerUps found, IEnumerable<Rect> arrows)
+        public void Show(Contest race, VisualElement layer, Camera view, IReadOnlyDictionary<Vehicle, RingOnScreen> rings, FoundPowerUps found, IEnumerable<Rect> arrows)
         {
             var screen = layer.layout.size;
             foreach (var vehicle in race.Standings)

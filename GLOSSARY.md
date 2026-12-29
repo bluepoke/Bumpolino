@@ -11,7 +11,7 @@ A human who controls exactly one **Vehicle**. Several **Players** can share one 
 _Avoid_: Client, user, participant
 
 **Bot**:
-A computer-controlled opponent that fills a free place in a **Race**.
+A computer-controlled opponent that fills a free place in a **Race** or a **Derby**.
 _Avoid_: AI, NPC, CPU
 
 **Driver**:
@@ -53,7 +53,7 @@ _Avoid_: Lobby ID, password
 ### World
 
 **Vehicle**:
-What a **Player** or **Bot** drives in a **Race**.
+What a **Player** or **Bot** drives in a **Race** or a **Derby**.
 _Avoid_: Car, kart
 
 **Vehicle Model**:
@@ -68,6 +68,10 @@ _Avoid_: Dodgem
 A closed circuit that is completely visible in the **Full Track View**.
 _Avoid_: Level, map, course
 
+**Arena**:
+An enclosed open space without a road, on which a **Derby** is driven. It is no **Track**.
+_Avoid_: Level, map, battle track
+
 **Setting**:
 The themed world of a **Track**: race circuit, desert, beach, city, mountains or forest.
 _Avoid_: Theme, environment, biome
@@ -79,7 +83,7 @@ The view zoomed out the furthest, in which the whole **Track** fits on the scree
 _Avoid_: Overview, wide shot
 
 **Shared Zoom**:
-The view of one **PC** that follows its own **Players** and always shows all of them with as much of the road ahead as they need to find their way. It swings to the side that the road leads to, and rises towards the **Full Track View** the further apart they are.
+The view of one **PC** that follows its own **Players** and always shows all of them with as much of the road ahead as they need to find their way. It swings to the side that the road leads to, and rises towards the **Full Track View** the further apart they are. In an **Arena** it shows what is all around each of them instead and does not swing.
 _Avoid_: Follow camera, auto zoom
 
 **Split Screen**:
@@ -95,6 +99,10 @@ _Avoid_: Side, viewport, pane
 **Race**:
 A contest over a fixed number of laps on one **Track**. Only the one of **Bots** behind the title screen is endless.
 _Avoid_: Match, game, round
+
+**Derby**:
+A contest of three minutes in an **Arena** in which **Bumps** and **Crashes** give points to whoever has caused them.
+_Avoid_: Battle, bump mode, deathmatch
 
 **Cup**:
 A series of **Races** on different **Tracks** in which points decide the overall winner.
@@ -113,7 +121,7 @@ What leads a **Player** back after they have missed two **Checkpoints** in a row
 _Avoid_: Gate, portal
 
 **Reset**:
-Placing a fallen, overturned or stuck **Vehicle** back at the last **Checkpoint** it passed, facing the right way. **Checkpoints** that lie ahead again because the **Vehicle** has turned around are left out.
+Placing a fallen, overturned or stuck **Vehicle** back at the last **Checkpoint** it passed, facing the right way. **Checkpoints** that lie ahead again because the **Vehicle** has turned around are left out. In an **Arena** it leads to a free place nearby, facing the middle.
 _Avoid_: Respawn
 
 **Bridge**:
@@ -205,11 +213,11 @@ A small **Obstacle** that can be pushed away and stays where it lands for the re
 _Avoid_: Decoration, prop
 
 **Puddle**:
-A wet place on the road that is slippery and slows a **Vehicle** down a little. It is not an **Obstacle**, because nothing collides with it. In the rain a **Track** has a few more of them.
+A wet place on the road that is slippery and slows a **Vehicle** down a little. It is not an **Obstacle**, because nothing collides with it. In the rain a **Track** has a few more of them, and an **Arena** has some too.
 _Avoid_: Water, wet patch
 
 **Weather**:
-Whether the sun shines or it rains during a **Race**. It is an option like the number of laps, can be drawn at random, and does not change before the **Race** is over. In the rain **Vehicles** have less grip.
+Whether the sun shines or it rains during a **Race** or a **Derby**. It is an option like the number of laps, can be drawn at random, and does not change before the end. In the rain **Vehicles** have less grip. In an **Arena** with a roof it never rains.
 _Avoid_: Climate, conditions
 
 **Scenery**:
@@ -225,7 +233,7 @@ A single-use ability from a **Power-Up Crate**. A **Vehicle** carries at most on
 _Avoid_: Item, bonus, extra
 
 **Power-Up Crate**:
-Floats above the road and contains a **Power-Up**. Whoever drives through it takes it, and a short time later there is a new one at a random place on the road. There is only one at a time. It is not an **Obstacle**, because nothing collides with it.
+Floats above the road and contains a **Power-Up**. Whoever drives through it takes it, and a short time later there is a new one at a random place on the road. There is only one at a time on a **Track**, and three all over an **Arena**. It is not an **Obstacle**, because nothing collides with it.
 _Avoid_: Item box
 
 **Turbo**:

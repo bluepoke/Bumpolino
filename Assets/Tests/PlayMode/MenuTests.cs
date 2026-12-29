@@ -262,6 +262,33 @@ namespace Bumpolino.Tests
         }
 
         [UnityTest]
+        public IEnumerator A_Derby_can_be_tried_out_alone_with_Players_and_Bots([Values("Derby, round (trial)", "Derby, rectangular (trial)")] string arena)
+        {
+            yield return Tap(gamepads[0].buttonSouth, keyboard.spaceKey);
+            yield return Tap(gamepads[0].buttonSouth, keyboard.spaceKey);
+            yield return SetUp("Track", arena);
+            Assert.That(AllTexts(), Has.None.EqualTo("Laps").And.None.EqualTo("Refuelling"));
+            yield return SetUp("Bots", "Hard");
+            yield return StartRace(keyboard.spaceKey);
+
+            var derby = Object.FindAnyObjectByType<Derby>();
+            Assert.That(Players.Count, Is.EqualTo(2));
+            yield return LetBotsIn();
+            Assert.That(derby.Standings.Count, Is.EqualTo(8), "Bots fill the other places");
+            TestScene.WaitForGreen(derby);
+            derby.Step(200f);
+            derby.Step(TestScene.DeltaTime);
+            yield return null;
+            Assert.That(derby.Clock.Phase, Is.EqualTo(RacePhase.Over));
+            yield return WaitForQuestion();
+            yield return SkipAwards(keyboard.spaceKey);
+            Assert.That(TestScene.Shown("again"), Is.EqualTo("Another Derby"));
+            yield return Tap(keyboard.spaceKey);
+            yield return null;
+            Assert.That(Object.FindAnyObjectByType<Derby>(), Is.Not.SameAs(derby).And.Not.Null);
+        }
+
+        [UnityTest]
         public IEnumerator Quitting_closes_the_game_and_starts_no_Race()
         {
             var usual = MainMenu.Quit;
@@ -612,7 +639,7 @@ namespace Bumpolino.Tests
 
         static IEnumerator LetBotsIn()
         {
-            var race = Object.FindAnyObjectByType<Race>();
+            var race = Object.FindAnyObjectByType<Contest>();
             while (race.Clock.Phase == RacePhase.Gathering) race.Step(0.5f);
             yield return new WaitForFixedUpdate();
             yield return null;
@@ -1272,7 +1299,7 @@ namespace Bumpolino.Tests
             yield return Select(Texts.Get("menu.start"));
             yield return Tap(confirm);
             yield return null;
-            Assert.That(Object.FindAnyObjectByType<Race>(), Is.Not.Null);
+            Assert.That(Object.FindAnyObjectByType<Contest>(), Is.Not.Null);
         }
 
         /// <summary>Carries one Player over the line. The others don't get there in time.</summary>
@@ -1297,7 +1324,7 @@ namespace Bumpolino.Tests
 
         static IEnumerator WaitForQuestion()
         {
-            Object.FindAnyObjectByType<Race>().Step(4f);
+            Object.FindAnyObjectByType<Contest>().Step(4f);
             yield return null;
             yield return null;
         }
@@ -1306,11 +1333,11 @@ namespace Bumpolino.Tests
         /// <param name="button">That of the first gamepad if there is none.</param>
         IEnumerator SkipAwards(ButtonControl button = null)
         {
-            Object.FindAnyObjectByType<Race>().Step(6f);
+            Object.FindAnyObjectByType<Contest>().Step(6f);
             yield return null;
             yield return null;
             Assert.That(TestScene.AllShown("award-name").Length, Is.EqualTo(Players.Count()));
-            Object.FindAnyObjectByType<Race>().Step(1f);
+            Object.FindAnyObjectByType<Contest>().Step(1f);
             yield return null;
             yield return Tap(button ?? gamepads[0].buttonSouth);
         }

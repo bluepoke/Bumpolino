@@ -5,8 +5,8 @@ using UnityEngine;
 
 namespace Bumpolino.Controls
 {
-    /// <summary>Sets up the Race on this Track as chosen in the menu, or the one behind the title. Whoever starts the game here comes to the menu first.</summary>
-    [RequireComponent(typeof(Race), typeof(LocalPlayers), typeof(Bots))]
+    /// <summary>Sets up the Race on this Track, or the Derby in this Arena, as chosen in the menu, or the one behind the title. Whoever starts the game here comes to the menu first.</summary>
+    [RequireComponent(typeof(Contest), typeof(LocalPlayers), typeof(Bots))]
     public sealed class RaceFromMenu : MonoBehaviour
     {
         const int BotsForShow = 4;
@@ -23,18 +23,21 @@ namespace Bumpolino.Controls
                 PutOnShow();
                 return;
             }
-            GetComponent<Race>().Track.Weather = setup.Weather;
+            GetComponent<Contest>().Venue.Weather = setup.Weather;
             // Only in tests, which let them in themselves.
             if (setup.Players.Count == 0 && !setup.IsShared) return;
 
-            var race = GetComponent<Race>();
-            race.Laps = setup.Options.Laps;
-            race.HasRefuelling = setup.Options.HasRefuelling;
+            var contest = GetComponent<Contest>();
+            if (contest is Race race)
+            {
+                race.Laps = setup.Options.Laps;
+                race.HasRefuelling = setup.Options.HasRefuelling;
+            }
             var bots = GetComponent<Bots>();
             if (setup.IsShared)
             {
                 // The Host does both for all PCs.
-                race.enabled = bots.enabled = false;
+                contest.enabled = bots.enabled = false;
                 return;
             }
 

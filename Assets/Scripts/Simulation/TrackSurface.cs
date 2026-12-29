@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace Bumpolino.Simulation
 {
@@ -6,16 +7,19 @@ namespace Bumpolino.Simulation
     [RequireComponent(typeof(Collider))]
     public sealed class TrackSurface : MonoBehaviour
     {
-        [SerializeField] Track track;
+        [SerializeField, FormerlySerializedAs("track")] Venue venue;
 
-        public bool IsRoughAt(Vector3 place) => track.IsBesideRoad(place);
+        /// <summary>For ground that is only made when the game runs.</summary>
+        internal void Belong(Venue to) => venue = to;
+
+        public bool IsRoughAt(Vector3 place) => venue.IsRoughAt(place);
 
         /// <summary>Share of their grip that Vehicles have here.</summary>
-        public float Grip => track.Grip;
+        public float Grip => venue.Grip;
 
-        public bool IsWetAt(Vector3 place) => track.IsWet(place);
+        public bool IsWetAt(Vector3 place) => venue.IsWet(place);
 
         /// <summary>m of water above a place on the ground, in the River or the Sea. Not more than 0 on land.</summary>
-        public float DepthAt(Vector3 place) => track.WaterLevelAt(place) - place.y;
+        public float DepthAt(Vector3 place) => venue.WaterLevelAt(place) - place.y;
     }
 }

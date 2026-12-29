@@ -10,7 +10,7 @@ using static Bumpolino.Presentation.Elements;
 namespace Bumpolino.Presentation
 {
     /// <summary>
-    /// Tells the Players on this PC when to start, their laps and Power-Ups, and the result of the Race and of the Cup. In a
+    /// Tells the Players on this PC when to start, their laps or points and Power-Ups, how much of a Derby is left, and the result of all that and of the Cup. In a
     /// Split Screen what belongs to one Player is in their Half.
     /// </summary>
     [RequireComponent(typeof(UIDocument))]
@@ -22,7 +22,7 @@ namespace Bumpolino.Presentation
         const float ShareOfWidth = 0.96f;
         const float RoomBesideWinner = 168f;
 
-        [SerializeField] Race race;
+        [SerializeField] Contest race;
         [SerializeField] LocalPlayers players;
         [SerializeField, Tooltip("None if there is no such thing")] CupCeremony ceremony;
 
@@ -69,7 +69,7 @@ namespace Bumpolino.Presentation
             var isOver = race.Clock.Phase == RacePhase.Over;
             for (var i = 0; i < progresses.Length; i++)
             {
-                laps[i].text = HowFar(progresses[i]);
+                laps[i].text = HowFar(players.Vehicles[i]);
                 ShowPowerUp(powerUps[i], players.Vehicles[i].GetComponent<PowerUps>().State.Carried);
                 Show(personalMessages[i], isOver ? "" : MessageFor(progresses[i]), around: personalMessages[i].parent);
             }
@@ -140,16 +140,19 @@ namespace Bumpolino.Presentation
         string TextFor(RaceClock now) => now.Phase switch
         {
             RacePhase.Gathering when players.Vehicles.Count > 0 =>
-                (Stage is { } stage ? TextFor(stage) + "\n" : "") + Texts.Get("race.starts-in", Mathf.CeilToInt(now.SecondsLeft)),
+                (Stage is { } stage ? TextFor(stage) + "\n" : "") + Texts.Get(race is Derby ? "derby.starts-in" : "race.starts-in", Mathf.CeilToInt(now.SecondsLeft)),
             RacePhase.Underway when IsGreenShown(now) => Texts.Get("race.go"),
+            RacePhase.Underway when race is Derby derby => MinutesAndSeconds(Mathf.CeilToInt(derby.SecondsLeft)),
             RacePhase.LastChance => Texts.Get("race.ends-in", Mathf.CeilToInt(now.SecondsLeft)),
             _ => ""
         };
 
+        static string MinutesAndSeconds(int seconds) => $"{seconds / 60}:{seconds % 60:00}";
+
         /// <summary>Whether they are not listed like that yet. On a PC that follows the Host the last news of them can come a little late.</summary>
         bool HaveResultsChanged()
         {
-            var now = race.Standings.Select(vehicle => (vehicle, HowFar(race.ProgressOf(vehicle)))).ToArray();
+            var now = race.Standings.Select(vehicle => (vehicle, HowFar(vehicle))).ToArray();
             if (now.SequenceEqual(listed)) return false;
             listed = now;
             return true;
@@ -164,7 +167,7 @@ namespace Bumpolino.Presentation
                 var row = AddPlate(results, "result", vehicle);
                 Add(row, new Label(Ordinal(race.PositionOf(vehicle))), "position");
                 Add(row, new NameLabel { text = NameOf(vehicle) }, "name");
-                Add(row, new Label(HowFar(race.ProgressOf(vehicle))), "lap");
+                Add(row, new Label(HowFar(vehicle)), "lap");
             }
         }
 
@@ -202,8 +205,14 @@ namespace Bumpolino.Presentation
         static string MessageFor(RaceProgress progress) =>
             progress.SecondsLeftOfStartBoost > 0f ? Texts.Get("race.boost") : "";
 
-        string HowFar(RaceProgress progress) =>
-            progress.HasFinished ? Texts.Get("race.finished") : Texts.Get("race.lap", progress.LapOf(race.Configuration), race.Configuration.Laps);
+        /// <summary>The lap of a Vehicle, or its points in a Derby.</summary>
+        string HowFar(Vehicle vehicle) => race switch
+        {
+            Derby derby => Texts.Get("derby.points", derby.ScoreOf(vehicle).Points),
+            Race when race.ProgressOf(vehicle).HasFinished => Texts.Get("race.finished"),
+            Race { Configuration: var configuration } => Texts.Get("race.lap", race.ProgressOf(vehicle).LapOf(configuration), configuration.Laps),
+            _ => ""
+        };
 
         static string Ordinal(int position) => Texts.Get($"position.{position}");
 

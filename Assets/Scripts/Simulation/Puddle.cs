@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Bumpolino.Simulation
 {
-    /// <summary>Slippery and slows Vehicles down a little. Roughly an ellipse with a wavy edge.</summary>
+    /// <summary>Slippery and slows Vehicles down a little. Roughly an ellipse with a wavy edge. In an Arena the metres count from its lower edge as if a road led up through its middle.</summary>
     [Serializable]
     public struct Puddle
     {

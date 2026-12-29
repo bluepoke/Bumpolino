@@ -31,6 +31,7 @@ namespace Bumpolino.Presentation
         [SerializeField] PlayerMarkers markers;
         [SerializeField] VehicleShow show;
         [SerializeField, Tooltip("The names of the scenes")] string[] tracks;
+        [SerializeField, Tooltip("The names of the scenes. Only to try out a Derby on this PC until the menu offers one (#45)")] string[] arenas;
         [SerializeField, Tooltip("Lets the volume of the sounds be heard when it is changed")] AudioSource example;
         [SerializeField, Tooltip("What the help says about driving")] InputActionAsset actions;
 
@@ -80,6 +81,9 @@ namespace Bumpolino.Presentation
         /// <summary>What the Race will be like. Only the Leader decides that.</summary>
         GameOptions Settled => NetworkPlay.Together?.Options ?? options;
 
+        /// <summary>Whether an Arena is chosen instead of a Track.</summary>
+        bool IsDerby => !Settled.IsCup && arenas.Contains(Settled.Track);
+
         /// <summary>Whether the Players here can choose to have a Half of the screen each.</summary>
         bool CanSplitScreen => ShowsOptions && choices.Players.Count == SplitScreen.Halves;
 
@@ -98,7 +102,7 @@ namespace Bumpolino.Presentation
         void Start()
         {
             options = GameOptions.Load();
-            if (!tracks.Contains(options.Track)) options.Track = tracks[0];
+            if (!tracks.Concat(arenas).Contains(options.Track)) options.Track = tracks[0];
             if (Play) Play.Tracks = tracks;
             choices = new PlayerChoices(models, markers.All.Count, options, RaceSetup.Current?.Players ?? new PlayerChoice[0]);
 
@@ -157,11 +161,11 @@ namespace Bumpolino.Presentation
         {
             var list = racePage.Q("rows");
             AddOption("cup", () => ShowsOptions, () => Texts.Get(Settled.IsCup ? "menu.on" : "menu.off"), _ => Settled.IsCup = !Settled.IsCup);
-            AddOption("track", () => ShowsOptions && !Settled.IsCup, () => Texts.Get($"track.{Settled.Track}"), steps => Settled.Track = Next(tracks, Settled.Track, steps));
+            AddOption("track", () => ShowsOptions && !Settled.IsCup, () => Texts.Get($"track.{Settled.Track}"), steps => Settled.Track = Next(IsAlone ? tracks.Concat(arenas).ToArray() : tracks, Settled.Track, steps));
             AddOption("weather", () => ShowsOptions, () => Texts.Get($"weather.{Settled.Weather}"), steps => Settled.Weather = Next(WeatherChoices, Settled.Weather, steps));
-            AddOption("laps", () => ShowsOptions, () => Settled.Laps.ToString(), steps => Settled.Laps += steps);
+            AddOption("laps", () => ShowsOptions && !IsDerby, () => Settled.Laps.ToString(), steps => Settled.Laps += steps);
             AddOption("bots", () => ShowsOptions, () => Texts.Get($"bots.{Settled.Bots?.ToString() ?? "none"}"), steps => Settled.Bots = Next(BotChoices, Settled.Bots, steps));
-            AddOption("refuelling", () => ShowsOptions, () => Texts.Get(Settled.HasRefuelling ? "menu.on" : "menu.off"), _ => Settled.HasRefuelling = !Settled.HasRefuelling);
+            AddOption("refuelling", () => ShowsOptions && !IsDerby, () => Texts.Get(Settled.HasRefuelling ? "menu.on" : "menu.off"), _ => Settled.HasRefuelling = !Settled.HasRefuelling);
             // Those are up to each PC.
             AddOption("view", () => CanSplitScreen, () => Texts.Get(options.HasSplitScreen ? "menu.split-screen" : "menu.shared-zoom"), _ => options.HasSplitScreen = !options.HasSplitScreen, isShared: false);
             AddOption("halves", () => CanSplitScreen && options.HasSplitScreen, TextForHalves, _ => options.AreHalvesSwapped = !options.AreHalvesSwapped, isShared: false);
@@ -236,6 +240,8 @@ namespace Bumpolino.Presentation
         {
             page = next;
             isTooFull = false;
+            // There is no Derby in a network game yet.
+            if (arenas.Contains(options.Track)) options.Track = tracks[0];
             // Whatever went wrong before, it is something else that they want now.
             Play.Leave();
         }

@@ -35,5 +35,11 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/Forest.unity
     guid: cae6d4c5ce7906f4691386e7758a1c95
+  - enabled: 1
+    path: Assets/Scenes/RoundArena.unity
+    guid: 699b8eb902d1b7546b652ab398979ea2
+  - enabled: 1
+    path: Assets/Scenes/RectangularArena.unity
+    guid: 433c5f7cb268470419bfa3d1096328b4
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}

@@ -60,7 +60,7 @@ namespace Bumpolino.Tests
         }
 
         /// <summary>One in the Race that no Player on this PC drives.</summary>
-        public static Vehicle JoinFromElsewhere(Race race)
+        public static Vehicle JoinFromElsewhere(Contest race)
         {
             var vehicle = Object.Instantiate(AssetDatabase.LoadAssetAtPath<Vehicle>("Assets/Prefabs/Vehicle.prefab"));
             vehicle.GetComponent<PlayerControls>().enabled = false;
@@ -69,14 +69,14 @@ namespace Bumpolino.Tests
         }
 
         /// <summary>Lets the start pass, including the moment for a Start Boost.</summary>
-        public static void StartRace(Race race)
+        public static void StartRace(Contest race)
         {
             WaitForGreen(race);
             race.Step(1f);
         }
 
         /// <summary>Lets the time until the green light pass.</summary>
-        public static void WaitForGreen(Race race)
+        public static void WaitForGreen(Contest race)
         {
             while (!race.Clock.IsRunning) race.Step(0.5f);
         }

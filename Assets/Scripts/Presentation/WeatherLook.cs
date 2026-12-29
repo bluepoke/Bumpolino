@@ -7,7 +7,7 @@ using UnityEngine.Rendering;
 namespace Bumpolino.Presentation
 {
     /// <summary>
-    /// Lets the Weather of a Track be seen and heard: the light, and in the rain the falling drops, their sound, and
+    /// Lets the Weather of a Track or an Arena be seen and heard: the light, and in the rain the falling drops, their sound, and
     /// everything that is wet. The scenes themselves are made for the sun.
     /// </summary>
     [RequireComponent(typeof(MeshFilter), typeof(MeshRenderer), typeof(AudioSource))]
@@ -20,7 +20,7 @@ namespace Bumpolino.Presentation
 
         static readonly int WetnessId = Shader.PropertyToID("_Wetness");
 
-        [SerializeField] Track track;
+        [SerializeField] Venue venue;
         [SerializeField] Light sun;
         [SerializeField] Daylight inRain;
 
@@ -42,20 +42,20 @@ namespace Bumpolino.Presentation
         void Start()
         {
             inSun = Daylight.Of(sun);
-            track.WeatherChanged += Show;
+            venue.WeatherChanged += Show;
             Show();
         }
 
         void OnDestroy()
         {
-            track.WeatherChanged -= Show;
+            venue.WeatherChanged -= Show;
             Shader.SetGlobalFloat(WetnessId, 0f);
             Destroy(drops);
         }
 
         void Show()
         {
-            var isRaining = track.Weather == Weather.Rain;
+            var isRaining = venue.Weather == Weather.Rain;
             (isRaining ? inRain : inSun).Shine(sun);
             Shader.SetGlobalFloat(WetnessId, isRaining ? 1f : 0f);
             GetComponent<MeshRenderer>().enabled = isRaining;

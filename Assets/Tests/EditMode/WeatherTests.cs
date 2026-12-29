@@ -34,6 +34,13 @@ namespace Bumpolino.Tests
         }
 
         [Test]
+        public void It_never_rains_in_the_Arena_with_a_roof([Values] WeatherChoice choice)
+        {
+            var races = Lots.Select(_ => new RaceSetup(new PlayerChoice[0], new GameOptions { Track = "RectangularArena", Weather = choice }));
+            Assert.That(races.Select(race => race.Weather), Has.None.EqualTo(Weather.Rain));
+        }
+
+        [Test]
         public void Where_it_never_rains_it_is_driven_in_the_sun([Values(WeatherChoice.Rain, WeatherChoice.Random)] WeatherChoice choice)
         {
             Assert.That(Lots.Select(lot => WeatherRules.Draw(choice, new[] { Weather.Sun }, lot)), Is.All.EqualTo(Weather.Sun));

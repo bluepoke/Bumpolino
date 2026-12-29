@@ -8,7 +8,7 @@ namespace Bumpolino.Presentation
     /// Lets the wheels of whoever drives through a Puddle make waves, and there or in the Sea at a higher speed throw up drops. The
     /// faster, the more of them and the farther they fly.
     /// </summary>
-    [RequireComponent(typeof(Track), typeof(PuddleSurfaces))]
+    [RequireComponent(typeof(Venue), typeof(PuddleSurfaces))]
     public sealed class PuddleSplashes : MonoBehaviour
     {
         const float SpeedForWaves = 0.5f;
@@ -28,13 +28,13 @@ namespace Bumpolino.Presentation
         [SerializeField] ParticleSystem drops;
 
         readonly List<Wheel> wheels = new List<Wheel>();
-        Track track;
+        Venue venue;
         PuddleSurfaces surfaces;
         float secondsToSearch;
 
         void Awake()
         {
-            track = GetComponent<Track>();
+            venue = GetComponent<Venue>();
             surfaces = GetComponent<PuddleSurfaces>();
         }
 
@@ -67,16 +67,16 @@ namespace Bumpolino.Presentation
             if (wheel.Vehicle && !wheel.Vehicle.IsGrounded) return;
             var local = wheel.Vehicle ? wheel.Vehicle.WheelContactPoint(wheel.Index) : ObstacleWheels[wheel.Index];
             var place = wheel.Body.transform.TransformPoint(local);
-            if (!track.IsWet(place)) return;
+            if (!venue.IsWet(place)) return;
 
-            var surface = new Vector3(place.x, Mathf.Max(place.y, track.WaterLevelAt(place)), place.z);
+            var surface = new Vector3(place.x, Mathf.Max(place.y, venue.WaterLevelAt(place)), place.z);
             var velocity = wheel.Body.GetPointVelocity(place);
             var speed = velocity.magnitude;
             if (speed < SpeedForWaves) return;
             var metres = speed * Time.deltaTime;
 
             wheel.MetresToWave -= metres;
-            if (wheel.MetresToWave <= 0f && track.IsInPuddle(place))
+            if (wheel.MetresToWave <= 0f && venue.IsInPuddle(place))
             {
                 wheel.MetresToWave = MetresBetweenWaves;
                 surfaces.AddWave(place, Mathf.Lerp(0.35f, 1f, speed / SpeedForMostDrops));

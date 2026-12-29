@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using System.Linq;
 using Bumpolino.Rules;
@@ -13,7 +12,7 @@ namespace Bumpolino.Simulation
     /// the direction of the Race. Everything else is derived from it.
     /// </summary>
     [RequireComponent(typeof(SplineContainer))]
-    public sealed class Track : MonoBehaviour
+    public sealed class Track : Venue
     {
         internal const float MetresBetweenPoints = 1f;
         const int PointsToSearch = 15;
@@ -38,10 +37,12 @@ namespace Bumpolino.Simulation
         const float FlatBesideStart = 10f;
         const float MetresToStartRolling = 21f;
 
+        // After a hop.
+        const float RoomToLand = 2f;
+        const float WidestTurnWhileFlying = 15f;
+
         [SerializeField, Min(4f), Tooltip("m")] float roadWidth = 13f;
         [SerializeField, Tooltip("Of gravel or earth. It has no painted edges and runs out softly into the land")] bool isUnpaved;
-        [SerializeField, Range(0.3f, 1f), Tooltip("Share of their grip that Vehicles have on this Track. 1 on asphalt")] float grip = 1f;
-        [SerializeField, Range(0.3f, 1f), Tooltip("The same in the rain")] float gripInRain = 0.7f;
         [SerializeField, Min(3)] int checkpointCount = 20;
         [SerializeField, Min(0f), Tooltip("m from the dips to the crests of the gentle rolls of the land")] float rollingHeight;
         [SerializeField] Mound[] mounds = { };
@@ -53,8 +54,6 @@ namespace Bumpolino.Simulation
         [SerializeField, FormerlySerializedAs("piers"), Tooltip("Where the road leads over a Pier or a Plank Bridge")] Stretch[] planked = { };
         [SerializeField] Sea sea;
         [SerializeField] River river = new River();
-        [SerializeField] Puddle[] puddles = { };
-        [SerializeField, Tooltip("There are these too when it rains")] Puddle[] puddlesInRain = { };
         [SerializeField] PitLane pitLane;
         [SerializeField, Tooltip("Ways that moving Obstacles take apart from the road")] Route[] routes = { };
 
@@ -67,31 +66,11 @@ namespace Bumpolino.Simulation
         Vector3[] racingLine;
         Checkpoint[] checkpoints;
         Pose[] refuellingBays;
-        Weather weather;
-        Puddle[] puddlesNow;
 
         public float RoadWidth => roadWidth;
 
         /// <summary>Whether the road is of gravel or earth instead of asphalt.</summary>
         public bool IsUnpaved => isUnpaved;
-
-        /// <summary>What it is driven in. To be settled before Vehicles drive.</summary>
-        public Weather Weather
-        {
-            get => weather;
-            set
-            {
-                if (weather == value) return;
-                weather = value;
-                puddlesNow = null;
-                WeatherChanged?.Invoke();
-            }
-        }
-
-        public event Action WeatherChanged;
-
-        /// <summary>Share of their grip that Vehicles have on this Track in its Weather.</summary>
-        public float Grip => weather == Weather.Rain ? gripInRain : grip;
 
         /// <summary>The middle of the road, about every metre, from the start line all the way round.</summary>
         public IReadOnlyList<Vector3> CentreLine => centreLine ??= DeriveCentreLine();
@@ -101,11 +80,6 @@ namespace Bumpolino.Simulation
 
         /// <summary>Evenly spread along the road. The first one is the start and finish line.</summary>
         public IReadOnlyList<Checkpoint> Checkpoints => checkpoints ??= DeriveCheckpoints();
-
-        /// <summary>More of them in the rain.</summary>
-        public IReadOnlyList<Puddle> Puddles => PuddlesNow;
-
-        Puddle[] PuddlesNow => puddlesNow ??= weather == Weather.Rain ? puddles.Concat(puddlesInRain).ToArray() : puddles;
 
         public IReadOnlyList<Jump> Jumps => jumps;
 
@@ -129,8 +103,7 @@ namespace Bumpolino.Simulation
 
         public River River => river;
 
-        /// <summary>How high the water reaches at a place, in the River or the Sea. Below everything where there is none.</summary>
-        public float WaterLevelAt(Vector3 place) => Mathf.Max(WaterLevel, transform.position.y + river.LevelAt(place.x, place.z));
+        public override float WaterLevelAt(Vector3 place) => Mathf.Max(WaterLevel, transform.position.y + river.LevelAt(place.x, place.z));
 
         /// <summary>Whether the road stands on a Pier or a Plank Bridge from this point of the centre line to the next.</summary>
         public bool IsPlanked(int point)
@@ -376,27 +349,13 @@ namespace Bumpolino.Simulation
             return (Mathf.Abs(height) > HeightTolerance || across > roadWidth / 2f) && !IsInPitLane(place);
         }
 
-        /// <summary>Whether a place on the ground is in a Puddle, in the River or in the Sea.</summary>
-        public bool IsWet(Vector3 place) => place.y < WaterLevelAt(place) || IsInPuddle(place);
+        internal override bool IsRoughAt(Vector3 place) => IsBesideRoad(place);
 
-        /// <summary>Whether a place on the ground is in a puddle.</summary>
-        public bool IsInPuddle(Vector3 place)
-        {
-            foreach (var puddle in PuddlesNow)
-            {
-                var middle = PoseAt(puddle.metres, puddle.beside);
-                var offset = Quaternion.Inverse(middle.rotation) * (place - middle.position);
-                if (Mathf.Abs(offset.y) < HeightTolerance && puddle.Has(new Vector2(offset.x, offset.z))) return true;
-            }
-            return false;
-        }
+        public override Pose MiddleOf(Puddle puddle) => PoseAt(puddle.metres, puddle.beside);
 
-        /// <summary>A place on the road at the edge of a puddle or between that and its middle.</summary>
-        /// <param name="angle">In radians, 0 is to the right.</param>
-        /// <param name="share">0 in the middle, 1 at the edge.</param>
-        public Vector3 PointIn(Puddle puddle, float angle, float share)
+        public override Vector3 PointIn(Puddle puddle, float angle, float share)
         {
-            var middle = PoseAt(puddle.metres, puddle.beside);
+            var middle = MiddleOf(puddle);
             var edge = puddle.EdgeAt(angle);
             var place = middle.position + middle.rotation * new Vector3(edge.x, 0f, edge.y) * share;
             // The road can bend up or down on the way there.
@@ -406,6 +365,41 @@ namespace Bumpolino.Simulation
 
         /// <summary>Whether the middle of a Vehicle is so far below the ground or in water that nothing leads back up.</summary>
         public bool IsTooDeep(Vector3 place) => transform.position.y - place.y > DeepestWayBack || place.y < WaterLevelAt(place) - DeepestToWade;
+
+        public override bool IsLost(Vector3 place) => IsTooDeep(place);
+
+        internal override StepFacts FactsOfMoving(Vector3 from, Vector3 to, out float share)
+        {
+            var facts = new StepFacts { IsInRefuellingBay = IsInRefuellingBay(to) };
+            for (var i = 0; i < Checkpoints.Count; i++)
+                if (Checkpoints[i].IsPassed(from, to, out var backwards, out share))
+                {
+                    (facts.PassedCheckpoint, facts.Backwards) = (i, backwards);
+                    return facts;
+                }
+            share = 1f;
+            return facts;
+        }
+
+        /// <summary>Anywhere on the road but where fast Vehicles would fly over it on a Jump.</summary>
+        public override Pose? RandomPlace(float roomToEdge)
+        {
+            var room = roadWidth / 2f - roomToEdge;
+            var pose = PoseAt(Random.Range(0f, Length), Random.Range(-room, room));
+            return IsFlownOver(NearestPoint(pose.position)) ? (Pose?)null : pose;
+        }
+
+        public override bool CanLandAt(Vector3 place, Vector3 forward)
+        {
+            var point = NearestPoint(place);
+            return Mathf.Abs(LaneOf(place, point)) <= roadWidth / 2f - RoomToLand && Vector3.Angle(ForwardAt(point), forward) <= WidestTurnWhileFlying;
+        }
+
+        public override bool IsPuddleBelow(Vector3 place)
+        {
+            var point = NearestPoint(place);
+            return IsInPuddle(place - Vector3.Project(place - CentreLine[point], UpAt(point)));
+        }
 
         /// <summary>Has to be called after the curve was changed.</summary>
         public void Refresh()
