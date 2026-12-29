@@ -141,7 +141,8 @@ namespace Bumpolino.Tests
             {
                 TestScene.Simulate(Time.captureDeltaTime, race.Standings.Select(each => (each, each == vehicle ? input : default)).ToArray());
                 yield return null;
-                var tip = vehicle.transform.TransformPoint(vehicle.Model.PoleTip);
+                // Rises with the bodywork at a Start Boost.
+                var tip = vehicle.transform.Find("Look").TransformPoint(vehicle.Model.PoleTip);
                 foreach (var flash in vehicle.GetComponentsInChildren<LineRenderer>().Where(line => line.enabled))
                 {
                     seen++;

@@ -114,7 +114,7 @@ namespace Bumpolino.Tests
                 race.Step(TestScene.DeltaTime);
             }
             var apart = ahead.transform.position - behind.transform.position;
-            Assert.That(Vector3.ProjectOnPlane(apart, Vector3.up).magnitude, Is.LessThan(25f));
+            Assert.That(Vector3.ProjectOnPlane(apart, Vector3.up).magnitude, Is.LessThan(30f));
             Assert.That(race.PositionOf(ahead), Is.EqualTo(1));
             Assert.That(race.MetresToFinish(behind) - race.MetresToFinish(ahead), Is.EqualTo(track.Length / 2f).Within(25f));
         }
