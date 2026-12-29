@@ -30,7 +30,7 @@ namespace Bumpolino.Tests
             var race = Object.FindAnyObjectByType<Race>();
             var bots = Object.FindAnyObjectByType<Bots>();
             Random.InitState(1);
-            bots.Level = level;
+            bots.Choice = (BotChoice)level;
             race.HasRefuelling = true;
             Time.captureDeltaTime = 0.25f;
             // Stands in the way all the time.

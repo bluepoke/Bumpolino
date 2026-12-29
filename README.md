@@ -12,7 +12,7 @@ A cute arcade racing game in a toy world. Up to eight Vehicles race on compact T
 - **Refuelling:** whoever runs out of fuel can only crawl to the Pit Lane. It can be switched off.
 - **Up to four Players on one PC,** with a shared picture, or a split screen for two.
 - **Up to eight Vehicles in a network game** of several PCs, on the LAN or over the internet.
-- **Bots** in three strengths that fill the free places.
+- **Bots** that fill the free places, in three strengths or mixed.
 - **Colours and symbols** that tell the Vehicles apart, also for people who can't distinguish all colours.
 - **Help in the menu** with the controls, the Power-Ups and what else to know before the first Race.
 - **German and English.**

@@ -251,7 +251,7 @@ namespace Bumpolino.Tests
 
         IEnumerator OpenGame(int laps = 5, bool bots = true, bool isCup = false, bool isNamed = false)
         {
-            var options = new GameOptions { IsCup = isCup, Laps = laps, Bots = bots ? BotLevel.Medium : null };
+            var options = new GameOptions { IsCup = isCup, Laps = laps, Bots = bots ? BotChoice.Mixed : null };
             options.Save();
             yield return SceneManager.LoadSceneAsync("Menu");
             yield return null;

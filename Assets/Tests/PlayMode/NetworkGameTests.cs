@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Linq;
+using Bumpolino.Controls;
 using Bumpolino.Networking;
 using Bumpolino.Presentation;
 using Bumpolino.Rules;
@@ -248,6 +249,15 @@ namespace Bumpolino.Tests
             controls.Input.UsePowerUp = true;
             yield return new WaitForSeconds(1f);
             Assert.That(vehicles[0].transform.localScale.x, Is.GreaterThan(1.4f), "is larger");
+        }
+
+        [Test]
+        public void Every_choice_of_Bots_reaches_the_other_PCs([Values] BotChoice choice, [Values] bool hasBots)
+        {
+            var bots = hasBots ? choice : (BotChoice?)null;
+            var sent = SentOptions.Of(new GameOptions { Bots = bots }, "City");
+            Assert.That(sent.IsPossible(new[] { "City" }), Is.True);
+            Assert.That(sent.ToOptions().Bots, Is.EqualTo(bots));
         }
 
         [Test]

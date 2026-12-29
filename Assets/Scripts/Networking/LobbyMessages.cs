@@ -74,7 +74,7 @@ namespace Bumpolino.Networking
         public FixedString64Bytes Track;
         public int Laps;
 
-        /// <summary>Their level, or -1 without Bots.</summary>
+        /// <summary>The choice of their levels, or -1 without Bots.</summary>
         public int Bots;
 
         public bool HasRefuelling;
@@ -90,14 +90,14 @@ namespace Bumpolino.Networking
 
         /// <summary>Whether there is such a Race. Another PC can send anything.</summary>
         public bool IsPossible(IReadOnlyCollection<string> tracks) =>
-            tracks.Contains(Track.ToString()) && Laps is >= 1 and <= GameOptions.MostLaps && (Bots == -1 || System.Enum.IsDefined(typeof(BotLevel), Bots));
+            tracks.Contains(Track.ToString()) && Laps is >= 1 and <= GameOptions.MostLaps && (Bots == -1 || System.Enum.IsDefined(typeof(BotChoice), Bots));
 
         public GameOptions ToOptions() => new GameOptions
         {
             IsCup = IsCup,
             Track = Track.ToString(),
             Laps = Laps,
-            Bots = Bots < 0 ? null : (BotLevel)Bots,
+            Bots = Bots < 0 ? null : (BotChoice)Bots,
             HasRefuelling = HasRefuelling
         };
     }

@@ -162,6 +162,7 @@ bots.none = None
 bots.Easy = Easy
 bots.Medium = Medium
 bots.Hard = Hard
+bots.Mixed = Mixed
 
 race.starts-in = The Race starts in {0}
 race.ends-in = The Race ends in {0}

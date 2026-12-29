@@ -1,7 +1,9 @@
 using System.Collections.Generic;
+using System.Linq;
 using Bumpolino.Rules;
 using Bumpolino.Simulation;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace Bumpolino.Controls
 {
@@ -11,14 +13,19 @@ namespace Bumpolino.Controls
         [SerializeField] Race race;
         [SerializeField] Vehicle vehiclePrefab;
         [SerializeField] VehicleModels models;
-        [SerializeField] BotLevel level = BotLevel.Medium;
+        [SerializeField, FormerlySerializedAs("level")] BotChoice choice = BotChoice.Medium;
 
         readonly List<Vehicle> vehicles = new List<Vehicle>();
+        BotLevels levels;
         VehicleModel nextModel;
 
-        public BotLevel Level { get => level; set => level = value; }
+        /// <summary>To be set before the first one comes.</summary>
+        public BotChoice Choice { get => choice; set => choice = value; }
 
         public IReadOnlyList<Vehicle> Vehicles => vehicles;
+
+        /// <summary>How well those drive who are there, in the same order.</summary>
+        public IEnumerable<BotLevel> Levels => vehicles.Select((_, number) => levels.Of(number));
 
         /// <summary>Null if it is not a Race of a Cup.</summary>
         public CupGrid Grid { get; set; }
@@ -39,11 +46,12 @@ namespace Bumpolino.Controls
         {
             // The front of the grid does not always look the same.
             if (!nextModel) nextModel = models.All[Random.Range(0, models.All.Count)];
+            levels ??= new BotLevels(choice, Grid?.Lot);
             var vehicle = Instantiate(vehiclePrefab);
             vehicle.Model = Grid?.ModelOfBot(vehicles.Count, models) ?? nextModel;
             nextModel = models.After(nextModel, 1);
             race.Enter(vehicle, entrant: Grid?.Bots[vehicles.Count]);
-            vehicle.GetComponent<PlayerControls>().DriveWith(new Bot(vehicle, race.Track, level, Random.Range(0, int.MaxValue), race));
+            vehicle.GetComponent<PlayerControls>().DriveWith(new Bot(vehicle, race.Track, levels.Of(vehicles.Count), Random.Range(0, int.MaxValue), race));
             vehicles.Add(vehicle);
         }
     }

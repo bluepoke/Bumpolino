@@ -73,7 +73,7 @@ namespace Bumpolino.Tests
         [UnityTest]
         public IEnumerator All_Bots_finish_a_Race_although_somebody_stands_in_their_way([Values] BotLevel level)
         {
-            bots.Level = level;
+            bots.Choice = (BotChoice)level;
             players.Join(new ScriptedControls());
             yield return WaitUntil(() => race.Clock.IsRunning, 10f);
             var start = Time.time;
@@ -92,7 +92,7 @@ namespace Bumpolino.Tests
         [UnityTest]
         public IEnumerator Bots_refuel_in_time_and_use_Power_Ups_in_a_whole_Race([Values] BotLevel level)
         {
-            bots.Level = level;
+            bots.Choice = (BotChoice)level;
             race.HasRefuelling = true;
             var limping = new HashSet<Vehicle>();
             var refuelled = new HashSet<Vehicle>();

@@ -21,7 +21,7 @@ namespace Bumpolino.Controls
         [SerializeField] string track = "";
         [SerializeField] int laps = RaceConfiguration.UsualLaps;
         [SerializeField] bool hasBots = true;
-        [SerializeField] BotLevel botLevel = BotLevel.Medium;
+        [SerializeField] BotChoice botLevel = BotChoice.Medium;
         [SerializeField] bool hasRefuelling = true;
         [SerializeField] int musicVolume = 8;
         [SerializeField] int soundVolume = LoudestVolume;
@@ -47,9 +47,9 @@ namespace Bumpolino.Controls
         public int Laps { get => laps; set => laps = (value - 1 + MostLaps) % MostLaps + 1; }
 
         /// <summary>Null if there are no Bots.</summary>
-        public BotLevel? Bots
+        public BotChoice? Bots
         {
-            get => hasBots ? botLevel : (BotLevel?)null;
+            get => hasBots ? botLevel : (BotChoice?)null;
             set => (hasBots, botLevel) = (value != null, value ?? botLevel);
         }
 

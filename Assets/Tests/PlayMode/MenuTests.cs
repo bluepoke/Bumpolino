@@ -250,7 +250,7 @@ namespace Bumpolino.Tests
             Assert.That(SceneManager.GetActiveScene().name, Is.EqualTo("City"));
             Assert.That(race.Configuration.Laps, Is.EqualTo(2));
             Assert.That(race.HasRefuelling, Is.False);
-            Assert.That(Object.FindAnyObjectByType<Bots>().Level, Is.EqualTo(BotLevel.Hard));
+            Assert.That(Object.FindAnyObjectByType<Bots>().Choice, Is.EqualTo(BotChoice.Hard));
             while (race.Clock.Phase == RacePhase.Gathering) race.Step(0.5f);
             yield return new WaitForFixedUpdate();
             yield return null;
@@ -560,13 +560,16 @@ namespace Bumpolino.Tests
         }
 
         [UnityTest]
-        public IEnumerator Bots_keep_their_points_and_looks_in_a_Cup()
+        public IEnumerator Bots_keep_their_points_looks_and_levels_in_a_Cup()
         {
             yield return JoinAlone();
+            yield return SetUp("Bots", "Mixed");
             yield return SetUp("Laps", "1");
             yield return SetUp("Cup", "On");
             yield return StartRace(keyboard.spaceKey);
             yield return LetBotsIn();
+            var levels = LevelsOfBots();
+            Assert.That(levels.Distinct().Count(), Is.EqualTo(3));
             yield return FinishRace();
             var race = Object.FindAnyObjectByType<Race>();
             var before = race.CupStandings.ToDictionary(entry => LookOf(entry.vehicle), entry => entry.points);
@@ -578,9 +581,12 @@ namespace Bumpolino.Tests
             yield return LetBotsIn();
             race = Object.FindAnyObjectByType<Race>();
             Assert.That(race.Standings.ToDictionary(LookOf, race.CupPointsOf), Is.EquivalentTo(before));
+            Assert.That(LevelsOfBots(), Is.EqualTo(levels));
             var grid = race.Standings.OrderBy(vehicle => Mathf.Round(MetresBehindLine(race, vehicle))).ThenBy(vehicle => race.Track.LaneOf(vehicle.transform.position, race.Track.NearestPoint(vehicle.transform.position)));
             Assert.That(grid.Select(race.CupPointsOf), Is.Ordered);
         }
+
+        static BotLevel[] LevelsOfBots() => Object.FindAnyObjectByType<Bots>().Levels.ToArray();
 
         static float MetresBehindLine(Race race, Vehicle vehicle)
         {

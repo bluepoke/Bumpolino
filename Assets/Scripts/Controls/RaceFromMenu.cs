@@ -47,7 +47,7 @@ namespace Bumpolino.Controls
             }
 
             bots.enabled = setup.Options.Bots != null;
-            if (setup.Options.Bots is { } level) bots.Level = level;
+            if (setup.Options.Bots is { } choice) bots.Choice = choice;
             var grid = setup.Cup == null ? null : new CupGrid(setup.Cup, players.Select(i => CupGrid.RacerAt("", i)), bots.enabled);
             bots.Grid = grid;
             for (var i = 0; i < players.Length; i++) GetComponent<LocalPlayers>().Join(setup.Players[players[i]], grid?.Players[i]);

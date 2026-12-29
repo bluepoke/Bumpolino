@@ -20,7 +20,7 @@ namespace Bumpolino.Presentation
     {
         const int MostGamesShown = 8;
 
-        static readonly BotLevel?[] BotChoices = { null, BotLevel.Easy, BotLevel.Medium, BotLevel.Hard };
+        static readonly BotChoice?[] BotChoices = { null, BotChoice.Easy, BotChoice.Medium, BotChoice.Hard, BotChoice.Mixed };
 
         /// <summary>Closes the game. Tests, which would end with it, put something else here.</summary>
         public static Action Quit { get; set; } = Close;
