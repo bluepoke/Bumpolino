@@ -75,6 +75,7 @@ Shader "Bumpolino/Puddle"
             }
 
             #include "Wetness.hlsl"
+            #include "Night.hlsl"
 
             float Noise(float2 place)
             {
@@ -131,6 +132,7 @@ Shader "Bumpolino/Puddle"
                 float2 above = mirrored.xz / max(mirrored.y, 0.2) * 7;
                 half clouds = smoothstep(0.4, 0.8, Noise(above) * 0.75 + Noise(above * 2.3 + 7) * 0.25);
                 half3 image = lerp(lerp(_SkyColor.rgb, RainySky, _Wetness), _CloudColor.rgb, clouds * lerp(0.8, 0.35, _Wetness));
+                image = AtThisTime(image);
 
                 float4 place = mul(_MirrorMatrix, float4(input.positionWS - float3(slope.x, 0, slope.y) * _Bend * 10, 1));
                 half4 things = SAMPLE_TEXTURE2D(_Mirror, sampler_LinearClamp, place.xy / place.w * 0.5 + 0.5);
@@ -138,7 +140,7 @@ Shader "Bumpolino/Puddle"
 
                 Light sun = GetMainLight(TransformWorldToShadowCoord(input.positionWS));
                 half glancing = pow(1 - saturate(dot(normal, view)), 5);
-                half3 colour = lerp(_BaseColor.rgb, image, lerp(_Reflectance, 1, glancing));
+                half3 colour = lerp(AtThisTime(_BaseColor.rgb), image, lerp(_Reflectance, 1, glancing));
                 colour *= lerp(0.7, 1, sun.shadowAttenuation);
                 colour += sun.color * sun.shadowAttenuation * pow(saturate(dot(normal, normalize(sun.direction + view))), 350) * 1.5;
                 // The sides of the rings that face the sun are brighter.

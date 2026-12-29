@@ -4,6 +4,9 @@ namespace Bumpolino.Rules
     public enum Weather
     {
         Sun = 0,
-        Rain = 1
+        Rain = 1,
+
+        /// <summary>A bright moonlit one. Only for the eye.</summary>
+        Night = 2
     }
 }

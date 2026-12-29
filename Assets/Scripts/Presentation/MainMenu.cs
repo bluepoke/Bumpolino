@@ -22,7 +22,7 @@ namespace Bumpolino.Presentation
 
         static readonly BotChoice?[] BotChoices = { null, BotChoice.Easy, BotChoice.Medium, BotChoice.Hard, BotChoice.Mixed };
 
-        static readonly WeatherChoice[] WeatherChoices = { WeatherChoice.Sun, WeatherChoice.Rain, WeatherChoice.Random };
+        static readonly WeatherChoice[] WeatherChoices = { WeatherChoice.Sun, WeatherChoice.Rain, WeatherChoice.Night, WeatherChoice.Random };
 
         /// <summary>Closes the game. Tests, which would end with it, put something else here.</summary>
         public static Action Quit { get; set; } = Close;

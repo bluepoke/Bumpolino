@@ -217,7 +217,7 @@ A wet place on the road that is slippery and slows a **Vehicle** down a little. 
 _Avoid_: Water, wet patch
 
 **Weather**:
-Whether the sun shines or it rains during a **Race** or a **Derby**. It is an option like the number of laps, can be drawn at random, and does not change before the end. In the rain **Vehicles** have less grip. In an **Arena** with a roof it never rains.
+Whether the sun shines, it rains or it is night during a **Race** or a **Derby**. It is an option like the number of laps, can be drawn at random, and does not change before the end. In the rain **Vehicles** have less grip. The night is only for the eye: it is bright, and **Vehicles** drive as in the sun. In an **Arena** with a roof it never rains.
 _Avoid_: Time of day, condition
 
 **Scenery**:

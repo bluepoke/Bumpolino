@@ -101,7 +101,7 @@ namespace Bumpolino.Presentation
                 // Gone when they are back on the ground.
                 startLifetime = 2f * upwards / gravity,
                 startSize = isMist ? Random.Range(0.7f, 1.3f) : Random.Range(0.12f, 0.34f),
-                startColor = isMist ? new Color(1f, 1f, 1f, 0.22f) : Color.Lerp(new Color(0.62f, 0.86f, 1f, 0.9f), Color.white, Random.value)
+                startColor = WeatherLook.InThisLight(isMist ? new Color(1f, 1f, 1f, 0.22f) : Color.Lerp(new Color(0.62f, 0.86f, 1f, 0.9f), Color.white, Random.value))
             }, 1);
         }
 

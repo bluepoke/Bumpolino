@@ -59,7 +59,7 @@ namespace Bumpolino.Presentation
                 velocity = velocity * ShareOfSpeedKept - vehicle.forward * Random.Range(0.8f, 1.8f) + Vector3.up * Random.Range(0.3f, 0.9f),
                 startLifetime = Random.Range(0.8f, 1.4f),
                 startSize = Random.Range(0.9f, 1.4f) * (isAccelerating ? 1.5f : 1f),
-                startColor = new Color(grey, grey, grey, isAccelerating ? 0.6f : 0.45f)
+                startColor = WeatherLook.InThisLight(new Color(grey, grey, grey, isAccelerating ? 0.6f : 0.45f))
             }, 1);
         }
     }

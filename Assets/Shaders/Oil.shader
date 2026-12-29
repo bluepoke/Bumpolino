@@ -24,6 +24,7 @@ Shader "Bumpolino/Oil"
             #pragma vertex Vertex
             #pragma fragment Fragment
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            #include "Night.hlsl"
 
             CBUFFER_START(UnityPerMaterial)
                 half4 _BaseColor;
@@ -66,7 +67,7 @@ Shader "Bumpolino/Oil"
                 float3 view = normalize(GetWorldSpaceViewDir(input.positionWS));
                 half glint = pow(saturate(0.5 + 0.5 * sin(bands * 0.6 + view.x * 4)), 6);
                 half3 colour = _BaseColor.rgb + rainbow * _Shimmer * glint + 0.02;
-                return half4(colour, _BaseColor.a * inside * _Strength);
+                return half4(AtThisTime(colour), _BaseColor.a * inside * _Strength);
             }
             ENDHLSL
         }

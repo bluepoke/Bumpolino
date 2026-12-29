@@ -144,11 +144,14 @@ namespace Bumpolino.Tests
             yield return Load("RaceCircuit");
             yield return Drive(0.5f);
             Assert.That(RiseOfFrontWheels(), Is.EqualTo(0f).Within(0.05f));
+            var headlights = vehicle.GetComponentInChildren<Light>(includeInactive: true).transform;
+            var height = headlights.forward.y;
 
             // All that another PC hears of it from the Host.
             race.Accept(vehicle, new RaceProgress { SecondsLeftOfStartBoost = 1.2f }, 1);
             yield return Drive(0.3f);
             Assert.That(RiseOfFrontWheels(), Is.GreaterThan(0.4f));
+            Assert.That(headlights.forward.y, Is.GreaterThan(height + 0.1f), "the headlights as well");
             Assert.That(vehicle.transform.up.y, Is.GreaterThan(0.999f), "only to look at");
             yield return Drive(0.8f);
             Assert.That(vehicle.IsBoosted, Is.True);

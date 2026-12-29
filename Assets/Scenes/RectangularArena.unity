@@ -8206,6 +8206,732 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6fdead0c998cc1f4d840e317486dd1ef, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Bumpolino.Controls::Bumpolino.Controls.RaceFromMenu
+--- !u!1001 &1557009087
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 1470000002}
+    m_Modifications:
+    - target: {fileID: 9214906672140195978, guid: 6b1b896328ec36a46a52ca91ebbee8e8, type: 3}
+      propertyPath: m_Name
+      value: Funfair Lamp Pink 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8059155951720298212, guid: 6b1b896328ec36a46a52ca91ebbee8e8, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -19.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 8059155951720298212, guid: 6b1b896328ec36a46a52ca91ebbee8e8, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8059155951720298212, guid: 6b1b896328ec36a46a52ca91ebbee8e8, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 17.2
+      objectReference: {fileID: 0}
+    - target: {fileID: 8059155951720298212, guid: 6b1b896328ec36a46a52ca91ebbee8e8, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8059155951720298212, guid: 6b1b896328ec36a46a52ca91ebbee8e8, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8059155951720298212, guid: 6b1b896328ec36a46a52ca91ebbee8e8, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8059155951720298212, guid: 6b1b896328ec36a46a52ca91ebbee8e8, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8059155951720298212, guid: 6b1b896328ec36a46a52ca91ebbee8e8, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8059155951720298212, guid: 6b1b896328ec36a46a52ca91ebbee8e8, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8059155951720298212, guid: 6b1b896328ec36a46a52ca91ebbee8e8, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 6b1b896328ec36a46a52ca91ebbee8e8, type: 3}
+--- !u!4 &1557009088 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 8059155951720298212, guid: 6b1b896328ec36a46a52ca91ebbee8e8, type: 3}
+  m_PrefabInstance: {fileID: 1557009087}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1001 &1309472872
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 1470000002}
+    m_Modifications:
+    - target: {fileID: 4265810921617193339, guid: 9318aeaa6aa94ff45870d7d31df00487, type: 3}
+      propertyPath: m_Name
+      value: Funfair Lamp Warm 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 1366842806458625114, guid: 9318aeaa6aa94ff45870d7d31df00487, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -6.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 1366842806458625114, guid: 9318aeaa6aa94ff45870d7d31df00487, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1366842806458625114, guid: 9318aeaa6aa94ff45870d7d31df00487, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 17.2
+      objectReference: {fileID: 0}
+    - target: {fileID: 1366842806458625114, guid: 9318aeaa6aa94ff45870d7d31df00487, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1366842806458625114, guid: 9318aeaa6aa94ff45870d7d31df00487, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1366842806458625114, guid: 9318aeaa6aa94ff45870d7d31df00487, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1366842806458625114, guid: 9318aeaa6aa94ff45870d7d31df00487, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1366842806458625114, guid: 9318aeaa6aa94ff45870d7d31df00487, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1366842806458625114, guid: 9318aeaa6aa94ff45870d7d31df00487, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1366842806458625114, guid: 9318aeaa6aa94ff45870d7d31df00487, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 9318aeaa6aa94ff45870d7d31df00487, type: 3}
+--- !u!4 &1309472873 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 1366842806458625114, guid: 9318aeaa6aa94ff45870d7d31df00487, type: 3}
+  m_PrefabInstance: {fileID: 1309472872}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1001 &866046799
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 1470000002}
+    m_Modifications:
+    - target: {fileID: 2642596342684658082, guid: 9873fa5cfe094964ba02037a0b8f0335, type: 3}
+      propertyPath: m_Name
+      value: Funfair Lamp Turquoise 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 2382381447755135684, guid: 9873fa5cfe094964ba02037a0b8f0335, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 6.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 2382381447755135684, guid: 9873fa5cfe094964ba02037a0b8f0335, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2382381447755135684, guid: 9873fa5cfe094964ba02037a0b8f0335, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 17.2
+      objectReference: {fileID: 0}
+    - target: {fileID: 2382381447755135684, guid: 9873fa5cfe094964ba02037a0b8f0335, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2382381447755135684, guid: 9873fa5cfe094964ba02037a0b8f0335, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2382381447755135684, guid: 9873fa5cfe094964ba02037a0b8f0335, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2382381447755135684, guid: 9873fa5cfe094964ba02037a0b8f0335, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2382381447755135684, guid: 9873fa5cfe094964ba02037a0b8f0335, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2382381447755135684, guid: 9873fa5cfe094964ba02037a0b8f0335, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2382381447755135684, guid: 9873fa5cfe094964ba02037a0b8f0335, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 9873fa5cfe094964ba02037a0b8f0335, type: 3}
+--- !u!4 &866046800 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 2382381447755135684, guid: 9873fa5cfe094964ba02037a0b8f0335, type: 3}
+  m_PrefabInstance: {fileID: 866046799}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1001 &1116489520
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 1470000002}
+    m_Modifications:
+    - target: {fileID: 9214906672140195978, guid: 6b1b896328ec36a46a52ca91ebbee8e8, type: 3}
+      propertyPath: m_Name
+      value: Funfair Lamp Pink 4
+      objectReference: {fileID: 0}
+    - target: {fileID: 8059155951720298212, guid: 6b1b896328ec36a46a52ca91ebbee8e8, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 19.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 8059155951720298212, guid: 6b1b896328ec36a46a52ca91ebbee8e8, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8059155951720298212, guid: 6b1b896328ec36a46a52ca91ebbee8e8, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 17.2
+      objectReference: {fileID: 0}
+    - target: {fileID: 8059155951720298212, guid: 6b1b896328ec36a46a52ca91ebbee8e8, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8059155951720298212, guid: 6b1b896328ec36a46a52ca91ebbee8e8, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8059155951720298212, guid: 6b1b896328ec36a46a52ca91ebbee8e8, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8059155951720298212, guid: 6b1b896328ec36a46a52ca91ebbee8e8, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8059155951720298212, guid: 6b1b896328ec36a46a52ca91ebbee8e8, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8059155951720298212, guid: 6b1b896328ec36a46a52ca91ebbee8e8, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8059155951720298212, guid: 6b1b896328ec36a46a52ca91ebbee8e8, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 6b1b896328ec36a46a52ca91ebbee8e8, type: 3}
+--- !u!4 &1116489521 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 8059155951720298212, guid: 6b1b896328ec36a46a52ca91ebbee8e8, type: 3}
+  m_PrefabInstance: {fileID: 1116489520}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1001 &1329223627
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 1470000002}
+    m_Modifications:
+    - target: {fileID: 4265810921617193339, guid: 9318aeaa6aa94ff45870d7d31df00487, type: 3}
+      propertyPath: m_Name
+      value: Funfair Lamp Warm 5
+      objectReference: {fileID: 0}
+    - target: {fileID: 1366842806458625114, guid: 9318aeaa6aa94ff45870d7d31df00487, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 27.2
+      objectReference: {fileID: 0}
+    - target: {fileID: 1366842806458625114, guid: 9318aeaa6aa94ff45870d7d31df00487, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1366842806458625114, guid: 9318aeaa6aa94ff45870d7d31df00487, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1366842806458625114, guid: 9318aeaa6aa94ff45870d7d31df00487, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1366842806458625114, guid: 9318aeaa6aa94ff45870d7d31df00487, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1366842806458625114, guid: 9318aeaa6aa94ff45870d7d31df00487, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1366842806458625114, guid: 9318aeaa6aa94ff45870d7d31df00487, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1366842806458625114, guid: 9318aeaa6aa94ff45870d7d31df00487, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1366842806458625114, guid: 9318aeaa6aa94ff45870d7d31df00487, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1366842806458625114, guid: 9318aeaa6aa94ff45870d7d31df00487, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 9318aeaa6aa94ff45870d7d31df00487, type: 3}
+--- !u!4 &1329223628 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 1366842806458625114, guid: 9318aeaa6aa94ff45870d7d31df00487, type: 3}
+  m_PrefabInstance: {fileID: 1329223627}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1001 &939437504
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 1470000002}
+    m_Modifications:
+    - target: {fileID: 2642596342684658082, guid: 9873fa5cfe094964ba02037a0b8f0335, type: 3}
+      propertyPath: m_Name
+      value: Funfair Lamp Turquoise 6
+      objectReference: {fileID: 0}
+    - target: {fileID: 2382381447755135684, guid: 9873fa5cfe094964ba02037a0b8f0335, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 19.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 2382381447755135684, guid: 9873fa5cfe094964ba02037a0b8f0335, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2382381447755135684, guid: 9873fa5cfe094964ba02037a0b8f0335, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -17.2
+      objectReference: {fileID: 0}
+    - target: {fileID: 2382381447755135684, guid: 9873fa5cfe094964ba02037a0b8f0335, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2382381447755135684, guid: 9873fa5cfe094964ba02037a0b8f0335, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2382381447755135684, guid: 9873fa5cfe094964ba02037a0b8f0335, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2382381447755135684, guid: 9873fa5cfe094964ba02037a0b8f0335, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2382381447755135684, guid: 9873fa5cfe094964ba02037a0b8f0335, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2382381447755135684, guid: 9873fa5cfe094964ba02037a0b8f0335, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2382381447755135684, guid: 9873fa5cfe094964ba02037a0b8f0335, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 9873fa5cfe094964ba02037a0b8f0335, type: 3}
+--- !u!4 &939437505 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 2382381447755135684, guid: 9873fa5cfe094964ba02037a0b8f0335, type: 3}
+  m_PrefabInstance: {fileID: 939437504}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1001 &1078576778
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 1470000002}
+    m_Modifications:
+    - target: {fileID: 9214906672140195978, guid: 6b1b896328ec36a46a52ca91ebbee8e8, type: 3}
+      propertyPath: m_Name
+      value: Funfair Lamp Pink 7
+      objectReference: {fileID: 0}
+    - target: {fileID: 8059155951720298212, guid: 6b1b896328ec36a46a52ca91ebbee8e8, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 6.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 8059155951720298212, guid: 6b1b896328ec36a46a52ca91ebbee8e8, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8059155951720298212, guid: 6b1b896328ec36a46a52ca91ebbee8e8, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -17.2
+      objectReference: {fileID: 0}
+    - target: {fileID: 8059155951720298212, guid: 6b1b896328ec36a46a52ca91ebbee8e8, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8059155951720298212, guid: 6b1b896328ec36a46a52ca91ebbee8e8, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8059155951720298212, guid: 6b1b896328ec36a46a52ca91ebbee8e8, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8059155951720298212, guid: 6b1b896328ec36a46a52ca91ebbee8e8, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8059155951720298212, guid: 6b1b896328ec36a46a52ca91ebbee8e8, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8059155951720298212, guid: 6b1b896328ec36a46a52ca91ebbee8e8, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8059155951720298212, guid: 6b1b896328ec36a46a52ca91ebbee8e8, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 6b1b896328ec36a46a52ca91ebbee8e8, type: 3}
+--- !u!4 &1078576779 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 8059155951720298212, guid: 6b1b896328ec36a46a52ca91ebbee8e8, type: 3}
+  m_PrefabInstance: {fileID: 1078576778}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1001 &1330678902
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 1470000002}
+    m_Modifications:
+    - target: {fileID: 4265810921617193339, guid: 9318aeaa6aa94ff45870d7d31df00487, type: 3}
+      propertyPath: m_Name
+      value: Funfair Lamp Warm 8
+      objectReference: {fileID: 0}
+    - target: {fileID: 1366842806458625114, guid: 9318aeaa6aa94ff45870d7d31df00487, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -6.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 1366842806458625114, guid: 9318aeaa6aa94ff45870d7d31df00487, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1366842806458625114, guid: 9318aeaa6aa94ff45870d7d31df00487, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -17.2
+      objectReference: {fileID: 0}
+    - target: {fileID: 1366842806458625114, guid: 9318aeaa6aa94ff45870d7d31df00487, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1366842806458625114, guid: 9318aeaa6aa94ff45870d7d31df00487, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1366842806458625114, guid: 9318aeaa6aa94ff45870d7d31df00487, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1366842806458625114, guid: 9318aeaa6aa94ff45870d7d31df00487, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1366842806458625114, guid: 9318aeaa6aa94ff45870d7d31df00487, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1366842806458625114, guid: 9318aeaa6aa94ff45870d7d31df00487, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1366842806458625114, guid: 9318aeaa6aa94ff45870d7d31df00487, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 9318aeaa6aa94ff45870d7d31df00487, type: 3}
+--- !u!4 &1330678903 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 1366842806458625114, guid: 9318aeaa6aa94ff45870d7d31df00487, type: 3}
+  m_PrefabInstance: {fileID: 1330678902}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1001 &1012254801
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 1470000002}
+    m_Modifications:
+    - target: {fileID: 2642596342684658082, guid: 9873fa5cfe094964ba02037a0b8f0335, type: 3}
+      propertyPath: m_Name
+      value: Funfair Lamp Turquoise 9
+      objectReference: {fileID: 0}
+    - target: {fileID: 2382381447755135684, guid: 9873fa5cfe094964ba02037a0b8f0335, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -19.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 2382381447755135684, guid: 9873fa5cfe094964ba02037a0b8f0335, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2382381447755135684, guid: 9873fa5cfe094964ba02037a0b8f0335, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -17.2
+      objectReference: {fileID: 0}
+    - target: {fileID: 2382381447755135684, guid: 9873fa5cfe094964ba02037a0b8f0335, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2382381447755135684, guid: 9873fa5cfe094964ba02037a0b8f0335, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2382381447755135684, guid: 9873fa5cfe094964ba02037a0b8f0335, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2382381447755135684, guid: 9873fa5cfe094964ba02037a0b8f0335, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2382381447755135684, guid: 9873fa5cfe094964ba02037a0b8f0335, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2382381447755135684, guid: 9873fa5cfe094964ba02037a0b8f0335, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2382381447755135684, guid: 9873fa5cfe094964ba02037a0b8f0335, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 9873fa5cfe094964ba02037a0b8f0335, type: 3}
+--- !u!4 &1012254802 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 2382381447755135684, guid: 9873fa5cfe094964ba02037a0b8f0335, type: 3}
+  m_PrefabInstance: {fileID: 1012254801}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1001 &943207656
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 1470000002}
+    m_Modifications:
+    - target: {fileID: 9214906672140195978, guid: 6b1b896328ec36a46a52ca91ebbee8e8, type: 3}
+      propertyPath: m_Name
+      value: Funfair Lamp Pink 10
+      objectReference: {fileID: 0}
+    - target: {fileID: 8059155951720298212, guid: 6b1b896328ec36a46a52ca91ebbee8e8, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -27.2
+      objectReference: {fileID: 0}
+    - target: {fileID: 8059155951720298212, guid: 6b1b896328ec36a46a52ca91ebbee8e8, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8059155951720298212, guid: 6b1b896328ec36a46a52ca91ebbee8e8, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8059155951720298212, guid: 6b1b896328ec36a46a52ca91ebbee8e8, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8059155951720298212, guid: 6b1b896328ec36a46a52ca91ebbee8e8, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8059155951720298212, guid: 6b1b896328ec36a46a52ca91ebbee8e8, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8059155951720298212, guid: 6b1b896328ec36a46a52ca91ebbee8e8, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8059155951720298212, guid: 6b1b896328ec36a46a52ca91ebbee8e8, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8059155951720298212, guid: 6b1b896328ec36a46a52ca91ebbee8e8, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8059155951720298212, guid: 6b1b896328ec36a46a52ca91ebbee8e8, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 6b1b896328ec36a46a52ca91ebbee8e8, type: 3}
+--- !u!4 &943207657 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 8059155951720298212, guid: 6b1b896328ec36a46a52ca91ebbee8e8, type: 3}
+  m_PrefabInstance: {fileID: 943207656}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1470000001
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1470000002}
+  m_Layer: 0
+  m_Name: Scenery
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1470000002
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1470000001}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1557009088}
+  - {fileID: 1309472873}
+  - {fileID: 866046800}
+  - {fileID: 1116489521}
+  - {fileID: 1329223628}
+  - {fileID: 939437505}
+  - {fileID: 1078576779}
+  - {fileID: 1330678903}
+  - {fileID: 1012254802}
+  - {fileID: 943207657}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1001 &1846204600
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 4600000000000000001, guid: 5b1f0c9e7d3a4e62a84cd1f7a90b6e31, type: 3}
+      propertyPath: m_Name
+      value: Weather
+      objectReference: {fileID: 0}
+    - target: {fileID: 4600000000000000002, guid: 5b1f0c9e7d3a4e62a84cd1f7a90b6e31, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4600000000000000002, guid: 5b1f0c9e7d3a4e62a84cd1f7a90b6e31, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4600000000000000002, guid: 5b1f0c9e7d3a4e62a84cd1f7a90b6e31, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4600000000000000002, guid: 5b1f0c9e7d3a4e62a84cd1f7a90b6e31, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4600000000000000002, guid: 5b1f0c9e7d3a4e62a84cd1f7a90b6e31, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4600000000000000002, guid: 5b1f0c9e7d3a4e62a84cd1f7a90b6e31, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4600000000000000002, guid: 5b1f0c9e7d3a4e62a84cd1f7a90b6e31, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4600000000000000002, guid: 5b1f0c9e7d3a4e62a84cd1f7a90b6e31, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4600000000000000002, guid: 5b1f0c9e7d3a4e62a84cd1f7a90b6e31, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4600000000000000002, guid: 5b1f0c9e7d3a4e62a84cd1f7a90b6e31, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4600000000000000006, guid: 5b1f0c9e7d3a4e62a84cd1f7a90b6e31, type: 3}
+      propertyPath: sun
+      value: 
+      objectReference: {fileID: 919276007}
+    - target: {fileID: 4600000000000000006, guid: 5b1f0c9e7d3a4e62a84cd1f7a90b6e31, type: 3}
+      propertyPath: venue
+      value: 
+      objectReference: {fileID: 1855795005}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 5b1f0c9e7d3a4e62a84cd1f7a90b6e31, type: 3}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -8224,3 +8950,5 @@ SceneRoots:
   - {fileID: 1855795006}
   - {fileID: 1160273256}
   - {fileID: 1933295140}
+  - {fileID: 1470000002}
+  - {fileID: 1846204600}

@@ -150,7 +150,7 @@ namespace Bumpolino.Presentation
                 velocity = velocity + Random.insideUnitSphere * 0.5f,
                 startLifetime = Random.Range(0.7f, 1.3f),
                 startSize = size,
-                startColor = colour
+                startColor = WeatherLook.InThisLight(colour)
             }, 1);
         }
 

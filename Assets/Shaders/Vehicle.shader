@@ -76,10 +76,16 @@ Shader "Bumpolino/Vehicle"
             #pragma fragment Fragment
 
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
+            #pragma multi_compile_fragment _ _ADDITIONAL_LIGHTS
+            #pragma multi_compile_fragment _ _CLUSTER_LIGHT_LOOP
             #pragma multi_compile_fragment _ _SHADOWS_SOFT _SHADOWS_SOFT_LOW _SHADOWS_SOFT_MEDIUM _SHADOWS_SOFT_HIGH
             #pragma multi_compile_fragment _ _SCREEN_SPACE_OCCLUSION
 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+            #include "Night.hlsl"
+
+            // Paint and symbols shine a little by themselves at night, so that Player Markers stay easy to tell apart.
+            static const half GlowAtNight = 0.2;
 
             TEXTURE2D(_SymbolMap); SAMPLER(sampler_SymbolMap);
 
@@ -137,6 +143,24 @@ Shader "Bumpolino/Vehicle"
                 return lerp(_GroundColor.rgb, above, smoothstep(-0.06, 0.03, direction.y));
             }
 
+            // From street lamps and the headlights of others. There are none by day.
+            half3 Lamplight(Varyings input, half3 normal)
+            {
+                half3 sum = 0;
+                #if defined(_ADDITIONAL_LIGHTS) || USE_CLUSTER_LIGHT_LOOP
+                    // The loop looks for the lights near here with these.
+                    InputData inputData = (InputData)0;
+                    inputData.positionWS = input.positionWS;
+                    inputData.normalizedScreenSpaceUV = GetNormalizedScreenSpaceUV(input.positionCS);
+                    uint pixelLightCount = GetAdditionalLightsCount();
+                    LIGHT_LOOP_BEGIN(pixelLightCount)
+                        Light light = GetAdditionalLight(lightIndex, input.positionWS);
+                        sum += light.color * (light.distanceAttenuation * saturate(dot(normal, light.direction)));
+                    LIGHT_LOOP_END
+                #endif
+                return sum;
+            }
+
             half4 Fragment(Varyings input) : SV_Target
             {
                 half3 normal = normalize(input.normalWS);
@@ -159,12 +183,12 @@ Shader "Bumpolino/Vehicle"
                 #endif
                 half3 sunlight = sun.color * (sun.shadowAttenuation * directOcclusion);
 
-                half3 lit = colour * (1 - _Metallic) * (SampleSH(normal) * occlusion + sunlight * saturate(dot(normal, sun.direction)));
+                half3 lit = colour * (1 - _Metallic) * (SampleSH(normal) * occlusion + sunlight * saturate(dot(normal, sun.direction)) + Lamplight(input, normal) + GlowAtNight * _Night);
 
                 half facing = saturate(dot(normal, view));
                 half3 front = lerp(_Reflectivity.xxx, colour, _Metallic);
                 half3 mirrored = front + (max(front, 0.75) - front) * pow(1 - facing, 5);
-                half3 sky = Sky(reflect(-view, normal)) * lerp(0.6, 1, sun.shadowAttenuation) * occlusion;
+                half3 sky = AtThisTime(Sky(reflect(-view, normal))) * lerp(0.6, 1, sun.shadowAttenuation) * occlusion;
                 half highlight = pow(saturate(dot(normal, normalize(sun.direction + view))), _Gloss);
 
                 half3 shine = mirrored * (1 - gap) * sky + highlight * saturate(front * 8) * sunlight;
