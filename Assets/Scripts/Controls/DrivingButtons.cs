@@ -32,6 +32,9 @@ namespace Bumpolino.Controls
                 .Where(binding => !binding.isComposite && binding.groups.Split(InputBinding.Separator).Contains(group));
         }
 
+        /// <returns>What opens the Pause Menu, called as in the Input System.</returns>
+        public static string ToPause(string group) => group == Gamepad ? "start" : "escape";
+
         static bool IsBackwards(InputBinding binding) => binding.isPartOfComposite && binding.name.Equals("negative", StringComparison.OrdinalIgnoreCase);
     }
 }

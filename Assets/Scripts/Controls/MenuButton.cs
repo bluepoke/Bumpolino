@@ -11,6 +11,9 @@ namespace Bumpolino.Controls
         Back,
 
         /// <summary>To choose a Player Name, or to remove one from the list.</summary>
-        Name
+        Name,
+
+        /// <summary>Opens and closes the Pause Menu during a Race.</summary>
+        Pause
     }
 }

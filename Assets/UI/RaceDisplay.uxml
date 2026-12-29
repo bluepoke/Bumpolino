@@ -24,5 +24,9 @@
             <ui:Label name="again" class="plate option" picking-mode="Ignore" />
             <ui:Label name="menu" class="plate option" picking-mode="Ignore" />
         </ui:VisualElement>
+        <ui:VisualElement name="pause-menu" class="pause-menu" picking-mode="Ignore">
+            <ui:Label name="pause-heading" class="heading" picking-mode="Ignore" />
+            <ui:VisualElement name="pause-options" picking-mode="Ignore" />
+        </ui:VisualElement>
     </ui:VisualElement>
 </ui:UXML>

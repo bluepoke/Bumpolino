@@ -112,6 +112,7 @@ help.Accelerate = Gas geben
 help.Brake = Bremsen, rückwärts
 help.Handbrake = Handbremse, zum Driften
 help.UsePowerUp = Power-Up einsetzen
+help.pause = Pause
 help.wait = Warten ...
 help.now = Jetzt!
 help.refuelling = Tanken
@@ -146,6 +147,8 @@ control.leftTrigger = Linker Trigger
 control.rightTrigger = Rechter Trigger
 control.buttonSouth = A
 control.buttonWest = X
+control.escape = Esc
+control.start = Start
 
 vehicle.Buggy = Buggy
 vehicle.Mini = Mini
@@ -177,6 +180,10 @@ race.lobby = Zurück zur Lobby
 race.wait = Auf den Host warten
 race.wait-for = Warte auf {0}
 race.leave = Spiel verlassen
+race.paused = Pause
+race.goes-on = Das Rennen läuft weiter!
+race.continue = Weiterfahren
+race.restart = Rennen neu starten
 
 cup.race = Cup, Rennen {0} von {1}
 cup.standings = Gesamtwertung

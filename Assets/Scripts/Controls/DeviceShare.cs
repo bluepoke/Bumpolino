@@ -60,6 +60,7 @@ namespace Bumpolino.Controls
                 MenuButton.Right => new[] { gamepad.dpad.right, gamepad.leftStick.right },
                 MenuButton.Confirm => new[] { gamepad.buttonSouth, gamepad.startButton },
                 MenuButton.Name => new[] { gamepad.buttonNorth },
+                MenuButton.Pause => new[] { gamepad.startButton },
                 _ => new[] { gamepad.buttonEast }
             },
             Keyboard keyboard when Bindings == KeyboardLeft => new[] { button switch
@@ -80,6 +81,8 @@ namespace Bumpolino.Controls
                 MenuButton.Right => new[] { keyboard.rightArrowKey },
                 MenuButton.Confirm => new[] { keyboard.enterKey, keyboard.numpadEnterKey },
                 MenuButton.Name => new[] { keyboard.rightShiftKey },
+                // The same as on the left half.
+                MenuButton.Pause => new[] { keyboard.escapeKey },
                 _ => new[] { keyboard.backspaceKey }
             },
             _ => new ButtonControl[0]

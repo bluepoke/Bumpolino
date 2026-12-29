@@ -63,6 +63,9 @@ namespace Bumpolino.Presentation
                 }
             }
 
+            var pause = Line(Texts.Get("help.pause"));
+            foreach (var group in DrivingButtons.Groups) Label(Add(pause, new VisualElement(), "help-keys"), "help-key", NameOf(DrivingButtons.ToPause(group)));
+
             VisualElement Line(string caption)
             {
                 var line = Add(page, new VisualElement(), "help-line");

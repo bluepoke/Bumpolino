@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using System.Linq;
 using Bumpolino.Controls;
@@ -25,6 +24,7 @@ namespace Bumpolino.Tests
         public string GivenCode;
         public bool IsRaceOn;
         public int StartedRaces;
+        public int EndedRaces;
 
         LobbyPlayer[] here = new LobbyPlayer[0];
 
@@ -94,6 +94,6 @@ namespace Bumpolino.Tests
 
         public override void StartRace(Cup cup) => StartedRaces++;
 
-        public override void EndRace() => throw new NotSupportedException();
+        public override void EndRace() => EndedRaces++;
     }
 }

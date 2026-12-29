@@ -15,6 +15,8 @@ namespace Bumpolino.Presentation
         {
             source = GetComponent<AudioSource>();
             source.ignoreListenerVolume = true;
+            // It goes on while the Race is paused.
+            source.ignoreListenerPause = true;
             Volumes.Set(GameOptions.Load());
             Update();
         }

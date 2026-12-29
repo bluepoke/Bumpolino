@@ -238,6 +238,36 @@ namespace Bumpolino.Tests
             Assert.That(NetworkPlay.Current.Options.IsCup, Is.True, "still set for the next one");
         }
 
+        [UnityTest]
+        public IEnumerator Whoever_pauses_drives_no_more_and_can_end_the_Race_or_the_game([Values] bool endsGame)
+        {
+            yield return OpenGame(bots: false);
+            yield return StartRace();
+            var race = Object.FindAnyObjectByType<Race>();
+            var players = Object.FindAnyObjectByType<LocalPlayers>().Vehicles;
+            yield return WaitUntil(() => race.Clock.IsRunning, 12f);
+            devices.Set(gamepads[1].rightTrigger, 1f);
+            yield return new WaitForSeconds(1.5f);
+            var speed = players[1].ForwardSpeed;
+            Assert.That(speed, Is.GreaterThan(5f));
+
+            yield return Tap(gamepads[0].startButton);
+            var clock = race.Clock.SecondsInPhase;
+            yield return new WaitForSeconds(1.5f);
+            Assert.That(race.Clock.SecondsInPhase, Is.GreaterThan(clock + 1f), "the Race goes on");
+            Assert.That(players[1].ForwardSpeed, Is.LessThan(speed), "nobody here accelerates");
+            Assert.That(TestScene.AllShown("pause-option"), Is.EqualTo(new[] { "Continue", "Back to the lobby", "Close the LAN game" }));
+
+            yield return Tap(gamepads[0].dpad.down);
+            if (endsGame) yield return Tap(gamepads[0].dpad.down);
+            yield return Tap(gamepads[0].buttonSouth);
+            yield return WaitUntil(() => SceneManager.GetActiveScene().name == "Menu", 10f);
+            yield return null;
+            yield return null;
+            Assert.That(NetworkPlay.Together, endsGame ? Is.Null : Is.Not.Null);
+            Assert.That(NetworkPlay.Current.LastEnd, Is.Null);
+        }
+
         /// <param name="isNamed">Whether the first Player is called "A".</param>
         IEnumerator LookForGames(bool isNamed = false)
         {

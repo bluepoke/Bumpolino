@@ -11,12 +11,29 @@ namespace Bumpolino.Controls
     {
         const float TriggerDeadZone = 0.1f;
 
+        static bool areHandsOff;
+        static int returns;
+
+        int returnsSeen = returns;
+        bool isStillConfirming;
+
         readonly InputActionAsset actions;
         readonly InputAction steer;
         readonly InputAction throttle;
         readonly InputAction brake;
         readonly InputAction handbrake;
         readonly InputAction usePowerUp;
+
+        /// <summary>Whether nobody on this PC drives for the moment, because the Pause Menu is open.</summary>
+        public static bool AreHandsOff
+        {
+            get => areHandsOff;
+            set
+            {
+                if (areHandsOff && !value) returns++;
+                areHandsOff = value;
+            }
+        }
 
         /// <summary>For a Player who is alone at their PC and can use every device.</summary>
         public PlayerDevices(InputActionAsset actions) : this(actions, default) { }
@@ -58,13 +75,18 @@ namespace Bumpolino.Controls
 
         public VehicleInput ReadInput()
         {
+            if (areHandsOff) return default;
+            // The button that has closed the Pause Menu may be one of these, and must not do anything else.
+            isStillConfirming |= returnsSeen != returns;
+            isStillConfirming &= handbrake.IsPressed() || usePowerUp.IsPressed();
+            returnsSeen = returns;
             var braking = brake.ReadValue<float>();
             return new VehicleInput
             {
                 Steer = steer.ReadValue<float>(),
                 Throttle = braking > TriggerDeadZone ? -braking : throttle.ReadValue<float>(),
-                Handbrake = handbrake.IsPressed(),
-                UsePowerUp = usePowerUp.IsPressed()
+                Handbrake = !isStillConfirming && handbrake.IsPressed(),
+                UsePowerUp = !isStillConfirming && usePowerUp.IsPressed()
             };
         }
 

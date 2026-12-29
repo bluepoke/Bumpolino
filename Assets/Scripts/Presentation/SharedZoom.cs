@@ -14,6 +14,7 @@ namespace Bumpolino.Presentation
     [RequireComponent(typeof(Camera))]
     public sealed class SharedZoom : MonoBehaviour
     {
+        const float LeastDeltaTime = 1e-5f;
         const int MetresShownBehind = 5;
 
         // m from the middle of a Vehicle to its corners.
@@ -78,7 +79,8 @@ namespace Bumpolino.Presentation
 
         void Awake() => view = GetComponent<Camera>();
 
-        void LateUpdate() => Follow(Time.deltaTime);
+        // No time passes while the Race is paused, but smoothing divides by it.
+        void LateUpdate() => Follow(Mathf.Max(Time.deltaTime, LeastDeltaTime));
 
         /// <summary>Moves on by one frame.</summary>
         public void Follow(float deltaTime)

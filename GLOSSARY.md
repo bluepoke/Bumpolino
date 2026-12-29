@@ -164,6 +164,10 @@ _Avoid_: Path, Route
 The short burst of speed for a **Player** who accelerates at the right moment of the traffic-light start.
 _Avoid_: Turbo start, turbo
 
+**Pause Menu**:
+What any **Player** can open during a **Race** to interrupt it, restart it or leave. On a single **PC** everything stands still meanwhile. A network game goes on, and the **Vehicles** of that **PC** get no input.
+_Avoid_: Break, options, in-game menu
+
 ### Collisions
 
 **Bump**:

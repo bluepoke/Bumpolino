@@ -35,8 +35,11 @@ Everybody joins in the menu with the device they want to drive with. Two Players
 | Brake, reverse | S | Down | Left trigger |
 | Handbrake, to drift | Space | Right Ctrl | X |
 | Use a Power-Up | E | Enter | A |
+| Pause, or leave the Race | Esc | Esc | Start |
 
 Whoever accelerates at the right moment of the traffic lights gets a Start Boost.
+
+A pause stops the Race only on a single PC. A network game goes on meanwhile.
 
 ## Play together
 

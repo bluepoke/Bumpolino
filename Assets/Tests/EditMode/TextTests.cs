@@ -63,6 +63,7 @@ namespace Bumpolino.Tests
         public void The_help_can_name_everything_that_a_Player_drives_with()
         {
             var actions = AssetDatabase.LoadAssetAtPath<InputActionAsset>("Assets/InputSystem_Actions.inputactions");
+            Assert.That(DrivingButtons.Groups.Select(group => $"control.{DrivingButtons.ToPause(group)}").Distinct(), Is.SubsetOf(TextsIn("English").Keys));
             foreach (var group in DrivingButtons.Groups)
                 foreach (DrivingAction action in System.Enum.GetValues(typeof(DrivingAction)))
                 {

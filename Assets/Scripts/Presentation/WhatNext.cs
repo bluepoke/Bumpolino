@@ -35,7 +35,7 @@ namespace Bumpolino.Presentation
 
         void Update()
         {
-            var isAsked = race.Clock.Phase == RacePhase.Over && race.Clock.SecondsInPhase >= SecondsToLetGo && !(ceremony && ceremony.IsAwaited);
+            var isAsked = race.Clock.Phase == RacePhase.Over && race.Clock.SecondsInPhase >= SecondsToLetGo && !SplitScreen.IsFinishShown && !(ceremony && ceremony.IsAwaited);
             Show(question, isAsked);
             if (!isAsked) return;
 

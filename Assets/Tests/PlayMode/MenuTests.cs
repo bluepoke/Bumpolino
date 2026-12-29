@@ -326,7 +326,7 @@ namespace Bumpolino.Tests
             yield return OpenHelp();
             handbrake.RemoveAllBindingOverrides();
             var lines = TestScene.Screen.Query("help-line").ToList().Select(line => string.Join(" ", line.Query<Label>("help-key").ToList().Select(key => key.text))).ToArray();
-            Assert.That(lines, Is.EqualTo(new[] { "", "A D Left Right Left stick", "W Up Right trigger", "S Down Left trigger", "F Right Ctrl X", "E Enter A" }));
+            Assert.That(lines, Is.EqualTo(new[] { "", "A D Left Right Left stick", "W Up Right trigger", "S Down Left trigger", "F Right Ctrl X", "E Enter A", "Esc Esc Start" }));
         }
 
         [UnityTest]
@@ -643,6 +643,30 @@ namespace Bumpolino.Tests
             Assert.That(Joined, Is.EqualTo(2), "nobody has to join again");
             Assert.That(Vehicles().Select(LookOf), Is.EqualTo(chosen));
             Assert.That(TestScene.AllShown("ready"), Is.Empty, "but they can choose something else");
+        }
+
+        [UnityTest]
+        public IEnumerator Whoever_interrupts_a_Cup_comes_back_to_the_menu_and_can_race_afresh()
+        {
+            yield return JoinAlone();
+            yield return SetUp("Bots", "None");
+            yield return SetUp("Cup", "On");
+            yield return StartRace(keyboard.spaceKey);
+            var cup = RaceSetup.Current.Cup;
+            yield return Tap(keyboard.escapeKey, keyboard.sKey, keyboard.sKey, keyboard.spaceKey);
+            yield return null;
+            Assert.That(SceneManager.GetActiveScene().name, Is.EqualTo("Menu"));
+            Assert.That(Time.timeScale, Is.EqualTo(1f));
+            Assert.That(AudioListener.pause, Is.False);
+
+            yield return Tap(keyboard.spaceKey);
+            yield return StartRace(keyboard.spaceKey);
+            Assert.That(RaceSetup.Current.Cup, Is.Not.SameAs(cup));
+            Assert.That(RaceSetup.Current.Stage?.Race, Is.EqualTo(1));
+            var race = Object.FindAnyObjectByType<Race>();
+            var seconds = race.Clock.SecondsInPhase;
+            yield return new WaitForSecondsRealtime(0.5f);
+            Assert.That(race.Clock.SecondsInPhase, Is.GreaterThan(seconds + 0.2f), "time passes again");
         }
 
         [UnityTest]
