@@ -11,7 +11,7 @@ namespace Bumpolino.Controls
     {
         public const int MostPlayers = 4;
 
-        [SerializeField] Race race;
+        [SerializeField] Contest race;
         [SerializeField] Vehicle vehiclePrefab;
         [SerializeField] InputActionAsset actions;
 

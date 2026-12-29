@@ -161,6 +161,8 @@ track.Desert = Desert
 track.Beach = Beach
 track.Mountains = Mountains
 track.Forest = Forest
+track.RoundArena = Derby, round (trial)
+track.RectangularArena = Derby, rectangular (trial)
 
 bots.none = None
 bots.Easy = Easy
@@ -184,6 +186,11 @@ race.paused = Pause
 race.goes-on = The Race goes on!
 race.continue = Continue
 race.restart = Restart the Race
+
+derby.starts-in = The Derby starts in {0}
+derby.points = Points: {0}
+derby.again = Another Derby
+derby.restart = Restart the Derby
 
 cup.race = Cup, Race {0} of {1}
 cup.standings = Overall standings

@@ -5,16 +5,16 @@ using UnityEngine;
 namespace Bumpolino.Simulation
 {
     /// <summary>
-    /// Floats above the Track with a Power-Up inside. Whoever has room for it takes it by driving through. A short time
-    /// later it is back somewhere else on the road. Without a Track it stays where it is.
+    /// Floats above the Track or the Arena with a Power-Up inside. Whoever has room for it takes it by driving through. A short
+    /// time later it is back somewhere else. Without a Track or an Arena it stays where it is.
     /// </summary>
     public sealed class PowerUpCrate : MonoBehaviour
     {
         const float Radius = 1f;
-        const float HeightAboveRoad = 1.1f;
+        const float HeightAboveGround = 1.1f;
         const float RoomToEdge = 1.8f;
 
-        // m around it without any Vehicle or Obstacle, so that nobody gets it by chance and it can be reached.
+        // m around it without any Vehicle, Obstacle or other crate, so that nobody gets it by chance and it can be reached.
         const float RoomAround = 5f;
         const int MostAttempts = 50;
 
@@ -26,8 +26,8 @@ namespace Bumpolino.Simulation
 
         [SerializeField, Tooltip("Takes its place in a network game")] GameObject networkVersion;
 
-        Track track;
-        Race race;
+        Venue venue;
+        Contest contest;
         bool isPlaced;
         float secondsUntilBack;
         bool isDecidedByHost;
@@ -42,8 +42,8 @@ namespace Bumpolino.Simulation
 
         void Awake()
         {
-            track = FindAnyObjectByType<Track>();
-            race = FindAnyObjectByType<Race>();
+            venue = FindAnyObjectByType<Venue>();
+            contest = FindAnyObjectByType<Contest>();
         }
 
         // The Editor keeps them from one start of the game to the next.
@@ -78,21 +78,20 @@ namespace Bumpolino.Simulation
         void MoveToAnotherPlace()
         {
             isPlaced = true;
-            if (!track) return;
+            if (!venue) return;
 
             for (var attempt = 0; attempt < MostAttempts; attempt++)
             {
-                var room = track.RoadWidth / 2f - RoomToEdge;
-                var metres = Random.Range(0f, track.Length);
-                var place = track.PoseAt(metres, Random.Range(-room, room));
-                transform.SetPositionAndRotation(place.position + place.rotation * Vector3.up * HeightAboveRoad, place.rotation);
-                // Fast Vehicles would fly over it on a Jump.
-                if (!track.IsFlownOver(track.NearestPoint(transform.position)) && IsFree(transform.position)) return;
+                if (venue.RandomPlace(RoomToEdge) is not { } place) continue;
+                transform.SetPositionAndRotation(place.position + place.rotation * Vector3.up * HeightAboveGround, place.rotation);
+                if (IsFree(transform.position)) return;
             }
         }
 
-        static bool IsFree(Vector3 place)
+        bool IsFree(Vector3 place)
         {
+            foreach (var other in AllThere)
+                if (other != this && Vector3.Distance(other.transform.position, place) < RoomAround) return false;
             var count = Physics.OverlapSphereNonAlloc(place, RoomAround, Found, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
             for (var i = 0; i < count; i++)
                 if (Found[i].attachedRigidbody) return false;
@@ -108,11 +107,11 @@ namespace Bumpolino.Simulation
             return false;
         }
 
-        /// <returns>From 0 for the first one to 1 for the last one. In the middle if there is no Race.</returns>
+        /// <returns>From 0 for the first one to 1 for the last one. In the middle if there is neither a Race nor a Derby.</returns>
         float HowFarBack(Vehicle visitor)
         {
-            if (!race || race.Standings.Count < 2) return 0.5f;
-            return Mathf.Clamp01((race.PositionOf(visitor) - 1f) / (race.Standings.Count - 1f));
+            if (!contest || contest.Standings.Count < 2) return 0.5f;
+            return Mathf.Clamp01((contest.PositionOf(visitor) - 1f) / (contest.Standings.Count - 1f));
         }
     }
 }

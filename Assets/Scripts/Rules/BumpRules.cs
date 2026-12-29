@@ -11,7 +11,8 @@ namespace Bumpolino.Rules
         /// <summary>Only who caused less than this share of the impact counts as the one who was Bumped.</summary>
         const float LargestOwnShare = 0.6f;
 
-        const float SecondsPerBump = 1f;
+        /// <summary>Further impacts within it still belong to the same Bump.</summary>
+        internal const float SecondsPerBump = 1f;
 
         /// <param name="impact">What the Vehicle was hit by in this step, if anything.</param>
         /// <param name="seconds">How long the step takes.</param>

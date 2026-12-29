@@ -10,7 +10,7 @@ namespace Bumpolino.Controls
     /// <summary>Lets Bots take the places that are still free when the first red light goes on, or just some of them at once.</summary>
     public sealed class Bots : MonoBehaviour
     {
-        [SerializeField] Race race;
+        [SerializeField] Contest race;
         [SerializeField] Vehicle vehiclePrefab;
         [SerializeField] VehicleModels models;
         [SerializeField, FormerlySerializedAs("level")] BotChoice choice = BotChoice.Medium;
@@ -51,7 +51,7 @@ namespace Bumpolino.Controls
             vehicle.Model = Grid?.ModelOfBot(vehicles.Count, models) ?? nextModel;
             nextModel = models.After(nextModel, 1);
             race.Enter(vehicle, entrant: Grid?.Bots[vehicles.Count]);
-            vehicle.GetComponent<PlayerControls>().DriveWith(new Bot(vehicle, race.Track, levels.Of(vehicles.Count), Random.Range(0, int.MaxValue), race));
+            vehicle.GetComponent<PlayerControls>().DriveWith(race.NewBot(vehicle, levels.Of(vehicles.Count), Random.Range(0, int.MaxValue)));
             vehicles.Add(vehicle);
         }
     }

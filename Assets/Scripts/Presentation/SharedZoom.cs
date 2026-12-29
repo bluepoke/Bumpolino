@@ -9,7 +9,7 @@ namespace Bumpolino.Presentation
     /// <summary>
     /// Follows all Players on this PC and shows each of them as much of the road ahead as they need to find their way.
     /// Looks across the Track at a flat angle, swings to the side that the road leads to, and rises towards the Full
-    /// Track View when the Players are far apart. In a Half of the Split Screen it follows only the Player there.
+    /// Track View when the Players are far apart. In an Arena it shows what is all around each of them and does not swing. In a Half of the Split Screen it follows only the Player there.
     /// </summary>
     [RequireComponent(typeof(Camera))]
     public sealed class SharedZoom : MonoBehaviour
@@ -20,14 +20,18 @@ namespace Bumpolino.Presentation
         // m from the middle of a Vehicle to its corners.
         const float VehicleRadius = 2.4f;
 
+        const float DegreesBetweenViews = 30f;
+
         // m/s along the road. Whoever drives back sees what lies that way, but not whoever only spins or rolls back a little.
         const float SpeedToLookBack = 3f;
         const float SpeedToLookAhead = 1f;
 
-        [SerializeField] Track track;
+        [SerializeField, Tooltip("None in an Arena")] Track track;
+        [SerializeField, Tooltip("None on a Track")] Arena arena;
         [SerializeField] LocalPlayers players;
         [SerializeField, Min(0f), Tooltip("How far ahead a Player sees, in seconds at the current speed")] float secondsAhead = 2.2f;
         [SerializeField, Min(0f), Tooltip("m of road ahead that are visible at the least")] float leastAhead = 46f;
+        [SerializeField, Min(0f), Tooltip("m that are visible all around each Player in an Arena")] float metresAround = 24f;
         [SerializeField, Range(20f, 90f), Tooltip("Degrees that the camera looks down as long as the Players are close together")] float flatAngle = 42f;
         [SerializeField, Range(20f, 90f), Tooltip("Degrees that the camera looks down in the Full Track View")] float steepAngle = 62f;
         [SerializeField, Min(0f), Tooltip("m from the middle between the Players up to which the camera stays flat")] float closeTogether = 24f;
@@ -65,14 +69,15 @@ namespace Bumpolino.Presentation
         /// <summary>The Vehicles of the Players whom it follows.</summary>
         public IReadOnlyList<Vehicle> Followed => onlyOne ?? players.Vehicles;
 
-        /// <summary>From where the whole Track just fits on the screen in its current shape.</summary>
+        /// <summary>From where the whole Track or Arena just fits on the screen in its current shape.</summary>
         public Pose FullTrackView
         {
             get
             {
                 var rotation = Quaternion.Euler(steepAngle, 0f, 0f);
                 visibleRoad.Clear();
-                AddRoad(0, track.CentreLine.Count);
+                if (arena) visibleRoad.AddRange(arena.Outline);
+                else AddRoad(0, track.CentreLine.Count);
                 return new Pose(FrameOfRoad(rotation).Position, rotation);
             }
         }
@@ -117,6 +122,11 @@ namespace Bumpolino.Presentation
         Vector3 LookAhead()
         {
             visibleRoad.Clear();
+            if (arena)
+            {
+                LookAround();
+                return Vector3.zero;
+            }
             var direction = Vector3.zero;
             foreach (var vehicle in Followed)
             {
@@ -135,6 +145,14 @@ namespace Bumpolino.Presentation
                 direction += Vector3.ProjectOnPlane(goal - place, Vector3.up).normalized;
             }
             return direction / Followed.Count;
+        }
+
+        /// <summary>Collects what is around each Player, as far as the Arena reaches. Others can come from anywhere.</summary>
+        void LookAround()
+        {
+            foreach (var vehicle in Followed)
+                for (var degrees = 0f; degrees < 360f; degrees += DegreesBetweenViews)
+                    visibleRoad.Add(arena.Inside(vehicle.transform.position + Quaternion.Euler(0f, degrees, 0f) * Vector3.forward * metresAround, 0f));
         }
 
         (int? nearest, bool looksBack) LastPlaceOf(Vehicle vehicle) => places.TryGetValue(vehicle, out var known) ? known : ((int?)null, false);

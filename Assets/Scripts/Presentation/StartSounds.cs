@@ -8,7 +8,7 @@ namespace Bumpolino.Presentation
     [RequireComponent(typeof(Loudspeaker))]
     public sealed class StartSounds : MonoBehaviour
     {
-        [SerializeField] Race race;
+        [SerializeField] Contest race;
 
         Loudspeaker loudspeaker;
         int redLights;

@@ -17,10 +17,9 @@ namespace Bumpolino.Simulation
         const int PointsToSearch = 15;
 
         const float RoomToEdge = 1.4f;
-        const float RoomToPass = 2.9f;
+        const float RoomToPass = Surroundings.RoomToPass;
         const float RoomToPassLoose = 2f;
         // Between the middle of the Vehicle and the side of what it passes.
-        const float RoomBesideScenery = 1.7f;
         const float RoomBesideWall = 2.4f;
         const float LaneChangeSpeed = 6f;
         const float SecondsToLookAhead = 0.9f;
@@ -36,7 +35,7 @@ namespace Bumpolino.Simulation
 
         const float SecondsUntilBackingOut = 0.8f;
         const float SecondsToBackOut = 1.1f;
-        const float SlowerIsStuck = 1f;
+        const float SlowerIsStuck = Surroundings.SlowerIsStanding;
         // Faster than it pushes a standing Vehicle along, which leads nowhere either.
         const float SlowerIsPushing = 1.8f;
 
@@ -53,7 +52,6 @@ namespace Bumpolino.Simulation
         const float SpeedOnWayBack = 12f;
         const float CloseEnough = 6f;
         const float MetresToSeeOncoming = 12f;
-        const float MetresToSeeFixed = 20f;
 
         // m along the road where the walls beneath a Roof keep it from the road.
         const float MetresToSeeWall = 10f;
@@ -74,8 +72,6 @@ namespace Bumpolino.Simulation
         const float SecondsOfBumping = 2.5f;
         const float MetresToBump = 9f;
 
-        static readonly Collider[] Found = new Collider[64];
-
         readonly Vehicle vehicle;
         readonly Rigidbody body;
         readonly Track track;
@@ -89,8 +85,7 @@ namespace Bumpolino.Simulation
         readonly float topSpeed;
         readonly float[] speeds;
         readonly float[] speedsWithTurbo;
-        readonly HashSet<Rigidbody> others = new HashSet<Rigidbody>();
-        readonly List<Collider> scenery = new List<Collider>();
+        readonly Surroundings surroundings;
 
         int nearest;
         int? wayBackTo;
@@ -129,6 +124,7 @@ namespace Bumpolino.Simulation
             speeds = SpeedsAlong(pace, vehicle.Stats.topSpeed);
             speedsWithTurbo = SpeedsAlong(pace, vehicle.Stats.topSpeed * Vehicle.TurboSpeedFactor);
             if (race && track.RefuellingBays.Count > 0) refuelling = new RefuellingPlan(vehicle, race, random);
+            surroundings = new Surroundings(body);
             powerUpSense = new PowerUpSense(vehicle, track, reaction);
             nearest = track.NearestPoint(body.position);
             secondsUntilLettingGo = Patience();
@@ -160,7 +156,7 @@ namespace Bumpolino.Simulation
 
             var input = wayBack is { } place ? DriveBackTo(place) : isRefuelling ? DriveThroughPitLane() : FollowRacingLine(seconds);
             if (LetsGo(input.Steer, seconds)) input.Throttle = -1f;
-            input.UsePowerUp = wayBack == null && !isRefuelling && powerUpSense.WantsToUse(StraightAhead(), seconds);
+            input.UsePowerUp = wayBack == null && !isRefuelling && powerUpSense.WantsToUse(powerUpSense.IsFreeForTurbo(StraightAhead()), seconds);
             return input;
         }
 
@@ -179,7 +175,7 @@ namespace Bumpolino.Simulation
             var isBumping = Bumps(seconds, out var target);
             if (isBumping) return DriveTowards(target, speed);
 
-            if (BesideWalls() is { } wayIn) return DriveTowards(AroundWhatStands(wayIn), Mathf.Min(speed, SpeedOnWayBack));
+            if (BesideWalls() is { } wayIn) return DriveTowards(surroundings.AroundWhatStands(wayIn), Mathf.Min(speed, SpeedOnWayBack));
 
             var crate = CrateAhead();
             var wanted = GiveWay(ref speed, ref crate);
@@ -191,7 +187,7 @@ namespace Bumpolino.Simulation
             var points = 5 + (int)(Mathf.Max(0f, vehicle.ForwardSpeed) * 0.2f);
             // The road beyond it may already lead elsewhere.
             var isClose = crate && Wrap(track.NearestPoint(crate.transform.position, nearest) - nearest) <= points;
-            return DriveTowards(AroundWhatStands(isClose ? crate.transform.position : PlaceAhead(points)), speed);
+            return DriveTowards(surroundings.AroundWhatStands(isClose ? crate.transform.position : PlaceAhead(points)), speed);
         }
 
         /// <summary>The Power-Up Crate that it can get next, or null if it sees none or has no room for it.</summary>
@@ -267,10 +263,10 @@ namespace Bumpolino.Simulation
         VehicleInput DriveBackTo(Vector3 place)
         {
             var speed = SpeedOnWayBack;
-            LookAround(MetresToSeeOncoming);
-            foreach (var other in others)
+            surroundings.LookAround(MetresToSeeOncoming);
+            foreach (var other in surroundings.Others)
             {
-                var offset = OffsetOf(other);
+                var offset = surroundings.OffsetOf(other);
                 if (offset.z < 0f || Mathf.Abs(offset.x) > RoomToPass) continue;
                 var paceAway = Vector3.Dot(other.linearVelocity, body.rotation * Vector3.forward);
                 if (paceAway > SlowerToGetClear)
@@ -282,7 +278,7 @@ namespace Bumpolino.Simulation
                 var awayFromIt = offset.x > 0f ? Vector3.left : Vector3.right;
                 return DriveTowards(other.position + body.rotation * awayFromIt * RoomToPass, speed);
             }
-            return DriveTowards(AroundWhatStands(BesideWalls() ?? place), speed);
+            return DriveTowards(surroundings.AroundWhatStands(BesideWalls() ?? place), speed);
         }
 
         /// <summary>
@@ -307,53 +303,6 @@ namespace Bumpolino.Simulation
             }
             return null;
         }
-
-        /// <summary>
-        /// The place itself, or one beside a fixed Obstacle or Scenery that stands between it and the Vehicle. There is one if the
-        /// Vehicle comes from beside the road or has just backed out.
-        /// </summary>
-        Vector3 AroundWhatStands(Vector3 place)
-        {
-            var way = Vector3.ProjectOnPlane(place - body.position, Vector3.up);
-            var ahead = way.normalized;
-            var right = Vector3.Cross(Vector3.up, ahead);
-            LookAround(Mathf.Min(way.magnitude, MetresToSeeFixed));
-            Rigidbody nearestOne = null;
-            foreach (var other in others)
-            {
-                var offset = other.position - body.position;
-                var isBetween = Vector3.Dot(offset, ahead) > 0f && Mathf.Abs(Vector3.Dot(offset, right)) < RoomToPass;
-                if (other.isKinematic && other.linearVelocity.magnitude < SlowerIsStuck && isBetween && (!nearestOne || DistanceTo(other.position) < DistanceTo(nearestOne.position))) nearestOne = other;
-            }
-            var metres = nearestOne ? Vector3.Dot(nearestOne.position - body.position, ahead) : way.magnitude;
-            if (BesideScenery(ahead, right, metres) is { } beside) return beside;
-            if (!nearestOne) return place;
-            var side = Vector3.Dot(nearestOne.position - body.position, right) > 0f ? -1f : 1f;
-            return nearestOne.position + right * side * RoomToPass;
-        }
-
-        /// <summary>A place beside the first Scenery on the way within some metres, or null if there is none. It can be far wider than an Obstacle.</summary>
-        Vector3? BesideScenery(Vector3 ahead, Vector3 right, float metres)
-        {
-            Vector3? place = null;
-            foreach (var part in scenery)
-            {
-                var bounds = part.bounds;
-                var middle = bounds.center - body.position;
-                var (along, across) = (Vector3.Dot(middle, ahead), Vector3.Dot(middle, right));
-                var front = along - HalfOf(bounds, ahead);
-                var reach = HalfOf(bounds, right) + RoomBesideScenery;
-                if (front >= metres || along + HalfOf(bounds, ahead) < 0f || Mathf.Abs(across) >= reach) continue;
-                metres = front;
-                var side = across > 0f ? -1f : 1f;
-                place = body.position + ahead * Mathf.Max(front, RoomBesideScenery) + right * (across + side * reach);
-            }
-            return place;
-        }
-
-        /// <summary>How far it reaches from its middle in a direction.</summary>
-        static float HalfOf(Bounds bounds, Vector3 direction) =>
-            Mathf.Abs(bounds.extents.x * direction.x) + Mathf.Abs(bounds.extents.z * direction.z);
 
         bool IsBackingOut(float seconds)
         {
@@ -389,10 +338,10 @@ namespace Bumpolino.Simulation
 
         bool IsPressedAgainst(float side)
         {
-            LookAround(LengthSideBySide);
-            foreach (var other in others)
+            surroundings.LookAround(LengthSideBySide);
+            foreach (var other in surroundings.Others)
             {
-                var offset = OffsetOf(other);
+                var offset = surroundings.OffsetOf(other);
                 if (Mathf.Abs(offset.z) < LengthSideBySide && offset.x * side > 0f && offset.x * side < SideBySide) return true;
             }
             return false;
@@ -410,10 +359,10 @@ namespace Bumpolino.Simulation
             if (secondsUntilBumping > 0f) return false;
             if (secondsUntilBumping < -SecondsOfBumping) secondsUntilBumping = secondsBetweenBumps * Between(0.5f, 1.5f);
 
-            LookAround(MetresToBump);
-            foreach (var other in others)
+            surroundings.LookAround(MetresToBump);
+            foreach (var other in surroundings.Others)
             {
-                var offset = OffsetOf(other);
+                var offset = surroundings.OffsetOf(other);
                 if (offset.z < 0.5f || !other.GetComponent<Vehicle>() || !IsOnRoad(other.position)) continue;
                 target = other.position + other.linearVelocity * 0.2f;
                 return true;
@@ -429,10 +378,10 @@ namespace Bumpolino.Simulation
             var laneOfCrate = crate ? track.LaneOf(crate.transform.position, pointOfCrate) : 0f;
             var pace = Mathf.Max(0f, vehicle.ForwardSpeed);
             var reach = LeastDistanceToKeep + pace * SecondsToLookAhead;
-            LookAround(reach);
+            surroundings.LookAround(reach);
             var line = track.LaneOf(track.RacingLine[nearest], nearest);
             var blocked = new List<InTheWay>();
-            foreach (var other in others)
+            foreach (var other in surroundings.Others)
             {
                 var isLoose = (bool)other.GetComponent<LooseObstacle>();
                 // There is time enough to steer around it after that.
@@ -485,10 +434,10 @@ namespace Bumpolino.Simulation
         /// </summary>
         void GetClear(ref float speed)
         {
-            LookAround(MetresToBrake);
-            foreach (var other in others)
+            surroundings.LookAround(MetresToBrake);
+            foreach (var other in surroundings.Others)
             {
-                var offset = OffsetOf(other);
+                var offset = surroundings.OffsetOf(other);
                 if (offset.z < 0f || Mathf.Abs(offset.x) > WidthToGetClear || other.GetComponent<LooseObstacle>()) continue;
 
                 var pace = Mathf.Max(0f, Vector3.Dot(other.linearVelocity, body.rotation * Vector3.forward));
@@ -516,25 +465,8 @@ namespace Bumpolino.Simulation
             return best;
         }
 
-        /// <summary>Notes the other Vehicles and all Obstacles on the same level within some metres, and the Scenery apart from them because it is never on the road.</summary>
-        void LookAround(float metres)
-        {
-            others.Clear();
-            scenery.Clear();
-            var count = Physics.OverlapSphereNonAlloc(body.position, metres, Found, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
-            for (var i = 0; i < count; i++)
-            {
-                if (!(Found[i].attachedRigidbody is { } other) || other == body || Bridge.IsBetweenLevels(other.position - body.position)) continue;
-                if (other.isKinematic && !other.GetComponent<Obstacle>() && !other.GetComponent<Vehicle>()) scenery.Add(Found[i]);
-                else others.Add(other);
-            }
-        }
-
         /// <summary>m between the middles, more for something long such as a tram.</summary>
         static float TooCloseTo(Rigidbody other) => TooClose + MovingObstacle.ReachBeyondVehicle(other);
-
-        /// <summary>Where another one is, as seen from this Vehicle.</summary>
-        Vector3 OffsetOf(Rigidbody other) => Quaternion.Inverse(body.rotation) * (other.position - body.position);
 
         /// <summary>m from the middle of the road, as far out as it drives on purpose.</summary>
         float WidestLane => track.RoadWidth / 2f - RoomToEdge;

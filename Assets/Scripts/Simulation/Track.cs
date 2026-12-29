@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using Bumpolino.Rules;
 using UnityEngine;
 using UnityEngine.Serialization;
 using UnityEngine.Splines;
@@ -11,7 +12,7 @@ namespace Bumpolino.Simulation
     /// the direction of the Race. Everything else is derived from it.
     /// </summary>
     [RequireComponent(typeof(SplineContainer))]
-    public sealed class Track : MonoBehaviour
+    public sealed class Track : Venue
     {
         internal const float MetresBetweenPoints = 1f;
         const int PointsToSearch = 15;
@@ -35,6 +36,10 @@ namespace Bumpolino.Simulation
         const float SmallerRollsWeight = 0.5f;
         const float FlatBesideStart = 10f;
         const float MetresToStartRolling = 21f;
+
+        // After a hop.
+        const float RoomToLand = 2f;
+        const float WidestTurnWhileFlying = 15f;
 
         [SerializeField, Min(4f), Tooltip("m")] float roadWidth = 13f;
         [SerializeField, Tooltip("Of gravel or earth. It has no painted edges and runs out softly into the land")] bool isUnpaved;
@@ -382,6 +387,41 @@ namespace Bumpolino.Simulation
 
         /// <summary>Whether the middle of a Vehicle is so far below the ground or in water that nothing leads back up.</summary>
         public bool IsTooDeep(Vector3 place) => transform.position.y - place.y > DeepestWayBack || place.y < WaterLevelAt(place) - DeepestToWade;
+
+        public override bool IsLost(Vector3 place) => IsTooDeep(place);
+
+        internal override StepFacts FactsOfMoving(Vector3 from, Vector3 to, out float share)
+        {
+            var facts = new StepFacts { IsInRefuellingBay = IsInRefuellingBay(to) };
+            for (var i = 0; i < Checkpoints.Count; i++)
+                if (Checkpoints[i].IsPassed(from, to, out var backwards, out share))
+                {
+                    (facts.PassedCheckpoint, facts.Backwards) = (i, backwards);
+                    return facts;
+                }
+            share = 1f;
+            return facts;
+        }
+
+        /// <summary>Anywhere on the road but where fast Vehicles would fly over it on a Jump.</summary>
+        public override Pose? RandomPlace(float roomToEdge)
+        {
+            var room = roadWidth / 2f - roomToEdge;
+            var pose = PoseAt(Random.Range(0f, Length), Random.Range(-room, room));
+            return IsFlownOver(NearestPoint(pose.position)) ? (Pose?)null : pose;
+        }
+
+        public override bool CanLandAt(Vector3 place, Vector3 forward)
+        {
+            var point = NearestPoint(place);
+            return Mathf.Abs(LaneOf(place, point)) <= roadWidth / 2f - RoomToLand && Vector3.Angle(ForwardAt(point), forward) <= WidestTurnWhileFlying;
+        }
+
+        public override bool IsPuddleBelow(Vector3 place)
+        {
+            var point = NearestPoint(place);
+            return IsInPuddle(place - Vector3.Project(place - CentreLine[point], UpAt(point)));
+        }
 
         /// <summary>Has to be called after the curve was changed.</summary>
         public void Refresh()

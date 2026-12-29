@@ -27,7 +27,7 @@ namespace Bumpolino.Presentation
         const float EffortPerSecond = 5f;
         const float SputtersPerSecond = 9f;
 
-        [SerializeField] Race race;
+        [SerializeField] Contest race;
         [SerializeField] AudioClip engine;
 
         readonly Dictionary<Vehicle, Engine> engines = new Dictionary<Vehicle, Engine>();

@@ -30,7 +30,7 @@ namespace Bumpolino.Presentation
         const float DeepestVoice = 0.85f;
         const float DifferenceOfVoices = 0.05f;
 
-        [SerializeField] Race race;
+        [SerializeField] Contest race;
         [SerializeField] AudioClip refuelling;
 
         readonly Dictionary<Vehicle, Ears> known = new Dictionary<Vehicle, Ears>();

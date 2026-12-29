@@ -28,10 +28,10 @@ namespace Bumpolino.Presentation
 
         static readonly int SnowFromId = Shader.PropertyToID("_SnowFrom");
 
-        [SerializeField] Race race;
+        [SerializeField] Contest race;
         [SerializeField, Tooltip("In the order of the grounds")] AudioClip[] rolling;
         [SerializeField] AudioClip squeal;
-        [SerializeField, Tooltip("What the land around the road is like")] WheelGround land;
+        [SerializeField, Tooltip("What the land around the road is like, or the ground of an Arena")] WheelGround land;
         [SerializeField, Tooltip("Says from which height on there is snow. None if there is none")] Material landMaterial;
 
         Loudspeaker loudspeaker;
@@ -80,7 +80,8 @@ namespace Bumpolino.Presentation
         /// <summary>What a wheel at this place rolls on.</summary>
         public WheelGround GroundAt(Vector3 place)
         {
-            var track = race.Track;
+            // An Arena is all land.
+            if (race is not Race { Track: var track }) return land;
             if (track.IsWet(place)) return WheelGround.Water;
             if (track.IsBesideRoad(place)) return place.y > snowFrom ? WheelGround.Snow : land;
             if (track.IsPlanked(track.NearestPoint(place))) return WheelGround.Wood;

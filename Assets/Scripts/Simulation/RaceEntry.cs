@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Bumpolino.Simulation
 {
-    /// <summary>One Vehicle in a Race and how far it has got.</summary>
+    /// <summary>One Vehicle in a Race or a Derby and how far it has got.</summary>
     sealed class RaceEntry
     {
         // More than the room in a tight spot, less than a Vehicle that is free covers in a moment.
@@ -36,7 +36,7 @@ namespace Bumpolino.Simulation
 
         public RaceProgress Progress { get; private set; }
 
-        Vector3 Place => Body.position;
+        public Vector3 Place => Body.position;
 
         public RaceEntry(Vehicle vehicle, int marker, int? playerNumber, string playerName, string racer, int cupPoints)
         {
@@ -51,20 +51,19 @@ namespace Bumpolino.Simulation
         }
 
         /// <summary>Puts the Vehicle there without passing anything on the way.</summary>
-        public void PlaceAt(Vector3 position, Vector3 forward, Vector3 up)
+        public void PlaceAt(Pose pose)
         {
-            Vehicle.PlaceAt(position, Quaternion.LookRotation(forward, up));
-            lastPosition = position;
+            Vehicle.PlaceAt(pose.position, pose.rotation);
+            lastPosition = pose.position;
         }
 
         /// <summary>Looks at what has happened since the last step.</summary>
         /// <returns>The share of the step after which the Vehicle has passed a Checkpoint, or 1.</returns>
-        public float Observe(Track track)
+        public float Observe(Venue venue)
         {
-            facts = FactsOfMoving(track, lastPosition, Place, out var share);
-            facts.Mobility = MobilityOn(track);
+            facts = venue.FactsOfMoving(lastPosition, Place, out var share);
+            facts.Mobility = MobilityOn(venue);
             facts.MetresDriven = Vector3.Distance(lastPosition, Place);
-            facts.IsInRefuellingBay = track.IsInRefuellingBay(Place);
             facts.Accelerates = Vehicle.WantsToAccelerate;
             lastPosition = Place;
             return share;
@@ -103,9 +102,9 @@ namespace Bumpolino.Simulation
             return isElsewhere ? 0f : track.MetresPast(checkpoint, Place);
         }
 
-        Mobility MobilityOn(Track track)
+        Mobility MobilityOn(Venue venue)
         {
-            if (Vehicle.IsOverturned || track.IsTooDeep(Place))
+            if (Vehicle.IsOverturned || venue.IsLost(Place))
             {
                 placeToGetAwayFrom = null;
                 return Mobility.Helpless;
@@ -115,15 +114,6 @@ namespace Bumpolino.Simulation
 
             placeToGetAwayFrom = Place;
             return Mobility.Free;
-        }
-
-        static StepFacts FactsOfMoving(Track track, Vector3 from, Vector3 to, out float share)
-        {
-            for (var i = 0; i < track.Checkpoints.Count; i++)
-                if (track.Checkpoints[i].IsPassed(from, to, out var backwards, out share))
-                    return new StepFacts { PassedCheckpoint = i, Backwards = backwards };
-            share = 1f;
-            return default;
         }
     }
 }

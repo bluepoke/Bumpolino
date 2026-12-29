@@ -26,7 +26,7 @@ namespace Bumpolino.Presentation
 
         static readonly string[] Medals = { "gold", "silver", "bronze" };
 
-        [SerializeField] Race race;
+        [SerializeField] Contest race;
         [SerializeField] LocalPlayers players;
         [SerializeField] FuelRing ringPrefab;
 
@@ -59,7 +59,7 @@ namespace Bumpolino.Presentation
                 var radius = FuelRing.Radius * players.Vehicles[i].Size;
                 var progress = race.ProgressOf(players.Vehicles[i]);
                 view.Claim(rings[i].gameObject);
-                rings[i].gameObject.SetActive(race.HasRefuelling && !isOver && !progress.HasFinished);
+                rings[i].gameObject.SetActive(race is Race { HasRefuelling: true } && !isOver && !progress.HasFinished);
                 if (rings[i].gameObject.activeSelf) rings[i].Show(middle, beginning, radius, progress.Fuel, progress.IsLowOnFuel);
 
                 var number = (Label)numbers[i];

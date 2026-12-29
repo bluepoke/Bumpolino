@@ -161,6 +161,8 @@ track.Desert = Wüste
 track.Beach = Strand
 track.Mountains = Gebirge
 track.Forest = Wald
+track.RoundArena = Derby, rund (Probe)
+track.RectangularArena = Derby, rechteckig (Probe)
 
 bots.none = Keine
 bots.Easy = Leicht
@@ -184,6 +186,11 @@ race.paused = Pause
 race.goes-on = Das Rennen läuft weiter!
 race.continue = Weiterfahren
 race.restart = Rennen neu starten
+
+derby.starts-in = Das Derby startet in {0}
+derby.points = Punkte: {0}
+derby.again = Noch ein Derby
+derby.restart = Derby neu starten
 
 cup.race = Cup, Rennen {0} von {1}
 cup.standings = Gesamtwertung
