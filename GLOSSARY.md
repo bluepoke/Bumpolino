@@ -100,6 +100,10 @@ _Avoid_: Match, game, round
 A series of **Races** on different **Tracks** in which points decide the overall winner.
 _Avoid_: Tournament, championship, season
 
+**Award**:
+The funny title that every **Player** gets after a **Race**, or after the last one of a **Cup** for all of them, with the number it was given for. Each is given once, only several can be a Clean Driver. **Bots** get none.
+_Avoid_: Prize, achievement, trophy
+
 **Checkpoint**:
 An invisible mark across the **Track** that must be passed in the right order for a lap to count. A single one may be left out, but not two in a row. On the way back to a missed one it counts in either direction.
 _Avoid_: Waypoint, gate

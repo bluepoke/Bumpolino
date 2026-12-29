@@ -9,6 +9,7 @@ A cute arcade racing game in a toy world. Up to eight Vehicles race on compact T
 - **Six Tracks:** race circuit, city, desert, beach, mountains and forest, with bridges, tunnels, jumps, puddles and moving Obstacles. Drive them one at a time or as a Cup.
 - **Five Vehicle Models:** buggy, mini, pickup, sports car and Bumper Car, which differ in shape and handling.
 - **Six Power-Ups:** Turbo, Oil Slick, Shield, Giant Car, Jump Spring and Boxing Glove.
+- **Awards:** after a Race or a Cup every Player gets a funny title, from Battering Ram to Clean Driver, so that whoever came last has something to laugh about too.
 - **Refuelling:** whoever runs out of fuel can only crawl to the Pit Lane. It can be switched off.
 - **Up to four Players on one PC,** with a shared picture, or a split screen for two.
 - **Up to eight Vehicles in a network game** of several PCs, on the LAN or over the internet.

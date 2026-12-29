@@ -111,6 +111,12 @@ namespace Bumpolino.Simulation
 
         public bool IsGrounded { get; private set; }
 
+        /// <summary>Whether any wheel is in a Puddle, a River or the Sea.</summary>
+        public bool IsInWater { get; private set; }
+
+        /// <summary>Whether at least half of the wheels are on the land beside the road.</summary>
+        public bool IsBesideRoad { get; private set; }
+
         /// <summary>Lies on its side or roof.</summary>
         public bool IsOverturned => Vector3.Angle(body.rotation * Vector3.up, Vector3.up) > OverturnedAngle;
 
@@ -199,6 +205,8 @@ namespace Bumpolino.Simulation
 
             var groundNormal = ApplySuspension(out var groundedShare, out var roughShare, out var wetShare, out var groundGrip);
             IsGrounded = groundedShare > 0f;
+            IsInWater = wetShare > 0f;
+            IsBesideRoad = roughShare >= 0.5f;
             LevelOut(1f - groundedShare, deltaTime);
             if (!IsGrounded) return;
 

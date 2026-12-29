@@ -12,6 +12,9 @@ namespace Bumpolino.Rules
         /// <summary>Those from the Races before.</summary>
         public readonly int Points;
 
-        public CupEntrant(string racer, int startPlace, int points) => (Racer, StartPlace, Points) = (racer, startPlace, points);
+        /// <summary>What was counted for the Awards in the Races before.</summary>
+        public readonly AwardCounts Counts;
+
+        public CupEntrant(string racer, int startPlace, int points, AwardCounts counts = default) => (Racer, StartPlace, Points, Counts) = (racer, startPlace, points, counts);
     }
 }

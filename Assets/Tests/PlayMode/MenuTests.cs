@@ -559,6 +559,8 @@ namespace Bumpolino.Tests
             Assert.That(ceremony.Winner, Is.SameAs(Players[1]));
             Assert.That(TestScene.Shown("winner"), Is.EqualTo("Player 2 wins the Cup!"));
             Assert.That(ceremony.GetComponentsInChildren<MarkerBearer>().Select(vehicle => vehicle.Marker), Is.EqualTo(new[] { 1, 0 }.Select(i => Players[i].GetComponent<MarkerBearer>().Marker)));
+            Assert.That(TestScene.Shown("again"), Is.Empty, "and the Awards come second");
+            yield return SkipAwards();
             Assert.That(TestScene.Shown("again"), Is.EqualTo("New Cup"));
 
             yield return Tap(gamepads[0].buttonSouth);
@@ -635,6 +637,7 @@ namespace Bumpolino.Tests
             Assert.That(Object.FindAnyObjectByType<Race>(), Is.SameAs(before), "the results are not skipped by accident");
 
             yield return WaitForQuestion();
+            yield return SkipAwards();
             Assert.That(TestScene.Shown("again"), Is.EqualTo("Race again"));
             yield return Tap(gamepads[0].buttonSouth);
             yield return null;
@@ -646,6 +649,7 @@ namespace Bumpolino.Tests
 
             yield return FinishRace();
             yield return WaitForQuestion();
+            yield return SkipAwards();
             yield return Tap(gamepads[0].dpad.right);
             yield return Tap(gamepads[0].buttonSouth);
             yield return null;
@@ -1291,6 +1295,18 @@ namespace Bumpolino.Tests
             Object.FindAnyObjectByType<Race>().Step(4f);
             yield return null;
             yield return null;
+        }
+
+        /// <summary>Waits for them first.</summary>
+        IEnumerator SkipAwards()
+        {
+            Object.FindAnyObjectByType<Race>().Step(6f);
+            yield return null;
+            yield return null;
+            Assert.That(TestScene.AllShown("award-name").Length, Is.EqualTo(Players.Count()));
+            Object.FindAnyObjectByType<Race>().Step(1f);
+            yield return null;
+            yield return Tap(gamepads[0].buttonSouth);
         }
 
         IEnumerator AssertDrivesAlone(int player, ButtonControl throttle)
