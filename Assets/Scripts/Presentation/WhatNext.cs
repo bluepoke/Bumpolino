@@ -7,10 +7,10 @@ using static Bumpolino.Presentation.Elements;
 namespace Bumpolino.Presentation
 {
     /// <summary>
-    /// Asks below the results whether to race on or to go back to the menu. Anyone on this PC may answer. In a network game
-    /// that is up to the Leader, and the others can only wait or leave.
+    /// Asks below the results, once the Awards have been seen, whether to race on or to go back to the menu. Anyone on this
+    /// PC may answer. In a network game that is up to the Leader, and the others can only wait or leave.
     /// </summary>
-    [RequireComponent(typeof(UIDocument))]
+    [RequireComponent(typeof(UIDocument), typeof(AwardsScreen))]
     public sealed class WhatNext : MonoBehaviour
     {
         // The handbrake is the same button as the one to confirm.
@@ -19,6 +19,7 @@ namespace Bumpolino.Presentation
         [SerializeField] Contest race;
         [SerializeField, Tooltip("Nobody is asked before it. None if there is no such thing")] CupCeremony ceremony;
 
+        AwardsScreen awards;
         VisualElement question;
         Label again;
         Label menu;
@@ -27,6 +28,7 @@ namespace Bumpolino.Presentation
         void OnEnable()
         {
             var root = GetComponent<UIDocument>().rootVisualElement;
+            awards = GetComponent<AwardsScreen>();
             question = root.Q("what-next");
             again = root.Q<Label>("again");
             menu = root.Q<Label>("menu");
@@ -34,7 +36,7 @@ namespace Bumpolino.Presentation
 
         void Update()
         {
-            var isAsked = SplitScreen.AreResultsDue(race) && race.Clock.SecondsInPhase >= SecondsToLetGo && !(ceremony && ceremony.IsAwaited);
+            var isAsked = SplitScreen.AreResultsDue(race) && race.Clock.SecondsInPhase >= SecondsToLetGo && !(ceremony && ceremony.IsAwaited) && !awards.IsAwaited;
             Show(question, isAsked);
             if (!isAsked) return;
 

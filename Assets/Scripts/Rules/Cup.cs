@@ -5,14 +5,15 @@ using System.Linq;
 namespace Bumpolino.Rules
 {
     /// <summary>
-    /// Keeps the points in a series of Races, one on every Track. Whoever is gone for some Races keeps theirs until they
-    /// return.
+    /// Keeps the points in a series of Races, one on every Track, and what is counted for the Awards. Whoever is gone for
+    /// some Races keeps theirs until they return.
     /// </summary>
     public sealed class Cup
     {
         static readonly int[] PointsByPosition = { 10, 8, 6, 5, 4, 3, 2, 1 };
 
         readonly Dictionary<string, int> points = new Dictionary<string, int>();
+        readonly Dictionary<string, AwardCounts> counts = new Dictionary<string, AwardCounts>();
         // Only of those who took part in it.
         Dictionary<string, int> lastPositions = new Dictionary<string, int>();
         int racesDone;
@@ -61,18 +62,20 @@ namespace Bumpolino.Rules
                 ? grid.OrderBy(i => draws[i])
                 : grid.OrderBy(i => PointsOf(racers[i])).ThenByDescending(i => lastPositions.TryGetValue(racers[i], out var position) ? position : int.MaxValue);
             var places = grid.ToList();
-            return racers.Select((racer, i) => new CupEntrant(racer, places.IndexOf(i), PointsOf(racer))).ToArray();
+            return racers.Select((racer, i) => new CupEntrant(racer, places.IndexOf(i), PointsOf(racer), counts.TryGetValue(racer, out var counted) ? counted : default)).ToArray();
         }
 
         /// <summary>Gives everybody their points.</summary>
         /// <param name="racers">From the first to the last.</param>
-        public void CountRace(IReadOnlyList<string> racers)
+        /// <param name="countsSoFar">What was counted for the Award of each, in this Race and all before it.</param>
+        public void CountRace(IReadOnlyList<string> racers, IReadOnlyList<AwardCounts> countsSoFar = null)
         {
             lastPositions = new Dictionary<string, int>();
             for (var i = 0; i < racers.Count; i++)
             {
                 points[racers[i]] = PointsOf(racers[i]) + PointsFor(i + 1);
                 lastPositions[racers[i]] = i + 1;
+                if (countsSoFar != null) counts[racers[i]] = countsSoFar[i];
             }
             racesDone++;
         }

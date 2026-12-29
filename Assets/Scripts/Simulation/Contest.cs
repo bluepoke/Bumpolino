@@ -30,6 +30,7 @@ namespace Bumpolino.Simulation
         readonly List<RaceEntry> entries = new List<RaceEntry>();
         Rigidbody[] obstacles;
         bool somebodyEntered;
+        bool hasGivenAwards;
 
         /// <summary>From the first Vehicle that enters to the end.</summary>
         public RaceClock Clock { get; private set; }
@@ -99,6 +100,12 @@ namespace Bumpolino.Simulation
         /// <summary>By what a Cup recognises whoever drives a Vehicle. Null without one, and on a PC that follows the Host.</summary>
         public string RacerOf(Vehicle vehicle) => EntryOf(vehicle).Racer;
 
+        /// <summary>What has been counted for the Awards so far, in a Cup over all Races. Only known on the Host.</summary>
+        public AwardCounts CountsOf(Vehicle vehicle) => EntryOf(vehicle).Counts;
+
+        /// <summary>What a Player gets at the end, in a Cup for all Races so far. Null until the Race is over, and for a Bot.</summary>
+        public GivenAward? AwardOf(Vehicle vehicle) => EntryOf(vehicle).Award;
+
         private protected RaceEntry EntryOf(Vehicle vehicle) => entries.First(entry => entry.Vehicle == vehicle);
 
         /// <summary>1 for the first one in the standings.</summary>
@@ -113,9 +120,34 @@ namespace Bumpolino.Simulation
         {
             var free = Enumerable.Range(0, StartPlaces).Except(entries.Select(other => other.Marker)).ToArray();
             var entry = new RaceEntry(vehicle, marker is { } wanted && free.Contains(wanted) ? wanted : free[0], playerNumber, playerName, entrant?.Racer, entrant?.Points ?? 0);
+            entry.Counts = entrant?.Counts ?? default;
             entry.PlaceAt(entrant is { } placed ? StartPose(placed.StartPlace) : PoseWithMostRoom(Enumerable.Range(0, StartPlaces).Select(StartPose), entry));
             Add(entry);
+            CountHits(entry);
             somebodyEntered = true;
+        }
+
+        /// <summary>For the Awards, until the Race is over.</summary>
+        void CountHits(RaceEntry entry)
+        {
+            entry.Vehicle.GetComponent<PowerUps>().Used += _ =>
+            {
+                if (Clock.IsRunning) entry.Counts.PowerUpsUsed++;
+            };
+            var bumps = entry.Vehicle.GetComponent<BumpCounter>();
+            bumps.Bumped += cause =>
+            {
+                if (!Clock.IsRunning) return;
+                entry.Counts.BumpsTaken++;
+                if (cause) EntryOf(cause).Counts.BumpsCaused++;
+            };
+            bumps.Crashed += cause =>
+            {
+                if (!Clock.IsRunning) return;
+                entry.Counts.Ejections++;
+                entry.Counts.HardestJolt = Mathf.Max(entry.Counts.HardestJolt, entry.Vehicle.GetComponent<Ejection>().State.Jolt);
+                if (cause) EntryOf(cause).Counts.CrashesCaused++;
+            };
         }
 
         /// <summary>Takes note of a Vehicle that takes part on the Host, who has placed it already.</summary>
@@ -131,6 +163,9 @@ namespace Bumpolino.Simulation
             entry.Position = position;
             Standings = entries.OrderBy(other => other.Position).Select(other => other.Vehicle).ToArray();
         }
+
+        /// <summary>Takes over which Award the Host has given to a Player.</summary>
+        public void Accept(Vehicle vehicle, GivenAward award) => EntryOf(vehicle).Award = award;
 
         /// <summary>
         /// Takes over the clock of the Host from one step ago and goes on from there, so that nobody notices the way
@@ -161,6 +196,16 @@ namespace Bumpolino.Simulation
             foreach (var entry in entries.OrderBy(entry => entry.Observe(Venue)).ToArray())
                 if (StepEntry(entry, deltaTime).HasFlag(RaceEvents.Reset)) entry.PlaceAt(PoseWithMostRoom(ResetPoses(entry), entry));
             if (Clock.IsRunning) UpdateStandings();
+            if (Clock.Phase == RacePhase.Over && !hasGivenAwards) GiveAwards();
+        }
+
+        void GiveAwards()
+        {
+            hasGivenAwards = true;
+            // Always in the same order, which decides ties.
+            var players = entries.Where(entry => entry.PlayerNumber != null).OrderBy(entry => entry.PlayerNumber).ToArray();
+            var given = AwardRules.Give(players.Select(entry => entry.Counts).ToArray());
+            for (var i = 0; i < players.Length; i++) players[i].Award = given[i];
         }
 
         /// <summary>Turns the light green at once for all who have entered.</summary>

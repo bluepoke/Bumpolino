@@ -40,6 +40,10 @@ namespace Bumpolino.Networking
         GhostField<RaceProgress> progress;
         GhostField<int> position;
 
+        // Only the Host counts, and gives them once at the end. None until then, and for a Bot.
+        GhostField<int> award;
+        GhostField<int> awardNumber;
+
         // Counted from 1, or 0 for a Bot.
         GhostField<int> playerNumber;
 
@@ -73,6 +77,9 @@ namespace Bumpolino.Networking
 
         /// <summary>Counts from 0 through the Players on the PC that drives this Vehicle.</summary>
         public int LocalPlayer => localPlayer.Value;
+
+        /// <summary>What all PCs are told about the Award of its Player.</summary>
+        public Award Award => (Award)award.Value;
 
         /// <summary>Whether a Player on this PC drives this Vehicle.</summary>
         public bool IsDrivenHere => Netcode.LocalConnection.IsValid() && Ghost.OwnerNetworkId.Value == Netcode.LocalConnection.NetworkId.Value;
@@ -179,6 +186,7 @@ namespace Bumpolino.Networking
             if (!isInRace) return;
             progress.Value = race.ProgressOf(vehicle);
             position.Value = race.PositionOf(vehicle);
+            if (race.AwardOf(vehicle) is { } earned) (award.Value, awardNumber.Value) = ((int)earned.Award, earned.Number);
         }
 
         VehicleCommand CommandOfStandIn()
@@ -197,7 +205,9 @@ namespace Bumpolino.Networking
         {
             ejectionSnapshot.Value.HandTo(ejection);
             powerUpSnapshot.Value.HandTo(powerUps);
-            if (isInRace) race.Accept(vehicle, progress.Value, position.Value);
+            if (!isInRace) return;
+            race.Accept(vehicle, progress.Value, position.Value);
+            if (Award != Award.None) race.Accept(vehicle, new GivenAward(Award, awardNumber.Value));
         }
 
         static bool IsOutdated(VehicleCommand given) =>

@@ -103,6 +103,7 @@ key.right.name = Umschalt rechts
 
 help.controls = Steuerung
 help.power-ups = Power-Ups
+help.vehicles = Fahrzeuge
 help.race = Gut zu wissen
 help.Keyboard Left = Tastatur links
 help.Keyboard Right = Tastatur rechts
@@ -151,9 +152,15 @@ control.escape = Esc
 control.start = Start
 
 vehicle.Buggy = Buggy
+vehicle.Buggy.about = Neben der Straße kaum langsamer als darauf.
 vehicle.Mini = Mini
+vehicle.Mini.about = Leicht und flink, aber auch leicht wegzuschieben.
 vehicle.Pickup = Pickup
+vehicle.Pickup.about = Schwer und stark. Kein anderer rempelt so hart.
 vehicle.Sports Car = Sportwagen
+vehicle.Sports Car.about = Der Schnellste auf der Geraden, aber er rutscht in Kurven.
+vehicle.Bumper Car = Autoscooter
+vehicle.Bumper Car.about = Langsam, aber der Wendigste, und er rempelt hart. Neben der Straße kommt er kaum voran.
 
 track.RaceCircuit = Rennstrecke
 track.City = Stadt
@@ -197,6 +204,31 @@ cup.standings = Gesamtwertung
 cup.winner = {0} gewinnt den Cup!
 cup.next = Nächstes Rennen
 cup.again = Neuer Cup
+
+award.heading = Auszeichnungen
+award.continue = Weiter
+award.BatteringRam = Rammbock
+award.BatteringRam.for = Rempler ausgeteilt: {0}
+award.ChampionSwearer = Fluchmeister
+award.ChampionSwearer.for = Rempler eingesteckt: {0}
+award.WreckingBall = Abrissbirne
+award.WreckingBall.for = Crashs verursacht: {0}
+award.CrashTestDummy = Crashtest-Dummy
+award.CrashTestDummy.for = Rausgeflogen: {0}-mal
+award.Collector = Sammler
+award.Collector.for = Power-Ups benutzt: {0}
+award.FlightCaptain = Flugkapitän
+award.FlightCaptain.for = Härtester Crash: {0} km/h
+award.ThirstyTank = Durstkehle
+award.ThirstyTank.for = Mit leerem Tank: {0} s
+award.Bather = Badegast
+award.Bather.for = Im Wasser: {0} s
+award.OffRoader = Querfeldein
+award.OffRoader.for = Neben der Straße: {0} s
+award.LostSoul = Geisterfahrer
+award.LostSoul.for = Falsch abgebogen: {0}-mal
+award.CleanDriver = Saubermann
+award.CleanDriver.for = Rempler insgesamt: {0}
 
 position.1 = 1.
 position.2 = 2.

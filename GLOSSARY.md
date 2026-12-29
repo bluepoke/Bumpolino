@@ -57,8 +57,12 @@ What a **Player** or **Bot** drives in a **Race** or a **Derby**.
 _Avoid_: Car, kart
 
 **Vehicle Model**:
-One of the kinds of **Vehicle** to choose from: buggy, mini, pickup or sports car. They differ in shape and handling.
+One of the kinds of **Vehicle** to choose from: buggy, mini, pickup, sports car or **Bumper Car**. They differ in shape and handling.
 _Avoid_: Class, car type
+
+**Bumper Car**:
+The **Vehicle Model** with a rubber ring all around and a pole with lightning at its tip. It is electric, so it has no exhaust fumes. Slow, but it turns better than any other.
+_Avoid_: Dodgem
 
 **Track**:
 A closed circuit that is completely visible in the **Full Track View**.
@@ -103,6 +107,10 @@ _Avoid_: Battle, bump mode, deathmatch
 **Cup**:
 A series of **Races** on different **Tracks** in which points decide the overall winner.
 _Avoid_: Tournament, championship, season
+
+**Award**:
+The funny title that every **Player** gets after a **Race**, or after the last one of a **Cup** for all of them, with the number it was given for. Each is given once, only several can be a Clean Driver. **Bots** get none.
+_Avoid_: Prize, achievement, trophy
 
 **Checkpoint**:
 An invisible mark across the **Track** that must be passed in the right order for a lap to count. A single one may be left out, but not two in a row. On the way back to a missed one it counts in either direction.

@@ -103,6 +103,7 @@ key.right.name = Right Shift
 
 help.controls = Controls
 help.power-ups = Power-Ups
+help.vehicles = Vehicles
 help.race = Good to know
 help.Keyboard Left = Keyboard, left
 help.Keyboard Right = Keyboard, right
@@ -151,9 +152,15 @@ control.escape = Esc
 control.start = Start
 
 vehicle.Buggy = Buggy
+vehicle.Buggy.about = Hardly any slower beside the road than on it.
 vehicle.Mini = Mini
+vehicle.Mini.about = Light and nimble, but easy to push aside.
 vehicle.Pickup = Pickup
+vehicle.Pickup.about = Heavy and strong. No other one Bumps as hard.
 vehicle.Sports Car = Sports car
+vehicle.Sports Car.about = The fastest on a straight, but it slides in corners.
+vehicle.Bumper Car = Bumper Car
+vehicle.Bumper Car.about = Slow, but the most agile, and it Bumps hard. Hardly gets along beside the road.
 
 track.RaceCircuit = Race circuit
 track.City = City
@@ -197,6 +204,31 @@ cup.standings = Overall standings
 cup.winner = {0} wins the Cup!
 cup.next = Next Race
 cup.again = New Cup
+
+award.heading = Awards
+award.continue = Continue
+award.BatteringRam = Battering Ram
+award.BatteringRam.for = Bumps caused: {0}
+award.ChampionSwearer = Champion Swearer
+award.ChampionSwearer.for = Bumps taken: {0}
+award.WreckingBall = Wrecking Ball
+award.WreckingBall.for = Crashes caused: {0}
+award.CrashTestDummy = Crash Test Dummy
+award.CrashTestDummy.for = Ejections: {0}
+award.Collector = Collector
+award.Collector.for = Power-Ups used: {0}
+award.FlightCaptain = Flight Captain
+award.FlightCaptain.for = Hardest Crash: {0} km/h
+award.ThirstyTank = Thirsty Tank
+award.ThirstyTank.for = With an empty tank: {0} s
+award.Bather = Bather
+award.Bather.for = In the water: {0} s
+award.OffRoader = Off-Roader
+award.OffRoader.for = Beside the road: {0} s
+award.LostSoul = Lost Soul
+award.LostSoul.for = Wrong turns: {0}
+award.CleanDriver = Clean Driver
+award.CleanDriver.for = Bumps in all: {0}
 
 position.1 = 1st
 position.2 = 2nd

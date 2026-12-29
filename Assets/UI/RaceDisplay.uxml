@@ -1,6 +1,6 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
     <Style src="RaceDisplay.uss" />
-    <ui:VisualElement class="screen" picking-mode="Ignore">
+    <ui:VisualElement name="race-display" class="screen" picking-mode="Ignore">
         <ui:VisualElement name="divider" class="divider" picking-mode="Ignore" />
         <ui:VisualElement name="names" class="places" picking-mode="Ignore" />
         <ui:VisualElement name="places" class="places" picking-mode="Ignore" />
@@ -20,6 +20,10 @@
             <ui:VisualElement name="cup-standings" class="column" picking-mode="Ignore" />
         </ui:VisualElement>
         <ui:VisualElement name="champion" class="plate champion" picking-mode="Ignore" />
+        <ui:VisualElement name="awards" class="awards" picking-mode="Ignore">
+            <ui:VisualElement name="awards-list" class="awards-list" picking-mode="Ignore" />
+            <ui:Label name="awards-continue" class="plate option" picking-mode="Ignore" />
+        </ui:VisualElement>
         <ui:VisualElement name="what-next" class="what-next" picking-mode="Ignore">
             <ui:Label name="again" class="plate option" picking-mode="Ignore" />
             <ui:Label name="menu" class="plate option" picking-mode="Ignore" />
