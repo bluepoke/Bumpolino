@@ -19,6 +19,7 @@ namespace Bumpolino.Controls
 
         [SerializeField] bool isCup;
         [SerializeField] string track = "";
+        [SerializeField] WeatherChoice weather = WeatherChoice.Sun;
         [SerializeField] int laps = RaceConfiguration.UsualLaps;
         [SerializeField] bool hasBots = true;
         // Named as in the options that are already saved.
@@ -43,6 +44,8 @@ namespace Bumpolino.Controls
 
         /// <summary>The name of its scene. Empty if none was ever chosen.</summary>
         public string Track { get => track; set => track = value; }
+
+        public WeatherChoice Weather { get => weather; set => weather = value; }
 
         /// <summary>From 1 to the most. Goes on at the other end.</summary>
         public int Laps { get => laps; set => laps = (value - 1 + MostLaps) % MostLaps + 1; }
@@ -127,6 +130,7 @@ namespace Bumpolino.Controls
         {
             IsCup = other.IsCup;
             Track = other.Track;
+            Weather = other.Weather;
             Laps = other.Laps;
             Bots = other.Bots;
             HasRefuelling = other.HasRefuelling;

@@ -85,7 +85,7 @@ namespace Bumpolino.Tests
             Assert.That(NetworkPlay.Together.IsLeader, Is.True);
             Assert.That(TestScene.AllShown("lobby-player-name"), Is.EqualTo(new[] { "Player 1", "Player 2" }));
             Assert.That(TestScene.AllShown("lobby-player-state"), Is.All.EqualTo("Ready!"));
-            Assert.That(Rows().Select(row => row.Split(':')[0]), Is.EqualTo(new[] { "Cup", "Track", "Laps", "Bots", "Refuelling", "View", "Screen shake", "Music", "Sounds", "Resolution", "Start the Race", "Help", "Close the LAN game" }));
+            Assert.That(Rows().Select(row => row.Split(':')[0]), Is.EqualTo(new[] { "Cup", "Track", "Weather", "Laps", "Bots", "Refuelling", "View", "Screen shake", "Music", "Sounds", "Resolution", "Start the Race", "Help", "Close the LAN game" }));
             Assert.That(Selected, Is.EqualTo("Start the Race"));
 
             yield return Tap(gamepads[1].buttonEast);
@@ -116,6 +116,7 @@ namespace Bumpolino.Tests
         public IEnumerator The_Host_races_with_Bots_over_the_network_and_everybody_comes_back_to_the_lobby()
         {
             yield return OpenGame(laps: 2);
+            NetworkPlay.Current.Options.Weather = WeatherChoice.Rain;
             var chosen = NetworkPlay.Current.Players.Select(player => player.Marker).ToArray();
             yield return StartRace();
             var race = Object.FindAnyObjectByType<Race>();
@@ -126,6 +127,7 @@ namespace Bumpolino.Tests
             Assert.That(players.Select(race.MarkerOf), Is.EqualTo(chosen));
             Assert.That(race.Standings.Select(vehicle => vehicle.GetComponent<MarkerBearer>().Marker).Distinct().Count(), Is.EqualTo(8));
             Assert.That(race.Configuration.Laps, Is.EqualTo(2));
+            Assert.That(race.Track.Weather, Is.EqualTo(Weather.Rain));
             Assert.That(NetworkPlay.Current.AreAllReady, Is.True);
             Assert.That(TestScene.AllShown("lap"), Is.EqualTo(new[] { "Lap 1/2", "Lap 1/2" }));
             Assert.That(TestScene.Shown("clock"), Does.StartWith("The Race starts in"));

@@ -39,6 +39,7 @@ Material:
     - _PatchSize: 13
     - _PatchStrength: 0.5
     - _Rocks: 0
+    - _ShineInRain: 0.7
     - _Smoothness: 0.04
     - _SnowFrom: 1000
     - _SoftEdge: 2.2

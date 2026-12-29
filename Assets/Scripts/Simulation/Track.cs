@@ -1,5 +1,7 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
+using Bumpolino.Rules;
 using UnityEngine;
 using UnityEngine.Serialization;
 using UnityEngine.Splines;
@@ -39,6 +41,7 @@ namespace Bumpolino.Simulation
         [SerializeField, Min(4f), Tooltip("m")] float roadWidth = 13f;
         [SerializeField, Tooltip("Of gravel or earth. It has no painted edges and runs out softly into the land")] bool isUnpaved;
         [SerializeField, Range(0.3f, 1f), Tooltip("Share of their grip that Vehicles have on this Track. 1 on asphalt")] float grip = 1f;
+        [SerializeField, Range(0.3f, 1f), Tooltip("The same in the rain")] float gripInRain = 0.7f;
         [SerializeField, Min(3)] int checkpointCount = 20;
         [SerializeField, Min(0f), Tooltip("m from the dips to the crests of the gentle rolls of the land")] float rollingHeight;
         [SerializeField] Mound[] mounds = { };
@@ -51,6 +54,7 @@ namespace Bumpolino.Simulation
         [SerializeField] Sea sea;
         [SerializeField] River river = new River();
         [SerializeField] Puddle[] puddles = { };
+        [SerializeField, Tooltip("There are these too when it rains")] Puddle[] puddlesInRain = { };
         [SerializeField] PitLane pitLane;
         [SerializeField, Tooltip("Ways that moving Obstacles take apart from the road")] Route[] routes = { };
 
@@ -63,14 +67,31 @@ namespace Bumpolino.Simulation
         Vector3[] racingLine;
         Checkpoint[] checkpoints;
         Pose[] refuellingBays;
+        Weather weather;
+        Puddle[] puddlesNow;
 
         public float RoadWidth => roadWidth;
 
         /// <summary>Whether the road is of gravel or earth instead of asphalt.</summary>
         public bool IsUnpaved => isUnpaved;
 
-        /// <summary>Share of their grip that Vehicles have on this Track.</summary>
-        public float Grip => grip;
+        /// <summary>What it is driven in. To be settled before Vehicles drive.</summary>
+        public Weather Weather
+        {
+            get => weather;
+            set
+            {
+                if (weather == value) return;
+                weather = value;
+                puddlesNow = null;
+                WeatherChanged?.Invoke();
+            }
+        }
+
+        public event Action WeatherChanged;
+
+        /// <summary>Share of their grip that Vehicles have on this Track in its Weather.</summary>
+        public float Grip => weather == Weather.Rain ? gripInRain : grip;
 
         /// <summary>The middle of the road, about every metre, from the start line all the way round.</summary>
         public IReadOnlyList<Vector3> CentreLine => centreLine ??= DeriveCentreLine();
@@ -81,7 +102,10 @@ namespace Bumpolino.Simulation
         /// <summary>Evenly spread along the road. The first one is the start and finish line.</summary>
         public IReadOnlyList<Checkpoint> Checkpoints => checkpoints ??= DeriveCheckpoints();
 
-        public IReadOnlyList<Puddle> Puddles => puddles;
+        /// <summary>More of them in the rain.</summary>
+        public IReadOnlyList<Puddle> Puddles => PuddlesNow;
+
+        Puddle[] PuddlesNow => puddlesNow ??= weather == Weather.Rain ? puddles.Concat(puddlesInRain).ToArray() : puddles;
 
         public IReadOnlyList<Jump> Jumps => jumps;
 
@@ -358,7 +382,7 @@ namespace Bumpolino.Simulation
         /// <summary>Whether a place on the ground is in a puddle.</summary>
         public bool IsInPuddle(Vector3 place)
         {
-            foreach (var puddle in puddles)
+            foreach (var puddle in PuddlesNow)
             {
                 var middle = PoseAt(puddle.metres, puddle.beside);
                 var offset = Quaternion.Inverse(middle.rotation) * (place - middle.position);

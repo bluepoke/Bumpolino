@@ -3,6 +3,9 @@
 #ifndef BUMPOLINO_TEXTURED_SURFACE
 #define BUMPOLINO_TEXTURED_SURFACE
 
+// 0 when it is dry, 1 in the rain. Weather Look sets it for all materials.
+half _Wetness;
+
 TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
 TEXTURE2D(_BumpMap); SAMPLER(sampler_BumpMap);
 
@@ -51,6 +54,9 @@ half3 LitColour(Varyings input)
     normal += half3(y.x + z.x, x.y + z.y, x.x + y.y) * _BumpStrength;
     half3 normalWS = TransformObjectToWorldNormal(normal);
 
+    // Rain makes whatever lies open to it darker and shiny.
+    half wet = _Wetness * saturate(normalWS.y);
+
     InputData inputData = (InputData)0;
     inputData.positionWS = input.positionWS;
     inputData.positionCS = input.positionCS;
@@ -62,9 +68,9 @@ half3 LitColour(Varyings input)
     inputData.shadowMask = 1;
 
     SurfaceData surface = (SurfaceData)0;
-    surface.albedo = saturate(colour);
-    surface.specular = _Highlight;
-    surface.smoothness = _Smoothness;
+    surface.albedo = saturate(colour) * (1 - 0.22 * wet);
+    surface.specular = max(_Highlight, 0.35 * wet);
+    surface.smoothness = lerp(_Smoothness, 0.75, wet);
     surface.occlusion = 1;
     surface.alpha = 1;
     surface.normalTS = half3(0, 0, 1);

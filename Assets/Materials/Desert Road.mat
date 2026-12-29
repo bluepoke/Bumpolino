@@ -38,6 +38,7 @@ Material:
     - _Mixing: 1
     - _PatchSize: 13
     - _PatchStrength: 0.8
+    - _ShineInRain: 1
     - _Smoothness: 0.1
     - _TextureSize: 5
     - _TextureStrength: 0.9

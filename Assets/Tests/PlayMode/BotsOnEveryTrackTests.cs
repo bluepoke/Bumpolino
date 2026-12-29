@@ -23,14 +23,18 @@ namespace Bumpolino.Tests
         public void RestoreTime() => Time.captureDeltaTime = 0f;
 
         [UnityTest]
-        public IEnumerator Bots_finish_a_Race([Values] BotLevel level)
+        public IEnumerator Bots_finish_a_Race([Values] BotLevel level) => LetBotsRace(scene, (BotChoice)level, WeatherChoice.Sun);
+
+        /// <summary>Seven Bots go round a Track, refuel and hardly ever get stuck.</summary>
+        internal static IEnumerator LetBotsRace(string scene, BotChoice choice, WeatherChoice weather)
         {
+            RaceSetup.Current = new RaceSetup(new PlayerChoice[0], new GameOptions { Weather = weather });
             yield return SceneManager.LoadSceneAsync(scene);
             var track = Object.FindAnyObjectByType<Track>();
             var race = Object.FindAnyObjectByType<Race>();
             var bots = Object.FindAnyObjectByType<Bots>();
             Random.InitState(1);
-            bots.Choice = (BotChoice)level;
+            bots.Choice = choice;
             race.HasRefuelling = true;
             Time.captureDeltaTime = 0.25f;
             // Stands in the way all the time.
@@ -65,7 +69,7 @@ namespace Bumpolino.Tests
                 }
             }
             var finished = bots.Vehicles.Count(vehicle => race.ProgressOf(vehicle).HasFinished);
-            TestContext.WriteLine($"{level}: winner after {winner:F0} s, {finished} finished, {limped.Count} limped, {resets} Resets, longest stop {longestStop:F0} s");
+            TestContext.WriteLine($"{choice} in {weather}: winner after {winner:F0} s, {finished} finished, {limped.Count} limped, {resets} Resets, longest stop {longestStop:F0} s");
             // The Race may end just before one that was bumped again and again gets there.
             Assert.That(finished, Is.GreaterThanOrEqualTo(6));
             Assert.That(bots.Vehicles.Select(vehicle => race.ProgressOf(vehicle).LapOf(race.Configuration)), Is.All.EqualTo(race.Configuration.Laps), "all are at least in their last lap");

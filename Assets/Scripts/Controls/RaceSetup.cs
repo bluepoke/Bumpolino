@@ -28,29 +28,42 @@ namespace Bumpolino.Controls
         /// <summary>Null in a single Race.</summary>
         public readonly CupStage? Stage;
 
+        /// <summary>That of this Race. Drawn once, also if it is started again.</summary>
+        public readonly Weather Weather;
+
         /// <summary>Whether only Bots race, and endlessly, to be watched.</summary>
         public bool IsForShow { get; private set; }
 
-        public RaceSetup(IReadOnlyList<PlayerChoice> players, GameOptions options, Cup cup = null) : this(players, options, false, cup, cup?.Stage)
+        public RaceSetup(IReadOnlyList<PlayerChoice> players, GameOptions options, Cup cup = null) : this(players, options, false, cup, cup?.Stage, DrawWeather(options, cup))
         {
         }
 
-        RaceSetup(IReadOnlyList<PlayerChoice> players, GameOptions options, bool isShared, Cup cup, CupStage? stage)
+        RaceSetup(IReadOnlyList<PlayerChoice> players, GameOptions options, bool isShared, Cup cup, CupStage? stage, Weather weather)
         {
             Cup = cup;
             Stage = stage;
             Players = players;
             Options = options;
             IsShared = isShared;
+            Weather = weather;
         }
 
         /// <summary>Of a network game.</summary>
         /// <param name="cup">Only the Host has it.</param>
-        public static RaceSetup Shared(IReadOnlyList<PlayerChoice> players, GameOptions options, Cup cup, CupStage? stage) =>
-            new RaceSetup(players, options, true, cup, stage);
+        /// <param name="weather">What the Host or the Server has drawn.</param>
+        public static RaceSetup Shared(IReadOnlyList<PlayerChoice> players, GameOptions options, Cup cup, CupStage? stage, Weather weather) =>
+            new RaceSetup(players, options, true, cup, stage, weather);
 
         /// <summary>Without anybody who plays. It has nothing to do with what is set on this PC.</summary>
         public static RaceSetup ForShow(string track) => new RaceSetup(new PlayerChoice[0], new GameOptions { Track = track }) { IsForShow = true };
+
+        /// <summary>The Weather of the next Race. In a network game only the Host or the Server draws it, for all PCs.</summary>
+        /// <param name="cup">The one that the Race belongs to, or null if it is a single one.</param>
+        public static Weather DrawWeather(GameOptions options, Cup cup) =>
+            WeatherRules.Draw(options.Weather, WeatherOn(cup?.Track ?? options.Track), Random.Range(0, int.MaxValue));
+
+        /// <summary>The kinds of Weather that there are on a Track. So far every one has all of them.</summary>
+        static IReadOnlyList<Weather> WeatherOn(string track) => WeatherRules.All;
 
         /// <summary>A Cup on these Tracks if that is what was set, or else null.</summary>
         public static Cup NewCup(GameOptions options, IReadOnlyList<string> tracks) => options.IsCup ? NewCup(tracks) : null;
@@ -75,7 +88,11 @@ namespace Bumpolino.Controls
         public static void RaceOn(Race race)
         {
             if (CountRace(race) is { } cup) new RaceSetup(Current.Players, Current.Options, cup).StartRace();
-            else SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+            else
+            {
+                if (Current != null) Current = new RaceSetup(Current.Players, Current.Options);
+                SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+            }
         }
 
         /// <summary>Gives the points for a Race that is over. To be called only once for each.</summary>

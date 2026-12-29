@@ -49,12 +49,14 @@ namespace Bumpolino.Presentation
         {
             track = GetComponent<Track>();
             Spline.Changed += FollowCurve;
+            track.WeatherChanged += Build;
             Build();
         }
 
         void OnDisable()
         {
             Spline.Changed -= FollowCurve;
+            track.WeatherChanged -= Build;
             Clear();
             if (mirrorCamera) Remove(mirrorCamera.gameObject);
             waves.Clear();

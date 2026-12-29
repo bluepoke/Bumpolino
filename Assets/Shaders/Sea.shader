@@ -69,6 +69,8 @@ Shader "Bumpolino/Sea"
                 return frac((p.x + p.y) * p.z);
             }
 
+            #include "Wetness.hlsl"
+
             float Noise(float2 place)
             {
                 float2 cell = floor(place);
@@ -103,13 +105,14 @@ Shader "Bumpolino/Sea"
                 if (_Flow > 0) place = 1.5 * float2(input.course.x, 0.55 * (input.course.y - _Flow * _Time.y));
                 float height = Height(place);
                 float2 slope = float2(Height(place + float2(0.3, 0)), Height(place + float2(0, 0.3))) - height;
+                if (_Wetness > 0) slope += 0.12 * (SlopeOfDrops(input.positionWS.xz, 0.9) + SlopeOfDrops(input.positionWS.xz + 31.7, 1.3));
                 half3 normal = normalize(half3(-slope.x, _WaveSteepness > 0 ? 0.3 / (_WaveSteepness * 4) : 1, -slope.y));
                 half3 view = GetWorldSpaceNormalizeViewDir(input.positionWS);
 
                 half deep = smoothstep(0, 1, input.depth / _DeepAt);
                 half3 colour = lerp(_ShallowColor.rgb, _BaseColor.rgb, deep) * (0.86 + 0.28 * height);
                 half mirrored = 0.06 + 0.5 * pow(1 - saturate(dot(normal, view)), 4);
-                colour = lerp(colour, _SkyColor.rgb, mirrored);
+                colour = lerp(colour, lerp(_SkyColor.rgb, RainySky, _Wetness), mirrored);
 
                 // Washes up and down the shore.
                 float wash = _FoamDepth * (0.75 + 0.35 * sin(_Time.y * 0.9 + 5 * Noise(place * 0.08))) + 0.52 * _FoamDepth * (Noise(place * 1.6 + _Time.y * 0.25) - 0.5);

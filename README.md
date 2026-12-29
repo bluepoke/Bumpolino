@@ -7,6 +7,7 @@ A cute arcade racing game in a toy world. Up to eight Vehicles race on compact T
 ## What is in it
 
 - **Six Tracks:** race circuit, city, desert, beach, mountains and forest, with bridges, tunnels, jumps, puddles and moving Obstacles. Drive them one at a time or as a Cup.
+- **Weather:** sun, rain or left to chance. Rain makes every Track slippery and leaves more puddles.
 - **Four Vehicle Models:** buggy, mini, pickup and sports car, which differ in shape and handling.
 - **Six Power-Ups:** Turbo, Oil Slick, Shield, Giant Car, Jump Spring and Boxing Glove.
 - **Refuelling:** whoever runs out of fuel can only crawl to the Pit Lane. It can be switched off.
