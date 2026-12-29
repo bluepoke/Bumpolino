@@ -103,6 +103,7 @@ key.right.name = Umschalt rechts
 
 help.controls = Steuerung
 help.power-ups = Power-Ups
+help.vehicles = Fahrzeuge
 help.race = Gut zu wissen
 help.Keyboard Left = Tastatur links
 help.Keyboard Right = Tastatur rechts
@@ -151,9 +152,15 @@ control.escape = Esc
 control.start = Start
 
 vehicle.Buggy = Buggy
+vehicle.Buggy.about = Neben der Straße kaum langsamer als darauf.
 vehicle.Mini = Mini
+vehicle.Mini.about = Leicht und flink, aber auch leicht wegzuschieben.
 vehicle.Pickup = Pickup
+vehicle.Pickup.about = Schwer und stark. Kein anderer rempelt so hart.
 vehicle.Sports Car = Sportwagen
+vehicle.Sports Car.about = Der Schnellste auf der Geraden, aber er rutscht in Kurven.
+vehicle.Bumper Car = Autoscooter
+vehicle.Bumper Car.about = Langsam, aber der Wendigste, und er rempelt hart. Neben der Straße kommt er kaum voran.
 
 track.RaceCircuit = Rennstrecke
 track.City = Stadt

@@ -109,7 +109,7 @@ namespace Bumpolino.Presentation
             notice = root.Q<Label>("notice");
             end = root.Q<Label>("end");
             lobby = new LobbyDisplay(root.Q("lobby"), markers);
-            help = new HelpScreen(root.Q("help"), actions);
+            help = new HelpScreen(root.Q("help"), actions, models);
             for (var i = 0; i < LocalPlayers.MostPlayers; i++) cards.Add(new PlayerCard(playerPage));
             AddRows();
         }

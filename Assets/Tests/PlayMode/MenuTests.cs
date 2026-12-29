@@ -87,18 +87,18 @@ namespace Bumpolino.Tests
         }
 
         [UnityTest]
-        public IEnumerator Everybody_chooses_one_of_the_four_Vehicles_for_themselves()
+        public IEnumerator Everybody_chooses_one_of_the_five_Vehicles_for_themselves()
         {
             yield return Tap(gamepads[0].buttonSouth, keyboard.spaceKey);
             var first = Vehicles()[0].Model;
             var seen = new List<VehicleModel> { Vehicles()[1].Model };
-            for (var i = 0; i < 3; i++)
+            for (var i = 0; i < 4; i++)
             {
                 yield return Tap(keyboard.dKey);
                 seen.Add(Vehicles()[1].Model);
                 Assert.That(TestScene.AllShown("vehicle")[1], Does.Contain(seen.Last().name).IgnoreCase);
             }
-            Assert.That(seen.Distinct().Count(), Is.EqualTo(4));
+            Assert.That(seen.Distinct().Count(), Is.EqualTo(5));
             Assert.That(Vehicles()[0].Model, Is.EqualTo(first), "only their own");
 
             yield return Tap(keyboard.dKey);
@@ -302,7 +302,7 @@ namespace Bumpolino.Tests
             Assert.That(HelpPage, Is.Empty);
             Assert.That(Selected, Is.EqualTo("Help"));
 
-            for (var i = 0; i < 4; i++) yield return Push(confirm);
+            for (var i = 0; i < 5; i++) yield return Push(confirm);
             Assert.That(HelpPage, Is.Empty, "confirming leads through all pages and out again");
             Assert.That((GameOptions.Load().Track, LookOf(Vehicles()[0]), string.Join("|", TestScene.AllShown("value"))), Is.EqualTo(before));
             Assert.That(Joined, Is.EqualTo(0), "nobody has to choose again");
@@ -341,15 +341,25 @@ namespace Bumpolino.Tests
         }
 
         [UnityTest]
+        public IEnumerator The_help_describes_every_Vehicle_Model()
+        {
+            yield return OpenHelp();
+            yield return Tap(keyboard.dKey);
+            yield return Tap(keyboard.dKey);
+            Assert.That(HelpPage, Is.EqualTo("< Vehicles >"));
+            Assert.That(TestScene.AllShown("help-name"), Is.EqualTo(new[] { "Buggy", "Mini", "Pickup", "Sports car", "Bumper Car" }));
+        }
+
+        [UnityTest]
         public IEnumerator The_help_is_easy_to_read_on_every_screen([Values(16f / 9f, 4f / 3f, 5f / 4f, 21f / 9f)] float screenShape, [Values("English", "German")] string language)
         {
             Texts.Language = language;
             UseScreen(screenShape);
             yield return OpenHelp();
-            for (var page = 0; page < 3; page++)
+            for (var page = 0; page < 4; page++)
             {
                 yield return AssertReadable(screenShape);
-                foreach (var plate in TestScene.Screen.Query(className: "help-card").ToList().Concat(TestScene.Screen.Query("help-power-up").ToList()).Concat(TestScene.Screen.Query("help-line").ToList()))
+                foreach (var plate in TestScene.Screen.Query(className: "help-card").ToList().Concat(TestScene.Screen.Query("help-power-up").ToList()).Concat(TestScene.Screen.Query("help-vehicle").ToList()).Concat(TestScene.Screen.Query("help-line").ToList()))
                     foreach (var label in plate.Query<Label>().ToList())
                     {
                         var (inside, outside) = (label.worldBound, plate.worldBound);
