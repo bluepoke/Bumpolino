@@ -72,13 +72,15 @@ namespace Bumpolino.Tests
             if (scene != "RaceCircuit") Assert.Ignore("has none");
             var vehicle = TestScene.Join();
             var stand = scenery.Cast<Transform>().First(part => part.name.StartsWith("Grandstand"));
-            var start = stand.position - stand.forward * 2.6f - stand.right * 14f;
+            var start = stand.position + stand.forward * 3.4f - stand.right * 20f;
             start = Ground.At(start).Value.point + Vector3.up * 0.75f;
             TestScene.StartRace(Object.FindAnyObjectByType<Race>());
-            // From beside it towards the end of it.
-            TestScene.Place(vehicle, start + stand.forward * 6f, Quaternion.LookRotation(stand.right).eulerAngles.y);
+            // From some way off towards the end of it.
+            TestScene.Place(vehicle, start, Quaternion.LookRotation(stand.right).eulerAngles.y);
             TestScene.Simulate(3f, (vehicle, new VehicleInput { Throttle = 1f }));
-            Assert.That(Vector3.Dot(vehicle.transform.position - stand.position, stand.right), Is.LessThan(-10f));
+            var place = Quaternion.Inverse(stand.rotation) * (vehicle.transform.position - stand.position);
+            Assert.That(place.x, Is.InRange(-16f, -12f), "has got there, but no further");
+            Assert.That(place.z, Is.GreaterThan(0f), "not past it either");
         }
     }
 }
