@@ -569,6 +569,10 @@
     background-image: url("project://database/Assets/Textures/Help/Knockout%20Winner.png");
 }
 
+.knockout-balloon {
+    background-image: url("project://database/Assets/Textures/Help/Knockout%20Balloon.png");
+}
+
 .help-moment {
     font-size: 36px;
 }

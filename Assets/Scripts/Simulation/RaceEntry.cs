@@ -15,6 +15,7 @@ namespace Bumpolino.Simulation
 
         public readonly Vehicle Vehicle;
         public readonly Rigidbody Body;
+        public readonly PowerUps PowerUps;
 
         /// <summary>The number of its Player Marker.</summary>
         public readonly int Marker;
@@ -24,6 +25,9 @@ namespace Bumpolino.Simulation
 
         /// <summary>That of its Player. Empty if they have none, and for a Bot.</summary>
         public readonly string PlayerName;
+
+        /// <summary>The number of the PC on which its Player sits. Only known on the Host, and means nothing for a Bot.</summary>
+        public readonly int PC;
 
         /// <summary>By what a Cup recognises whoever drives it. Null in a single Race, and on a PC that follows the Host.</summary>
         public readonly string Racer;
@@ -44,8 +48,9 @@ namespace Bumpolino.Simulation
 
         public Vector3 Place => Body.position;
 
-        public RaceEntry(Vehicle vehicle, int marker, int? playerNumber, string playerName, string racer, int cupPoints)
+        public RaceEntry(Vehicle vehicle, int marker, int? playerNumber, string playerName, string racer, int cupPoints, int pc = 0)
         {
+            PC = pc;
             Racer = racer;
             CupPoints = cupPoints;
             Marker = marker;
@@ -53,6 +58,7 @@ namespace Bumpolino.Simulation
             PlayerName = playerName;
             Vehicle = vehicle;
             Body = vehicle.GetComponent<Rigidbody>();
+            PowerUps = vehicle.GetComponent<PowerUps>();
             vehicle.IsHeld = true;
         }
 
@@ -61,6 +67,16 @@ namespace Bumpolino.Simulation
         {
             Vehicle.PlaceAt(pose.position, pose.rotation);
             lastPosition = pose.position;
+        }
+
+        /// <summary>Each goes on from where the other one is and as far as that has got, without passing anything on the way.</summary>
+        public void SwapPlacesWith(RaceEntry other)
+        {
+            Vehicle.SwapPlacesWith(other.Vehicle);
+            PowerUps.UseSwap(other.Place);
+            other.PowerUps.TakeSwap(Place);
+            (Progress, other.Progress) = RaceRules.SwapPlaces(Progress, other.Progress);
+            foreach (var entry in new[] { this, other }) (entry.lastPosition, entry.placeToGetAwayFrom) = (entry.Place, null);
         }
 
         /// <summary>Settles which Checkpoints it has to pass on the way to the start line, so that it does not miss them there.</summary>

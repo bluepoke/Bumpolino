@@ -30,6 +30,9 @@ namespace Bumpolino.Rules
         BeeSwarm,
 
         /// <summary>Pushes everybody around away and gives them a fright. Also chases bees away.</summary>
-        ScareHorn
+        ScareHorn,
+
+        /// <summary>Swaps places with the Vehicle one position ahead.</summary>
+        Swap
     }
 }

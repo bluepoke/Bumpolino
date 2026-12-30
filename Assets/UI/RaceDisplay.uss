@@ -144,6 +144,27 @@
     -unity-background-scale-mode: scale-to-fit;
 }
 
+/* In its place as long as its Player sits in a Balloon. */
+.power-up.tomato {
+    background-color: rgb(206, 44, 30);
+    background-image: url("project://database/Assets/Textures/Symbols/Tomato.png");
+}
+
+.power-up.not-ready {
+    background-color: rgb(20, 24, 36);
+    -unity-background-image-tint-color: rgba(255, 255, 255, 0.2);
+}
+
+.seconds-to-tomato {
+    flex-grow: 1;
+    margin: 0;
+    padding: 0;
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+    font-size: 30px;
+    color: white;
+}
+
 /* Above the Vehicles. */
 .name-tag {
     position: absolute;
@@ -224,6 +245,11 @@
 .scare-horn {
     background-color: rgb(224, 72, 150);
     background-image: url("project://database/Assets/Textures/Symbols/Scare%20Horn.png");
+}
+
+.swap {
+    background-color: rgb(14, 146, 146);
+    background-image: url("project://database/Assets/Textures/Symbols/Swap.png");
 }
 
 .messages {
@@ -625,6 +651,11 @@
 .award-CleanDriver {
     background-color: rgb(226, 96, 150);
     background-image: url("project://database/Assets/Textures/Awards/Clean%20Driver.png");
+}
+
+.award-TomatoThrower {
+    background-color: rgb(206, 60, 40);
+    background-image: url("project://database/Assets/Textures/Awards/Tomato%20Thrower.png");
 }
 
 .what-next {

@@ -17,7 +17,8 @@ namespace Bumpolino.Presentation
     public sealed class RaceDisplay : MonoBehaviour
     {
         const float SecondsGreenIsShown = 1.5f;
-        const float SecondsOutIsShown = 3f;
+        const float SecondsOutIsShown = 2f;
+        const float SecondsBalloonIsShown = 3.5f;
 
         // Of the plate for the winner of a Cup, as in its style.
         const float ShareOfWidth = 0.96f;
@@ -29,6 +30,7 @@ namespace Bumpolino.Presentation
 
         readonly List<Label> laps = new List<Label>();
         readonly List<VisualElement> powerUps = new List<VisualElement>();
+        readonly List<Label> secondsToTomato = new List<Label>();
         readonly List<Label> personalMessages = new List<Label>();
         IReadOnlyList<PlayerView> views;
         VisualElement divider;
@@ -79,6 +81,7 @@ namespace Bumpolino.Presentation
             {
                 laps[i].text = progresses[i].IsOut ? Texts.Get("knockout.out") : HowFar(players.Vehicles[i]);
                 ShowPowerUp(powerUps[i], players.Vehicles[i].GetComponent<PowerUps>().State.Carried);
+                ShowTomato(i);
                 Show(personalMessages[i], isOver ? "" : MessageFor(players.Vehicles[i], progresses[i]), around: personalMessages[i].parent);
             }
             ShowLights(race.Clock);
@@ -116,6 +119,7 @@ namespace Bumpolino.Presentation
             messages.Clear();
             laps.Clear();
             powerUps.Clear();
+            secondsToTomato.Clear();
             personalMessages.Clear();
         }
 
@@ -124,7 +128,18 @@ namespace Bumpolino.Presentation
             var plate = AddPlate(PlaceFor(vehicle, playerDisplays), "player", vehicle);
             laps.Add(Add(plate, new Label(), "lap"));
             powerUps.Add(Add(plate, new VisualElement(), "power-up"));
+            secondsToTomato.Add(Add(powerUps[powerUps.Count - 1], new Label(), "seconds-to-tomato"));
             personalMessages.Add(Add(AddPlate(PlaceFor(vehicle, messages), "personal", vehicle), new Label(), "message"));
+        }
+
+        /// <summary>In the place of the Power-Up, faint and with the seconds that are left until it can be dropped.</summary>
+        void ShowTomato(int player)
+        {
+            var balloon = players.Vehicles[player].GetComponent<Balloon>();
+            var seconds = balloon.IsThere ? Mathf.CeilToInt(balloon.SecondsToTomato) : 0;
+            powerUps[player].EnableInClassList("tomato", balloon.IsThere);
+            powerUps[player].EnableInClassList("not-ready", seconds > 0);
+            Show(secondsToTomato[player], seconds > 0 ? seconds.ToString() : "");
         }
 
         /// <summary>The part of an element across the screen that is in the Half of a Player. All of it if the screen is not split.</summary>
@@ -241,6 +256,7 @@ namespace Bumpolino.Presentation
             race.PlayerNumberOf(vehicle) is { } number ? Texts.NameOf(race.PlayerNameOf(vehicle), number) : Texts.Get("bot");
 
         static string MessageFor(Vehicle vehicle, RaceProgress progress) => vehicle.SecondsOut < SecondsOutIsShown ? Texts.Get("knockout.you-are-out")
+            : vehicle.SecondsOut < SecondsBalloonIsShown && vehicle.GetComponent<Balloon>().IsThere ? Texts.Get("knockout.balloon")
             : progress.SecondsLeftOfStartBoost > 0f ? Texts.Get("race.boost") : "";
 
         /// <summary>The lap of a Vehicle, the one after which it was out of a Knockout, its points in a Derby, or its Team and its Goals in Autoball.</summary>

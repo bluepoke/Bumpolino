@@ -36,6 +36,9 @@ namespace Bumpolino.Rules
         LostSoul,
 
         /// <summary>For the fewest Bumps, caused and taken. The only one that several can get.</summary>
-        CleanDriver
+        CleanDriver,
+
+        /// <summary>For the most Drivers hit by a tomato from a Balloon.</summary>
+        TomatoThrower
     }
 }

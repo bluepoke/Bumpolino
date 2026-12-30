@@ -27,7 +27,8 @@ namespace Bumpolino.Rules
             (Award.ThirstyTank, counts => (int)counts.SecondsLimping, 8f),
             (Award.Bather, counts => (int)counts.SecondsInWater, 8f),
             (Award.OffRoader, counts => (int)counts.SecondsBesideRoad, 20f),
-            (Award.LostSoul, counts => counts.CheckpointsMissed, 2f)
+            (Award.LostSoul, counts => counts.CheckpointsMissed, 2f),
+            (Award.TomatoThrower, counts => counts.DriversHit, 2f)
         };
 
         /// <summary>

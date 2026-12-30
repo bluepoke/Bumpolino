@@ -16,6 +16,10 @@ PrefabInstance:
       propertyPath: oilSlick
       value: 
       objectReference: {fileID: 7845352747473278360, guid: 9c7e1c499f14b3c4e9aed4f0fb13387d, type: 3}
+    - target: {fileID: 6455810898016274285, guid: f74b05854b8f1a840b4b17a948001169, type: 3}
+      propertyPath: tomato
+      value: 
+      objectReference: {fileID: 6139608226492488715, guid: 81db8a6b630ce834a8cccc94f22d5e2f, type: 3}
     - target: {fileID: 7074496503779627857, guid: f74b05854b8f1a840b4b17a948001169, type: 3}
       propertyPath: m_Name
       value: Network Vehicle

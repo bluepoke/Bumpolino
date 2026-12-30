@@ -79,7 +79,7 @@ namespace Bumpolino.Tests
             {
                 Take();
                 SecondsUntilBack();
-                if (vehicle.GetComponent<PowerUps>().State.Carried is PowerUp.Turbo or PowerUp.GiantCar or PowerUp.BoxingGlove or PowerUp.Magnet or PowerUp.BeeSwarm) count++;
+                if (vehicle.GetComponent<PowerUps>().State.Carried is PowerUp.Turbo or PowerUp.GiantCar or PowerUp.BoxingGlove or PowerUp.Magnet or PowerUp.BeeSwarm or PowerUp.Swap) count++;
             }
             return count;
         }
