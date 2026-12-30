@@ -223,6 +223,7 @@ namespace Bumpolino.Simulation
             body.angularVelocity = turningBeforeStep = Vector3.zero;
             ejection.CutShort();
             powerUps.LoseAll();
+            TakeOnSize();
             IsGrounded = IsInWater = IsBesideRoad = WantsToDrive = WantsToAccelerate = false;
             Steer = 0f;
         }

@@ -203,6 +203,21 @@ namespace Bumpolino.Tests
         }
 
         [UnityTest]
+        public IEnumerator Whoever_was_a_giant_is_none_any_more_in_the_Balloon()
+        {
+            var (anna, ben, carl) = (TestScene.Join("Anna"), TestScene.Join("Ben"), TestScene.Join("Carl"));
+            TestScene.StartRace(race);
+            carl.GetComponent<PowerUps>().TryCollect(PowerUp.GiantCar);
+            carl.Step(Press, TestScene.DeltaTime);
+            TestScene.Simulate(1f, (carl, default));
+            Assert.That(carl.transform.localScale.x, Is.GreaterThan(1.2f));
+            DriveLap(anna, ben);
+            Assert.That(carl.IsOut, Is.True);
+            Assert.That(carl.transform.localScale.x, Is.EqualTo(1f));
+            yield return null;
+        }
+
+        [UnityTest]
         public IEnumerator It_turns_transparent_in_front_of_a_Vehicle_and_is_solid_otherwise()
         {
             var (anna, ben, carl) = (TestScene.Join("Anna"), TestScene.Join("Ben"), TestScene.Join("Carl"));
