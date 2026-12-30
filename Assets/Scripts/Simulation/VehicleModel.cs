@@ -27,6 +27,8 @@ namespace Bumpolino.Simulation
         [SerializeField, Tooltip("m from the middle of the Vehicle. Only if it is electric")] Vector3 poleTip;
         [SerializeField, Tooltip("Puffs out of a chimney instead of the exhausts at the rear")] bool hasChimney;
         [SerializeField, Tooltip("m from the middle of the Vehicle. Only if it has a chimney")] Vector3 chimneyTip;
+        [SerializeField, Tooltip("Goes round and round as long as it has a Turbo. None for most")] AudioClip turboSound;
+        [SerializeField, Tooltip("Those on the left and those on the right, which flash in turn during a Turbo. None for no blue lights")] Mesh[] blueLights = { };
 
         public VehicleStats Stats => stats;
 
@@ -48,7 +50,17 @@ namespace Bumpolino.Simulation
         /// <summary>In local space. Only if it has a chimney.</summary>
         public Vector3 ChimneyTip => chimneyTip;
 
+        /// <summary>Goes round and round as long as it has a Turbo. Null for most.</summary>
+        public AudioClip TurboSound => turboSound;
+
+        /// <summary>Has some that flash during a Turbo.</summary>
+        public bool HasBlueLights => blueLights.Length > 0;
+
         public IReadOnlyList<Mesh> Parts => parts;
+
+        /// <param name="side">0 for those on the left, 1 for those on the right.</param>
+        /// <returns>Null if it has none.</returns>
+        public Mesh BlueLightsOn(int side) => HasBlueLights ? blueLights[side] : null;
 
         public Material Paint => paint;
 
