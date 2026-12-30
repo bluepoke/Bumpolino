@@ -25,6 +25,7 @@ namespace Bumpolino.Presentation
         // The news about the tank come less often than frames.
         const float SecondsToStopRefuelling = 0.25f;
         const float VolumeOfRefuelling = 0.8f;
+        const float VolumeOfBees = 0.8f;
         const float ShareOfVolumePerSecond = 6f;
 
         const float DeepestVoice = 0.85f;
@@ -32,16 +33,19 @@ namespace Bumpolino.Presentation
 
         [SerializeField] Contest race;
         [SerializeField] AudioClip refuelling;
+        [SerializeField, Tooltip("As long as they are around a Driver")] AudioClip bees;
 
         readonly Dictionary<Vehicle, Ears> known = new Dictionary<Vehicle, Ears>();
         readonly Dictionary<(Object, Object), (float time, float speed)> hits = new Dictionary<(Object, Object), (float, float)>();
         Loudspeaker loudspeaker;
         AudioSource pump;
+        AudioSource buzzing;
 
         void Awake()
         {
             loudspeaker = GetComponent<Loudspeaker>();
             pump = loudspeaker.AddLoop(refuelling);
+            buzzing = loudspeaker.AddLoop(bees);
         }
 
         void OnDestroy()
@@ -51,13 +55,15 @@ namespace Bumpolino.Presentation
 
         void LateUpdate()
         {
-            var volume = 0f;
+            var (volume, volumeOfBees) = (0f, 0f);
             foreach (var vehicle in race.Standings)
             {
                 if (!vehicle) continue;
                 // What has happened before is over.
                 if (!known.TryGetValue(vehicle, out var ears)) known[vehicle] = ears = new Ears(this, vehicle);
                 ears.Listen(race.ProgressOf(vehicle));
+                if (ears.HasBees && loudspeaker.Hear(vehicle, out var side) * VolumeOfBees is var buzz && buzz > volumeOfBees)
+                    (volumeOfBees, buzzing.panStereo) = (buzz, side);
                 if (!ears.IsRefuelling) continue;
                 var heard = loudspeaker.Hear(vehicle, out var pan) * VolumeOfRefuelling;
                 if (heard <= volume) continue;
@@ -67,6 +73,7 @@ namespace Bumpolino.Presentation
                 pump.pitch = Mathf.Lerp(0.8f, 1.4f, race.ProgressOf(vehicle).Fuel);
             }
             pump.volume = Mathf.MoveTowards(pump.volume, volume, Time.deltaTime * ShareOfVolumePerSecond);
+            buzzing.volume = Mathf.MoveTowards(buzzing.volume, volumeOfBees, Time.deltaTime * ShareOfVolumePerSecond);
         }
 
         /// <summary>Both Vehicles of a collision notice it, but it is heard only once.</summary>
@@ -80,7 +87,7 @@ namespace Bumpolino.Presentation
             Vehicle otherVehicle = null;
             var sound = !other ? Sound.HitWall
                 : hit.Other.TryGetComponent(out otherVehicle) ? Sound.HitVehicle
-                : hit.Other.TryGetComponent<LooseObstacle>(out _) ? Sound.HitLooseObstacle : Sound.HitWall;
+                : hit.Other.TryGetComponent<LooseObstacle>(out _) || hit.Other.TryGetComponent<Ball>(out _) ? Sound.HitLooseObstacle : Sound.HitWall;
             // The own Vehicle is heard best, whichever of the two has noticed it first.
             loudspeaker.PlayAnyway(sound, otherVehicle && loudspeaker.IsOwn(otherVehicle) ? otherVehicle : vehicle, Mathf.Lerp(SoftestVolume, 1f, Mathf.InverseLerp(SofterThanHeard, HardestHit, hit.Speed)), Mathf.Lerp(0.9f, 1.1f, SoundSet.Chance));
         }
@@ -95,6 +102,9 @@ namespace Bumpolino.Presentation
             PowerUp.Shield => Sound.Shield,
             PowerUp.GiantCar => Sound.GiantCar,
             PowerUp.JumpSpring => Sound.JumpSpring,
+            PowerUp.Magnet => Sound.Magnet,
+            PowerUp.BeeSwarm => Sound.BeeSwarm,
+            PowerUp.ScareHorn => Sound.ScareHorn,
             _ => Sound.BoxingGlove
         };
 
@@ -132,6 +142,8 @@ namespace Bumpolino.Presentation
             }
 
             public bool IsRefuelling => Time.time - timeOfRefuelling < SecondsToStopRefuelling;
+
+            public bool HasBees => powerUps.State.HasBees;
 
             public void Close()
             {
@@ -171,6 +183,7 @@ namespace Bumpolino.Presentation
                 if (used != PowerUp.None) Play(SoundOf(used));
                 if (found != PowerUp.None) Play(Sound.Collect);
                 if (now.IsSlipping && !powers.IsSlipping) Play(Sound.Slip);
+                if (now.HasBees && !powers.HasBees) Say(Sound.Swearing);
             }
 
             void Remember(RaceProgress progress)

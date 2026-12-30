@@ -444,6 +444,28 @@
     font-size: 28px;
 }
 
+/* Five rows of them have to fit. */
+.help-power-up {
+    height: 148px;
+    margin: 5px 1%;
+    padding: 4px 20px;
+}
+
+.help-power-up .help-symbol {
+    width: 108px;
+    height: 108px;
+    margin-right: 20px;
+    border-radius: 24px;
+}
+
+.help-power-up .help-name {
+    font-size: 38px;
+}
+
+.help-power-up .help-about {
+    font-size: 30px;
+}
+
 .help-symbol {
     flex-shrink: 0;
     width: 130px;

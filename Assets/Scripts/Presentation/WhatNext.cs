@@ -59,7 +59,8 @@ namespace Bumpolino.Presentation
             menu.EnableInClassList("selected", isMenuSelected);
         }
 
-        string Again => (RaceSetup.Current?.Stage, race is Derby) switch
+        // There is no Cup of Autoball.
+        string Again => race is Autoball ? "autoball.again" : (RaceSetup.Current?.Stage, race is Derby) switch
         {
             (null, false) => "race.again",
             (null, true) => "derby.again",

@@ -16,6 +16,13 @@ namespace Bumpolino.Networking
         public float SecondsLeftOfPunch;
         public float PunchAside;
         public float PunchAhead;
+        public float SecondsLeftOfMagnet;
+        public float SecondsLeftOfBees;
+        public float BeesFromX;
+        public float BeesFromY;
+        public float BeesFromZ;
+        public float SecondsLeftOfHorn;
+        public float SecondsLeftOfScare;
 
         public static PowerUpSnapshot Of(PowerUps powerUps) => new PowerUpSnapshot
         {
@@ -28,7 +35,14 @@ namespace Bumpolino.Networking
             SecondsLeftOfSpring = powerUps.State.SecondsLeftOfSpring,
             SecondsLeftOfPunch = powerUps.State.SecondsLeftOfPunch,
             PunchAside = powerUps.State.PunchAside,
-            PunchAhead = powerUps.State.PunchAhead
+            PunchAhead = powerUps.State.PunchAhead,
+            SecondsLeftOfMagnet = powerUps.State.SecondsLeftOfMagnet,
+            SecondsLeftOfBees = powerUps.State.SecondsLeftOfBees,
+            BeesFromX = powerUps.State.BeesFromX,
+            BeesFromY = powerUps.State.BeesFromY,
+            BeesFromZ = powerUps.State.BeesFromZ,
+            SecondsLeftOfHorn = powerUps.State.SecondsLeftOfHorn,
+            SecondsLeftOfScare = powerUps.State.SecondsLeftOfScare
         };
 
         public void HandTo(PowerUps powerUps) => powerUps.Accept(new PowerUpState
@@ -42,7 +56,14 @@ namespace Bumpolino.Networking
             SecondsLeftOfSpring = SecondsLeftOfSpring,
             SecondsLeftOfPunch = SecondsLeftOfPunch,
             PunchAside = PunchAside,
-            PunchAhead = PunchAhead
+            PunchAhead = PunchAhead,
+            SecondsLeftOfMagnet = SecondsLeftOfMagnet,
+            SecondsLeftOfBees = SecondsLeftOfBees,
+            BeesFromX = BeesFromX,
+            BeesFromY = BeesFromY,
+            BeesFromZ = BeesFromZ,
+            SecondsLeftOfHorn = SecondsLeftOfHorn,
+            SecondsLeftOfScare = SecondsLeftOfScare
         });
     }
 }

@@ -69,11 +69,11 @@ A closed circuit that is completely visible in the **Full Track View**.
 _Avoid_: Level, map, course
 
 **Arena**:
-An enclosed open space without a road, on which a **Derby** is driven. It is no **Track**.
+An enclosed open space without a road, on which a **Derby** is driven or **Autoball** is played. It is no **Track**.
 _Avoid_: Level, map, battle track
 
 **Setting**:
-The themed world of a **Track** or an **Arena**: race circuit, desert, beach, city, mountains, forest, scrapyard or bumper car rink.
+The themed world of a **Track** or an **Arena**: race circuit, desert, beach, city, mountains, forest, scrapyard, bumper car rink or stadium.
 _Avoid_: Theme, environment, biome
 
 ### View
@@ -83,7 +83,7 @@ The view zoomed out the furthest, in which the whole **Track** or **Arena** fits
 _Avoid_: Overview, wide shot
 
 **Shared Zoom**:
-The view of one **PC** that follows its own **Players** and always shows all of them with as much of the road ahead as they need to find their way. It swings to the side that the road leads to, and rises towards the **Full Track View** the further apart they are. In an **Arena** it shows what is all around each of them instead and does not swing.
+The view of one **PC** that follows its own **Players** and always shows all of them with as much of the road ahead as they need to find their way. It swings to the side that the road leads to, and rises towards the **Full Track View** the further apart they are. In an **Arena** it shows what is all around each of them instead and does not swing. In **Autoball** it also always shows the **Ball**.
 _Avoid_: Follow camera, auto zoom
 
 **Split Screen**:
@@ -103,6 +103,22 @@ _Avoid_: Match, game, round
 **Derby**:
 A contest of three minutes in an **Arena** in which **Bumps** and **Crashes** give points to whoever has caused them.
 _Avoid_: Battle, bump mode, deathmatch
+
+**Autoball**:
+A contest of three minutes in the stadium, in which two **Teams** of **Vehicles** push the **Ball** into each other's **Goal**. After a draw the next **Goal** wins. There is no **Cup** of it.
+_Avoid_: Football, soccer, car ball
+
+**Team**:
+One of the two groups of **Vehicles** in **Autoball**, Stripes or Dots. It takes nothing away from the **Player Marker**.
+_Avoid_: Side, squad
+
+**Ball**:
+What the **Vehicles** push around in **Autoball**, about as high as two of them. It is no **Obstacle**: to hit it or to be hit by it is neither a **Bump** nor a **Crash**. Stuck or lost, it comes back to the middle.
+_Avoid_: Football
+
+**Goal**:
+What the **Ball** has to get into, and what a **Team** is given for it. It belongs to the one of the scoring **Team** who has touched the **Ball** last, and is an own **Goal** if nobody of them has lately.
+_Avoid_: Net, score
 
 **Cup**:
 A series of **Races**, one on every **Track**, or of **Derbies**, one in every **Arena**, in which points for the position in each decide the overall winner.
@@ -263,3 +279,15 @@ _Avoid_: Jump, trampoline
 **Boxing Glove**:
 A **Power-Up** that pushes the nearest **Vehicle** in front off its line, whatever its position in the **Race**, which counts as a **Bump** that its user has caused. As long as nobody is within reach, or a wall is in between, it is kept.
 _Avoid_: Fist
+
+**Magnet**:
+A **Power-Up** that pulls the **Vehicle** up to the nearest one in front for a short time and lets go just before they touch. It does nothing to the one in front, so a **Shield** does not help against it. As long as nobody is within reach, it is kept.
+_Avoid_: Tractor beam, grappling hook
+
+**Bee Swarm**:
+A **Power-Up** whose bees fly to whoever is first, or in a **Derby** to whoever has the most **Points**, and make the **Driver** wave both arms and steer restlessly for a while. A **Shield** keeps them away and a **Scare Horn** chases them off. Whoever is first keeps it. It is never a **Bump**.
+_Avoid_: Bees, wasps, homing missile
+
+**Scare Horn**:
+A **Power-Up** that pushes everybody close by away and gives them such a fright that they take the foot off the accelerator for a moment. It also chases away the bees of a **Bee Swarm**. It is never a **Bump**.
+_Avoid_: Horn, shock wave

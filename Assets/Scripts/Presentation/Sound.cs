@@ -19,7 +19,7 @@ namespace Bumpolino.Presentation
         Thud,
         HeadShake,
 
-        /// <summary>Gibberish of a Driver who was Bumped.</summary>
+        /// <summary>Gibberish of a Driver who was Bumped, or whom the bees have reached.</summary>
         Swearing,
 
         /// <summary>A Power-Up out of its crate.</summary>
@@ -45,6 +45,12 @@ namespace Bumpolino.Presentation
         LoudCheer,
 
         /// <summary>Of the bumper car rink, at the start and at the end.</summary>
-        FunfairHorn
+        FunfairHorn,
+
+        Magnet,
+
+        /// <summary>The bees take off.</summary>
+        BeeSwarm,
+        ScareHorn
     }
 }

@@ -222,9 +222,7 @@ namespace Bumpolino.Tests
         public void The_boxing_glove_does_not_reach_through_a_wall()
         {
             Start(other, Vector3.forward * 9f);
-            var wall = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Pit Wall.prefab");
-            Object.Instantiate(wall, new Vector3(TestScene.OpenGround.x, 0f, TestScene.OpenGround.z + 5f), Quaternion.Euler(0f, 90f, 0f));
-            Physics.SyncTransforms();
+            PutWall(5f);
             Use(PowerUp.BoxingGlove);
             Assert.That(powerUps.State.Carried, Is.EqualTo(PowerUp.BoxingGlove));
         }
@@ -251,6 +249,179 @@ namespace Bumpolino.Tests
             Use(PowerUp.BoxingGlove);
             Assert.That(powerUps.State.Carried, Is.EqualTo(PowerUp.BoxingGlove));
             Assert.That(powerUps.State.SecondsLeftOfPunch, Is.Zero);
+        }
+
+        [Test]
+        public void The_magnet_pulls_its_user_up_to_the_next_one_and_lets_go_before_they_touch()
+        {
+            var touched = false;
+            other.GetComponent<BumpCounter>().HitSomething += hit => touched |= hit.Other == body;
+            Start(vehicle, Vector3.back * 20f);
+            Start(other, Vector3.zero);
+            Use(PowerUp.Magnet);
+            Assert.That(powerUps.State.HasMagnet, Is.True);
+            var fastest = 0f;
+            var seconds = 0f;
+            for (; powerUps.State.HasMagnet; seconds += TestScene.DeltaTime)
+            {
+                Assert.That(seconds, Is.LessThan(3.1f));
+                TestScene.Simulate(TestScene.DeltaTime, (vehicle, default), (other, default));
+                fastest = Mathf.Max(fastest, vehicle.ForwardSpeed);
+            }
+            Assert.That(fastest, Is.GreaterThan(8f), "m/s without any throttle");
+            Assert.That(seconds, Is.LessThan(2.9f), "lets go when it gets there");
+            Assert.That(otherBody.position.z - body.position.z, Is.InRange(4f, 7f), "m apart");
+            TestScene.Simulate(1f, (vehicle, default), (other, default));
+            Assert.That(touched, Is.False);
+            Assert.That(Vector3.Distance(otherBody.position, TestScene.OpenGround), Is.LessThan(0.1f), "does nothing to the one in front");
+        }
+
+        [Test]
+        public void The_magnet_catches_up_with_somebody_just_as_fast()
+        {
+            var (gapWithout, _) = Chase(PowerUp.None);
+            var (gap, speedOfOther) = Chase(PowerUp.Magnet);
+            Assert.That(gapWithout, Is.EqualTo(18f).Within(1f));
+            Assert.That(gap, Is.LessThan(12f));
+            Assert.That(speedOfOther, Is.EqualTo(other.Stats.topSpeed).Within(0.5f), "is not held back");
+            Assert.That(other.GetComponent<BumpCounter>().BumpsTaken, Is.Zero);
+
+            (float gap, float speedOfOther) Chase(PowerUp used)
+            {
+                Start(vehicle, Vector3.back * 18f);
+                Start(other, Vector3.zero);
+                body.linearVelocity = otherBody.linearVelocity = Vector3.forward * vehicle.Stats.topSpeed;
+                if (used != PowerUp.None) powerUps.TryCollect(used);
+                TestScene.Simulate(TestScene.DeltaTime, (vehicle, UsePowerUp), (other, FullThrottle));
+                TestScene.Simulate(1f, (vehicle, FullThrottle), (other, FullThrottle));
+                return (otherBody.position.z - body.position.z, other.ForwardSpeed);
+            }
+        }
+
+        [TestCase(-10f, false, TestName = "The_magnet_is_kept_while_nobody_is_in_front")]
+        [TestCase(5f, false, TestName = "The_magnet_is_kept_while_the_next_one_is_right_in_front")]
+        [TestCase(12f, true, TestName = "The_magnet_is_kept_while_a_wall_is_in_between")]
+        public void The_magnet_is_kept(float metresAhead, bool isBehindWall)
+        {
+            Start(other, Vector3.forward * metresAhead);
+            if (isBehindWall) PutWall(6f);
+            Use(PowerUp.Magnet);
+            Assert.That(powerUps.State.Carried, Is.EqualTo(PowerUp.Magnet));
+            Assert.That(powerUps.State.HasMagnet, Is.False);
+        }
+
+        [Test]
+        public void The_magnet_also_pulls_towards_a_shielded_one()
+        {
+            Start(vehicle, Vector3.back * 15f);
+            Start(other, Vector3.zero);
+            other.GetComponent<PowerUps>().TryCollect(PowerUp.Shield);
+            TestScene.Simulate(TestScene.DeltaTime, (other, UsePowerUp));
+            Use(PowerUp.Magnet);
+            TestScene.Simulate(0.5f, (vehicle, default), (other, default));
+            Assert.That(vehicle.ForwardSpeed, Is.GreaterThan(5f));
+        }
+
+        [Test]
+        public void The_scare_horn_pushes_everybody_around_away_without_a_Bump([Values(0f, 90f, 180f, 270f)] float direction, [Values] bool isHeardByFirst)
+        {
+            // The one of the two that takes its step first must not matter.
+            var (user, scared) = isHeardByFirst ? (other, vehicle) : (vehicle, other);
+            var way = Quaternion.Euler(0f, direction, 0f) * Vector3.forward;
+            Start(user, Vector3.zero);
+            Start(scared, way * 6f);
+            var causes = new List<Vehicle>();
+            foreach (var each in new[] { vehicle, other }) each.GetComponent<BumpCounter>().Bumped += causes.Add;
+            Sound(user);
+            Assert.That(Vector3.Dot(scared.transform.position - TestScene.OpenGround, way), Is.InRange(8f, 14f), "m from the user");
+            Assert.That(Vector3.Distance(user.transform.position, TestScene.OpenGround), Is.LessThan(0.3f), "stays");
+            Assert.That(causes, Is.Empty);
+        }
+
+        [Test]
+        public void The_scare_horn_takes_the_foot_off_the_accelerator()
+        {
+            var (_, unscared) = DriveAlong(PowerUp.None);
+            var (isScared, speed) = DriveAlong(PowerUp.ScareHorn);
+            Assert.That(isScared, Is.True);
+            Assert.That(speed, Is.LessThan(unscared - 4f), "m/s after half a second at full throttle");
+        }
+
+        [TestCase(11f, false, TestName = "The_scare_horn_is_too_far_away")]
+        [TestCase(6f, true, TestName = "A_shield_protects_from_the_scare_horn")]
+        public void The_scare_horn_does_nothing_to(float metres, bool isShielded)
+        {
+            Start(other, Vector3.right * metres);
+            if (isShielded) other.GetComponent<PowerUps>().Accept(new PowerUpState { SecondsLeftOfShield = 5f });
+            Sound(vehicle);
+            Assert.That(Vector3.Distance(otherBody.position, TestScene.OpenGround + Vector3.right * metres), Is.LessThan(0.1f));
+            Assert.That(powerUps.State.Carried, Is.EqualTo(PowerUp.None), "is used all the same");
+        }
+
+        [Test]
+        public void The_scare_horn_can_be_used_alone()
+        {
+            Start(other, Vector3.right * 20f);
+            Use(PowerUp.ScareHorn);
+            Assert.That(powerUps.State.SecondsLeftOfHorn, Is.GreaterThan(0f));
+        }
+
+        [Test]
+        public void Bees_make_the_Vehicle_steer_restlessly_until_the_scare_horn_chases_them_away()
+        {
+            var calm = MetresOfSwerving(default);
+            var restless = MetresOfSwerving(new PowerUpState { SecondsLeftOfBees = PowerUpRules.SecondsOfBees });
+            Assert.That(calm, Is.LessThan(0.1f));
+            Assert.That(restless, Is.InRange(0.8f, 4f), "clear to see, but it can still be driven");
+
+            Start(vehicle, Vector3.zero);
+            powerUps.Accept(new PowerUpState { SecondsLeftOfBees = 3f, Carried = PowerUp.ScareHorn });
+            TestScene.Simulate(TestScene.DeltaTime, (vehicle, UsePowerUp));
+            Assert.That(powerUps.State.HasBees, Is.False);
+
+            float MetresOfSwerving(PowerUpState state)
+            {
+                Start(vehicle, Vector3.back * 20f);
+                powerUps.Accept(state);
+                body.linearVelocity = Vector3.forward * 20f;
+                var (left, right) = (0f, 0f);
+                for (var i = 0; i < 120; i++)
+                {
+                    TestScene.Simulate(TestScene.DeltaTime, (vehicle, new VehicleInput { Throttle = 0.5f }));
+                    left = Mathf.Min(left, body.position.x - TestScene.OpenGround.x);
+                    right = Mathf.Max(right, body.position.x - TestScene.OpenGround.x);
+                }
+                return right - left;
+            }
+        }
+
+        [Test]
+        public void Repeating_steps_from_the_same_state_gives_the_same([Values(PowerUp.Magnet, PowerUp.ScareHorn)] PowerUp kind, [Values(0, 1, 2)] int stepsBefore)
+        {
+            Start(vehicle, Vector3.zero);
+            Start(other, Vector3.forward * 7.5f);
+            powerUps.TryCollect(kind);
+            TestScene.Simulate(TestScene.DeltaTime * stepsBefore, (vehicle, UsePowerUp), (other, FullThrottle));
+            var others = other.GetComponent<PowerUps>();
+            var before = (Pose(body), body.linearVelocity, Pose(otherBody), otherBody.linearVelocity, powerUps.State, others.State);
+            TestScene.Simulate(0.4f, (vehicle, UsePowerUp), (other, FullThrottle));
+            var expected = (body.position, otherBody.position, others.State);
+
+            foreach (var (thing, pose, velocity) in new[] { (body, before.Item1, before.Item2), (otherBody, before.Item3, before.Item4) })
+            {
+                TestScene.Place(thing, pose.position, 0f);
+                thing.rotation = thing.transform.rotation = pose.rotation;
+                thing.linearVelocity = velocity;
+            }
+            Physics.SyncTransforms();
+            powerUps.Accept(before.Item5);
+            others.Accept(before.Item6);
+            TestScene.Simulate(0.4f, (vehicle, UsePowerUp), (other, FullThrottle));
+            Assert.That(Vector3.Distance(body.position, expected.Item1), Is.LessThan(0.05f));
+            Assert.That(Vector3.Distance(otherBody.position, expected.Item2), Is.LessThan(0.05f));
+            Assert.That(others.State.SecondsLeftOfScare, Is.EqualTo(expected.State.SecondsLeftOfScare).Within(0.001f));
+
+            static Pose Pose(Rigidbody thing) => new Pose(thing.position, thing.rotation);
         }
 
         [Test]
@@ -331,6 +502,35 @@ namespace Bumpolino.Tests
             TestScene.Simulate(TestScene.DeltaTime, (vehicle, UsePowerUp), (other, FullThrottle));
             TestScene.Simulate(1f, (vehicle, default), (other, FullThrottle));
             return (Mathf.Abs(otherBody.position.x - TestScene.OpenGround.x), other.GetComponent<BumpCounter>().BumpsTaken);
+        }
+
+        /// <summary>Right across, in front of the open ground.</summary>
+        static void PutWall(float metresAhead)
+        {
+            var wall = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Pit Wall.prefab");
+            Object.Instantiate(wall, new Vector3(TestScene.OpenGround.x, 0f, TestScene.OpenGround.z + metresAhead), Quaternion.Euler(0f, 90f, 0f));
+            Physics.SyncTransforms();
+        }
+
+        /// <summary>Uses the scare horn while nobody drives, and waits for a second.</summary>
+        void Sound(Vehicle user)
+        {
+            user.GetComponent<PowerUps>().TryCollect(PowerUp.ScareHorn);
+            var press = new VehicleInput { UsePowerUp = true };
+            TestScene.Simulate(1f, (vehicle, user == vehicle ? press : default), (other, user == other ? press : default));
+        }
+
+        /// <returns>Whether the other one, who goes at full throttle beside the user, was scared, and how fast it is half a second later.</returns>
+        (bool isScared, float speed) DriveAlong(PowerUp used)
+        {
+            Start(vehicle, Vector3.back * 10f);
+            Start(other, new Vector3(5f, 0f, -10f));
+            body.linearVelocity = otherBody.linearVelocity = Vector3.forward * 12f;
+            if (used != PowerUp.None) powerUps.TryCollect(used);
+            TestScene.Simulate(TestScene.DeltaTime * 2f, (vehicle, UsePowerUp), (other, FullThrottle));
+            var isScared = other.GetComponent<PowerUps>().State.IsScared;
+            TestScene.Simulate(0.45f, (vehicle, default), (other, FullThrottle));
+            return (isScared, other.ForwardSpeed);
         }
 
         static float Width(Vehicle vehicle) => vehicle.GetComponents<Collider>().Max(part => part.bounds.size.x);

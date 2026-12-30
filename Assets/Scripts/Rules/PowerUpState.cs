@@ -25,8 +25,31 @@ namespace Bumpolino.Rules
         /// <summary>After an oil slick.</summary>
         public float SecondsLeftOfSlipping;
 
+        public float SecondsLeftOfMagnet;
+
+        /// <summary>Until the bees are gone, including their flight to the Vehicle.</summary>
+        public float SecondsLeftOfBees;
+
+        /// <summary>The place in the world where the bees were sent off.</summary>
+        public float BeesFromX, BeesFromY, BeesFromZ;
+
+        /// <summary>For so long the scare horn is still out.</summary>
+        public float SecondsLeftOfHorn;
+
+        /// <summary>After the scare horn of another one.</summary>
+        public float SecondsLeftOfScare;
+
         public bool HasTurbo => SecondsLeftOfTurbo > 0f;
         public bool IsShielded => SecondsLeftOfShield > 0f;
         public bool IsSlipping => SecondsLeftOfSlipping > 0f;
+        public bool HasMagnet => SecondsLeftOfMagnet > 0f;
+
+        /// <summary>Whether bees are on their way to the Vehicle.</summary>
+        public bool AreBeesComing => SecondsLeftOfBees > PowerUpRules.SecondsOfBees;
+
+        /// <summary>Whether bees bother the Driver.</summary>
+        public bool HasBees => SecondsLeftOfBees > 0f && !AreBeesComing;
+
+        public bool IsScared => SecondsLeftOfScare > 0f;
     }
 }
