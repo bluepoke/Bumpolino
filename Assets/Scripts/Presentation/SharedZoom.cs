@@ -9,7 +9,9 @@ namespace Bumpolino.Presentation
     /// <summary>
     /// Follows all Players on this PC and shows each of them as much of the road ahead as they need to find their way.
     /// Looks across the Track at a flat angle, swings to the side that the road leads to, and rises towards the Full
-    /// Track View when the Players are far apart. In an Arena it shows what is all around each of them and does not swing. In a Half of the Split Screen it follows only the Player there.
+    /// Track View when the Players are far apart. In an Arena it shows what is all around each of them and does not swing. Those who
+    /// are out of a Knockout no longer count, and when none is left, it follows all others who are still in. In a Half of the Split Screen it follows only the Player there.
+    /// In Autoball the Shared Zoom always shows the Ball as well.
     /// </summary>
     [RequireComponent(typeof(Camera))]
     public sealed class SharedZoom : MonoBehaviour
@@ -26,8 +28,15 @@ namespace Bumpolino.Presentation
         const float SpeedToLookBack = 3f;
         const float SpeedToLookAhead = 1f;
 
+        // For how long it still follows somebody who is thrown out of a Knockout, so that the ejector seat can be seen.
+        const float SecondsToWatchOut = 2f;
+
+        // To those of others, which can be far away.
+        const float SecondsToGetToOthers = 1.5f;
+
         [SerializeField, Tooltip("None in an Arena")] Track track;
         [SerializeField, Tooltip("None on a Track")] Arena arena;
+        [SerializeField, Tooltip("Only for Autoball")] Autoball autoball;
         [SerializeField] LocalPlayers players;
         [SerializeField, Min(0f), Tooltip("How far ahead a Player sees, in seconds at the current speed")] float secondsAhead = 2.2f;
         [SerializeField, Min(0f), Tooltip("m of road ahead that are visible at the least")] float leastAhead = 46f;
@@ -44,8 +53,11 @@ namespace Bumpolino.Presentation
 
         readonly Dictionary<Vehicle, (int nearest, bool looksBack)> places = new Dictionary<Vehicle, (int, bool)>();
         readonly List<Vector3> visibleRoad = new List<Vector3>();
+        readonly List<(Vector3 place, Vector3 velocity, float radius)> always = new List<(Vector3, Vector3, float)>();
         Camera view;
         Vehicle[] onlyOne;
+        IReadOnlyList<Vehicle> followed = new Vehicle[0];
+        float secondsWithOthers;
         bool hasStarted;
 
         // The camera turns around the middle between the Players, and keeps its place as seen from there.
@@ -67,7 +79,22 @@ namespace Bumpolino.Presentation
         }
 
         /// <summary>The Vehicles of the Players whom it follows.</summary>
-        public IReadOnlyList<Vehicle> Followed => onlyOne ?? players.Vehicles;
+        public IReadOnlyList<Vehicle> Followed
+        {
+            get
+            {
+                var own = Own;
+                if (!own.Any(IsGone)) return own;
+                return own.All(IsGone) ? players.Contest.StillIn.ToArray() : own.Where(vehicle => !IsGone(vehicle)).ToArray();
+            }
+        }
+
+        IReadOnlyList<Vehicle> Own => onlyOne ?? players.Vehicles;
+
+        static bool IsGone(Vehicle vehicle) => vehicle.SecondsOut > SecondsToWatchOut;
+
+        /// <summary>The Ball as well, unless it is a Half of the Split Screen.</summary>
+        Ball FollowedBall => autoball && onlyOne == null ? autoball.Ball : null;
 
         /// <summary>From where the whole Track or Arena just fits on the screen in its current shape.</summary>
         public Pose FullTrackView
@@ -76,7 +103,7 @@ namespace Bumpolino.Presentation
             {
                 var rotation = Quaternion.Euler(steepAngle, 0f, 0f);
                 visibleRoad.Clear();
-                if (arena) visibleRoad.AddRange(arena.Outline);
+                if (arena) AddArena();
                 else AddRoad(0, track.CentreLine.Count);
                 return new Pose(FrameOfRoad(rotation).Position, rotation);
             }
@@ -90,7 +117,9 @@ namespace Bumpolino.Presentation
         /// <summary>Moves on by one frame.</summary>
         public void Follow(float deltaTime)
         {
-            if (Followed.Count == 0)
+            followed = Followed;
+            secondsWithOthers = Own.All(IsGone) ? secondsWithOthers + deltaTime : 0f;
+            if (followed.Count == 0)
             {
                 var all = FullTrackView;
                 transform.SetPositionAndRotation(all.position, all.rotation);
@@ -101,12 +130,13 @@ namespace Bumpolino.Presentation
             var timeOfTurning = hasStarted ? smoothTimeOfTurning : 0f;
             hasStarted = true;
 
-            var between = Followed.Aggregate(Vector3.zero, (sum, vehicle) => sum + vehicle.transform.position) / Followed.Count;
+            CollectWhatIsAlwaysShown();
+            var between = always.Aggregate(Vector3.zero, (sum, thing) => sum + thing.place) / always.Count;
             // Makes up for what smoothing lags behind.
-            var lead = Followed.Aggregate(Vector3.zero, (sum, vehicle) => sum + vehicle.GetComponent<Rigidbody>().linearVelocity) / Followed.Count * time;
+            var lead = always.Aggregate(Vector3.zero, (sum, thing) => sum + thing.velocity) / always.Count * time;
             middle = Vector3.SmoothDamp(middle, between + lead, ref middleVelocity, time, Mathf.Infinity, deltaTime);
             var direction = LookAhead();
-            var apart = Mathf.InverseLerp(closeTogether, farApart, Followed.Max(vehicle => Vector3.Distance(vehicle.transform.position, between)));
+            var apart = Mathf.InverseLerp(closeTogether, farApart, always.Max(thing => Vector3.Distance(thing.place, between)));
             down = Mathf.SmoothDamp(down, Mathf.Lerp(flatAngle, steepAngle, apart), ref downVelocity, timeOfTurning, Mathf.Infinity, deltaTime);
             // Nothing towards the camera or away from it, the most where the road leads straight to the side.
             aside = Mathf.SmoothDamp(aside, swing * (1f - apart) * direction.x, ref asideVelocity, timeOfTurning, Mathf.Infinity, deltaTime);
@@ -114,7 +144,28 @@ namespace Bumpolino.Presentation
             var rotation = Quaternion.Euler(down, aside, 0f);
             var target = KeepPlayersInView(KeepAway(PlaceToSeeRoad(rotation), rotation), rotation);
             offset = Vector3.SmoothDamp(offset, Quaternion.Inverse(rotation) * (target - between), ref offsetVelocity, time, Mathf.Infinity, deltaTime);
-            transform.SetPositionAndRotation(KeepPlayersInView(middle + rotation * offset, rotation), rotation);
+            var place = middle + rotation * offset;
+            var kept = KeepPlayersInView(place, rotation);
+            // On the way to others it is not there yet.
+            transform.SetPositionAndRotation(secondsWithOthers > 0f ? Vector3.Lerp(place, kept, secondsWithOthers / SecondsToGetToOthers) : kept, rotation);
+        }
+
+        /// <summary>The Vehicles of the Players and the Ball.</summary>
+        void CollectWhatIsAlwaysShown()
+        {
+            always.Clear();
+            foreach (var vehicle in followed) always.Add((vehicle.transform.position, vehicle.GetComponent<Rigidbody>().linearVelocity, VehicleRadius));
+            if (FollowedBall is { } ball) always.Add((ball.transform.position, ball.Body.linearVelocity, ball.Radius));
+        }
+
+        /// <summary>With its Goals, if it has any.</summary>
+        void AddArena()
+        {
+            visibleRoad.AddRange(arena.Outline);
+            if (arena.Goals.x == 0f) return;
+            for (var side = -1; side <= 1; side += 2)
+                for (var post = -1; post <= 1; post += 2)
+                    visibleRoad.Add(arena.MiddleOfGoal(side) + new Vector3(side * arena.Goals.z, 0f, post * arena.Goals.x / 2f));
         }
 
         /// <summary>Collects the road that each Player has to see.</summary>
@@ -128,7 +179,7 @@ namespace Bumpolino.Presentation
                 return Vector3.zero;
             }
             var direction = Vector3.zero;
-            foreach (var vehicle in Followed)
+            foreach (var vehicle in followed)
             {
                 var place = vehicle.transform.position;
                 var (last, looksBack) = LastPlaceOf(vehicle);
@@ -144,13 +195,13 @@ namespace Bumpolino.Presentation
                 var goal = track.PointBeside(Wrap(looksBack ? nearest - ahead / 2 : nearest + ahead / 2), 0f);
                 direction += Vector3.ProjectOnPlane(goal - place, Vector3.up).normalized;
             }
-            return direction / Followed.Count;
+            return direction / followed.Count;
         }
 
         /// <summary>Collects what is around each Player, as far as the Arena reaches. Others can come from anywhere.</summary>
         void LookAround()
         {
-            foreach (var vehicle in Followed)
+            foreach (var vehicle in followed)
                 for (var degrees = 0f; degrees < 360f; degrees += DegreesBetweenViews)
                     visibleRoad.Add(arena.Inside(vehicle.transform.position + Quaternion.Euler(0f, degrees, 0f) * Vector3.forward * metresAround, 0f));
         }
@@ -177,14 +228,14 @@ namespace Bumpolino.Presentation
         Vector3 PlaceToSeeRoad(Quaternion rotation)
         {
             var frame = FrameOfRoad(rotation);
-            foreach (var vehicle in Followed) frame.Include(vehicle.transform.position, VehicleRadius);
+            foreach (var (place, _, radius) in always) frame.Include(place, radius);
             return frame.Position;
         }
 
         Vector3 KeepAway(Vector3 position, Quaternion rotation)
         {
             var forward = rotation * Vector3.forward;
-            var tooClose = Mathf.Max(0f, Followed.Max(vehicle => nearLimit - Vector3.Dot(vehicle.transform.position - position, forward)));
+            var tooClose = Mathf.Max(0f, always.Max(thing => nearLimit - Vector3.Dot(thing.place - position, forward)));
             return position - forward * tooClose;
         }
 
@@ -194,7 +245,7 @@ namespace Bumpolino.Presentation
         Vector3 KeepPlayersInView(Vector3 position, Quaternion rotation)
         {
             var frame = new CameraFrame(view, rotation, shareOfScreen: 1f);
-            foreach (var vehicle in Followed) frame.Include(vehicle.transform.position, VehicleRadius);
+            foreach (var (place, _, radius) in always) frame.Include(place, radius);
             return frame.Adjust(position);
         }
     }

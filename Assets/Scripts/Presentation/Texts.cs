@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Bumpolino.Controls;
+using Bumpolino.Rules;
 using UnityEngine;
 
 namespace Bumpolino.Presentation
@@ -45,6 +46,9 @@ namespace Bumpolino.Presentation
             Debug.LogError($"There is no text for \"{key}\" in {language}");
             return key;
         }
+
+        /// <summary>What a kind of contest calls something that they all have, such as another one of its kind.</summary>
+        public static string Get(ContestKind contest, string what, params object[] values) => Get($"{contest.ToString().ToLowerInvariant()}.{what}", values);
 
         /// <summary>What a Player is called on the screen: by their Player Name, or by their number if they have none.</summary>
         public static string NameOf(string playerName, int number) => string.IsNullOrEmpty(playerName) ? Get("player", number) : playerName;

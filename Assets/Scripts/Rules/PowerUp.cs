@@ -21,6 +21,15 @@ namespace Bumpolino.Rules
         JumpSpring,
 
         /// <summary>Pushes the Vehicle ahead away.</summary>
-        BoxingGlove
+        BoxingGlove,
+
+        /// <summary>Pulls the Vehicle towards the one ahead.</summary>
+        Magnet,
+
+        /// <summary>Flies to whoever is first and bothers the Driver there.</summary>
+        BeeSwarm,
+
+        /// <summary>Pushes everybody around away and gives them a fright. Also chases bees away.</summary>
+        ScareHorn
     }
 }

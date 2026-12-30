@@ -258,6 +258,33 @@ namespace Bumpolino.Tests
             Assert.That(vehicles[0].transform.localScale.x, Is.GreaterThan(1.4f), "is larger");
         }
 
+        [UnityTest]
+        public IEnumerator A_magnet_and_a_scare_horn_have_their_effect_in_a_network_game()
+        {
+            var controls = new ScriptedControls();
+            game.Host(Port, controls, new ScriptedControls());
+            yield return new WaitForSeconds(0.2f);
+            var vehicles = VehiclesInOrder();
+            var powerUps = vehicles.Select(vehicle => vehicle.GetComponent<PowerUps>()).ToArray();
+            vehicles[1].transform.position = vehicles[0].transform.TransformPoint(0f, 0f, 20f);
+            powerUps[0].TryCollect(PowerUp.Magnet);
+            yield return new WaitForSeconds(0.1f);
+            controls.Input.UsePowerUp = true;
+            for (var waited = 0f; waited < 4f && (waited < 0.5f || powerUps[0].State.HasMagnet); waited += Time.deltaTime) yield return null;
+            Assert.That(Distance(), Is.InRange(3f, 8f), "is pulled up to the other one");
+
+            controls.Input.UsePowerUp = false;
+            powerUps[0].TryCollect(PowerUp.ScareHorn);
+            yield return new WaitForSeconds(0.1f);
+            var before = Distance();
+            controls.Input.UsePowerUp = true;
+            yield return new WaitForSeconds(0.8f);
+            Assert.That(Distance(), Is.GreaterThan(before + 1.5f), "is pushed away");
+            Assert.That(vehicles.Select(vehicle => vehicle.GetComponent<BumpCounter>().BumpsTaken), Is.EqualTo(new[] { 0, 0 }));
+
+            float Distance() => Vector3.Distance(vehicles[0].transform.position, vehicles[1].transform.position);
+        }
+
         [Test]
         public void Every_choice_of_Bots_reaches_the_other_PCs([Values] BotChoice choice, [Values] bool hasBots)
         {
@@ -278,15 +305,19 @@ namespace Bumpolino.Tests
         }
 
         [Test]
-        public void The_other_PCs_know_the_Track_and_the_Arena_and_which_of_them_counts([Values] bool isDerby)
+        public void The_other_PCs_know_the_Track_and_the_Arena_and_which_of_them_counts([Values] ContestKind contest)
         {
-            var chosen = new GameOptions { IsDerby = isDerby, Track = "City", Arena = "Scrapyard" };
+            var chosen = new GameOptions { Contest = contest, Track = "City", Arena = "Scrapyard" };
             var sent = SentOptions.Of(chosen, chosen.Venue);
             Assert.That(IsPossible(sent), Is.True);
             var arrived = sent.ToOptions();
-            Assert.That((arrived.IsDerby, arrived.Track, arrived.Arena), Is.EqualTo((isDerby, "City", "Scrapyard")));
-            Assert.That(arrived.Venue, Is.EqualTo(isDerby ? "Scrapyard" : "City"));
-            Assert.That(IsPossible(SentOptions.Of(chosen, isDerby ? "City" : "Scrapyard")), Is.False, "a Derby only in an Arena, and a Race only on a Track");
+            Assert.That((arrived.Contest, arrived.Track, arrived.Arena), Is.EqualTo((contest, "City", "Scrapyard")));
+            var isDerby = contest == ContestKind.Derby;
+            var isAutoball = contest == ContestKind.Autoball;
+            Assert.That(arrived.Venue, Is.EqualTo(isAutoball ? "Stadium" : isDerby ? "Scrapyard" : "City"));
+            if (!isAutoball) Assert.That(IsPossible(SentOptions.Of(chosen, isDerby ? "City" : "Scrapyard")), Is.False, "a Derby only in an Arena, and a Race only on a Track");
+            sent.Contest = (ContestKind)77;
+            Assert.That(IsPossible(sent), Is.False, "another PC can send anything");
         }
 
         static bool IsPossible(SentOptions sent) => sent.IsPossible(new[] { "City" }, new[] { "Scrapyard" });

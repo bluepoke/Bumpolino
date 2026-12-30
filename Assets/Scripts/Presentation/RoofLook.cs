@@ -70,7 +70,7 @@ namespace Bumpolino.Presentation
         /// <summary>Whether the Vehicle is, or its Driver after a Crash.</summary>
         bool IsBeneath(Vehicle vehicle)
         {
-            if (!vehicle) return false;
+            if (!vehicle || vehicle.IsOut) return false;
             var ejection = vehicle.GetComponent<Ejection>();
             return Track.IsBeneathRoof(number, vehicle.transform.position)
                 || ejection.State.IsDriverOut && Track.IsBeneathRoof(number, ejection.DriverPlace);

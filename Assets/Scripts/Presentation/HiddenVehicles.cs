@@ -53,7 +53,7 @@ namespace Bumpolino.Presentation
                 var how = new RenderParams(material) { matProps = properties };
                 for (var i = 0; i < renderers.Length; i++)
                 {
-                    if (!renderers[i].enabled || !renderers[i].gameObject.activeInHierarchy || !filters[i].sharedMesh) continue;
+                    if (!renderers[i].enabled || renderers[i].forceRenderingOff || !renderers[i].gameObject.activeInHierarchy || !filters[i].sharedMesh) continue;
                     for (var submesh = 0; submesh < filters[i].sharedMesh.subMeshCount; submesh++)
                         Graphics.RenderMesh(how, filters[i].sharedMesh, submesh, renderers[i].localToWorldMatrix);
                 }

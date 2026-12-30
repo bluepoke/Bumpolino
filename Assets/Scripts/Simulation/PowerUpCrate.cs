@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using Bumpolino.Rules;
 using UnityEngine;
 
@@ -103,15 +104,15 @@ namespace Bumpolino.Simulation
             var count = Physics.OverlapSphereNonAlloc(transform.position, Radius, Found);
             for (var i = 0; i < count; i++)
                 if (Found[i].attachedRigidbody is { } body && body.TryGetComponent<PowerUps>(out var visitor)
-                    && visitor.TryCollect(PowerUpRules.Draw(Random.value, HowFarBack(visitor.GetComponent<Vehicle>())))) return true;
+                    && visitor.TryCollect(PowerUpRules.Draw(Random.value, HowFarBack(visitor.GetComponent<Vehicle>()), contest ? contest.LeftOutPowerUps : null))) return true;
             return false;
         }
 
         /// <returns>From 0 for the first one to 1 for the last one. In the middle if there is neither a Race nor a Derby.</returns>
         float HowFarBack(Vehicle visitor)
         {
-            if (!contest || contest.Standings.Count < 2) return 0.5f;
-            return Mathf.Clamp01((contest.PositionOf(visitor) - 1f) / (contest.Standings.Count - 1f));
+            var vehicles = contest ? contest.StillIn.Count() : 0;
+            return vehicles < 2 ? 0.5f : Mathf.Clamp01((contest.PositionOf(visitor) - 1f) / (vehicles - 1f));
         }
     }
 }

@@ -6,7 +6,8 @@ namespace Bumpolino.Simulation
 {
     /// <summary>
     /// An open space without a road, enclosed all around so that nobody can leave it. Everything else is derived from its size:
-    /// the ground, the walls, where Vehicles start and what the cameras show.
+    /// the ground, the walls, where Vehicles start and what the cameras show. For Autoball there is a Goal at each of the
+    /// short sides, which Vehicles can drive into as well.
     /// </summary>
     public sealed class Arena : Venue
     {
@@ -43,12 +44,19 @@ namespace Bumpolino.Simulation
         [SerializeField, Min(0f), Tooltip("m. With half of the size or more the Arena is round")] float cornerRadius = 1000f;
         [SerializeField, Tooltip("What the walls are made of. None if they are hard")] PhysicsMaterial edge;
 
+        [SerializeField, Tooltip("m from post to post, up to the bar and from the line to the back. None if the width is 0. They are on the left and on the right")] Vector3 goals;
+
         Vector3[] outline;
 
         /// <summary>m from edge to edge, to the right and away from the camera.</summary>
         public Vector2 Size => size;
 
         public Vector3 Middle => transform.position;
+
+        /// <summary>m from post to post, up to the bar and from the line to the back. The width is 0 if there are no Goals.</summary>
+        public Vector3 Goals => goals;
+
+        bool HasGoals => goals.x > 0f;
 
         float Radius => Mathf.Min(cornerRadius, Mathf.Min(size.x, size.y) / 2f);
 
@@ -58,16 +66,44 @@ namespace Bumpolino.Simulation
         void Awake()
         {
             outline = null;
-            var ground = AddBox("Ground", Middle + Vector3.down * (DepthOfGround / 2f), Quaternion.identity, new Vector3(size.x + 2f * ThicknessOfWalls, DepthOfGround, size.y + 2f * ThicknessOfWalls));
+            var ground = AddBox("Ground", Middle + Vector3.down * (DepthOfGround / 2f), Quaternion.identity, new Vector3(size.x + 2f * (ThicknessOfWalls + (HasGoals ? goals.z : 0f)), DepthOfGround, size.y + 2f * ThicknessOfWalls));
             ground.AddComponent<TrackSurface>().Belong(this);
             for (var i = 0; i < Outline.Count; i++)
             {
                 var (from, to) = (Outline[i], Outline[(i + 1) % Outline.Count]);
-                var along = Quaternion.LookRotation(to - from);
-                // They overlap outside, where nobody gets.
-                var middle = (from + to) / 2f + along * Vector3.left * (ThicknessOfWalls / 2f) + Vector3.up * (HeightOfWalls / 2f - DepthOfGround);
-                AddBox("Wall", middle, along, new Vector3(ThicknessOfWalls, HeightOfWalls, Vector3.Distance(from, to))).GetComponent<Collider>().sharedMaterial = edge;
+                if (IsGoalBetween(from, to)) AddWallWithGoal(from, to);
+                else AddWall(from, to, 0f, HeightOfWalls);
             }
+        }
+
+        /// <param name="lower">m above the ground.</param>
+        /// <param name="upper">m above the ground.</param>
+        void AddWall(Vector3 from, Vector3 to, float lower, float upper)
+        {
+            if (lower == 0f) lower = -DepthOfGround;
+            var along = Quaternion.LookRotation(to - from);
+            // They overlap outside, where nobody gets.
+            var middle = (from + to) / 2f + along * Vector3.left * (ThicknessOfWalls / 2f) + Vector3.up * ((lower + upper) / 2f);
+            AddBox("Wall", middle, along, new Vector3(ThicknessOfWalls, upper - lower, Vector3.Distance(from, to))).GetComponent<Collider>().sharedMaterial = edge;
+        }
+
+        /// <summary>Only the straight ones at the short sides are that long.</summary>
+        bool IsGoalBetween(Vector3 from, Vector3 to) => HasGoals && Mathf.Abs(from.x - to.x) < 0.01f && Vector3.Distance(from, to) > goals.x;
+
+        /// <summary>Leaves the Goal open, which has walls and a roof of its own.</summary>
+        void AddWallWithGoal(Vector3 from, Vector3 to)
+        {
+            var along = (to - from).normalized;
+            var middle = new Vector3(from.x, Middle.y, Middle.z);
+            var (post, otherPost) = (middle - along * (goals.x / 2f), middle + along * (goals.x / 2f));
+            var outwards = Vector3.right * (Mathf.Sign(from.x - Middle.x) * goals.z);
+            AddWall(from, post, 0f, HeightOfWalls);
+            AddWall(otherPost, to, 0f, HeightOfWalls);
+            AddWall(post, otherPost, goals.y, HeightOfWalls);
+            AddWall(post, post + outwards, 0f, goals.y);
+            AddWall(post + outwards, otherPost + outwards, 0f, goals.y);
+            AddWall(otherPost + outwards, otherPost, 0f, goals.y);
+            AddBox("Roof", middle + outwards / 2f + Vector3.up * (goals.y + ThicknessOfWalls / 2f), Quaternion.identity, new Vector3(goals.z + 2f * ThicknessOfWalls, ThicknessOfWalls, goals.x + 2f * ThicknessOfWalls));
         }
 
         GameObject AddBox(string what, Vector3 middle, Quaternion rotation, Vector3 dimensions)
@@ -87,6 +123,20 @@ namespace Bumpolino.Simulation
         {
             var beyond = BeyondStraight(place);
             return Radius - new Vector2(Mathf.Max(0f, beyond.x), Mathf.Max(0f, beyond.y)).magnitude - Mathf.Min(0f, Mathf.Max(beyond.x, beyond.y));
+        }
+
+        /// <summary>The middle of a Goal on its line, on the ground.</summary>
+        /// <param name="side">-1 for the left one, 1 for the right one.</param>
+        public Vector3 MiddleOfGoal(int side) => Middle + Vector3.right * (side * size.x / 2f);
+
+        /// <summary>In which Goal something round is as a whole.</summary>
+        /// <param name="radius">m. 0 if its middle is enough.</param>
+        /// <returns>-1 for the left one, 1 for the right one, 0 for none.</returns>
+        public int GoalAround(Vector3 place, float radius)
+        {
+            var offset = place - Middle;
+            var isBehindLine = HasGoals && Mathf.Abs(offset.x) >= size.x / 2f + radius && Mathf.Abs(offset.x) <= size.x / 2f + goals.z;
+            return isBehindLine && Mathf.Abs(offset.z) <= goals.x / 2f && offset.y <= goals.y ? (int)Mathf.Sign(offset.x) : 0;
         }
 
         /// <summary>The nearest place that is at least that far from the edge.</summary>
@@ -184,7 +234,7 @@ namespace Bumpolino.Simulation
         }
 
         /// <summary>Nobody should ever get out, but whoever does comes back.</summary>
-        public override bool IsLost(Vector3 place) => RoomAt(place) < 0f || Middle.y - place.y > DeepestWayBack;
+        public override bool IsLost(Vector3 place) => RoomAt(place) < 0f && GoalAround(place, 0f) == 0 || Middle.y - place.y > DeepestWayBack;
 
         public override Pose? RandomPlace(float roomToEdge)
         {

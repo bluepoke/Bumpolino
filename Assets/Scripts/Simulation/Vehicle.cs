@@ -42,10 +42,16 @@ namespace Bumpolino.Simulation
         const float PunchSideways = 11f;
         const float PunchUpwards = 4f;
         const float ShareOfSpeedLostToPunch = 0.4f;
+        const float FrightSideways = 7.5f;
+        const float FrightUpwards = 3.5f;
         const float SlippingGripFactor = 0.3f;
         const float SlippingAccelerationFactor = 0.5f;
         const float SlippingSteerFactor = 0.3f;
         const float SwervesPerSecond = 1.6f;
+        const float QuickBuzz = 0.4f;
+        const float QuickBuzzesPerSecond = 1.3f;
+        const float SlowBuzz = 0.12f;
+        const float SlowBuzzesPerSecond = 0.5f;
         const float LimpingSpeedFactor = 0.3f;
         const float LimpingAccelerationFactor = 0.4f;
         const float TurnInRate = 12f;
@@ -63,10 +69,12 @@ namespace Bumpolino.Simulation
         BumpCounter bumps;
         Ejection ejection;
         PowerUps powerUps;
+        Collider[] colliders;
         VehicleStats givenStats;
         Vector3[] wheelContactPoints;
         Vector3 velocityBeforeStep;
         Vector3 turningBeforeStep;
+        float? secondsOut;
 
         /// <summary>What kind of Vehicle it is. To be settled before it drives.</summary>
         public VehicleModel Model
@@ -106,6 +114,31 @@ namespace Bumpolino.Simulation
         public Vector3 VelocityBeforeStep(Vector3 place) =>
             velocityBeforeStep + Vector3.Cross(turningBeforeStep, place - body.worldCenterOfMass);
 
+        /// <summary>
+        /// How long ago it was thrown out of a Knockout. Null as long as it is in. Whoever is out stays where that has happened, but
+        /// nothing collides with it, it is not to be seen, and what its Player wants no longer moves it.
+        /// </summary>
+        public float? SecondsOut
+        {
+            get => secondsOut;
+            internal set
+            {
+                var wasOut = IsOut;
+                secondsOut = value;
+                if (IsOut == wasOut) return;
+                // Not kinematic, because the network game takes that for its own.
+                body.constraints = IsOut ? RigidbodyConstraints.FreezeAll : RigidbodyConstraints.None;
+                foreach (var part in colliders) part.enabled = !IsOut;
+                if (IsOut) ComeToRest();
+            }
+        }
+
+        /// <summary>Whether it was thrown out of a Knockout.</summary>
+        public bool IsOut => secondsOut != null;
+
+        /// <summary>What whoever drives it wanted in the last step. Also known of a Player who is out.</summary>
+        public VehicleInput Input { get; private set; }
+
         /// <summary>The steering input of the last step.</summary>
         public float Steer { get; private set; }
 
@@ -141,6 +174,16 @@ namespace Bumpolino.Simulation
         /// <summary>How an oil slick steers the Vehicle, first to one side and then to the other.</summary>
         float Swerve => Mathf.Sin((PowerUpRules.SecondsOfSlipping - powerUps.State.SecondsLeftOfSlipping) * SwervesPerSecond * 2f * Mathf.PI);
 
+        /// <summary>How a Driver among bees steers the Vehicle, besides what they want to.</summary>
+        float Buzz
+        {
+            get
+            {
+                var turns = (PowerUpRules.SecondsOfBees - powerUps.State.SecondsLeftOfBees) * 2f * Mathf.PI;
+                return QuickBuzz * Mathf.Sin(turns * QuickBuzzesPerSecond) + SlowBuzz * Mathf.Sin(turns * SlowBuzzesPerSecond);
+            }
+        }
+
         /// <summary>Where a wheel touches the ground, or hangs while in the air, in local space.</summary>
         public Vector3 WheelContactPoint(int wheel) => wheelContactPoints[wheel];
 
@@ -150,6 +193,7 @@ namespace Bumpolino.Simulation
             bumps = GetComponent<BumpCounter>();
             ejection = GetComponent<Ejection>();
             powerUps = GetComponent<PowerUps>();
+            colliders = GetComponents<Collider>();
             body.centerOfMass = CentreOfMass;
             body.linearDamping = 0f;
             body.angularDamping = 0f;
@@ -169,6 +213,17 @@ namespace Bumpolino.Simulation
             TakeOnSize();
         }
 
+        /// <summary>Nothing goes on that has just had an effect on it.</summary>
+        void ComeToRest()
+        {
+            body.linearVelocity = velocityBeforeStep = Vector3.zero;
+            body.angularVelocity = turningBeforeStep = Vector3.zero;
+            ejection.CutShort();
+            powerUps.LoseAll();
+            IsGrounded = IsInWater = IsBesideRoad = WantsToDrive = WantsToAccelerate = false;
+            Steer = 0f;
+        }
+
         /// <summary>A boxing glove throws it off its line.</summary>
         /// <param name="sideways">The way it is pushed.</param>
         /// <param name="cause">The one that used the glove.</param>
@@ -178,6 +233,11 @@ namespace Bumpolino.Simulation
             body.AddForce(push - Vector3.ProjectOnPlane(body.linearVelocity, Vector3.up) * ShareOfSpeedLostToPunch, ForceMode.VelocityChange);
             bumps.TakePunch(cause);
         }
+
+        /// <summary>A scare horn makes it jump aside. That is no Bump.</summary>
+        /// <param name="away">From the one that used it.</param>
+        public void TakeFright(Vector3 away) =>
+            body.AddForce((away * FrightSideways + Vector3.up * FrightUpwards) * Mathf.Sqrt(ReferenceWeight / Weight), ForceMode.VelocityChange);
 
         void TakeOnSize()
         {
@@ -189,10 +249,14 @@ namespace Bumpolino.Simulation
         /// <summary>Applies one step of driving. Call it once before each physics step.</summary>
         public void Step(VehicleInput input, float deltaTime)
         {
+            Input = input;
+            if (IsOut) return;
             bumps.Step(deltaTime);
             ejection.Step(deltaTime);
             powerUps.Step(input.UsePowerUp, canUse: !IsDriverless && !IsHeld, deltaTime);
             if (IsDriverless) input = default;
+            if (powerUps.State.IsScared) input.Throttle = Mathf.Min(0f, input.Throttle);
+            if (powerUps.State.HasBees) input.Steer += Buzz;
             velocityBeforeStep = body.linearVelocity;
             turningBeforeStep = body.angularVelocity;
             Steer = Mathf.Clamp(powerUps.State.IsSlipping ? input.Steer * SlippingSteerFactor + Swerve : input.Steer, -1f, 1f);
@@ -298,6 +362,8 @@ namespace Bumpolino.Simulation
 
             // Sideways speed counts too, otherwise drifting would be faster than driving straight.
             var gainingSpeed = change * speed > 0f;
+            // The magnet may make it faster than it can drive.
+            if (powerUps.PulledTo && throttle > 0f) change = Mathf.Max(0f, change);
             if (gainingSpeed) change = Mathf.Clamp(change, -SpeedReserve(topSpeed, groundNormal), SpeedReserve(topSpeed, groundNormal));
             body.AddForce(forward * change, ForceMode.VelocityChange);
         }

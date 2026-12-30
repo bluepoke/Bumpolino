@@ -22,6 +22,7 @@ namespace Bumpolino.Presentation
 
         static readonly BotChoice?[] BotChoices = { null, BotChoice.Easy, BotChoice.Medium, BotChoice.Hard, BotChoice.Mixed };
 
+        static readonly ContestKind[] ContestKinds = { ContestKind.Race, ContestKind.Derby, ContestKind.Autoball, ContestKind.Knockout };
         static readonly WeatherChoice[] WeatherChoices = { WeatherChoice.Sun, WeatherChoice.Rain, WeatherChoice.Night, WeatherChoice.Random };
 
         /// <summary>Closes the game. Tests, which would end with it, put something else here.</summary>
@@ -158,14 +159,14 @@ namespace Bumpolino.Presentation
         void AddRows()
         {
             var list = racePage.Q("rows");
-            AddOption("contest", () => ShowsOptions, () => Texts.Get(Settled.IsDerby ? "menu.derby" : "menu.race"), _ => Settled.IsDerby = !Settled.IsDerby);
-            AddOption("cup", () => ShowsOptions, () => Texts.Get(Settled.IsCup ? "menu.on" : "menu.off"), _ => Settled.IsCup = !Settled.IsCup);
-            AddOption("track", () => ShowsOptions && !Settled.IsCup && !Settled.IsDerby, () => Texts.Get($"track.{Settled.Track}"), steps => Settled.Track = Next(tracks, Settled.Track, steps));
-            AddOption("arena", () => ShowsOptions && !Settled.IsCup && Settled.IsDerby, () => Texts.Get($"arena.{Settled.Arena}"), steps => Settled.Arena = Next(arenas, Settled.Arena, steps));
+            AddOption("contest", () => ShowsOptions, () => Texts.Get($"contest.{Settled.Contest}"), steps => Settled.Contest = Next(ContestKinds, Settled.Contest, steps));
+            AddOption("cup", () => ShowsOptions && GameOptions.HasCup(Settled.Contest), () => Texts.Get(Settled.IsCup ? "menu.on" : "menu.off"), _ => Settled.IsCup = !Settled.IsCup);
+            AddOption("track", () => ShowsOptions && !Settled.IsCup && Settled.Contest is ContestKind.Race or ContestKind.Knockout, () => Texts.Get($"track.{Settled.Track}"), steps => Settled.Track = Next(tracks, Settled.Track, steps));
+            AddOption("arena", () => ShowsOptions && !Settled.IsCup && Settled.Contest == ContestKind.Derby, () => Texts.Get($"arena.{Settled.Arena}"), steps => Settled.Arena = Next(arenas, Settled.Arena, steps));
             AddOption("weather", () => ShowsOptions, () => Texts.Get($"weather.{Settled.Weather}"), steps => Settled.Weather = Next(WeatherChoices, Settled.Weather, steps));
-            AddOption("laps", () => ShowsOptions && !Settled.IsDerby, () => Settled.Laps.ToString(), steps => Settled.Laps += steps);
+            AddOption("laps", () => ShowsOptions && Settled.Contest == ContestKind.Race, () => Settled.Laps.ToString(), steps => Settled.Laps += steps);
             AddOption("bots", () => ShowsOptions, () => Texts.Get($"bots.{Settled.Bots?.ToString() ?? "none"}"), steps => Settled.Bots = Next(BotChoices, Settled.Bots, steps));
-            AddOption("refuelling", () => ShowsOptions && !Settled.IsDerby, () => Texts.Get(Settled.HasRefuelling ? "menu.on" : "menu.off"), _ => Settled.HasRefuelling = !Settled.HasRefuelling);
+            AddOption("refuelling", () => ShowsOptions && Settled.Contest == ContestKind.Race, () => Texts.Get(Settled.HasRefuelling ? "menu.on" : "menu.off"), _ => Settled.HasRefuelling = !Settled.HasRefuelling);
             // Those are up to each PC.
             AddOption("view", () => CanSplitScreen, () => Texts.Get(options.HasSplitScreen ? "menu.split-screen" : "menu.shared-zoom"), _ => options.HasSplitScreen = !options.HasSplitScreen, isShared: false);
             AddOption("halves", () => CanSplitScreen && options.HasSplitScreen, TextForHalves, _ => options.AreHalvesSwapped = !options.AreHalvesSwapped, isShared: false);
@@ -174,7 +175,7 @@ namespace Bumpolino.Presentation
             AddOption("sounds", () => ShowsOptions, () => TextForVolume(options.SoundVolume), ChangeSoundVolume, isShared: false);
             AddOption("resolution", () => ShowsOptions, TextForResolution, ChangeResolution, isShared: false);
             AddOption("language", () => ShowsOptions && IsAlone, () => Texts.Get("language"), steps => Texts.Language = options.Language = Next(Texts.Languages, Texts.Language, steps));
-            rows.Add(start = new MenuRow(list, () => Texts.Get(Settled.IsDerby ? "menu.start-derby" : "menu.start"), null, () => ShowsOptions && !IsGuest, StartRace));
+            rows.Add(start = new MenuRow(list, () => Texts.Get($"contest.{Settled.Contest}.start"), null, () => ShowsOptions && !IsGuest, StartRace));
             rows.Add(new MenuRow(list, "lan", () => ShowsOptions && IsAlone && Play, () => GoTo(Page.LanGames)));
             rows.Add(new MenuRow(list, "online", () => ShowsOptions && IsAlone && Play, () => GoTo(Page.ServerGames)));
             rows.Add(helpRow = new MenuRow(list, "help", () => ShowsOptions, OpenHelp));

@@ -21,6 +21,8 @@ namespace Bumpolino.Simulation
 
         public override Venue Venue => arena;
 
+        public override ContestKind Kind => ContestKind.Derby;
+
         public override IVehicleControls NewBot(Vehicle vehicle, BotLevel level, int seed) => new DerbyBot(vehicle, this, level, seed);
 
         /// <summary>What a Vehicle has achieved so far.</summary>
@@ -64,6 +66,9 @@ namespace Bumpolino.Simulation
 
         // There are no laps and there is no fuel to count, but the Start Boost and the Reset are those of a Race.
         private protected override RaceEvents StepEntry(RaceEntry entry, float deltaTime) => entry.Step(default, Clock, 0, deltaTime);
+
+        // At the beginning nobody is better than the others.
+        private protected override bool IsInContention(Vehicle vehicle) => ScoreOf(vehicle).Points > 0;
 
         private protected override IReadOnlyList<int> Order() => scores.Order();
     }

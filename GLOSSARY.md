@@ -11,7 +11,7 @@ A human who controls exactly one **Vehicle**. Several **Players** can share one 
 _Avoid_: Client, user, participant
 
 **Bot**:
-A computer-controlled opponent that fills a free place in a **Race** or a **Derby**.
+A computer-controlled opponent that fills a free place in a **Race**, a **Derby** or a **Knockout**.
 _Avoid_: AI, NPC, CPU
 
 **Driver**:
@@ -23,7 +23,7 @@ A computer with its screen, shared by one to four **Players**.
 _Avoid_: Client, machine, station
 
 **Host**:
-The **PC** that opens a network game on the LAN and decides what happens in the **Race** or **Derby**. A game on the **Server** has none.
+The **PC** that opens a network game on the LAN and decides what happens in the **Race**, **Derby** or **Knockout**. A game on the **Server** has none.
 _Avoid_: Server
 
 **Server**:
@@ -53,7 +53,7 @@ _Avoid_: Lobby ID, password
 ### World
 
 **Vehicle**:
-What a **Player** or **Bot** drives in a **Race** or a **Derby**.
+What a **Player** or **Bot** drives in a **Race**, a **Derby** or a **Knockout**.
 _Avoid_: Car, kart
 
 **Vehicle Model**:
@@ -69,11 +69,11 @@ A closed circuit that is completely visible in the **Full Track View**.
 _Avoid_: Level, map, course
 
 **Arena**:
-An enclosed open space without a road, on which a **Derby** is driven. It is no **Track**.
+An enclosed open space without a road, on which a **Derby** is driven or **Autoball** is played. It is no **Track**.
 _Avoid_: Level, map, battle track
 
 **Setting**:
-The themed world of a **Track** or an **Arena**: race circuit, desert, beach, city, mountains, forest, pirate harbour, scrapyard or bumper car rink.
+The themed world of a **Track** or an **Arena**: race circuit, desert, beach, city, mountains, forest, pirate harbour, scrapyard, bumper car rink or stadium.
 _Avoid_: Theme, environment, biome
 
 ### View
@@ -83,7 +83,7 @@ The view zoomed out the furthest, in which the whole **Track** or **Arena** fits
 _Avoid_: Overview, wide shot
 
 **Shared Zoom**:
-The view of one **PC** that follows its own **Players** and always shows all of them with as much of the road ahead as they need to find their way. It swings to the side that the road leads to, and rises towards the **Full Track View** the further apart they are. In an **Arena** it shows what is all around each of them instead and does not swing.
+The view of one **PC** that follows its own **Players** and always shows all of them with as much of the road ahead as they need to find their way. It swings to the side that the road leads to, and rises towards the **Full Track View** the further apart they are. **Players** who are out of a **Knockout** no longer count, and once all of them are, it follows the others who are still in. In an **Arena** it shows what is all around each of them instead and does not swing. In **Autoball** it also always shows the **Ball**.
 _Avoid_: Follow camera, auto zoom
 
 **Split Screen**:
@@ -104,12 +104,32 @@ _Avoid_: Match, game, round
 A contest of three minutes in an **Arena** in which **Bumps** and **Crashes** give points to whoever has caused them.
 _Avoid_: Battle, bump mode, deathmatch
 
+**Autoball**:
+A contest of three minutes in the stadium, in which two **Teams** of **Vehicles** push the **Ball** into each other's **Goal**. After a draw the next **Goal** wins. There is no **Cup** of it.
+_Avoid_: Football, soccer, car ball
+
+**Team**:
+One of the two groups of **Vehicles** in **Autoball**, Stripes or Dots. It takes nothing away from the **Player Marker**.
+_Avoid_: Side, squad
+
+**Ball**:
+What the **Vehicles** push around in **Autoball**, about as high as two of them. It is no **Obstacle**: to hit it or to be hit by it is neither a **Bump** nor a **Crash**. Stuck or lost, it comes back to the middle.
+_Avoid_: Football
+
+**Goal**:
+What the **Ball** has to get into, and what a **Team** is given for it. It belongs to the one of the scoring **Team** who has touched the **Ball** last, and is an own **Goal** if nobody of them has lately.
+_Avoid_: Net, score
+
+**Knockout**:
+A contest on a **Track** in which the last **Vehicle** of every lap is out. When all others have finished the lap, an ejector seat takes its **Driver** away, and the **Vehicle** is gone, which is no **Crash**. The last one left wins. It has one lap less than **Vehicles**, no refuelling and no **Cup**.
+_Avoid_: Elimination, last man standing
+
 **Cup**:
 A series of **Races**, one on every **Track**, or of **Derbies**, one in every **Arena**, in which points for the position in each decide the overall winner.
 _Avoid_: Tournament, championship, season
 
 **Award**:
-The funny title that every **Player** gets after a **Race** or a **Derby**, or after the last one of a **Cup** for all of them, with the number it was given for. Each is given once, only several can be a Clean Driver. **Bots** get none.
+The funny title that every **Player** gets after a **Race**, a **Derby** or a **Knockout**, or after the last one of a **Cup** for all of them, with the number it was given for. Each is given once, only several can be a Clean Driver. **Bots** get none.
 _Avoid_: Prize, achievement, trophy
 
 **Checkpoint**:
@@ -181,7 +201,7 @@ The short burst of speed for a **Player** who accelerates at the right moment of
 _Avoid_: Turbo start, turbo
 
 **Pause Menu**:
-What any **Player** can open during a **Race** or a **Derby** to interrupt it. On a single **PC** everything stands still meanwhile, and it can be restarted. A network game goes on without input for the **Vehicles** of that **PC**, which can leave, and the **Leader** can end the **Race** for all.
+What any **Player** can open during a **Race**, a **Derby** or a **Knockout** to interrupt it. On a single **PC** everything stands still meanwhile, and it can be restarted. A network game goes on without input for the **Vehicles** of that **PC**, which can leave, and the **Leader** can end the **Race** for all.
 _Avoid_: Break, options, in-game menu
 
 ### Collisions
@@ -209,7 +229,7 @@ The way that a moving **Obstacle** takes apart from the road, such as the rails 
 _Avoid_: Path, rail line
 
 **Loose Obstacle**:
-A small **Obstacle** that can be pushed away and stays where it lands for the rest of the **Race** or **Derby**.
+A small **Obstacle** that can be pushed away and stays where it lands for the rest of the **Race**, **Derby** or **Knockout**.
 _Avoid_: Decoration, prop
 
 **Cannonball**:
@@ -225,7 +245,7 @@ A wet place on the road that is slippery and slows a **Vehicle** down a little. 
 _Avoid_: Water, wet patch
 
 **Weather**:
-Whether the sun shines, it rains or it is night during a **Race** or a **Derby**. It is an option like the number of laps, can be drawn at random, and does not change before the end. In the rain **Vehicles** have less grip. The night is only for the eye: it is bright, and **Vehicles** drive as in the sun. In an **Arena** with a roof it never rains.
+Whether the sun shines, it rains or it is night during a **Race**, a **Derby** or a **Knockout**. It is an option like the number of laps, can be drawn at random, and does not change before the end. In the rain **Vehicles** have less grip. The night is only for the eye: it is bright, and **Vehicles** drive as in the sun. In an **Arena** with a roof it never rains.
 _Avoid_: Time of day, condition
 
 **Scenery**:
@@ -271,3 +291,15 @@ _Avoid_: Jump, trampoline
 **Boxing Glove**:
 A **Power-Up** that pushes the nearest **Vehicle** in front off its line, whatever its position in the **Race**, which counts as a **Bump** that its user has caused. As long as nobody is within reach, or a wall is in between, it is kept.
 _Avoid_: Fist
+
+**Magnet**:
+A **Power-Up** that pulls the **Vehicle** up to the nearest one in front for a short time and lets go just before they touch. It does nothing to the one in front, so a **Shield** does not help against it. As long as nobody is within reach, it is kept.
+_Avoid_: Tractor beam, grappling hook
+
+**Bee Swarm**:
+A **Power-Up** whose bees fly to whoever is first, or in a **Derby** to whoever has the most **Points**, and make the **Driver** wave both arms and steer restlessly for a while. A **Shield** keeps them away and a **Scare Horn** chases them off. Whoever is first keeps it. It is never a **Bump**.
+_Avoid_: Bees, wasps, homing missile
+
+**Scare Horn**:
+A **Power-Up** that pushes everybody close by away and gives them such a fright that they take the foot off the accelerator for a moment. It also chases away the bees of a **Bee Swarm**. It is never a **Bump**.
+_Avoid_: Horn, shock wave

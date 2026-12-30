@@ -82,7 +82,7 @@ namespace Bumpolino.Tests
 
         [UnityTest]
         public IEnumerator A_Power_Up_is_heard_when_it_is_taken_and_when_it_is_used(
-            [Values(PowerUp.Turbo, PowerUp.OilSlick, PowerUp.Shield, PowerUp.GiantCar, PowerUp.JumpSpring)] PowerUp powerUp)
+            [Values(PowerUp.Turbo, PowerUp.OilSlick, PowerUp.Shield, PowerUp.GiantCar, PowerUp.JumpSpring, PowerUp.ScareHorn)] PowerUp powerUp)
         {
             yield return Load();
             TestScene.PlaceOnRoad(race.Track, vehicle, 50f);
@@ -92,6 +92,39 @@ namespace Bumpolino.Tests
             yield return Drive(0.5f, UsesPowerUp);
             yield return Drive(0.2f);
             Assert.That(Sounds().Select(sound => sound.ToString()), Is.EqualTo(new[] { "Collect", powerUp.ToString() }));
+        }
+
+        [UnityTest]
+        public IEnumerator The_magnet_is_heard_when_it_pulls()
+        {
+            yield return Load();
+            TestScene.PlaceOnRoad(race.Track, vehicle, 50f);
+            TestScene.PlaceOnRoad(race.Track, TestScene.Join(), 70f);
+            vehicle.GetComponent<PowerUps>().TryCollect(PowerUp.Magnet);
+            yield return Drive(0.1f);
+            yield return Drive(0.5f, UsesPowerUp);
+            Assert.That(Sounds(), Is.EqualTo(new[] { Sound.Collect, Sound.Magnet }));
+        }
+
+        [UnityTest]
+        public IEnumerator The_bees_are_heard_as_long_as_they_are_there_and_whoever_they_chase_swears()
+        {
+            yield return Load();
+            var other = TestScene.Join();
+            TestScene.PlaceOnRoad(race.Track, vehicle, 50f);
+            TestScene.PlaceOnRoad(race.Track, other, 70f);
+            race.Accept(other, new RaceProgress { CheckpointsPassed = 5 }, 1);
+            vehicle.GetComponent<PowerUps>().TryCollect(PowerUp.BeeSwarm);
+            yield return DriveInRace(0.1f);
+            yield return Drive(0.5f, UsesPowerUp);
+            Assert.That(Sounds(), Is.EqualTo(new[] { Sound.Collect, Sound.BeeSwarm }));
+            Assert.That(VolumeOf("Bees"), Is.Zero, "are still on their way");
+
+            yield return Drive(2f);
+            Assert.That(VolumeOf("Bees"), Is.GreaterThan(0.1f));
+            Assert.That(heard.Where(what => what.sound == Sound.Swearing).Select(what => what.vehicle), Is.EqualTo(new[] { other }));
+            yield return Drive(4f);
+            Assert.That(VolumeOf("Bees"), Is.Zero);
         }
 
         [UnityTest]

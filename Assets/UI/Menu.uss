@@ -434,6 +434,28 @@
     background-color: rgba(32, 44, 70, 0.9);
 }
 
+/* Five rows of them have to fit. */
+.help-power-up {
+    height: 148px;
+    margin: 5px 1%;
+    padding: 4px 20px;
+}
+
+.help-power-up .help-symbol {
+    width: 108px;
+    height: 108px;
+    margin-right: 20px;
+    border-radius: 24px;
+}
+
+.help-power-up .help-name {
+    font-size: 38px;
+}
+
+.help-power-up .help-about {
+    font-size: 30px;
+}
+
 .help-symbol {
     flex-shrink: 0;
     width: 130px;
@@ -523,6 +545,18 @@
 
 .derby-three-minutes {
     background-image: url("project://database/Assets/Textures/Help/Derby%20Arena.png");
+}
+
+.knockout-last-one {
+    background-image: url("project://database/Assets/Textures/Help/Knockout%20Last.png");
+}
+
+.knockout-ejector-seat {
+    background-image: url("project://database/Assets/Textures/Help/Knockout%20Ejector%20Seat.png");
+}
+
+.knockout-one-left {
+    background-image: url("project://database/Assets/Textures/Help/Knockout%20Winner.png");
 }
 
 .help-moment {

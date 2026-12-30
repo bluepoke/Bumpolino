@@ -142,6 +142,7 @@ namespace Bumpolino.Simulation
 
         public VehicleInput ReadInput()
         {
+            if (vehicle.IsOut) return default;
             var seconds = Time.fixedDeltaTime;
             nearest = Follow(nearest);
             if (vehicle.IsHeld || vehicle.IsDriverless) return default;
@@ -161,7 +162,9 @@ namespace Bumpolino.Simulation
 
             var input = wayBack is { } place ? DriveBackTo(place) : isRefuelling ? DriveThroughPitLane() : FollowRacingLine(seconds);
             if (LetsGo(input.Steer, seconds)) input.Throttle = -1f;
-            input.UsePowerUp = wayBack == null && !isRefuelling && powerUpSense.WantsToUse(powerUpSense.IsFreeForTurbo(StraightAhead()), seconds);
+            var straight = StraightAhead();
+            input.UsePowerUp = wayBack == null && !isRefuelling
+                && powerUpSense.WantsToUse(powerUpSense.IsFreeForTurbo(straight), PowerUpSense.IsFreeForMagnet(straight), seconds);
             return input;
         }
 
@@ -516,7 +519,7 @@ namespace Bumpolino.Simulation
             return track.PointBeside(point, Mathf.Clamp(track.LaneOf(track.RacingLine[point], point) + shift, -WidestLane, WidestLane));
         }
 
-        float SpeedAhead() => (powerUpSense.HasTurbo ? speedsWithTurbo : speeds)[Wrap(nearest + 1)];
+        float SpeedAhead() => (powerUpSense.IsRushing ? speedsWithTurbo : speeds)[Wrap(nearest + 1)];
 
         /// <summary>How fast it takes each point of the Racing Line, braking early enough for the corners.</summary>
         /// <param name="fastest">m/s that the Vehicle can do on a straight.</param>
