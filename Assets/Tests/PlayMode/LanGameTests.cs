@@ -247,7 +247,7 @@ namespace Bumpolino.Tests
         [UnityTest]
         public IEnumerator A_Cup_of_Derbies_goes_on_from_Arena_to_Arena_and_all_PCs_know_the_points()
         {
-            yield return OpenGame(isCup: true, isDerby: true);
+            yield return OpenGame(isCup: true, contest: ContestKind.Derby);
             yield return StartRace();
             Assert.That(SceneManager.GetActiveScene().name, Is.EqualTo("Scrapyard"));
             var derby = Object.FindAnyObjectByType<Derby>();
@@ -277,7 +277,7 @@ namespace Bumpolino.Tests
         [UnityTest]
         public IEnumerator A_Bot_takes_over_in_a_Derby_and_keeps_the_points()
         {
-            yield return OpenGame(bots: false, isDerby: true);
+            yield return OpenGame(bots: false, contest: ContestKind.Derby);
             yield return StartRace();
             var derby = Object.FindAnyObjectByType<Derby>();
             var lost = Object.FindObjectsByType<NetworkVehicle>().First(vehicle => vehicle.LocalPlayer == 1);
@@ -333,9 +333,9 @@ namespace Bumpolino.Tests
             Assert.That(Selected, Is.EqualTo("Open a new game"));
         }
 
-        IEnumerator OpenGame(int laps = 5, bool bots = true, bool isCup = false, bool isNamed = false, bool isDerby = false)
+        IEnumerator OpenGame(int laps = 5, bool bots = true, bool isCup = false, bool isNamed = false, ContestKind contest = ContestKind.Race)
         {
-            var options = new GameOptions { IsCup = isCup, IsDerby = isDerby, Laps = laps, Bots = bots ? BotChoice.Mixed : null };
+            var options = new GameOptions { IsCup = isCup, Contest = contest, Laps = laps, Bots = bots ? BotChoice.Mixed : null };
             options.Save();
             yield return SceneManager.LoadSceneAsync("Menu");
             yield return null;

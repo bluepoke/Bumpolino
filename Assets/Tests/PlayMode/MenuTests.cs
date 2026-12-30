@@ -654,6 +654,17 @@ namespace Bumpolino.Tests
             yield return null;
         }
 
+        [Test]
+        public void What_was_chosen_in_version_2_is_still_known([Values] bool isDerby)
+        {
+            PlayerPrefs.SetString(GameOptions.Key, $"{{\"isCup\":true,\"isDerby\":{(isDerby ? "true" : "false")},\"track\":\"City\",\"arena\":\"Scrapyard\"}}");
+            var options = GameOptions.Load();
+            Assert.That((options.Contest, options.IsCup, options.Venue), Is.EqualTo(isDerby ? (ContestKind.Derby, true, "Scrapyard") : (ContestKind.Race, true, "City")));
+            options.Contest = ContestKind.Race;
+            options.Save();
+            Assert.That(GameOptions.Load().Contest, Is.EqualTo(ContestKind.Race), "until something else is chosen");
+        }
+
         [UnityTest]
         public IEnumerator Race_or_Derby_is_remembered_with_the_Track_and_the_Arena()
         {
@@ -1365,7 +1376,7 @@ namespace Bumpolino.Tests
 
         IEnumerator StartRace(ButtonControl confirm)
         {
-            yield return Select(Texts.Get(TestScene.AllShown("caption").Contains(Texts.Get("menu.start-derby")) ? "menu.start-derby" : "menu.start"));
+            yield return Select(System.Enum.GetNames(typeof(ContestKind)).Select(kind => Texts.Get($"contest.{kind}.start")).Intersect(TestScene.AllShown("caption")).Single());
             yield return Tap(confirm);
             yield return null;
             Assert.That(Object.FindAnyObjectByType<Contest>(), Is.Not.Null);

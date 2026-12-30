@@ -74,7 +74,7 @@ namespace Bumpolino.Networking
     public struct SentOptions
     {
         public bool IsCup;
-        public bool IsDerby;
+        public ContestKind Contest;
         public FixedString64Bytes Track;
         public FixedString64Bytes Arena;
 
@@ -92,9 +92,9 @@ namespace Bumpolino.Networking
         public static SentOptions Of(GameOptions options, string venue) => new SentOptions
         {
             IsCup = options.IsCup,
-            IsDerby = options.IsDerby,
-            Track = options.IsDerby ? options.Track : venue,
-            Arena = options.IsDerby ? venue : options.Arena,
+            Contest = options.Contest,
+            Track = options.Contest == ContestKind.Derby ? options.Track : venue,
+            Arena = options.Contest == ContestKind.Derby ? venue : options.Arena,
             Weather = options.Weather,
             Laps = options.Laps,
             Bots = (int?)options.Bots ?? -1,
@@ -103,12 +103,12 @@ namespace Bumpolino.Networking
 
         /// <summary>Whether there is such a Race. Another PC can send anything.</summary>
         public bool IsPossible(IReadOnlyCollection<string> tracks, IReadOnlyCollection<string> arenas) =>
-            tracks.Contains(Track.ToString()) && arenas.Contains(Arena.ToString()) && System.Enum.IsDefined(typeof(WeatherChoice), Weather) && Laps is >= 1 and <= GameOptions.MostLaps && (Bots == -1 || System.Enum.IsDefined(typeof(BotChoice), Bots));
+            tracks.Contains(Track.ToString()) && arenas.Contains(Arena.ToString()) && System.Enum.IsDefined(typeof(ContestKind), Contest) && System.Enum.IsDefined(typeof(WeatherChoice), Weather) && Laps is >= 1 and <= GameOptions.MostLaps && (Bots == -1 || System.Enum.IsDefined(typeof(BotChoice), Bots));
 
         public GameOptions ToOptions() => new GameOptions
         {
             IsCup = IsCup,
-            IsDerby = IsDerby,
+            Contest = Contest,
             Track = Track.ToString(),
             Arena = Arena.ToString(),
             Weather = Weather,
