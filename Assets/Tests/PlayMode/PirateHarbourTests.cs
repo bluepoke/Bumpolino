@@ -47,7 +47,7 @@ namespace Bumpolino.Tests
         }
 
         [Test]
-        public void Every_Vehicle_Model_lands_safely_behind_the_ship([Values("Mini", "Buggy", "Pickup", "Sports Car", "Bumper Car")] string model, [Values] bool hasTurbo, [Values(-3.5f, 0f, 3.5f)] float beside)
+        public void Every_Vehicle_Model_lands_safely_behind_the_ship([ValueSource(typeof(TestScene), nameof(TestScene.VehicleModels))] string model, [Values] bool hasTurbo, [Values(-3.5f, 0f, 3.5f)] float beside)
         {
             LeaveOutObstacles();
             var vehicle = TestScene.Join();
