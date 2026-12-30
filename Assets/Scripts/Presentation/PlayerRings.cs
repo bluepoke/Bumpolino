@@ -64,7 +64,7 @@ namespace Bumpolino.Presentation
 
                 var number = (Label)numbers[i];
                 // Whoever finishes last would never see the badge otherwise.
-                Show(number, !isOver || progress.HasFinished);
+                Show(number, race is not Autoball && (!isOver || progress.HasFinished));
                 ShowPosition(number, i, progress.HasFinished);
                 if (progress.IsLimping) number.text = "";
                 number.EnableInClassList("empty", progress.IsLimping);

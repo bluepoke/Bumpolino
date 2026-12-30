@@ -80,7 +80,7 @@ namespace Bumpolino.Presentation
             Vehicle otherVehicle = null;
             var sound = !other ? Sound.HitWall
                 : hit.Other.TryGetComponent(out otherVehicle) ? Sound.HitVehicle
-                : hit.Other.TryGetComponent<LooseObstacle>(out _) ? Sound.HitLooseObstacle : Sound.HitWall;
+                : hit.Other.TryGetComponent<LooseObstacle>(out _) || hit.Other.TryGetComponent<Ball>(out _) ? Sound.HitLooseObstacle : Sound.HitWall;
             // The own Vehicle is heard best, whichever of the two has noticed it first.
             loudspeaker.PlayAnyway(sound, otherVehicle && loudspeaker.IsOwn(otherVehicle) ? otherVehicle : vehicle, Mathf.Lerp(SoftestVolume, 1f, Mathf.InverseLerp(SofterThanHeard, HardestHit, hit.Speed)), Mathf.Lerp(0.9f, 1.1f, SoundSet.Chance));
         }

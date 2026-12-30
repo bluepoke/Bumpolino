@@ -93,7 +93,8 @@ namespace Bumpolino.Networking
         {
             IsCup = options.IsCup,
             Contest = options.Contest,
-            Track = options.Contest == ContestKind.Derby ? options.Track : venue,
+            // In Autoball neither of them counts.
+            Track = options.Contest == ContestKind.Race ? venue : options.Track,
             Arena = options.Contest == ContestKind.Derby ? venue : options.Arena,
             Weather = options.Weather,
             Laps = options.Laps,

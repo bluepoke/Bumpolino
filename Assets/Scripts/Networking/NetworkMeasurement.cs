@@ -1,7 +1,7 @@
 #if DEVELOPMENT_BUILD || UNITY_EDITOR
 using System;
+using System.Collections;
 using System.Collections.Generic;
-using System.Diagnostics;
 using System.Globalization;
 using System.IO;
 using System.Linq;
@@ -12,8 +12,7 @@ using Unity.Entities;
 using Unity.Mathematics;
 using Unity.Netcode;
 using UnityEngine;
-using UnityEngine.LowLevel;
-using UnityEngine.PlayerLoop;
+using UnityEngine.SceneManagement;
 using UnityEngine.Splines;
 
 namespace Bumpolino.Networking
@@ -28,19 +27,19 @@ namespace Bumpolino.Networking
     /// frame simulated several ticks because it started over from what the Host said.
     /// result.csv.obstacles tells where the loose and moving Obstacles are shown, result.csv.frames what each frame cost.
     /// Add --loadNetworkSimulatorJsonFile profile.json on the joining PC to simulate a bad connection. This
-    /// needs a development build with the define NETCODE_DEBUG; check the recorded ping.
+    /// needs a build from "Bumpolino/Build for measuring"; check the recorded ping.
+    /// With -autoball it plays that instead, see <see cref="AutoballMeasurement"/>.
     /// </summary>
     public sealed class NetworkMeasurement : MonoBehaviour
     {
         const uint TicksBetweenObstacleRecords = 6;
 
         readonly Dictionary<NetworkVehicle, Step> lastSteps = new Dictionary<NetworkVehicle, Step>();
-        readonly Stopwatch frameClock = new Stopwatch();
         StreamWriter vehicleFile;
         StreamWriter obstacleFile;
         StreamWriter frameFile;
         Entity metricsEntity;
-        float busyMilliseconds;
+        FrameCost cost;
         int ticksInFrame;
         Chaser[] chasers;
         float endsAt;
@@ -49,7 +48,19 @@ namespace Bumpolino.Networking
         static void StartFromCommandLine()
         {
             var path = Argument("-measure");
-            if (path != null) new GameObject("Network Measurement").AddComponent<NetworkMeasurement>().Begin(path);
+            if (path == null) return;
+            var measurement = new GameObject("Network Measurement");
+            if (Array.IndexOf(Environment.GetCommandLineArgs(), "-autoball") >= 0) measurement.AddComponent<AutoballMeasurement>().Begin(path);
+            else measurement.AddComponent<NetworkMeasurement>().StartCoroutine(GoToTestArea(measurement, path));
+        }
+
+        /// <summary>The game begins somewhere else.</summary>
+        static IEnumerator GoToTestArea(GameObject measurement, string path)
+        {
+            DontDestroyOnLoad(measurement);
+            yield return SceneManager.LoadSceneAsync("TestArea");
+            yield return null;
+            measurement.GetComponent<NetworkMeasurement>().Begin(path);
         }
 
         void Begin(string path)
@@ -73,7 +84,7 @@ namespace Bumpolino.Networking
                 : NetworkGame.Current.Join(address, port, chasers);
             if (!started) throw new InvalidOperationException("Could not start the network game");
             if (address == null && Argument("-bots") is { } level) NetworkGame.Current.FillWithBots(LayOutOval(), Enum.Parse<BotLevel>(level, ignoreCase: true));
-            MeasureFrames();
+            cost = new FrameCost();
         }
 
         /// <summary>A Track on the flat ground of the test area, which has none of its own.</summary>
@@ -98,31 +109,10 @@ namespace Bumpolino.Networking
             foreach (var obstacle in inScene) DestroyImmediate(obstacle.gameObject);
         }
 
-        /// <summary>Times the scripts and systems of each frame, but neither rendering nor this recording.</summary>
-        void MeasureFrames()
-        {
-            var loop = PlayerLoop.GetCurrentPlayerLoop();
-            for (var i = 0; i < loop.subSystemList.Length; i++)
-            {
-                if (loop.subSystemList[i].type == typeof(Initialization)) RunFirst(ref loop.subSystemList[i], frameClock.Restart);
-                if (loop.subSystemList[i].type == typeof(PostLateUpdate)) RunFirst(ref loop.subSystemList[i], FinishFrame);
-            }
-            PlayerLoop.SetPlayerLoop(loop);
-
-            static void RunFirst(ref PlayerLoopSystem phase, PlayerLoopSystem.UpdateFunction action) =>
-                phase.subSystemList = phase.subSystemList
-                    .Prepend(new PlayerLoopSystem { type = typeof(NetworkMeasurement), updateDelegate = action }).ToArray();
-        }
-
-        void FinishFrame()
-        {
-            frameClock.Stop();
-            busyMilliseconds = (float)frameClock.Elapsed.TotalMilliseconds;
-        }
-
         void LateUpdate()
         {
-            frameClock.Stop();
+            if (cost == null) return;
+            cost.Pause();
             RecordFrame();
             RecordObstacles();
             foreach (var vehicle in FindObjectsByType<NetworkVehicle>())
@@ -131,7 +121,7 @@ namespace Bumpolino.Networking
                 else vehicle.StepStarted += RememberStep;
                 lastSteps[vehicle] = default;
             }
-            frameClock.Start();
+            cost.GoOn();
             if (Time.realtimeSinceStartup < endsAt) return;
             NetworkGame.Current.Leave();
             enabled = false;
@@ -148,14 +138,14 @@ namespace Bumpolino.Networking
         /// <summary>Records the frame before this one, because this one is not over yet.</summary>
         void RecordFrame()
         {
-            var size = ReadSnapshotSize();
-            WriteLine(frameFile, Time.realtimeSinceStartup, busyMilliseconds, ticksInFrame,
+            var size = ReadSnapshotSize(ref metricsEntity);
+            WriteLine(frameFile, Time.realtimeSinceStartup, cost.Milliseconds, ticksInFrame,
                 size.SnapshotTick, size.TotalSizeInBits, size.TotalGhostCount);
             ticksInFrame = lastSteps.Values.Select(step => step.CountInFrame).DefaultIfEmpty().Max();
         }
 
         /// <summary>What the last snapshot from the Host took. Only known on a joining PC.</summary>
-        SnapshotMetrics ReadSnapshotSize()
+        internal static SnapshotMetrics ReadSnapshotSize(ref Entity metricsEntity)
         {
             var world = ClientServerBootstrap.ClientWorld;
             if (Netcode.IsServerRole || world == null) return default;
@@ -177,10 +167,10 @@ namespace Bumpolino.Networking
             }
         }
 
-        static void WriteLine(StreamWriter target, params float[] values) =>
+        internal static void WriteLine(StreamWriter target, params float[] values) =>
             target.WriteLine(string.Join(",", values.Select(value => value.ToString("R", CultureInfo.InvariantCulture))));
 
-        static float Seconds(string name, float otherwise) =>
+        internal static float Seconds(string name, float otherwise) =>
             Argument(name) is { } seconds ? float.Parse(seconds, CultureInfo.InvariantCulture) : otherwise;
 
         void RememberStep(NetworkVehicle vehicle)
@@ -210,7 +200,7 @@ namespace Bumpolino.Networking
                 powerUps.SecondsLeftOfGiant, powerUps.SecondsLeftOfSpring, powerUps.SecondsLeftOfPunch, vehicle.transform.localScale.x);
         }
 
-        static string Argument(string name)
+        internal static string Argument(string name)
         {
             var arguments = Environment.GetCommandLineArgs();
             var index = Array.IndexOf(arguments, name);

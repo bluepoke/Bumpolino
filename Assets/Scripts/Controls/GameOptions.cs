@@ -43,8 +43,11 @@ namespace Bumpolino.Controls
         /// <summary>Under which name they are kept. Tests have one of their own.</summary>
         public static string Key { get; set; } = "Options";
 
-        /// <summary>Whether there is a Race on every Track, or a Derby in every Arena, instead of a single one.</summary>
-        public bool IsCup { get => isCup; set => isCup = value; }
+        /// <summary>The name of the scene of Autoball, which takes place nowhere else.</summary>
+        public const string Stadium = "Stadium";
+
+        /// <summary>Whether there is a Race on every Track, or a Derby in every Arena, instead of a single one. Never in Autoball.</summary>
+        public bool IsCup { get => isCup && contest != ContestKind.Autoball; set => isCup = value; }
 
         /// <summary>The name of its scene. Empty if none was ever chosen.</summary>
         public string Track { get => track; set => track = value; }
@@ -56,7 +59,12 @@ namespace Bumpolino.Controls
         public string Arena { get => arena; set => arena = value; }
 
         /// <summary>The Track or the Arena, whichever of them counts now.</summary>
-        public string Venue => contest == ContestKind.Derby ? arena : track;
+        public string Venue => contest switch
+        {
+            ContestKind.Derby => arena,
+            ContestKind.Autoball => Stadium,
+            _ => track
+        };
 
         public WeatherChoice Weather { get => weather; set => weather = value; }
 

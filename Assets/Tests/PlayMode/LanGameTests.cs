@@ -86,7 +86,7 @@ namespace Bumpolino.Tests
             Assert.That(TestScene.AllShown("lobby-player-name"), Is.EqualTo(new[] { "Player 1", "Player 2" }));
             Assert.That(TestScene.AllShown("lobby-player-state"), Is.All.EqualTo("Ready!"));
             Assert.That(Rows().Select(row => row.Split(':')[0]), Is.EqualTo(new[] { "Mode", "Cup", "Track", "Weather", "Laps", "Bots", "Refuelling", "View", "Screen shake", "Music", "Sounds", "Resolution", "Start the Race", "Help", "Close the LAN game" }));
-            Assert.That(Selected, Does.StartWith("Start the "));
+            Assert.That(Selected, Does.StartWith("Start "));
 
             yield return Tap(gamepads[1].buttonEast);
             Assert.That(NetworkPlay.Together, Is.Not.Null, "stays open while they choose again");
@@ -293,6 +293,33 @@ namespace Bumpolino.Tests
         }
 
         [UnityTest]
+        public IEnumerator The_Host_shares_the_Ball_the_Teams_and_the_Goals_of_Autoball()
+        {
+            yield return OpenGame(contest: ContestKind.Autoball);
+            yield return StartRace();
+            Assert.That(SceneManager.GetActiveScene().name, Is.EqualTo("Stadium"));
+            var autoball = Object.FindAnyObjectByType<Autoball>();
+            Assert.That(autoball.Standings.Count, Is.EqualTo(8), "Bots fill the free places");
+            Assert.That(Object.FindObjectsByType<Ball>().Length, Is.EqualTo(1));
+            Assert.That(autoball.Ball.GetComponent<GhostObject>(), Is.Not.Null, "it is shared");
+            yield return WaitUntil(() => autoball.Clock.IsRunning, 12f);
+
+            autoball.Ball.PlaceAt(autoball.GoalOf(Team.Dots) + Vector3.right * 2f, 0f);
+            yield return WaitUntil(() => autoball.Game.GoalsOfStripes == 1, 2f);
+            Assert.That(autoball.Game.Stage, Is.EqualTo(AutoballStage.Cheering));
+            yield return null;
+            Assert.That(TestScene.Shown("clock"), Is.EqualTo("Stripes 1 : 0 Dots\nGoal!"));
+            foreach (var shared in Object.FindObjectsByType<NetworkVehicle>())
+                Assert.That(shared.AutoballScore, Is.EqualTo(autoball.ScoreOf(shared.GetComponent<Vehicle>())), "the other PCs are told");
+            yield return WaitUntil(() => autoball.Game.Stage == AutoballStage.KickOff, 4f);
+            yield return new WaitForSeconds(0.5f);
+            Assert.That(Vector3.ProjectOnPlane(autoball.Ball.transform.position - autoball.Arena.Middle, Vector3.up).magnitude, Is.LessThan(0.5f));
+            Assert.That(autoball.Standings, Has.All.Matches<Vehicle>(vehicle => vehicle.IsHeld));
+            yield return WaitUntil(() => autoball.Game.Stage == AutoballStage.Playing, 5f);
+            yield return WaitUntil(() => autoball.Standings.Any(vehicle => vehicle.ForwardSpeed > 5f), 5f);
+        }
+
+        [UnityTest]
         public IEnumerator Whoever_pauses_drives_no_more_and_can_end_the_Race_or_the_game([Values] bool endsGame)
         {
             yield return OpenGame(bots: false);
@@ -328,7 +355,7 @@ namespace Bumpolino.Tests
             yield return Tap(gamepads[0].buttonSouth, gamepads[1].buttonSouth);
             if (isNamed) yield return Tap(gamepads[0].buttonNorth, gamepads[0].buttonSouth, gamepads[0].dpad.down, gamepads[0].buttonSouth);
             yield return Tap(gamepads[0].buttonSouth, gamepads[1].buttonSouth);
-            Assert.That(Selected, Does.StartWith("Start the "));
+            Assert.That(Selected, Does.StartWith("Start "));
             yield return Tap(gamepads[0].dpad.down, gamepads[0].buttonSouth);
             Assert.That(Selected, Is.EqualTo("Open a new game"));
         }
