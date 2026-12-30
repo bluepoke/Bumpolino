@@ -253,7 +253,7 @@ What stands around a **Track** or an **Arena** to make its **Setting** come aliv
 _Avoid_: Decoration, prop
 
 **Spectators**:
-The people behind the edge of the bumper car rink, who cheer at **Bumps** and more at **Crashes**. They are only for the eye and the ear, and every PC has its own.
+The people around the bumper car rink, who cheer at **Bumps** and more at **Crashes**, and those in the stands of the stadium, who cheer at **Goals** and a little at **Crashes**. Many of those wear the colour of a **Team**. They are only for the eye and the ear, and every PC has its own.
 _Avoid_: Audience, fans
 
 **Tyre Mark**:

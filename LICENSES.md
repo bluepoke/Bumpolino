@@ -18,6 +18,7 @@
 | `Cobbles`, `Cobbles Normal` | Road of the pirate harbour | made for this game | | |
 | `Earth`, `Earth Normal` | Road of the forest and ground of the scrapyard | made for this game | | |
 | `Ball` | Ball of Autoball | made for this game | | |
+| `Stadium Stripes`, `Stadium Dots`, `Stadium Net Stripes`, `Stadium Net Dots` | Patterns of the Teams on the boards, flags and Goals of the stadium | made for this game | | |
 | `Banner Bumpolino`, `Banner Bump`, `Banner Vroom` | Boards beside the road | made for this game | | |
 | `Fuel Ring`, `Refuelling Bay`, `Guide Arrow`, `Guide Arch`, `Landing Mark`, `Kraken`, `Derby Bump`, `Derby Crash`, `Derby Arena`, `Knockout Last`, `Knockout Ejector Seat`, `Knockout Winner` | Pictures of the help | taken in this game | | |
 | `Title` | Lettering of the title screen | drawn for this game, without a font | | |
@@ -41,6 +42,7 @@ All models that are not listed here were made for this game. The font of all tex
 | `Rum Barrel Jig` | Pirate harbour | made for this game | | |
 | `Junkyard Stomp` | Scrapyard | made for this game | | |
 | `Bumper Car Waltz` | Bumper car rink | made for this game | | |
+| `Kick-Off March` | Stadium | made for this game | | |
 
 ## Sounds
 
@@ -65,6 +67,7 @@ All were mixed for this game, from the recordings named here and from synthesise
 | `Rain` | Falling rain | made for this game | | |
 | `Magnet`, `Bee Swarm`, `Bees`, `Scare Horn` | Magnet, Bee Swarm and Scare Horn | made for this game | | |
 | `Cheer 1`, `Cheer 2`, `Loud Cheer 1`, `Loud Cheer 2`, `Funfair Horn` | Spectators and horn of the bumper car rink | made for this game | | |
+| `Goal Roar 1`, `Goal Roar 2`, `Stadium Horn` | Spectators and horn of the stadium at a Goal | made for this game | | |
 | `Ejector Seat` | Ejector seats in a Knockout | made for this game | | |
 | `Fort Cannon`, `Cannonball Impact` | Cannons of the fort in the pirate harbour and what they fire | made for this game | | |
 | `Scream 1`, `Scream 2`, `Scream 4` | Ejected Drivers | made for this game | | |

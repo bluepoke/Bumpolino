@@ -38,10 +38,10 @@ namespace Bumpolino.Presentation
         /// <summary>Beside the finish line, throws confetti for the winner.</summary>
         ConfettiCannon,
 
-        /// <summary>Of the spectators close to a Bump.</summary>
+        /// <summary>Of the spectators close to a Bump, or in Autoball to a Crash.</summary>
         Cheer,
 
-        /// <summary>Of all spectators at a Crash.</summary>
+        /// <summary>Of all spectators at a Crash in a Derby.</summary>
         LoudCheer,
 
         /// <summary>Of the bumper car rink, at the start and at the end.</summary>
@@ -60,6 +60,12 @@ namespace Bumpolino.Presentation
         FortCannon,
 
         /// <summary>A cannonball lands on the road.</summary>
-        CannonballImpact
+        CannonballImpact,
+
+        /// <summary>Of the stadium, at a Goal.</summary>
+        StadiumHorn,
+
+        /// <summary>Of all spectators at a Goal.</summary>
+        GoalRoar
     }
 }
