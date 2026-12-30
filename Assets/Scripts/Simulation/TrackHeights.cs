@@ -54,8 +54,19 @@ namespace Bumpolino.Simulation
         // m that a fast Vehicle flies.
         const float Flight = 26f;
 
+        // Where a deck begins, as a share of the height. It rises a little more up to the lip.
+        const float HeightOfDeck = 0.75f;
+
+        // The way up to a deck gets steeper on this share of it, and then ever flatter, so that nobody takes off too early.
+        const float ShareOfFoot = 0.25f;
+
+        // On so many the road falls right behind the lip.
+        const float MetresToDrop = 2.5f;
+
         public Stretch stretch;
         [Min(0f), Tooltip("m")] public float height;
+        [Min(0f), Tooltip("m before the lip that are nearly level, such as the deck of a ship. 0 for a plain rise")] public float deck;
+        [Min(0f), Tooltip("m that the road falls right behind the lip, before the gentle slope")] public float drop;
 
         /// <summary>m along the road from the start line to where Vehicles take off.</summary>
         public float Lip => Mathf.Lerp(stretch.from, stretch.to, ShareUp);
@@ -67,10 +78,22 @@ namespace Bumpolino.Simulation
         {
             if (!stretch.Has(metres)) return 0f;
             var share = stretch.ShareAt(metres);
-            // Ever steeper up to the lip.
-            if (share < ShareUp) return height * share * share / (ShareUp * ShareUp);
-            return height * (1f + Mathf.Cos(Mathf.PI * (share - ShareUp) / (1f - ShareUp))) / 2f;
+            if (share < ShareUp) return deck > 0f ? HeightWithDeck(metres) : height * Squared(share / ShareUp);
+            var fallen = drop * Mathf.SmoothStep(0f, 1f, (metres - Lip) / MetresToDrop);
+            return drop - fallen + (height - drop) * (1f + Mathf.Cos(Mathf.PI * (share - ShareUp) / (1f - ShareUp))) / 2f;
         }
+
+        /// <summary>Up to the lip.</summary>
+        float HeightWithDeck(float metres)
+        {
+            var onDeck = metres - (Lip - deck);
+            if (onDeck > 0f) return height * Mathf.Lerp(HeightOfDeck, 1f, Squared(onDeck / deck));
+            var share = (metres - stretch.from) / (Lip - deck - stretch.from);
+            return height * HeightOfDeck * (share < ShareOfFoot ? Squared(share) / ShareOfFoot : 1f - Squared(1f - share) / (1f - ShareOfFoot));
+        }
+
+        // Ever steeper.
+        static float Squared(float share) => share * share;
     }
 
     /// <summary>A part of the road that leans to one side.</summary>

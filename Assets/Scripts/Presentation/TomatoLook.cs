@@ -9,7 +9,6 @@ namespace Bumpolino.Presentation
     [RequireComponent(typeof(Tomato))]
     public sealed class TomatoLook : MonoBehaviour
     {
-        const float HeightAboveGround = 0.07f;
         const float SmallestShadow = 0.35f;
         const float FaintestShadow = 0.6f;
         const float SecondsToSpread = 0.12f;
@@ -45,7 +44,7 @@ namespace Bumpolino.Presentation
 
         void Start()
         {
-            mesh = GroundDisc.Lay("Tomato", transform, Tomato.Radius, HeightAboveGround);
+            mesh = GroundPatch.Lay(transform, Tomato.Radius, "Tomato");
             shadow.GetComponent<MeshFilter>().sharedMesh = patch.GetComponent<MeshFilter>().sharedMesh = mesh;
             // So that no two look the same.
             fruit.localRotation = Quaternion.Euler(0f, 137f * tomato.DroppedAt, 0f);

@@ -25,6 +25,7 @@ Material:
     m_TexEnvs: []
     m_Ints: []
     m_Floats:
+    - _InnerShare: 0.6
     - _Raggedness: 1
     - _Seeds: 1
     - _Softness: 0.06

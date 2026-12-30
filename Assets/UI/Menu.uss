@@ -497,11 +497,9 @@
     background-color: rgba(32, 44, 70, 0.9);
 }
 
-/* Four of them side by side. */
-.four-help-cards > .help-card {
-    width: 24%;
-    margin: 12px 0.5%;
-    padding: 16px;
+/* Where there are more of them. */
+.help-cards.four > .help-card {
+    width: 23.6%;
 }
 
 .help-picture {
@@ -527,6 +525,14 @@
 
 .guide-arch {
     background-image: url("project://database/Assets/Textures/Help/Guide%20Arch.png");
+}
+
+.landing-mark {
+    background-image: url("project://database/Assets/Textures/Help/Landing%20Mark.png");
+}
+
+.kraken {
+    background-image: url("project://database/Assets/Textures/Help/Kraken.png");
 }
 
 .derby-bump {

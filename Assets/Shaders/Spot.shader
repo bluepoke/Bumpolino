@@ -6,6 +6,7 @@ Shader "Bumpolino/Spot"
     {
         [MainColor] _BaseColor("Colour", Color) = (0, 0, 0, 1)
         _InnerColor("Colour in the Middle", Color) = (0, 0, 0, 1)
+        _InnerShare("Share of it that has the colour in the middle", Range(0.35, 1)) = 0.6
         _Softness("Share of it that fades towards the edge", Range(0.02, 1)) = 0.6
         _Raggedness("How ragged its edge is", Range(0, 1)) = 0
         _Seeds("Number of Seeds in it", Range(0, 1)) = 0
@@ -32,6 +33,7 @@ Shader "Bumpolino/Spot"
             CBUFFER_START(UnityPerMaterial)
                 half4 _BaseColor;
                 half4 _InnerColor;
+                half _InnerShare;
                 half _Softness;
                 half _Raggedness;
                 half _Seeds;
@@ -67,7 +69,7 @@ Shader "Bumpolino/Spot"
                 float splashes = pow(saturate(0.5 + 0.5 * sin(9 * angle + 2 * sin(2 * angle))), 3) * (0.7 + 0.3 * sin(4 * angle + 1));
                 float edge = max(1e-3, (1 - _Raggedness * 0.42 * (1 - splashes)) * _Spread);
                 half inside = 1 - smoothstep(edge * (1 - _Softness), edge, distance);
-                half3 colour = lerp(_InnerColor.rgb, _BaseColor.rgb, smoothstep(0.25, 0.6, distance / edge));
+                half3 colour = lerp(_InnerColor.rgb, _BaseColor.rgb, smoothstep(_InnerShare - 0.35, _InnerShare, distance / edge));
                 float2 cell = input.uv * 4.5;
                 float2 offset = frac(cell) - 0.5 + 0.25 * sin(floor(cell).yx * 5.3 + 1);
                 colour = lerp(colour, half3(1, 0.85, 0.45), _Seeds * (1 - smoothstep(0.1, 0.16, length(offset * float2(1, 1.6)))) * step(distance, edge * 0.55));

@@ -8,7 +8,7 @@ using UnityEngine.TestTools;
 namespace Bumpolino.Tests
 {
     /// <summary>Grandstands, buildings and trucks around the race circuit, and what stands around the other Tracks.</summary>
-    [TestFixture("RaceCircuit"), TestFixture("City"), TestFixture("Desert"), TestFixture("Beach"), TestFixture("Mountains"), TestFixture("Forest")]
+    [TestFixture("RaceCircuit"), TestFixture("City"), TestFixture("Desert"), TestFixture("Beach"), TestFixture("Mountains"), TestFixture("Forest"), TestFixture("PirateHarbour")]
     public class SceneryTests
     {
         readonly string scene;

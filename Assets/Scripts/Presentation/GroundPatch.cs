@@ -4,19 +4,19 @@ using UnityEngine;
 
 namespace Bumpolino.Presentation
 {
-    /// <summary>A disc that is laid on the ground, whatever shape that has. Its texture coordinates run from -1 to 1.</summary>
-    static class GroundDisc
+    /// <summary>Something round and thin that lies on the ground, whatever shape that has.</summary>
+    static class GroundPatch
     {
         const int Corners = 32;
         const int Rings = 6;
+        const float HeightAboveGround = 0.06f;
 
-        /// <param name="around">Its middle, on the ground.</param>
+        /// <summary>Its texture coordinates run from -1 to 1. To be destroyed by whoever asked for it.</summary>
+        /// <param name="middle">What shows it.</param>
         /// <param name="radius">m</param>
-        /// <param name="height">m above the ground.</param>
-        /// <returns>Belongs to the caller, who has to destroy it.</returns>
-        public static Mesh Lay(string name, Transform around, float radius, float height)
+        public static Mesh Lay(Transform middle, float radius, string name)
         {
-            var below = Ground.At(around.position);
+            var below = Ground.At(middle.position);
             var vertices = new List<Vector3>();
             var places = new List<Vector2>();
             var triangles = new List<int>();
@@ -38,11 +38,8 @@ namespace Bumpolino.Presentation
             laid.SetTriangles(triangles, 0);
             return laid;
 
-            Vector3 OnGround(Vector3 local)
-            {
-                var place = around.TransformPoint(local);
-                return around.InverseTransformPoint(Ground.Beside(below, place).point + Vector3.up * height);
-            }
+            Vector3 OnGround(Vector3 beside) =>
+                middle.InverseTransformPoint(Ground.Beside(below, middle.TransformPoint(beside)).point + Vector3.up * HeightAboveGround);
         }
     }
 }

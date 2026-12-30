@@ -26,6 +26,12 @@ namespace Bumpolino.Simulation
         const float LongestLookAhead = SecondsToLookAhead * 1.5f;
         const float LeastDistanceToKeep = 5f;
 
+        // Less than a cannonball is above the road.
+        const float SecondsBetweenLooks = 0.09f;
+
+        // m that something is above the road for a Vehicle to pass below it.
+        const float HeightToPassBelow = 3f;
+
         // m from the middle of a Vehicle to that of what it is about to touch, and how much slower it gets then.
         const float TooClose = 4.9f;
         const float SlowerToGetClear = 1.5f;
@@ -385,6 +391,8 @@ namespace Bumpolino.Simulation
             var blocked = new List<InTheWay>();
             foreach (var other in surroundings.Others)
             {
+                // Those are foreseen.
+                if (other.TryGetComponent<TimedObstacle>(out var timed) && timed is not MovingObstacle) continue;
                 var isLoose = (bool)other.GetComponent<LooseObstacle>();
                 // There is time enough to steer around it after that.
                 if (crate && isLoose && IsBeyond(other.position, pointOfCrate)) continue;
@@ -403,6 +411,7 @@ namespace Bumpolino.Simulation
                         IsImmovable = other.isKinematic
                     });
             }
+            ForeseeSudden(blocked, pace);
             seesImmovable = blocked.Exists(other => other.IsImmovable);
 
             float SecondsTo(float metres, float othersPace) => Mathf.Clamp(metres / Mathf.Max(1f, pace - othersPace), 0f, LongestLookAhead);
@@ -423,8 +432,38 @@ namespace Bumpolino.Simulation
             if (FreeLane(blocked, line) is { } laneOverLoose) return laneOverLoose - line;
 
             foreach (var other in blocked)
-                if (other.Metres > 0f && Mathf.Abs(other.Lane - here) < RoomToPass) speed = Mathf.Min(speed, Mathf.Max(2f, other.Pace));
+                if (other.Metres > 0f && Mathf.Abs(other.Lane - here) < RoomToPass + other.Wider) speed = Mathf.Min(speed, Mathf.Max(2f, other.Pace));
             return shift;
+        }
+
+        /// <summary>
+        /// Notes the lanes where a cannonball or the arm of a kraken will be when it gets there itself. They come from beside
+        /// the road or from below it and are gone again soon, so that it means little where they are now.
+        /// </summary>
+        void ForeseeSudden(List<InTheWay> blocked, float pace)
+        {
+            if (!race) return;
+            foreach (var timed in race.TimedObstacles)
+            {
+                if (!timed || timed is MovingObstacle) continue;
+                for (var seconds = 0f; seconds <= LongestLookAhead; seconds += SecondsBetweenLooks)
+                {
+                    if (!timed.CanBeHitIn(seconds)) continue;
+                    var metres = pace * seconds;
+                    var point = Wrap(nearest + Mathf.RoundToInt(metres));
+                    var pose = timed.PoseIn(seconds);
+                    var (place, forward) = (pose.position, track.ForwardAt(point));
+                    var offset = place - track.CentreLine[point];
+                    var ahead = Vector3.Dot(offset, forward);
+                    if (Mathf.Abs(ahead) > LeastDistanceToKeep || Mathf.Abs(offset.y) > HeightToPassBelow) continue;
+                    var lane = track.LaneOf(place, point);
+                    // The arm lies askew at first.
+                    var turned = Vector3.Angle(pose.rotation * Vector3.forward, forward) * Mathf.Deg2Rad;
+                    var half = (timed.Width * Mathf.Abs(Mathf.Cos(turned)) + timed.Length * Mathf.Sin(turned)) / 2f;
+                    var wider = Mathf.Max(0f, half - Surroundings.HalfOfUsual);
+                    if (Mathf.Abs(lane) < track.RoadWidth / 2f + RoomToPass + wider) blocked.Add(new InTheWay { Lane = lane, Wider = wider, Metres = metres + ahead, IsImmovable = true });
+                }
+            }
         }
 
         bool IsBeyond(Vector3 place, int point) => Vector3.Dot(place - track.CentreLine[point], track.ForwardAt(point)) > 0f;
@@ -459,7 +498,7 @@ namespace Bumpolino.Simulation
             for (var lane = -WidestLane; lane <= WidestLane; lane += WidestLane / 6f)
             {
                 var isFree = true;
-                foreach (var other in blocked) isFree &= Mathf.Abs(other.Lane - lane) >= (other.IsLoose ? RoomToPassLoose : RoomToPass);
+                foreach (var other in blocked) isFree &= Mathf.Abs(other.Lane - lane) >= (other.IsLoose ? RoomToPassLoose : RoomToPass) + other.Wider;
                 var detour = Mathf.Abs(lane - goal) + 0.5f * Mathf.Abs(lane - here);
                 if (!isFree || detour >= cost) continue;
                 (best, cost) = (lane, detour);
@@ -520,6 +559,8 @@ namespace Bumpolino.Simulation
             public float Lane;
             /// <summary>m ahead, negative if it is already behind.</summary>
             public float Metres;
+            /// <summary>m that it reaches further to the side than a Vehicle.</summary>
+            public float Wider;
             /// <summary>m/s along the road.</summary>
             public float Pace;
             public bool IsLoose;

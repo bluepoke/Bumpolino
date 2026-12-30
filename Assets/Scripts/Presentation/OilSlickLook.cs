@@ -7,7 +7,6 @@ namespace Bumpolino.Presentation
     [RequireComponent(typeof(OilSlick), typeof(MeshFilter), typeof(MeshRenderer))]
     public sealed class OilSlickLook : MonoBehaviour
     {
-        const float HeightAboveGround = 0.06f;
         const float SecondsToSpread = 0.35f;
         const float SecondsToFade = 1.5f;
 
@@ -27,7 +26,7 @@ namespace Bumpolino.Presentation
             properties = new MaterialPropertyBlock();
         }
 
-        void Start() => GetComponent<MeshFilter>().sharedMesh = mesh = GroundDisc.Lay("Oil Slick", transform, OilSlick.Radius, HeightAboveGround);
+        void Start() => GetComponent<MeshFilter>().sharedMesh = mesh = GroundPatch.Lay(transform, OilSlick.Radius, "Oil Slick");
 
         void OnDestroy() => Destroy(mesh);
 

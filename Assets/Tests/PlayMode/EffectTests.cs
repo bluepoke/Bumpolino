@@ -29,7 +29,7 @@ namespace Bumpolino.Tests
 
         [UnityTest]
         public IEnumerator Wheels_raise_dust_on_loose_ground_only(
-            [Values("RaceCircuit", "City", "Desert", "Beach", "Mountains", "Forest")] string scene)
+            [Values("RaceCircuit", "City", "Desert", "Beach", "Mountains", "Forest", "PirateHarbour")] string scene)
         {
             yield return Load(scene);
             yield return Roll(aside: 0f);

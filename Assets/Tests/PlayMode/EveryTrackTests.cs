@@ -11,7 +11,7 @@ using UnityEngine.TestTools;
 namespace Bumpolino.Tests
 {
     /// <summary>What holds for every Track.</summary>
-    [TestFixture("RaceCircuit"), TestFixture("City"), TestFixture("Desert"), TestFixture("Beach"), TestFixture("Mountains"), TestFixture("Forest")]
+    [TestFixture("RaceCircuit"), TestFixture("City"), TestFixture("Desert"), TestFixture("Beach"), TestFixture("Mountains"), TestFixture("Forest"), TestFixture("PirateHarbour")]
     public class EveryTrackTests
     {
         const float VehicleWidth = 2.1f;
@@ -59,7 +59,7 @@ namespace Bumpolino.Tests
         {
             Assert.That(track.RefuellingBays.Count, Is.EqualTo(8));
             Assert.That(Object.FindObjectsByType<PowerUpCrate>().Length, Is.EqualTo(1));
-            Assert.That(Object.FindObjectsByType<MovingObstacle>(), Is.Not.Empty);
+            Assert.That(Object.FindObjectsByType<TimedObstacle>(), Is.Not.Empty);
             Assert.That(Object.FindObjectsByType<LooseObstacle>().Length, Is.InRange(10, LooseObstacle.Most));
         }
 
