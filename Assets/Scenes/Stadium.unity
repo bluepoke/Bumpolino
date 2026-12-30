@@ -12633,8 +12633,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Bumpolino.Presentation::Bumpolino.Presentation.TeamRings
   autoball: {fileID: 2037007816}
   ringPrefab: {fileID: 3878378151039081197, guid: 4894be451108ab945b72e8f64ac37d34, type: 3}
-  stripes: {r: 1, g: 0.5, b: 0.1, a: 1}
-  dots: {r: 0.2, g: 0.45, b: 1, a: 1}
+  stripes: {fileID: 2100000, guid: fb8d1da9d7a05d5bb4e9ab4ee65c2e9c, type: 2}
+  dots: {fileID: 2100000, guid: 21da61cd3a1d59959ecfc8b72a49bce0, type: 2}
 --- !u!4 &1703643267
 Transform:
   m_ObjectHideFlags: 0

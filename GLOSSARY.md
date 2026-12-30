@@ -11,7 +11,7 @@ A human who controls exactly one **Vehicle**. Several **Players** can share one 
 _Avoid_: Client, user, participant
 
 **Bot**:
-A computer-controlled opponent that fills a free place in a **Race**, a **Derby** or a **Knockout**.
+A computer-controlled opponent that fills a free place in a **Race**, a **Derby**, a **Knockout** or **Autoball**.
 _Avoid_: AI, NPC, CPU
 
 **Driver**:
@@ -53,7 +53,7 @@ _Avoid_: Lobby ID, password
 ### World
 
 **Vehicle**:
-What a **Player** or **Bot** drives in a **Race**, a **Derby** or a **Knockout**.
+What a **Player** or **Bot** drives in a **Race**, a **Derby**, a **Knockout** or **Autoball**.
 _Avoid_: Car, kart
 
 **Vehicle Model**:
@@ -109,7 +109,7 @@ A contest of three minutes in the stadium, in which two **Teams** of **Vehicles*
 _Avoid_: Football, soccer, car ball
 
 **Team**:
-One of the two groups of up to three **Vehicles** in **Autoball**, Stripes or Dots. It takes nothing away from the **Player Marker**.
+One of the two groups of up to three **Vehicles** in **Autoball**, Stripes or Dots. A ring and a pennant with its colour and pattern show which one a **Vehicle** belongs to, beside its **Player Marker**. **Players** choose theirs in the menu or the **Lobby**, and **Bots** fill up both.
 _Avoid_: Side, squad
 
 **Ball**:
@@ -129,7 +129,7 @@ A series of **Races**, one on every **Track**, or of **Derbies**, one in every *
 _Avoid_: Tournament, championship, season
 
 **Award**:
-The funny title that every **Player** gets after a **Race**, a **Derby** or a **Knockout**, or after the last one of a **Cup** for all of them, with the number it was given for. Each is given once, only several can be a Clean Driver. **Bots** get none.
+The funny title that every **Player** gets after a **Race**, a **Derby**, a **Knockout** or **Autoball**, or after the last one of a **Cup** for all of them, with the number it was given for. Each is given once, only several can be a Clean Driver. **Bots** get none.
 _Avoid_: Prize, achievement, trophy
 
 **Checkpoint**:
@@ -201,7 +201,7 @@ The short burst of speed for a **Player** who accelerates at the right moment of
 _Avoid_: Turbo start, turbo
 
 **Pause Menu**:
-What any **Player** can open during a **Race**, a **Derby** or a **Knockout** to interrupt it. On a single **PC** everything stands still meanwhile, and it can be restarted. A network game goes on without input for the **Vehicles** of that **PC**, which can leave, and the **Leader** can end the **Race** for all.
+What any **Player** can open during a **Race**, a **Derby**, a **Knockout** or **Autoball** to interrupt it. On a single **PC** everything stands still meanwhile, and it can be restarted. A network game goes on without input for the **Vehicles** of that **PC**, which can leave, and the **Leader** can end the **Race** for all.
 _Avoid_: Break, options, in-game menu
 
 ### Collisions

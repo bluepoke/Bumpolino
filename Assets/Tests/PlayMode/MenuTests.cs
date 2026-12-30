@@ -324,12 +324,92 @@ namespace Bumpolino.Tests
             Assert.That(autoball.Clock.Phase, Is.EqualTo(RacePhase.Over));
             Assert.That(TestScene.Shown("clock"), Is.EqualTo("Stripes 0 : 2 Dots\nDots win!"));
             yield return WaitForQuestion();
-            Assert.That(TestScene.AllShown("heading"), Is.EqualTo(new[] { "Stripes 0 : 2 Dots. Dots win!" }));
+            Assert.That(TestScene.AllShown("heading"), Is.EqualTo(new[] { "Dots win!" }));
             yield return SkipAwards(keyboard.spaceKey);
             Assert.That(TestScene.Shown("again"), Is.EqualTo("Another game"));
             yield return Tap(keyboard.spaceKey);
             yield return null;
             Assert.That(Object.FindAnyObjectByType<Autoball>(), Is.Not.SameAs(autoball).And.Not.Null);
+        }
+
+        [UnityTest]
+        public IEnumerator Everybody_can_change_their_Team_and_without_Bots_nobody_may_be_missing_in_one()
+        {
+            yield return Tap(gamepads[0].buttonSouth, keyboard.spaceKey);
+            yield return Tap(gamepads[0].buttonSouth, keyboard.spaceKey);
+            Assert.That(TestScene.AllShown("caption"), Has.None.StartsWith("Team of"));
+            yield return SetUp("Mode", "Autoball");
+            Assert.That((ValueOf("Team of Player 1"), ValueOf("Team of Player 2")), Is.EqualTo(("< Stripes >", "< Dots >")));
+            yield return SetUp("Team of Player 1", "Dots");
+            Assert.That(TestScene.Shown("notice"), Is.Empty, "Bots make up for it");
+            yield return SetUp("Bots", "None");
+            Assert.That(TestScene.Shown("notice"), Does.StartWith("Without Bots both Teams need a Player"));
+            yield return Select("Start Autoball");
+            yield return Tap(keyboard.spaceKey);
+            yield return null;
+            Assert.That(SceneManager.GetActiveScene().name, Is.EqualTo("Menu"));
+
+            yield return SetUp("Team of Player 2", "Stripes");
+            Assert.That(TestScene.Shown("notice"), Is.Empty);
+            yield return StartRace(keyboard.spaceKey);
+            var autoball = Object.FindAnyObjectByType<Autoball>();
+            Assert.That(Players.Select(autoball.TeamOf), Is.EqualTo(new[] { Team.Dots, Team.Stripes }));
+            foreach (var vehicle in Players) Assert.That(vehicle.transform.position.x > autoball.Arena.Middle.x, Is.EqualTo(autoball.TeamOf(vehicle) == Team.Dots), "in their own half");
+        }
+
+        [UnityTest]
+        public IEnumerator Three_Players_of_the_same_Team_play_against_Bots()
+        {
+            yield return Tap(gamepads[0].buttonSouth, gamepads[1].buttonSouth, keyboard.spaceKey);
+            yield return Tap(gamepads[0].buttonSouth, gamepads[1].buttonSouth, keyboard.spaceKey);
+            yield return SetUp("Mode", "Autoball");
+            yield return SetUp("Team of Player 2", "Stripes");
+            yield return StartRace(keyboard.spaceKey);
+            yield return LetBotsIn(6);
+            var autoball = Object.FindAnyObjectByType<Autoball>();
+            Assert.That(Players.Select(autoball.TeamOf), Is.All.EqualTo(Team.Stripes));
+            Assert.That(autoball.Standings.Count(vehicle => autoball.TeamOf(vehicle) == Team.Dots), Is.EqualTo(3));
+        }
+
+        [UnityTest]
+        public IEnumerator The_Lobby_shows_the_Teams_and_says_why_Autoball_can_not_be_started([Values(16f / 9f, 4f / 3f)] float screenShape, [Values("English", "German")] string language)
+        {
+            var game = PretendedGame.Begin();
+            Texts.Language = language;
+            UseScreen(screenShape);
+            game.Others = Everybody(4);
+            for (var i = 0; i < 4; i++) game.Others[i].Team = Team.Stripes;
+            game.SetByHost = new GameOptions { Contest = ContestKind.Autoball, Track = "RaceCircuit" };
+            game.IsIn = game.IsHere = true;
+            yield return null;
+            yield return Tap(keyboard.spaceKey, keyboard.spaceKey);
+            Assert.That(TestScene.Shown("notice"), Is.EqualTo(Texts.Get("menu.teams.TooManyInTeam")));
+            yield return StartInVain();
+            yield return AssertReadable(screenShape);
+
+            game.Others[3].Team = Team.Dots;
+            yield return null;
+            Assert.That(TestScene.Shown("notice"), Is.Empty);
+            var pennants = TestScene.Screen.Query("team").Where(TestScene.IsShown).ToList();
+            Assert.That(pennants.Select(pennant => pennant.ClassListContains("dots")), Is.EqualTo(new[] { false, false, false, true, true }));
+
+            game.Others = Everybody(6);
+            for (var i = 0; i < 6; i++) game.Others[i].Team = (Team)(i % 2);
+            yield return null;
+            Assert.That(TestScene.Shown("notice"), Is.EqualTo(Texts.Get("menu.teams.TooManyPlayers")));
+            yield return StartInVain();
+            yield return AssertReadable(screenShape);
+            game.SetByHost.Contest = ContestKind.Race;
+            yield return null;
+            Assert.That(TestScene.Shown("notice"), Is.Empty);
+            Assert.That(TestScene.Screen.Query("team").Where(TestScene.IsShown).ToList(), Is.Empty);
+
+            IEnumerator StartInVain()
+            {
+                yield return Select(Texts.Get("contest.Autoball.start"));
+                yield return Tap(keyboard.spaceKey);
+                Assert.That(game.StartedRaces, Is.Zero);
+            }
         }
 
         [UnityTest]
@@ -371,6 +451,8 @@ namespace Bumpolino.Tests
             Assert.That(HelpPage, Is.EqualTo("< Power-Ups >"));
             yield return Push(left);
             yield return Push(left);
+            Assert.That(HelpPage, Is.EqualTo("< Autoball >"));
+            yield return Push(left);
             Assert.That(HelpPage, Is.EqualTo("< Knockout >"));
             yield return Push(left);
             Assert.That(HelpPage, Is.EqualTo("< Derby >"));
@@ -378,7 +460,7 @@ namespace Bumpolino.Tests
             Assert.That(HelpPage, Is.Empty);
             Assert.That(Selected, Is.EqualTo("Help"));
 
-            for (var i = 0; i < 7; i++) yield return Push(confirm);
+            for (var i = 0; i < 8; i++) yield return Push(confirm);
             Assert.That(HelpPage, Is.Empty, "confirming leads through all pages and out again");
             Assert.That((GameOptions.Load().Track, LookOf(Vehicles()[0]), string.Join("|", TestScene.AllShown("value"))), Is.EqualTo(before));
             Assert.That(Joined, Is.EqualTo(0), "nobody has to choose again");
@@ -432,7 +514,7 @@ namespace Bumpolino.Tests
             Texts.Language = language;
             UseScreen(screenShape);
             yield return OpenHelp();
-            for (var page = 0; page < 5; page++)
+            for (var page = 0; page < 7; page++)
             {
                 yield return AssertReadable(screenShape);
                 foreach (var kind in new[] { "help-card", "help-power-up", "help-vehicle", "help-line" }) AssertLabelsStayOnTheirPlates(kind);

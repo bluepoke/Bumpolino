@@ -195,6 +195,36 @@ namespace Bumpolino.Tests
         }
 
         [Test]
+        public void After_a_draw_the_next_Goal_wins_and_whoever_scores_it_is_first_and_gets_the_Award()
+        {
+            var vehicles = Join(4);
+            TestScene.StartRace(autoball);
+            var scorer = vehicles[3];
+            Assert.That(autoball.TeamOf(scorer), Is.EqualTo(Team.Dots));
+            autoball.Accept(new AutoballGame { SecondsPlayed = AutoballRules.SecondsOfGame + 5f, GoalsOfStripes = 1, GoalsOfDots = 1 });
+            ball.PlaceAt(arena.MiddleOfGoal(-1), 0f);
+            TestScene.Place(scorer, arena.MiddleOfGoal(-1) + new Vector3(4.6f, TestScene.RideHeight, 0f), -90f);
+            for (var seconds = 0f; seconds < 3f && autoball.Clock.IsRunning; seconds += TestScene.DeltaTime) Step(scorer, FullThrottle);
+            Assert.That((autoball.Clock.Phase, autoball.Game.GoalsOfStripes, autoball.Game.GoalsOfDots), Is.EqualTo((RacePhase.Over, 1, 2)));
+            Assert.That(autoball.Standings.Select(vehicle => vehicles.IndexOf(vehicle)), Is.EqualTo(new[] { 3, 1, 0, 2 }), "the winners first");
+            Assert.That(autoball.AwardOf(scorer)?.Award, Is.EqualTo(Award.TopScorer));
+        }
+
+        [Test]
+        public void Whoever_gets_in_the_way_of_a_shot_at_their_own_Goal_has_stopped_it([Values(0, 1)] int inTheWay)
+        {
+            var vehicles = Join(2);
+            TestScene.StartRace(autoball);
+            TestScene.Place(vehicles[1 - inTheWay], arena.Middle + new Vector3(0f, TestScene.RideHeight, 15f), 0f);
+            TestScene.Place(vehicles[inTheWay], arena.Middle + new Vector3(-28f, TestScene.RideHeight, 0f), 0f);
+            ball.PlaceAt(arena.Middle + Vector3.left * 15f, 0f);
+            ball.Body.linearVelocity = Vector3.left * 14f;
+            Steps(2f);
+            Assert.That(autoball.Game.GoalsOfDots, Is.Zero);
+            Assert.That(autoball.CountsOf(vehicles[inTheWay]).ShotsStopped, Is.EqualTo(inTheWay == 0 ? 1 : 0), "Stripes defend this one");
+        }
+
+        [Test]
         public void A_Ball_that_hardly_moves_any_more_or_has_left_the_field_comes_back_to_the_middle()
         {
             var vehicle = Join(1)[0];
@@ -238,6 +268,38 @@ namespace Bumpolino.Tests
                         Assert.That(arena.IsLost(ball.Body.position), Is.False, $"at {ball.Body.position}");
                     }
                 }
+        }
+
+        [Test]
+        public void One_Bot_of_a_Team_goes_for_the_Ball_and_one_stays_near_the_own_Goal([Values] BotLevel level)
+        {
+            var vehicles = Join(6);
+            TestScene.StartRace(autoball);
+            var bots = vehicles.Select((vehicle, i) => autoball.NewBot(vehicle, level, i)).ToArray();
+            var teams = vehicles.GroupBy(autoball.TeamOf).ToArray();
+            var (looks, chasing, guarded, crowded) = (0, 0, 0, 0);
+            for (var seconds = 0f; seconds < 60f; seconds += TestScene.DeltaTime)
+            {
+                TestScene.Simulate(TestScene.DeltaTime, vehicles.Select((vehicle, i) => (vehicle, bots[i].ReadInput())).ToArray());
+                autoball.Step(TestScene.DeltaTime);
+                // Everybody is somewhere on the way right after a kick-off.
+                if (autoball.Game.Stage != AutoballStage.Playing || autoball.Game.SecondsInStage < 5f) continue;
+                foreach (var team in teams)
+                {
+                    // Whoever guards the Goal may come out to meet the Ball.
+                    if (Vector3.Distance(ball.Body.position, autoball.GoalOf(team.Key)) < 40f) continue;
+                    looks++;
+                    if (team.Any(vehicle => MetresToBall(vehicle) < 22f)) chasing++;
+                    if (team.Any(vehicle => Vector3.Distance(vehicle.transform.position, autoball.GoalOf(team.Key)) < 20f)) guarded++;
+                    if (team.Count(vehicle => MetresToBall(vehicle) < 11f) > 1) crowded++;
+                }
+            }
+            var (chased, guards, crowds) = ((float)chasing / looks, (float)guarded / looks, (float)crowded / looks);
+            TestContext.WriteLine($"{level}: {looks * TestScene.DeltaTime:F0} s, after the Ball {chased:P0}, near the Goal {guards:P0}, more than one at the Ball {crowds:P0}, {autoball.Game.GoalsOfStripes} : {autoball.Game.GoalsOfDots}");
+            Assert.That(looks * TestScene.DeltaTime, Is.GreaterThan(10f));
+            Assert.That(chased, Is.GreaterThan(0.6f));
+            Assert.That(guards, Is.GreaterThan(0.85f));
+            Assert.That(crowds, Is.LessThan(0.25f));
         }
 
         [UnityTest]

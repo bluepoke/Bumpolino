@@ -19,10 +19,10 @@
 | `Earth`, `Earth Normal` | Road of the forest and ground of the scrapyard | made for this game | | |
 | `Ball` | Ball of Autoball | made for this game | | |
 | `Banner Bumpolino`, `Banner Bump`, `Banner Vroom` | Boards beside the road | made for this game | | |
-| `Fuel Ring`, `Refuelling Bay`, `Guide Arrow`, `Guide Arch`, `Landing Mark`, `Kraken`, `Derby Bump`, `Derby Crash`, `Derby Arena`, `Knockout Last`, `Knockout Ejector Seat`, `Knockout Winner` | Pictures of the help | taken in this game | | |
+| `Fuel Ring`, `Refuelling Bay`, `Guide Arrow`, `Guide Arch`, `Landing Mark`, `Kraken`, `Derby Bump`, `Derby Crash`, `Derby Arena`, `Knockout Last`, `Knockout Ejector Seat`, `Knockout Winner`, `Autoball Teams`, `Autoball Goal`, `Autoball Stadium` | Pictures of the help | taken in this game | | |
 | `Title` | Lettering of the title screen | drawn for this game, without a font | | |
 | All in `Awards` | Pictures of the Awards | drawn for this game | | |
-| All in `Symbols` | Player Markers, crates, fuel and finish | drawn for this game | | |
+| All in `Symbols` | Player Markers, crates, fuel, finish, pennants of the Teams and the arrow to the Ball | drawn for this game | | |
 | `Icon 16` to `Icon 1024` | Icon of the program | drawn for this game, without a font | | |
 
 All models that are not listed here were made for this game. The font of all texts comes with Unity.

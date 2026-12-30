@@ -5,6 +5,7 @@
         <ui:VisualElement name="names" class="places" picking-mode="Ignore" />
         <ui:VisualElement name="places" class="places" picking-mode="Ignore" />
         <ui:VisualElement name="found" class="places" picking-mode="Ignore" />
+        <ui:VisualElement name="ball-arrows" class="places" picking-mode="Ignore" />
         <ui:VisualElement name="player-displays" class="player-displays" picking-mode="Ignore" />
         <ui:VisualElement class="start" picking-mode="Ignore">
             <ui:VisualElement name="lights" class="lights" picking-mode="Ignore">
@@ -12,7 +13,9 @@
                 <ui:VisualElement name="lamp" class="lamp" picking-mode="Ignore" />
                 <ui:VisualElement name="lamp" class="lamp" picking-mode="Ignore" />
             </ui:VisualElement>
-            <ui:Label name="clock" class="plate clock" picking-mode="Ignore" />
+            <ui:VisualElement name="scoreboard" class="scoreboard" picking-mode="Ignore">
+                <ui:Label name="clock" class="plate clock" picking-mode="Ignore" />
+            </ui:VisualElement>
             <ui:VisualElement name="last" class="plate last" picking-mode="Ignore" />
         </ui:VisualElement>
         <ui:VisualElement name="messages" class="messages" picking-mode="Ignore" />

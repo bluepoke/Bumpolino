@@ -352,9 +352,108 @@
     width: 280px;
 }
 
-/* The name of the Team stands there as well. */
-.of-teams > .result > .lap {
-    width: 480px;
+/* The pennant of a Team. */
+.team {
+    width: 44px;
+    height: 44px;
+    margin-right: 6px;
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.stripes {
+    background-image: url("project://database/Assets/Textures/Symbols/Pennant%20Stripes.png");
+}
+
+.dots {
+    background-image: url("project://database/Assets/Textures/Symbols/Pennant%20Dots.png");
+}
+
+/* The time, and in Autoball a pennant on each side of the Goals. */
+.scoreboard {
+    flex-direction: row;
+    align-items: center;
+}
+
+.scoreboard > .team {
+    width: 88px;
+    height: 88px;
+    margin: 0 12px;
+}
+
+/* The results of both Teams side by side. */
+.team-columns {
+    flex-direction: row;
+    align-items: flex-start;
+}
+
+.team-column {
+    width: 620px;
+    margin: 0 12px;
+}
+
+.team-plate {
+    flex-direction: row;
+    align-items: center;
+    margin-bottom: 8px;
+    font-size: 56px;
+}
+
+.team-plate > .team {
+    width: 84px;
+    height: 84px;
+    margin: 0 16px 0 -12px;
+}
+
+.team-plate > .team-name {
+    flex-grow: 1;
+    -unity-text-align: middle-left;
+}
+
+.team-plate > .team-goals {
+    font-size: 72px;
+    color: rgb(255, 214, 92);
+}
+
+.team-column > .result {
+    font-size: 40px;
+}
+
+.team-column > .result > .symbol {
+    width: 60px;
+    height: 60px;
+    margin-right: 14px;
+}
+
+.team-column > .result > .name {
+    flex-grow: 1;
+    flex-basis: 0;
+    width: auto;
+    --largest-letters: 42;
+    --smallest-letters: 22;
+}
+
+.goals > .lap, .goals > .own-goals {
+    margin: 0;
+    padding: 0;
+    -unity-text-align: middle-right;
+}
+
+.goals > .own-goals {
+    font-size: 28px;
+    color: rgb(255, 170, 120);
+}
+
+.given-goals {
+    font-size: 34px;
+}
+
+/* Points to the right until it is turned towards the Ball. */
+.ball-arrow {
+    position: absolute;
+    width: 108px;
+    height: 108px;
+    background-image: url("project://database/Assets/Textures/Symbols/Ball%20Arrow.png");
+    -unity-background-scale-mode: scale-to-fit;
 }
 
 .gained {
@@ -625,6 +724,21 @@
 .award-CleanDriver {
     background-color: rgb(226, 96, 150);
     background-image: url("project://database/Assets/Textures/Awards/Clean%20Driver.png");
+}
+
+.award-TopScorer {
+    background-color: rgb(232, 178, 32);
+    background-image: url("project://database/Assets/Textures/Awards/Top%20Scorer.png");
+}
+
+.award-BrickWall {
+    background-color: rgb(196, 84, 60);
+    background-image: url("project://database/Assets/Textures/Awards/Brick%20Wall.png");
+}
+
+.award-OwnGoalHero {
+    background-color: rgb(122, 92, 190);
+    background-image: url("project://database/Assets/Textures/Awards/Own%20Goal%20Hero.png");
 }
 
 .what-next {

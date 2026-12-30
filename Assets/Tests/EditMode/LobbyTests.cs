@@ -71,6 +71,35 @@ namespace Bumpolino.Tests
         }
 
         [Test]
+        public void The_Players_of_all_PCs_are_shared_out_evenly_to_the_Teams_and_stay_there()
+        {
+            var lobby = new Lobby();
+            lobby.TrySettle(1, Wish(0));
+            lobby.TrySettle(2, Wish(1));
+            lobby.TrySettle(3, Wish(2), Wish(3), Wish(4));
+            Assert.That(TeamsIn(lobby), Is.EqualTo(new[] { Team.Stripes, Team.Dots, Team.Stripes, Team.Dots, Team.Stripes }));
+            lobby.TrySettle(2, Wish(5));
+            lobby.Leave(1);
+            lobby.TrySettle(3, Wish(2), Wish(3), Wish(6));
+            Assert.That(TeamsIn(lobby), Is.EqualTo(new[] { Team.Dots, Team.Stripes, Team.Dots, Team.Stripes }), "whatever else they change and whoever leaves");
+            lobby.TrySettle(3, Wish(3), Wish(6));
+            Assert.That(TeamsIn(lobby), Is.EqualTo(new[] { Team.Dots, Team.Dots, Team.Stripes }), "also on the same PC");
+        }
+
+        [Test]
+        public void Everybody_can_change_their_Team_and_nobody_else_has_to_give_way()
+        {
+            var lobby = new Lobby();
+            lobby.TrySettle(1, Wish(0), Wish(1));
+            lobby.TrySettle(2, Wish(2, Team.Dots));
+            Assert.That(TeamsIn(lobby), Is.EqualTo(new[] { Team.Stripes, Team.Dots, Team.Dots }));
+            lobby.TrySettle(1, Wish(0, Team.Dots), Wish(1));
+            Assert.That(TeamsIn(lobby), Is.EqualTo(new[] { Team.Dots, Team.Dots, Team.Dots }));
+            lobby.TrySettle(2, Wish(2, Team.Stripes));
+            Assert.That(TeamsIn(lobby), Is.EqualTo(new[] { Team.Dots, Team.Dots, Team.Stripes }));
+        }
+
+        [Test]
         public void No_PC_brings_nobody_or_more_than_four()
         {
             var lobby = new Lobby();
@@ -140,7 +169,9 @@ namespace Bumpolino.Tests
             Assert.That(lobby.Players.Select(player => player.Name), Is.EqualTo(new[] { "Anna", "size900A nam", "" }));
         }
 
-        static LobbyPlayer Wish(int marker, bool isReady = false) => new LobbyPlayer { Marker = marker, IsReady = isReady };
+        static LobbyPlayer Wish(int marker, Team? team = null, bool isReady = false) => new LobbyPlayer { Marker = marker, Team = team, IsReady = isReady };
+
+        static Team?[] TeamsIn(Lobby lobby) => lobby.Players.Select(player => player.Team).ToArray();
 
         static int[] Markers(Lobby lobby) => lobby.Players.Select(player => player.Marker).ToArray();
     }

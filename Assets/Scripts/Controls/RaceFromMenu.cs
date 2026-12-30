@@ -45,7 +45,8 @@ namespace Bumpolino.Controls
             // A device can be unplugged by the time they race again.
             var connected = DeviceShare.Connected();
             var players = Enumerable.Range(0, setup.Players.Count).Where(i => connected.Contains(setup.Players[i].Share)).ToArray();
-            if (players.Length == 0)
+            // There may also be nobody left in one of the Teams. The menu says so.
+            if (players.Length == 0 || contest is Autoball && TeamRules.ProblemWith(players.Select(i => setup.Players[i].Team).ToArray(), setup.Options.Bots != null) != null)
             {
                 RaceSetup.GoToMenu();
                 return;

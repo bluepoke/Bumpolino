@@ -12,6 +12,9 @@ namespace Bumpolino.Rules
         /// <summary>The number of their Player Marker, from 0.</summary>
         public int Marker;
 
+        /// <summary>For which they play Autoball. Null as long as they have no wish, and never once the Lobby has settled it.</summary>
+        public Team? Team;
+
         public bool IsReady;
 
         /// <summary>Their Player Name. Empty or null if they have none.</summary>

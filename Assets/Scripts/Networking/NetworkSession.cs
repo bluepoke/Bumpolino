@@ -333,7 +333,7 @@ namespace Bumpolino.Networking
             if (isServer) return;
             if (!isRunning || !isHost && Netcode.LocalConnection.GetConnectionState() != ConnectionState.State.Connected)
             {
-                choices.Settle(null, new int[0]);
+                choices.Settle(null, new LobbyPlayer[0]);
                 return;
             }
 
@@ -349,9 +349,9 @@ namespace Bumpolino.Networking
             if (isHost) players = lobby.Players.ToArray();
             if (!isAdmitted) return;
 
-            var others = players.Where(player => player.PC != Here).Select(player => player.Marker).ToArray();
+            var others = players.Where(player => player.PC != Here).ToArray();
             var isUpToDate = isHost || news.Answered == messagesSent;
-            choices.Settle(isUpToDate ? players.Where(player => player.PC == Here).Select(player => player.Marker).ToArray() : null, others);
+            choices.Settle(isUpToDate ? players.Where(player => player.PC == Here).ToArray() : null, others);
             if (isUpToDate) told = choices.Players.Select(Describe).ToArray();
         }
 
@@ -381,12 +381,22 @@ namespace Bumpolino.Networking
             if (lobby.Players.Count == 0) return;
             racing.Clear();
             racing.UnionWith(lobby.ReadyPCs);
+            // Somebody may have left since the last game. In the menu they see why it can't go on.
+            if (TeamProblem != null)
+            {
+                EndRaceForAll();
+                return;
+            }
             if (cup != null) cupPCs.UnionWith(racing.Select(pc => idsOfPCs[pc]));
             onTrack.Clear();
             weather = RaceSetup.DrawWeather(options, cup);
             raceNumber++;
             TellNews();
         }
+
+        /// <summary>What is wrong with the Teams of those who are going to play. Null if nothing is, and in any other contest.</summary>
+        TeamProblem? TeamProblem => options.Contest != ContestKind.Autoball ? null
+            : TeamRules.ProblemWith(lobby.Players.Where(player => racing.Contains(player.PC)).Select(player => player.Team.Value).ToArray(), options.Bots != null);
 
         public override void EndRace()
         {
@@ -403,7 +413,7 @@ namespace Bumpolino.Networking
         }
 
         LobbyPlayer Describe(PlayerChoice player) =>
-            new LobbyPlayer { Model = models.NumberOf(player.Model), Marker = player.Marker, IsReady = player.IsReady, Name = player.Name };
+            new LobbyPlayer { Model = models.NumberOf(player.Model), Marker = player.Marker, Team = player.WantedTeam, IsReady = player.IsReady, Name = player.Name };
 
         void Update()
         {

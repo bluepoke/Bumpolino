@@ -20,11 +20,14 @@ namespace Bumpolino.Tests
             (Award.ThirstyTank, new AwardCounts { SecondsLimping = 41.7f }, 41),
             (Award.Bather, new AwardCounts { SecondsInWater = 30f }, 30),
             (Award.OffRoader, new AwardCounts { SecondsBesideRoad = 70f }, 70),
-            (Award.LostSoul, new AwardCounts { CheckpointsMissed = 6 }, 6)
+            (Award.LostSoul, new AwardCounts { CheckpointsMissed = 6 }, 6),
+            (Award.TopScorer, new AwardCounts { Goals = 4 }, 4),
+            (Award.BrickWall, new AwardCounts { ShotsStopped = 7 }, 7),
+            (Award.OwnGoalHero, new AwardCounts { OwnGoals = 2 }, 2)
         };
 
         [Test]
-        public void There_is_an_Award_for_everything_that_somebody_can_stand_out_with([Range(0, 9)] int kind, [Values(1, 2, 8)] int players)
+        public void There_is_an_Award_for_everything_that_somebody_can_stand_out_with([Range(0, 12)] int kind, [Values(1, 2, 8)] int players)
         {
             var (award, counts, number) = StandingOut[kind];
             var given = AwardRules.Give(new[] { counts }.Concat(new AwardCounts[players - 1]).ToArray());
@@ -33,7 +36,7 @@ namespace Bumpolino.Tests
         }
 
         [Test]
-        public void Eight_who_each_stand_out_with_something_else_all_get_the_Award_for_it([Values(0, 1, 2)] int first)
+        public void Eight_who_each_stand_out_with_something_else_all_get_the_Award_for_it([Values(0, 2, 5)] int first)
         {
             var some = StandingOut.Skip(first).Take(8).ToArray();
             Assert.That(AwardRules.Give(some.Select(one => one.counts).ToArray()).Select(given => given.Award), Is.EqualTo(some.Select(one => one.award)));
@@ -129,7 +132,7 @@ namespace Bumpolino.Tests
             return new AwardCounts
             {
                 BumpsCaused = Some(9), BumpsTaken = Some(9), CrashesCaused = Some(3), Ejections = ejections, HardestJolt = ejections > 0 ? 14 + Some(20) : 0,
-                PowerUpsUsed = Some(8), SecondsLimping = Some(30), SecondsInWater = Some(20), SecondsBesideRoad = Some(50), CheckpointsMissed = Some(3)
+                PowerUpsUsed = Some(8), SecondsLimping = Some(30), SecondsInWater = Some(20), SecondsBesideRoad = Some(50), CheckpointsMissed = Some(3), Goals = Some(5), OwnGoals = Some(2), ShotsStopped = Some(5)
             };
         }
 
@@ -145,6 +148,9 @@ namespace Bumpolino.Tests
             Award.Bather => (int)counts.SecondsInWater,
             Award.OffRoader => (int)counts.SecondsBesideRoad,
             Award.LostSoul => counts.CheckpointsMissed,
+            Award.TopScorer => counts.Goals,
+            Award.BrickWall => counts.ShotsStopped,
+            Award.OwnGoalHero => counts.OwnGoals,
             _ => counts.BumpsCaused + counts.BumpsTaken
         };
     }

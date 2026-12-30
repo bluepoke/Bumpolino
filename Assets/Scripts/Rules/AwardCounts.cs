@@ -16,5 +16,13 @@ namespace Bumpolino.Rules
         public float SecondsInWater;
         public float SecondsBesideRoad;
         public int CheckpointsMissed;
+
+        /// <summary>In Autoball, for the own Team.</summary>
+        public int Goals;
+
+        public int OwnGoals;
+
+        /// <summary>In front of the own Goal.</summary>
+        public int ShotsStopped;
     }
 }

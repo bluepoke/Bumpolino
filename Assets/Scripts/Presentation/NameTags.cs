@@ -65,7 +65,7 @@ namespace Bumpolino.Presentation
                     continue;
                 }
 
-                (tag.Place, tag.PlaceBelow) = PlacesBeside(vehicle, size, screen, view, rings, found);
+                (tag.Place, tag.PlaceBelow) = PlacesBeside(vehicle, race is Autoball, size, screen, view, rings, found);
                 tag.Middle = OnScreen(screen, view, place).y;
                 if (!shown.Contains(tag)) shown.Add(tag);
             }
@@ -87,14 +87,16 @@ namespace Bumpolino.Presentation
             return new Tag { Plate = plate, Vehicle = vehicle };
         }
 
+        /// <param name="hasPennant">Which must not be covered either.</param>
         /// <returns>Where a name is if nothing is in its way, and the height that it has if there is no room above the Vehicle.</returns>
-        static (Rect above, float below) PlacesBeside(Vehicle vehicle, Vector2 size, Vector2 screen, Camera view, IReadOnlyDictionary<Vehicle, RingOnScreen> rings, FoundPowerUps found)
+        static (Rect above, float below) PlacesBeside(Vehicle vehicle, bool hasPennant, Vector2 size, Vector2 screen, Camera view, IReadOnlyDictionary<Vehicle, RingOnScreen> rings, FoundPowerUps found)
         {
             var picture = OnScreen(screen, view);
             var away = Vector3.ProjectOnPlane(view.transform.forward, Vector3.up).normalized * Reach;
             var middle = vehicle.transform.position;
             var (highest, lowest) = (float.PositiveInfinity, float.NegativeInfinity);
             foreach (var edge in new[] { Vector3.up * Top, away, -away }) Include(OnScreen(screen, view, view.WorldToViewportPoint(middle + edge * vehicle.Size)).y);
+            if (hasPennant) Include(OnScreen(screen, view, view.WorldToViewportPoint(TeamPennant.TopOf(vehicle, view))).y);
             if (rings.TryGetValue(vehicle, out var ring))
             {
                 Include(ring.All.yMin);

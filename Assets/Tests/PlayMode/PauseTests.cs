@@ -202,6 +202,31 @@ namespace Bumpolino.Tests
         }
 
         [UnityTest]
+        public IEnumerator Autoball_stands_still_too_and_begins_afresh_with_the_same_Teams()
+        {
+            var player = new PlayerChoice(new DeviceShare(gamepad));
+            player.ChangeTeam();
+            new RaceSetup(new[] { player }, new GameOptions { Contest = ContestKind.Autoball, Bots = BotChoice.Easy }).StartRace();
+            yield return null;
+            yield return null;
+            var interrupted = Object.FindAnyObjectByType<Autoball>();
+            var team = interrupted.TeamOf(Player);
+            TestScene.StartRace(interrupted);
+            interrupted.Ball.Body.linearVelocity = Vector3.right * 10f;
+            yield return Tap(keyboard.escapeKey);
+            var place = interrupted.Ball.transform.position;
+            var played = interrupted.Game.SecondsPlayed;
+            for (var i = 0; i < 10; i++) yield return null;
+            Assert.That((interrupted.Ball.transform.position, interrupted.Game.SecondsPlayed), Is.EqualTo((place, played)));
+
+            yield return Tap(keyboard.escapeKey);
+            yield return Choose("Restart Autoball");
+            var autoball = Object.FindAnyObjectByType<Autoball>();
+            Assert.That(autoball, Is.Not.SameAs(interrupted));
+            Assert.That((autoball.Clock.Phase, autoball.TeamOf(Player)), Is.EqualTo((RacePhase.Gathering, team)));
+        }
+
+        [UnityTest]
         public IEnumerator A_network_game_goes_on_and_everybody_can_choose_what_is_up_to_them()
         {
             yield return StartRace();

@@ -35,12 +35,15 @@ namespace Bumpolino.Simulation
         readonly PowerUps powerUps;
         readonly Venue venue;
         readonly float reaction;
+        readonly System.Func<Vehicle, bool> isFriend;
 
         float secondsSuitable;
 
         /// <param name="reaction">s until it uses an opportunity.</param>
-        public PowerUpSense(Vehicle vehicle, Venue venue, float reaction)
+        /// <param name="isFriend">Whom it does no harm. Nobody if there is none.</param>
+        public PowerUpSense(Vehicle vehicle, Venue venue, float reaction, System.Func<Vehicle, bool> isFriend = null)
         {
+            this.isFriend = isFriend ?? (_ => false);
             this.vehicle = vehicle;
             this.venue = venue;
             this.reaction = reaction / 2f;
@@ -73,34 +76,37 @@ namespace Bumpolino.Simulation
         bool IsSuitable(bool isTimeForTurbo, bool isTimeForMagnet) => powerUps.State.Carried switch
         {
             PowerUp.Turbo => isTimeForTurbo,
-            PowerUp.OilSlick => IsAnybodyWithin(-FarthestForOil, -ClosestForOil, WidthOfWay),
+            PowerUp.OilSlick => IsAnybodyWithin(-FarthestForOil, -ClosestForOil, WidthOfWay, isTarget: true),
             PowerUp.Shield => IsThreatened(),
-            PowerUp.GiantCar => IsAnybodyWithin(0f, ReachOfGiant, WidthOfGiant),
+            PowerUp.GiantCar => IsAnybodyWithin(0f, ReachOfGiant, WidthOfGiant, isTarget: true),
             PowerUp.JumpSpring => CanHopOverSomething(),
-            PowerUp.BoxingGlove => powerUps.VehicleAhead() is { } target && !target.State.IsShielded && OffsetOf(target).z > ClosestForGlove,
+            PowerUp.BoxingGlove => powerUps.VehicleAhead() is { } target && !IsFriend(target) && !target.State.IsShielded && OffsetOf(target).z > ClosestForGlove,
             PowerUp.Magnet => isTimeForMagnet && powerUps.VehicleToPullTo() is { } next && OffsetOf(next).z > ClosestForMagnet && Mathf.Abs(OffsetOf(next).x) < WidthOfGiant,
             PowerUp.BeeSwarm => powerUps.FirstOne() is { } first && !first.State.IsShielded,
             PowerUp.ScareHorn => powerUps.State.AreBeesComing || powerUps.State.HasBees || CanScareSomebody(),
             _ => false
         };
 
+        bool IsFriend(PowerUps other) => isFriend(other.GetComponent<Vehicle>());
+
         bool CanScareSomebody()
         {
             foreach (var other in PowerUps.All)
             {
                 var way = other.transform.position - body.position;
-                if (other != powerUps && !other.State.IsShielded && way.magnitude < ReachOfHorn && !Bridge.IsBetweenLevels(way)) return true;
+                if (other != powerUps && !IsFriend(other) && !other.State.IsShielded && way.magnitude < ReachOfHorn && !Bridge.IsBetweenLevels(way)) return true;
             }
             return false;
         }
 
         /// <param name="from">m in front of the Vehicle, negative behind it.</param>
         /// <param name="width">m to either side.</param>
-        bool IsAnybodyWithin(float from, float to, float width)
+        /// <param name="isTarget">Whether friends don't count.</param>
+        bool IsAnybodyWithin(float from, float to, float width, bool isTarget = false)
         {
             foreach (var other in PowerUps.All)
             {
-                if (other == powerUps || Bridge.IsBetweenLevels(other.transform.position - body.position)) continue;
+                if (other == powerUps || isTarget && IsFriend(other) || Bridge.IsBetweenLevels(other.transform.position - body.position)) continue;
                 var offset = OffsetOf(other);
                 if (offset.z > from && offset.z < to && Mathf.Abs(offset.x) < width) return true;
             }

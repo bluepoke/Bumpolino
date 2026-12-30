@@ -296,6 +296,21 @@
     -unity-text-align: middle-left;
 }
 
+.lobby-player > .team {
+    width: 48px;
+    height: 48px;
+    margin: 0 0 0 4px;
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.stripes {
+    background-image: url("project://database/Assets/Textures/Symbols/Pennant%20Stripes.png");
+}
+
+.dots {
+    background-image: url("project://database/Assets/Textures/Symbols/Pennant%20Dots.png");
+}
+
 .lobby-player.is-ready .lobby-player-state {
     color: rgb(110, 214, 96);
 }
@@ -567,6 +582,18 @@
 
 .knockout-one-left {
     background-image: url("project://database/Assets/Textures/Help/Knockout%20Winner.png");
+}
+
+.autoball-teams {
+    background-image: url("project://database/Assets/Textures/Help/Autoball%20Teams.png");
+}
+
+.autoball-goal {
+    background-image: url("project://database/Assets/Textures/Help/Autoball%20Goal.png");
+}
+
+.autoball-next-goal {
+    background-image: url("project://database/Assets/Textures/Help/Autoball%20Stadium.png");
 }
 
 .help-moment {

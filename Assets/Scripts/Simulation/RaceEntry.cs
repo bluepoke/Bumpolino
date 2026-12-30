@@ -31,6 +31,9 @@ namespace Bumpolino.Simulation
         /// <summary>Those from the Races before in a Cup.</summary>
         public readonly int CupPoints;
 
+        /// <summary>The one that its Player has chosen for Autoball. Null for a Bot, and on a PC that follows the Host.</summary>
+        public Team? ChosenTeam { get; set; }
+
         /// <summary>1 for the first one. Only known on a PC that follows the Host.</summary>
         public int Position { get; set; }
 

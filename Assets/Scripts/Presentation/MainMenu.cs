@@ -85,6 +85,10 @@ namespace Bumpolino.Presentation
         /// <summary>Whether the Players here can choose to have a Half of the screen each.</summary>
         bool CanSplitScreen => ShowsOptions && choices.Players.Count == SplitScreen.Halves;
 
+        /// <summary>Why Autoball can't be started with those who are here. Null if it can, and in any other contest.</summary>
+        TeamProblem? TeamProblem => Settled.Contest != ContestKind.Autoball ? null
+            : TeamRules.ProblemWith(NetworkPlay.Together is { } together ? together.Players.Select(player => player.Team ?? default).ToArray() : choices.Players.Select(player => player.Team).ToArray(), Settled.Bots != null);
+
         bool ShowsOptions => page == Page.Options;
 
         bool IsLookingForGames => page is Page.LanGames or Page.ServerGames;
@@ -168,6 +172,12 @@ namespace Bumpolino.Presentation
             AddOption("bots", () => ShowsOptions, () => Texts.Get($"bots.{Settled.Bots?.ToString() ?? "none"}"), steps => Settled.Bots = Next(BotChoices, Settled.Bots, steps));
             AddOption("refuelling", () => ShowsOptions && Settled.Contest == ContestKind.Race, () => Texts.Get(Settled.HasRefuelling ? "menu.on" : "menu.off"), _ => Settled.HasRefuelling = !Settled.HasRefuelling);
             // Those are up to each PC.
+            for (var i = 0; i < LocalPlayers.MostPlayers; i++)
+            {
+                var number = i;
+                rows.Add(new MenuRow(list, () => Texts.Get("menu.team", NameOf(number)), () => ShowsOptions && Settled.Contest == ContestKind.Autoball && number < choices.Players.Count,
+                    () => Texts.Get($"team.{choices.Players[number].Team}"), _ => choices.Players[number].ChangeTeam(), () => true));
+            }
             AddOption("view", () => CanSplitScreen, () => Texts.Get(options.HasSplitScreen ? "menu.split-screen" : "menu.shared-zoom"), _ => options.HasSplitScreen = !options.HasSplitScreen, isShared: false);
             AddOption("halves", () => CanSplitScreen && options.HasSplitScreen, TextForHalves, _ => options.AreHalvesSwapped = !options.AreHalvesSwapped, isShared: false);
             AddOption("screen-shake", () => ShowsOptions, () => Texts.Get(options.HasScreenShake ? "menu.on" : "menu.off"), _ => options.HasScreenShake = !options.HasScreenShake, isShared: false);
@@ -200,7 +210,7 @@ namespace Bumpolino.Presentation
             selected = start;
 
             void AddOption(string what, Func<bool> isOffered, Func<string> value, Action<int> change, bool isShared = true) =>
-                rows.Add(new MenuRow(list, what, isOffered, value, change, () => !isShared || !IsGuest));
+                rows.Add(new MenuRow(list, () => Texts.Get($"menu.{what}"), isOffered, value, change, () => !isShared || !IsGuest));
         }
 
         static string TextForVolume(int volume) => volume == 0 ? Texts.Get("menu.off") : volume.ToString();
@@ -436,6 +446,7 @@ namespace Bumpolino.Presentation
 
         void StartRace()
         {
+            if (TeamProblem != null) return;
             if (NetworkPlay.Together is { } together)
             {
                 // It takes everybody there at the same time.
@@ -467,7 +478,7 @@ namespace Bumpolino.Presentation
             for (var i = 0; i < cards.Count; i++) cards[i].Display(i, i < choices.Players.Count ? choices.Players[i] : null, choices.HasRoom, markers);
             for (var i = 0; i < rows.Count; i++) rows[i].Display(rows[i] == selected);
             show.Display(choices.Players);
-            lobby.Display(NetworkPlay.Together?.Players);
+            lobby.Display(NetworkPlay.Together?.Players, Settled.Contest == ContestKind.Autoball);
             var isOnServer = NetworkPlay.Together is { IsOnServer: true };
             Show(title, !isOnServer && !isReading);
             Show(gameTitle, isOnServer && !isReading ? TitleOfGame() : "");
@@ -483,16 +494,19 @@ namespace Bumpolino.Presentation
         /// <summary>What everybody is waiting for, or why something did not work. Empty if there is nothing to say.</summary>
         string Notice()
         {
-            if (!Play) return "";
+            var teamProblem = TeamProblem is { } wrong && ShowsOptions && (isSettingUpRace || !IsAlone) ? Texts.Get($"menu.teams.{wrong}") : "";
+            if (!Play) return teamProblem;
             if (Play.IsJoining) return Texts.Get(page == Page.LanGames ? "menu.joining" : page == Page.NewGame ? "menu.creating" : "menu.joining-online");
             if (NetworkPlay.Together is { } together)
                 return together.IsMissingRace ? Texts.Get("menu.race-is-running")
+                    : teamProblem != "" ? teamProblem
                     : !together.AreAllReady ? Texts.Get("menu.waiting-for-players")
                     : together.IsLeader ? ""
                     : together is { IsOnServer: true, Leader: var (number, name) } ? Texts.Get("menu.waiting-for", Texts.NameOf(name, number)) : Texts.Get("menu.waiting-for-host");
             if (isCodeTooShort) return Texts.Get("menu.code-too-short", JoinCode.FewestLetters, JoinCode.MostLetters);
             if (page == Page.JoinCode) return Texts.Get("menu.asks-for-code", selectedGame.Name);
             if (IsLookingForGames && isTooFull) return Texts.Get("menu.no-room", choices.Players.Count);
+            if (teamProblem != "") return teamProblem;
             if (Play.LastEnd != null) return WhyEnded();
             return page switch
             {

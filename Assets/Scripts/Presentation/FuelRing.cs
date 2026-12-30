@@ -56,16 +56,8 @@ namespace Bumpolino.Presentation
             renderer.SetPropertyBlock(properties);
         }
 
-        /// <summary>A whole one in any colour, which says nothing about fuel.</summary>
-        public void Show(Vector3 middle, Vector3 beginning, float radius, Color colour)
-        {
-            Lay(middle, beginning, radius);
-            properties.SetFloat(FuelId, 1f);
-            properties.SetColor(ColourId, colour);
-            renderer.SetPropertyBlock(properties);
-        }
-
-        void Lay(Vector3 middle, Vector3 beginning, float radius)
+        /// <summary>Only lays it around a Vehicle, to say something else than its fuel with another material.</summary>
+        public void Lay(Vector3 middle, Vector3 beginning, float radius)
         {
             transform.SetPositionAndRotation(middle, Quaternion.identity);
             var below = Ground.At(middle);

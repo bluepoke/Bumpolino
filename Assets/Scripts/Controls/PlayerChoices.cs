@@ -12,7 +12,7 @@ namespace Bumpolino.Controls
         readonly int markers;
         readonly GameOptions options;
         readonly List<PlayerChoice> players = new List<PlayerChoice>();
-        IReadOnlyCollection<int> takenByOthers = new int[0];
+        IReadOnlyCollection<LobbyPlayer> others = new LobbyPlayer[0];
 
         /// <param name="markers">How many Player Markers there are.</param>
         /// <param name="options">Tell what was chosen the last time.</param>
@@ -22,14 +22,14 @@ namespace Bumpolino.Controls
             this.models = models;
             this.markers = markers;
             this.options = options;
-            foreach (var player in before) players.Add(new PlayerChoice(player.Share) { Model = player.Model, Marker = player.Marker, Name = player.Name });
+            players.AddRange(before.Select(player => player.Again()));
         }
 
         /// <summary>In the order in which they have joined.</summary>
         public IReadOnlyList<PlayerChoice> Players => players;
 
         /// <summary>There are as many Player Markers as places in a Race.</summary>
-        public bool HasRoom => players.Count < LocalPlayers.MostPlayers && players.Count + takenByOthers.Count < markers;
+        public bool HasRoom => players.Count < LocalPlayers.MostPlayers && players.Count + others.Count < markers;
 
         public bool AreAllReady => players.Count > 0 && players.All(player => player.IsReady);
 
@@ -74,14 +74,14 @@ namespace Bumpolino.Controls
         }
 
         /// <summary>Takes over what was agreed with the other PCs.</summary>
-        /// <param name="agreed">The Player Markers of those here, only as many as have found room. Null if there is nothing new.</param>
-        /// <param name="others">The Player Markers of those on other PCs.</param>
-        public void Settle(IReadOnlyList<int> agreed, IReadOnlyCollection<int> others)
+        /// <param name="agreed">Those here with the Player Markers and the Teams that they have got, only as many as have found room. Null if there is nothing new.</param>
+        /// <param name="onOtherPCs">Those on other PCs.</param>
+        public void Settle(IReadOnlyList<LobbyPlayer> agreed, IReadOnlyCollection<LobbyPlayer> onOtherPCs)
         {
-            takenByOthers = others;
+            others = onOtherPCs;
             if (agreed == null) return;
             if (players.Count > agreed.Count) players.RemoveRange(agreed.Count, players.Count - agreed.Count);
-            for (var i = 0; i < players.Count; i++) players[i].Marker = agreed[i];
+            for (var i = 0; i < players.Count; i++) (players[i].Marker, players[i].Team) = (agreed[i].Marker, agreed[i].Team ?? players[i].Team);
         }
 
         /// <summary>The one who types a name. Meanwhile the keys mean nothing else. Null if nobody does.</summary>
@@ -93,7 +93,8 @@ namespace Bumpolino.Controls
             players.Add(new PlayerChoice(share)
             {
                 Model = ModelNamed(model),
-                Marker = NextFree(marker, 1)
+                Marker = NextFree(marker, 1),
+                Team = TeamRules.Smaller(players.Select(player => player.Team).Concat(others.Select(player => player.Team ?? default)))
             });
         }
 
@@ -150,7 +151,7 @@ namespace Bumpolino.Controls
             for (var i = 0; i < markers && IsTaken(); i++) marker = (marker + step + markers) % markers;
             return marker;
 
-            bool IsTaken() => takenByOthers.Contains(marker) || players.Any(player => player != asking && player.Marker == marker);
+            bool IsTaken() => others.Any(player => player.Marker == marker) || players.Any(player => player != asking && player.Marker == marker);
         }
     }
 }

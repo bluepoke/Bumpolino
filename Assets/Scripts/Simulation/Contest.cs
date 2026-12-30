@@ -148,11 +148,13 @@ namespace Bumpolino.Simulation
         /// <param name="playerNumber">Counted from 1. None for a Bot.</param>
         /// <param name="entrant">Only in a Cup, which also decides where it starts.</param>
         /// <param name="playerName">Empty for a Bot, and for a Player without one.</param>
-        public void Enter(Vehicle vehicle, int? marker = null, int? playerNumber = null, CupEntrant? entrant = null, string playerName = "")
+        /// <param name="team">For which the Player wants to play. Only matters in Autoball.</param>
+        public void Enter(Vehicle vehicle, int? marker = null, int? playerNumber = null, CupEntrant? entrant = null, string playerName = "", Team? team = null)
         {
             var free = Enumerable.Range(0, StartPlaces).Except(entries.Select(other => other.Marker)).ToArray();
             var entry = new RaceEntry(vehicle, marker is { } wanted && free.Contains(wanted) ? wanted : free[0], playerNumber, playerName, entrant?.Racer, entrant?.Points ?? 0);
             entry.Counts = entrant?.Counts ?? default;
+            entry.ChosenTeam = team;
             entry.PlaceAt(entrant is { } placed ? StartPose(placed.StartPlace) : PoseWithMostRoom(Enumerable.Range(0, Places).Select(StartPose), entry));
             PrepareForStart(entry);
             Add(entry);

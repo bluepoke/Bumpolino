@@ -10,7 +10,7 @@ using static Bumpolino.Presentation.Elements;
 namespace Bumpolino.Presentation
 {
     /// <summary>
-    /// Tells the Players on this PC when to start, their laps or points and Power-Ups, how much of a Derby is left, the Goals in Autoball, and the result of all that and of the Cup. In a
+    /// Tells the Players on this PC when to start, their laps or points and Power-Ups, how much of a Derby is left, the Goals in Autoball and where the Ball is, and the result of all that and of the Cup. In a
     /// Split Screen what belongs to one Player is in their Half.
     /// </summary>
     [RequireComponent(typeof(UIDocument))]
@@ -18,6 +18,9 @@ namespace Bumpolino.Presentation
     {
         const float SecondsGreenIsShown = 1.5f;
         const float SecondsOutIsShown = 3f;
+
+        /// <summary>From left to right, like their Goals.</summary>
+        static readonly Team[] Teams = { Team.Stripes, Team.Dots };
 
         // Of the plate for the winner of a Cup, as in its style.
         const float ShareOfWidth = 0.96f;
@@ -29,6 +32,7 @@ namespace Bumpolino.Presentation
 
         readonly List<Label> laps = new List<Label>();
         readonly List<VisualElement> powerUps = new List<VisualElement>();
+        readonly List<VisualElement> pennants = new List<VisualElement>();
         readonly List<Label> personalMessages = new List<Label>();
         IReadOnlyList<PlayerView> views;
         VisualElement divider;
@@ -42,7 +46,9 @@ namespace Bumpolino.Presentation
         VisualElement places;
         VisualElement names;
         VisualElement champion;
+        VisualElement scoreboard;
         Label clock;
+        BallArrows ballArrows;
         VisualElement last;
         VisualElement symbolOfLast;
         Label nameOfLast;
@@ -61,6 +67,13 @@ namespace Bumpolino.Presentation
             names = root.Q("names");
             champion = root.Q("champion");
             clock = root.Q<Label>("clock");
+            ballArrows = new BallArrows(root.Q("ball-arrows"));
+            scoreboard = root.Q("scoreboard");
+            if (race is Autoball && scoreboard.childCount == 1)
+            {
+                foreach (var team in Teams) ShowTeam(Add(scoreboard, new VisualElement(), "team"), team);
+                scoreboard[1].SendToBack();
+            }
             last = root.Q("last");
             last.Clear();
             symbolOfLast = Add(last, new VisualElement(), "symbol");
@@ -78,11 +91,15 @@ namespace Bumpolino.Presentation
             for (var i = 0; i < progresses.Length; i++)
             {
                 laps[i].text = progresses[i].IsOut ? Texts.Get("knockout.out") : HowFar(players.Vehicles[i]);
+                if (race is Autoball teams) ShowTeam(pennants[i], teams.TeamOf(players.Vehicles[i]));
                 ShowPowerUp(powerUps[i], players.Vehicles[i].GetComponent<PowerUps>().State.Carried);
                 Show(personalMessages[i], isOver ? "" : MessageFor(players.Vehicles[i], progresses[i]), around: personalMessages[i].parent);
             }
             ShowLights(race.Clock);
             Show(clock, TextFor(race.Clock));
+            // Beside the Goals.
+            foreach (var team in scoreboard.Query("team").ToList()) Show(team, race.Clock.Phase is RacePhase.Underway or RacePhase.Over && !IsGreenShown(race.Clock));
+            ballArrows.Show(isOver ? null : (race as Autoball)?.Ball, views);
             ShowLast((race as Race)?.LastOne);
             if (SplitScreen.AreResultsDue(race) && champion.childCount == 0 && HaveResultsChanged())
             {
@@ -94,12 +111,8 @@ namespace Bumpolino.Presentation
                     results.parent.AddToClassList("side-by-side");
                     ListCupStandings();
                 }
-                if (race is Autoball autoball)
-                {
-                    Add(results, new Label($"{GoalsIn(autoball.Game)}. {WhoHasWon(autoball.Game)}"), "heading");
-                    results.AddToClassList("of-teams");
-                }
-                ListResults();
+                if (race is Autoball autoball) ListTeams(autoball);
+                else ListResults();
             }
             if (ceremony && ceremony.IsShowing && champion.childCount == 0) ShowCeremony();
         }
@@ -116,12 +129,14 @@ namespace Bumpolino.Presentation
             messages.Clear();
             laps.Clear();
             powerUps.Clear();
+            pennants.Clear();
             personalMessages.Clear();
         }
 
         void AddPlayer(Vehicle vehicle)
         {
             var plate = AddPlate(PlaceFor(vehicle, playerDisplays), "player", vehicle);
+            if (race is Autoball) pennants.Add(Add(plate, new VisualElement(), "team"));
             laps.Add(Add(plate, new Label(), "lap"));
             powerUps.Add(Add(plate, new VisualElement(), "power-up"));
             personalMessages.Add(Add(AddPlate(PlaceFor(vehicle, messages), "personal", vehicle), new Label(), "message"));
@@ -190,7 +205,7 @@ namespace Bumpolino.Presentation
         /// <summary>Whether they are not listed like that yet. On a PC that follows the Host the last news of them can come a little late.</summary>
         bool HaveResultsChanged()
         {
-            var now = race.Standings.Select(vehicle => (vehicle, HowFar(vehicle))).ToArray();
+            var now = race.Standings.Select(vehicle => (vehicle, HowFar(vehicle) + OwnGoalsOf(vehicle))).ToArray();
             if (now.SequenceEqual(listed)) return false;
             listed = now;
             return true;
@@ -208,6 +223,39 @@ namespace Bumpolino.Presentation
                 Add(row, new Label(HowFar(vehicle)), "lap");
             }
         }
+
+        /// <summary>
+        /// Side by side, the winner first. The place within a Team means nothing. All Goals of a Team are there: those of its
+        /// Players and the own Goals of the others.
+        /// </summary>
+        void ListTeams(Autoball autoball)
+        {
+            Add(results, new Label(WhoHasWon(autoball.Game)), "heading");
+            var teams = Add(results, new VisualElement(), "team-columns");
+            foreach (var team in Teams.OrderByDescending(autoball.Game.GoalsOf))
+            {
+                var column = Add(teams, new VisualElement(), "team-column");
+                var plate = Add(column, new VisualElement(), "team-plate");
+                plate.AddToClassList("plate");
+                ShowTeam(Add(plate, new VisualElement(), "team"), team);
+                Add(plate, new Label(NameOf(team)), "team-name");
+                Add(plate, new Label(autoball.Game.GoalsOf(team).ToString()), "team-goals");
+                foreach (var vehicle in race.Standings.Where(vehicle => autoball.TeamOf(vehicle) == team))
+                {
+                    var row = AddPlate(column, "result", vehicle);
+                    Add(row, new NameLabel { text = NameOf(vehicle) }, "name");
+                    var goals = Add(row, new VisualElement(), "goals");
+                    Add(goals, new Label(HowFar(vehicle)), "lap");
+                    if (OwnGoalsOf(vehicle) is var own and not "") Add(goals, new Label(own), "own-goals");
+                }
+                var others = team == Team.Stripes ? Team.Dots : Team.Stripes;
+                var given = race.Standings.Where(vehicle => autoball.TeamOf(vehicle) == others).Sum(vehicle => autoball.ScoreOf(vehicle).OwnGoals);
+                if (given > 0) Add(column, new Label(Texts.Get("autoball.own-goals-of", NameOf(others), given)), "plate").AddToClassList("given-goals");
+            }
+        }
+
+        /// <summary>Empty if there are none.</summary>
+        string OwnGoalsOf(Vehicle vehicle) => race is Autoball autoball && autoball.ScoreOf(vehicle).OwnGoals is var own and > 0 ? Texts.Get("autoball.own-goals", own) : "";
 
         void ListCupStandings()
         {
@@ -243,13 +291,13 @@ namespace Bumpolino.Presentation
         static string MessageFor(Vehicle vehicle, RaceProgress progress) => vehicle.SecondsOut < SecondsOutIsShown ? Texts.Get("knockout.you-are-out")
             : progress.SecondsLeftOfStartBoost > 0f ? Texts.Get("race.boost") : "";
 
-        /// <summary>The lap of a Vehicle, the one after which it was out of a Knockout, its points in a Derby, or its Team and its Goals in Autoball.</summary>
+        /// <summary>The lap of a Vehicle, the one after which it was out of a Knockout, its points in a Derby, or its Goals in Autoball.</summary>
         string HowFar(Vehicle vehicle) => race switch
         {
             Derby derby => Texts.Get("derby.points", derby.ScoreOf(vehicle).Points),
             Race { IsKnockout: true } knockout when race.ProgressOf(vehicle).IsOut => Texts.Get("knockout.out-in-lap", knockout.LapOfGoingOut(vehicle)),
             Race { IsKnockout: true } when race.ProgressOf(vehicle).HasFinished => Texts.Get("knockout.won"),
-            Autoball autoball => Texts.Get("autoball.achieved", NameOf(autoball.TeamOf(vehicle)), autoball.ScoreOf(vehicle).Goals),
+            Autoball autoball => Texts.Get("autoball.achieved", autoball.ScoreOf(vehicle).Goals),
             Race when race.ProgressOf(vehicle).HasFinished => Texts.Get("race.finished"),
             Race { Configuration: var configuration } => Texts.Get("race.lap", race.ProgressOf(vehicle).LapOf(configuration), configuration.Laps),
             _ => ""

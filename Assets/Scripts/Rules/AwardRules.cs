@@ -27,7 +27,10 @@ namespace Bumpolino.Rules
             (Award.ThirstyTank, counts => (int)counts.SecondsLimping, 8f),
             (Award.Bather, counts => (int)counts.SecondsInWater, 8f),
             (Award.OffRoader, counts => (int)counts.SecondsBesideRoad, 20f),
-            (Award.LostSoul, counts => counts.CheckpointsMissed, 2f)
+            (Award.LostSoul, counts => counts.CheckpointsMissed, 2f),
+            (Award.TopScorer, counts => counts.Goals, 1f),
+            (Award.BrickWall, counts => counts.ShotsStopped, 2f),
+            (Award.OwnGoalHero, counts => counts.OwnGoals, 0.5f)
         };
 
         /// <summary>

@@ -148,6 +148,9 @@ namespace Bumpolino.Networking
         public int Marker;
         public bool IsReady;
 
+        /// <summary>That for Autoball, or -1 without a wish.</summary>
+        public int Team;
+
         /// <summary>Whatever another PC has sent. Only <see cref="PlayerName.Clean"/> makes sure that it is one.</summary>
         public FixedString32Bytes Name;
 
@@ -157,10 +160,11 @@ namespace Bumpolino.Networking
             Model = player.Model,
             Marker = player.Marker,
             IsReady = player.IsReady,
+            Team = (int?)player.Team ?? -1,
             Name = PlayerName.Clean(player.Name)
         };
 
-        public LobbyPlayer ToPlayer() => new LobbyPlayer { PC = PC, Model = Model, Marker = Marker, IsReady = IsReady, Name = PlayerName.Clean(Name.ToString()) };
+        public LobbyPlayer ToPlayer() => new LobbyPlayer { PC = PC, Model = Model, Marker = Marker, IsReady = IsReady, Team = System.Enum.IsDefined(typeof(Team), Team) ? (Team)Team : null, Name = PlayerName.Clean(Name.ToString()) };
     }
 
     static class PlayerLists

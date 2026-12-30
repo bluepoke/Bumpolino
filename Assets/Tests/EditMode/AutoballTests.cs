@@ -117,6 +117,16 @@ namespace Bumpolino.Tests
                 Is.EqualTo(new[] { Team.Stripes, Team.Dots, Team.Stripes, Team.Dots, Team.Stripes }));
         }
 
+        [Test]
+        public void Whoever_has_chosen_a_Team_plays_for_it_and_the_next_ones_fill_up_the_other()
+        {
+            var scores = new AutoballScores();
+            scores.Enter(Team.Dots);
+            scores.Enter(Team.Dots);
+            for (var i = 0; i < 4; i++) scores.Enter();
+            Assert.That(Enumerable.Range(0, 6).Select(vehicle => scores[vehicle].Team), Is.EqualTo(new[] { Team.Dots, Team.Dots, Team.Stripes, Team.Stripes, Team.Stripes, Team.Dots }));
+        }
+
         // Stripes are 0 and 2, Dots are 1 and 3.
         [Test]
         public void A_Goal_belongs_to_whoever_of_the_scoring_Team_touched_the_Ball_last()

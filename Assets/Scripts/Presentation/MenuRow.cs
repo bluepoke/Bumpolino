@@ -22,11 +22,10 @@ namespace Bumpolino.Presentation
         /// <param name="value">More about it. Can't be changed.</param>
         public MenuRow(VisualElement page, Func<string> name, Func<string> value, Func<bool> isOffered, Action toDo) : this(page, name, value, isOffered) => Do = toDo;
 
-        /// <param name="what">The end of the key of its text.</param>
         /// <param name="change">Goes on by so many values.</param>
         /// <param name="canChange">Whether it is up to the Players here.</param>
-        public MenuRow(VisualElement page, string what, Func<bool> isOffered, Func<string> value, Action<int> change, Func<bool> canChange)
-            : this(page, () => Texts.Get($"menu.{what}"), () => canChange() ? $"< {value()} >" : value(), isOffered)
+        public MenuRow(VisualElement page, Func<string> name, Func<bool> isOffered, Func<string> value, Action<int> change, Func<bool> canChange)
+            : this(page, name, () => canChange() ? $"< {value()} >" : value(), isOffered)
         {
             this.change = change;
             CanChange = canChange;

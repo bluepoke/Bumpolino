@@ -24,13 +24,12 @@ namespace Bumpolino.Rules
             set => scores[vehicle] = value;
         }
 
-        /// <summary>One more Vehicle takes part, in the smaller Team.</summary>
-        public void Enter() => scores.Add(new AutoballScore { Team = NextTeam });
+        /// <summary>One more Vehicle takes part.</summary>
+        /// <param name="team">The one that its Player has chosen. The smaller one without a choice.</param>
+        public void Enter(Team? team = null) => scores.Add(new AutoballScore { Team = team ?? NextTeam });
 
-        /// <summary>That of the next one who enters.</summary>
-        public Team NextTeam => SizeOf(Team.Dots) < SizeOf(Team.Stripes) ? Team.Dots : Team.Stripes;
-
-        int SizeOf(Team team) => scores.Count(score => score.Team == team);
+        /// <summary>That of the next one who enters without a choice.</summary>
+        public Team NextTeam => TeamRules.Smaller(scores.Select(score => score.Team));
 
         /// <summary>A Vehicle and the Ball have hit each other.</summary>
         /// <param name="seconds">Played so far.</param>

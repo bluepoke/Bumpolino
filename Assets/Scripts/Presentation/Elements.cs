@@ -41,6 +41,13 @@ namespace Bumpolino.Presentation
             symbol.style.backgroundImage = marker.Symbol;
         }
 
+        /// <summary>The pennant of a Team. It has the colour and the pattern that its Vehicles have as well.</summary>
+        public static void ShowTeam(VisualElement pennant, Team team)
+        {
+            pennant.EnableInClassList("stripes", team == Team.Stripes);
+            pennant.EnableInClassList("dots", team == Team.Dots);
+        }
+
         /// <summary>Nothing if there is none.</summary>
         public static void ShowPowerUp(VisualElement slot, PowerUp carried)
         {

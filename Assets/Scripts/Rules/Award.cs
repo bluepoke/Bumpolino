@@ -36,6 +36,15 @@ namespace Bumpolino.Rules
         LostSoul,
 
         /// <summary>For the fewest Bumps, caused and taken. The only one that several can get.</summary>
-        CleanDriver
+        CleanDriver,
+
+        /// <summary>For the most Goals.</summary>
+        TopScorer,
+
+        /// <summary>For the most shots stopped in front of the own Goal.</summary>
+        BrickWall,
+
+        /// <summary>For the most own Goals.</summary>
+        OwnGoalHero
     }
 }

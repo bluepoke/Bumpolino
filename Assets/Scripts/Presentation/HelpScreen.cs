@@ -27,7 +27,7 @@ namespace Bumpolino.Presentation
             this.screen = screen;
             this.actions = actions;
             this.models = models;
-            pages = new (string, Action<VisualElement>)[] { ("help.controls", AddControls), ("help.power-ups", AddPowerUps), ("help.vehicles", AddVehicles), ("help.race", AddGoodToKnow), ("help.derby", AddDerby), ("help.knockout", AddKnockout) };
+            pages = new (string, Action<VisualElement>)[] { ("help.controls", AddControls), ("help.power-ups", AddPowerUps), ("help.vehicles", AddVehicles), ("help.race", AddGoodToKnow), ("help.derby", AddDerby), ("help.knockout", AddKnockout), ("help.autoball", AddAutoball) };
         }
 
         public bool IsOnLastPage => page == pages.Length - 1;
@@ -127,6 +127,8 @@ namespace Bumpolino.Presentation
         static void AddDerby(VisualElement page) => AddPictures(page, "derby", "bump", "crash", "three-minutes");
 
         static void AddKnockout(VisualElement page) => AddPictures(page, "knockout", "last-one", "ejector-seat", "one-left");
+
+        static void AddAutoball(VisualElement page) => AddPictures(page, "autoball", "teams", "goal", "next-goal");
 
         /// <summary>A card with a picture and a text for each.</summary>
         static void AddPictures(VisualElement page, string contest, params string[] cards)

@@ -5,8 +5,9 @@ using Random = System.Random;
 namespace Bumpolino.Simulation
 {
     /// <summary>
-    /// Drives a Vehicle in Autoball with the same input as a Player. Always goes for the Ball: gets behind it as seen from the
-    /// Goal of the others, and then pushes it there. Collects Power-Ups on the way and uses them.
+    /// Drives a Vehicle in Autoball with the same input as a Player. Whoever goes for the Ball gets behind it as seen from the
+    /// Goal of the others, and then pushes it there. Another one waits in front of the own Goal and only comes out when the
+    /// Ball is near. All others wait beside it for their turn. Collects Power-Ups on the way and uses them.
     /// </summary>
     sealed class AutoballBot : IVehicleControls
     {
@@ -26,6 +27,19 @@ namespace Bumpolino.Simulation
 
         // Whoever comes too close to the Ball does not care for a crate.
         const float ClosestForCrate = 14f;
+
+        // m from the own Goal. The one who guards it stands there, and goes for the Ball if that is closer than the other one.
+        const float RoomBeforeGoal = 7f;
+        const float ReachOfGuard = 20f;
+
+        // m. Where the others wait: behind the Ball, on the side where there is more room.
+        const float BehindBall = 15f;
+        const float BesideBall = 11f;
+
+        // It stands still there, and only turns if it looks elsewhere.
+        const float CloseEnough = 3.5f;
+        const float WidestWhileWaiting = 50f;
+        const float PaceToTurn = 4f;
 
         readonly Vehicle vehicle;
         readonly Rigidbody body;
@@ -53,7 +67,7 @@ namespace Bumpolino.Simulation
             };
             reaction = slowness * Mathf.Lerp(0.5f, 1f, (float)random.NextDouble());
             wrongBy = whim * Mathf.Lerp(-1f, 1f, (float)random.NextDouble());
-            powerUpSense = new PowerUpSense(vehicle, autoball.Arena, reaction);
+            powerUpSense = new PowerUpSense(vehicle, autoball.Arena, reaction, other => autoball.TeamOf(other) == autoball.TeamOf(vehicle));
             driving = new ArenaDriving(vehicle, autoball.Arena, powerUpSense, random, pace, metresToSeeCrate);
             // Whoever takes over a Vehicle that is already driving is awake.
             if (autoball.Clock.IsRunning) secondsSinceGreen = reaction;
@@ -65,14 +79,45 @@ namespace Bumpolino.Simulation
             if (vehicle.IsHeld || vehicle.IsDriverless) return default;
             secondsSinceGreen += seconds;
             if (secondsSinceGreen < reaction) return default;
+            var place = PlaceToWaitAt(autoball.Roles.Of(vehicle));
+            if (place is { } waiting && driving.DistanceTo(waiting) < CloseEnough)
+            {
+                var still = Wait();
+                still.UsePowerUp = powerUpSense.WantsToUse(isTimeForTurbo: false, isTimeForMagnet: false, seconds);
+                return still;
+            }
             if (driving.IsGettingAway(seconds, out var away, out _)) return away;
 
-            var goal = PlaceToDriveTo(out var pushes);
-            if (!pushes && driving.DistanceTo(goal) > ClosestForCrate && driving.CrateOnTheWay() is { } crate) goal = crate.transform.position;
+            var pushes = false;
+            var goal = place ?? PlaceToDriveTo(out pushes);
+            if (!pushes && driving.DistanceTo(goal) > (place == null ? ClosestForCrate : CloseEnough) && driving.CrateOnTheWay() is { } crate) (goal, place) = (crate.transform.position, null);
             var input = driving.DriveTowards(goal);
+            // So that it does not drive past it.
+            if (place != null) input.Throttle = Mathf.Min(input.Throttle, Mathf.Clamp((driving.DistanceTo(goal) + PaceToTurn - vehicle.ForwardSpeed) / 2f, -1f, 1f));
             var isTimeForTurbo = pushes && driving.DistanceTo(goal) > ClosestForTurbo && Mathf.Abs(driving.AngleTo(goal)) < WidestForTurbo;
             input.UsePowerUp = powerUpSense.WantsToUse(isTimeForTurbo, isTimeForMagnet: false, seconds);
             return input;
+        }
+
+        /// <summary>Null for whoever goes for the Ball.</summary>
+        Vector3? PlaceToWaitAt(AutoballRole role)
+        {
+            if (role == AutoballRole.Attack || !autoball.Ball) return null;
+            var own = Flat(autoball.GoalOf(autoball.TeamOf(vehicle)));
+            var ball = Flat(autoball.Ball.Body.position);
+            var wayOut = ball - own;
+            if (role == AutoballRole.Guard)
+                return wayOut.magnitude < ReachOfGuard || autoball.GoalAhead() == autoball.TeamOf(vehicle) ? (Vector3?)null : own + wayOut.normalized * RoomBeforeGoal;
+            var side = ball.z > autoball.Arena.Middle.z ? -1f : 1f;
+            return Flat(autoball.Arena.Inside(ball - wayOut.normalized * BehindBall + Vector3.forward * (side * BesideBall), RoomToEdge));
+        }
+
+        /// <summary>Stands still and looks towards the Ball. If it does not yet, it backs off in a curve.</summary>
+        VehicleInput Wait()
+        {
+            var angle = driving.AngleTo(autoball.Ball.Body.position);
+            if (Mathf.Abs(angle) < WidestWhileWaiting) return new VehicleInput { Throttle = Mathf.Clamp(-vehicle.ForwardSpeed / 2f, -1f, 1f) };
+            return new VehicleInput { Throttle = Mathf.Clamp((-PaceToTurn - vehicle.ForwardSpeed) / 2f, -1f, 1f), Steer = -Mathf.Sign(angle) };
         }
 
         /// <param name="pushes">Whether it only has to go straight on through the Ball.</param>

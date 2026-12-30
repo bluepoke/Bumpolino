@@ -320,6 +320,42 @@ namespace Bumpolino.Tests
         }
 
         [UnityTest]
+        public IEnumerator Everybody_plays_for_the_Team_that_they_have_chosen_and_so_does_a_Bot_that_takes_over()
+        {
+            yield return OpenGame(bots: false, contest: ContestKind.Autoball);
+            Assert.That(NetworkPlay.Current.Players.Select(player => player.Team), Is.EqualTo(new Team?[] { Team.Stripes, Team.Dots }));
+            yield return ChangeTeamOf(2);
+            Assert.That(NetworkPlay.Current.Players.Select(player => player.Team), Is.All.EqualTo(Team.Stripes));
+            Assert.That(TestScene.Shown("notice"), Does.StartWith("Without Bots"));
+            yield return ChangeTeamOf(1);
+            Assert.That(TestScene.Shown("notice"), Is.Empty);
+            for (var i = 0; i < 20 && !Selected.StartsWith("Start "); i++) yield return Tap(gamepads[0].dpad.down);
+            yield return StartRace();
+            var autoball = Object.FindAnyObjectByType<Autoball>();
+            var players = Object.FindAnyObjectByType<LocalPlayers>().Vehicles;
+            Assert.That(players.Select(autoball.TeamOf), Is.EqualTo(new[] { Team.Dots, Team.Stripes }));
+            yield return WaitUntil(() => autoball.Clock.IsRunning, 12f);
+
+            // As if it belonged to a PC that is gone.
+            var lost = players[1].GetComponent<NetworkVehicle>();
+            lost.Assign(lost.Place, new NetworkId { Value = 99 }, 1);
+            var hasTouched = false;
+            autoball.Ball.Touched += vehicle => hasTouched |= vehicle == players[1];
+            yield return WaitUntil(() => hasTouched, 12f);
+            Assert.That((autoball.TeamOf(players[1]), autoball.PlayerNumberOf(players[1])), Is.EqualTo((Team.Stripes, (int?)2)));
+            // Nothing is in its way.
+            players[0].PlaceAt(autoball.Arena.Inside(autoball.Arena.Middle + new Vector3(-99f, 0.75f, -99f), 3f), Quaternion.identity);
+            yield return WaitUntil(() => autoball.Game.GoalsOfStripes == 1, 60f);
+            Assert.That(autoball.ScoreOf(players[1]).Goals, Is.EqualTo(1), "for its own Team, and nobody defends the other Goal");
+
+            IEnumerator ChangeTeamOf(int player)
+            {
+                for (var i = 0; i < 20 && Selected != $"Team of Player {player}"; i++) yield return Tap(gamepads[0].dpad.up);
+                yield return Tap(gamepads[0].dpad.right);
+            }
+        }
+
+        [UnityTest]
         public IEnumerator A_Knockout_goes_on_until_one_is_left_and_a_Bot_takes_over_for_a_lost_PC()
         {
             yield return OpenGame(isCup: true, contest: ContestKind.Knockout);

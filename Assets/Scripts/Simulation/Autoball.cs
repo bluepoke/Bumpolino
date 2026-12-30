@@ -20,7 +20,12 @@ namespace Bumpolino.Simulation
 
         [SerializeField] Arena arena;
 
+        // m/s across the field, up to which nobody has to stop the Ball.
+        const float SlowestShot = 6f;
+
         readonly AutoballScores scores = new AutoballScores();
+        readonly ShotStops stops = new ShotStops();
+        readonly List<Vehicle> touching = new List<Vehicle>();
         Ball ball;
         AutoballGame game;
         Team? goal;
@@ -31,6 +36,9 @@ namespace Bumpolino.Simulation
         internal override IReadOnlyCollection<PowerUp> LeftOutPowerUps => NotForTeams;
 
         public Arena Arena => arena;
+
+        /// <summary>What each Bot does for its Team.</summary>
+        internal AutoballRoles Roles { get; private set; }
 
         /// <summary>The Goals of both Teams and how much of the time is over.</summary>
         public AutoballGame Game => game;
@@ -81,14 +89,17 @@ namespace Bumpolino.Simulation
         protected override void Awake()
         {
             base.Awake();
-            Entered += (_, _) => scores.Enter();
+            Roles = new AutoballRoles(this);
+            Entered += (_, _) => scores.Enter(Entries[Entries.Count - 1].ChosenTeam);
         }
 
         int NumberOf(Vehicle vehicle) => Entries.TakeWhile(entry => entry.Vehicle != vehicle).Count();
 
         void CountTouch(Vehicle vehicle)
         {
-            if (Clock.IsRunning && game.Stage == AutoballStage.Playing && NumberOf(vehicle) < scores.Count) scores.CountTouch(NumberOf(vehicle), game.SecondsPlayed);
+            if (!Clock.IsRunning || game.Stage != AutoballStage.Playing || NumberOf(vehicle) >= scores.Count) return;
+            scores.CountTouch(NumberOf(vehicle), game.SecondsPlayed);
+            if (!touching.Contains(vehicle)) touching.Add(vehicle);
         }
 
         private protected override Pose StartPose(int number) => StartPose((Team)(number % 2), number / 2);
@@ -104,8 +115,11 @@ namespace Bumpolino.Simulation
         }
 
         // Its Team is only known now.
-        private protected override void PrepareForStart(RaceEntry entry) =>
-            entry.PlaceAt(StartPose(scores.NextTeam, Enumerable.Range(0, scores.Count).Count(i => scores[i].Team == scores.NextTeam)));
+        private protected override void PrepareForStart(RaceEntry entry)
+        {
+            var team = entry.ChosenTeam ?? scores.NextTeam;
+            entry.PlaceAt(StartPose(team, Enumerable.Range(0, scores.Count).Count(i => scores[i].Team == team)));
+        }
 
         private protected override IEnumerable<Pose> ResetPoses(RaceEntry entry) =>
             arena.ResetPoses(entry.Place).Select(ground => new Pose(ground.position + ground.up * RideHeight, ground.rotation));
@@ -113,6 +127,8 @@ namespace Bumpolino.Simulation
         private protected override RaceClock NextClock(RaceFacts facts, float deltaTime)
         {
             game = AutoballRules.Step(game, Clock, goal, deltaTime);
+            // At once, because this one may end the game.
+            if (goal != null) UpdateStandings();
             goal = null;
             return AutoballRules.StepClock(Clock, game, facts, deltaTime);
         }
@@ -123,19 +139,46 @@ namespace Bumpolino.Simulation
             if (game.Stage == AutoballStage.KickOff && game.SecondsInStage == 0f) KickOff();
             if (!Clock.IsRunning || game.Stage != AutoballStage.Playing) return;
             Ball.Step(deltaTime);
+            CountStops(deltaTime);
             var side = arena.GoalAround(Ball.Body.position, Ball.Radius);
             if (side != 0)
             {
                 goal = SideOf(Team.Stripes) == side ? Team.Dots : Team.Stripes;
                 scores.CountGoal(goal.Value, game.SecondsPlayed);
+                for (var i = 0; i < Entries.Count; i++) (Entries[i].Counts.Goals, Entries[i].Counts.OwnGoals) = (scores[i].Goals, scores[i].OwnGoals);
+                stops.Forget();
             }
-            else if (arena.IsLost(Ball.Body.position) || Ball.SecondsStanding >= SecondsUntilStuck) Ball.PlaceAt(arena.Middle, HeightToDropFrom);
+            else if (arena.IsLost(Ball.Body.position) || Ball.SecondsStanding >= SecondsUntilStuck)
+            {
+                Ball.PlaceAt(arena.Middle, HeightToDropFrom);
+                stops.Forget();
+            }
+        }
+
+        /// <summary>For the Awards.</summary>
+        void CountStops(float deltaTime)
+        {
+            var stopped = stops.Step(GoalAhead(), touching.Select(vehicle => (NumberOf(vehicle), TeamOf(vehicle))).ToArray(), deltaTime);
+            touching.Clear();
+            if (stopped is { } number) Entries[number].Counts.ShotsStopped++;
+        }
+
+        /// <summary>The Team whose Goal the Ball is going to get into if nobody touches it. Null if it is slow or still far away.</summary>
+        internal Team? GoalAhead()
+        {
+            var velocity = Ball.Body.linearVelocity;
+            if (Mathf.Abs(velocity.x) < SlowestShot) return null;
+            var team = SideOf(Team.Stripes) == (int)Mathf.Sign(velocity.x) ? Team.Stripes : Team.Dots;
+            var way = GoalOf(team) - Ball.Body.position;
+            var seconds = Mathf.Abs(way.x / velocity.x);
+            return Mathf.Abs(way.x) < arena.Size.x / 2f && Mathf.Abs(way.z - velocity.z * seconds) < arena.Goals.x / 2f ? team : (Team?)null;
         }
 
         /// <summary>Puts everybody and the Ball back where they were in the beginning.</summary>
         void KickOff()
         {
             Ball.PlaceAt(arena.Middle, 0f);
+            touching.Clear();
             for (var i = 0; i < Entries.Count; i++)
                 Entries[i].PlaceAt(StartPose(scores[i].Team, Enumerable.Range(0, i).Count(before => scores[before].Team == scores[i].Team)));
         }
