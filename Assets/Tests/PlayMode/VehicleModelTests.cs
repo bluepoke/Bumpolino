@@ -18,6 +18,7 @@ namespace Bumpolino.Tests
         const string SportsCar = "Sports Car";
         const string BumperCar = "Bumper Car";
         const string Tractor = "Tractor";
+        const string IceCreamVan = "Ice Cream Van";
 
         VehicleModels models;
 
@@ -55,7 +56,7 @@ namespace Bumpolino.Tests
         }
 
         [UnityTest]
-        public IEnumerator The_Bumper_Car_turns_in_the_fastest_and_the_mini_comes_next()
+        public IEnumerator The_Bumper_Car_turns_in_the_fastest_the_ice_cream_van_comes_next_and_then_the_mini()
         {
             yield return TestScene.Load();
             var vehicle = TestScene.FindVehicle();
@@ -69,6 +70,8 @@ namespace Bumpolino.Tests
             });
             AssertIsAhead(turned, BumperCar, by: 1.1f);
             turned.Remove(BumperCar);
+            AssertIsAhead(turned, IceCreamVan, by: 1.1f);
+            turned.Remove(IceCreamVan);
             AssertIsAhead(turned, Mini, by: 1.1f);
         }
 
@@ -109,7 +112,7 @@ namespace Bumpolino.Tests
         }
 
         [UnityTest]
-        public IEnumerator The_pickup_and_the_tractor_are_harder_to_push_aside_than_the_light_ones()
+        public IEnumerator The_pickup_and_the_tractor_are_harder_to_push_aside_than_the_light_ones_and_the_ice_cream_van_is_the_easiest()
         {
             yield return TestScene.Load();
             var bumped = TestScene.FindVehicle();
@@ -124,8 +127,9 @@ namespace Bumpolino.Tests
                 return bumped.transform.position.z - TestScene.OpenGround.z;
             });
             foreach (var heavy in new[] { Pickup, Tractor })
-                foreach (var other in new[] { Mini, Buggy, SportsCar })
+                foreach (var other in new[] { Mini, Buggy, SportsCar, IceCreamVan })
                     Assert.That(pushed[heavy], Is.LessThan(pushed[other] / 1.15f), $"{heavy} against {other}");
+            AssertIsAhead(pushed, IceCreamVan, by: 1.15f);
         }
 
         [UnityTest]
@@ -162,18 +166,23 @@ namespace Bumpolino.Tests
         }
 
         [UnityTest]
-        public IEnumerator The_sports_car_slides_the_furthest_in_a_corner()
+        public IEnumerator The_sports_car_slides_the_furthest_in_a_corner_and_the_ice_cream_van_comes_next()
         {
             yield return TestScene.Load();
             var vehicle = TestScene.FindVehicle();
 
-            AssertStandsOut(SportsCar, by: 1.15f, model =>
+            var slid = Measure(model =>
             {
                 Prepare(vehicle, model, TestScene.OpenGround, heading: 90f);
                 TestScene.Simulate(0.9f, (vehicle, new VehicleInput { Throttle = 1f }));
                 TestScene.Simulate(0.8f, (vehicle, new VehicleInput { Throttle = 0.7f, Steer = 1f }));
                 return Vector3.Angle(vehicle.transform.forward, vehicle.GetComponent<Rigidbody>().linearVelocity);
             });
+            AssertIsAhead(slid, SportsCar, by: 1.05f);
+            var others = slid.Where(each => each.Key != SportsCar).ToDictionary(each => each.Key, each => each.Value);
+            AssertIsAhead(others, IceCreamVan, by: 1.1f);
+            slid.Remove(IceCreamVan);
+            AssertIsAhead(slid, SportsCar, by: 1.15f);
         }
 
         [UnityTest]
@@ -201,9 +210,6 @@ namespace Bumpolino.Tests
             Assert.That(seconds.Max() / seconds.Min(), Is.LessThan(1.04f));
         }
 
-        /// <summary>One is ahead of all others in something, by at least this factor.</summary>
-        void AssertStandsOut(string name, float by, System.Func<VehicleModel, float> measure) => AssertIsAhead(Measure(measure), name, by);
-
         /// <summary>By the names of the Vehicle Models.</summary>
         Dictionary<string, float> Measure(System.Func<VehicleModel, float> measure)
         {
@@ -212,6 +218,7 @@ namespace Bumpolino.Tests
             return measured;
         }
 
+        /// <summary>One is ahead of all others in something, by at least this factor.</summary>
         static void AssertIsAhead(Dictionary<string, float> measured, string name, float by)
         {
             foreach (var other in measured.Keys.Where(other => other != name))

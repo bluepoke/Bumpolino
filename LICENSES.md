@@ -51,6 +51,7 @@ All were mixed for this game, from the recordings named here and from synthesise
 | `Engine` | Engines | https://opengameart.org/content/racing-car-engine-sound-loops<br>https://opengameart.org/content/car-sound-effects-pack-low-quality | domasx2, GGBotNet | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | `Electric Motor`, `Lightning` | Motor and lightning of the Bumper Car | made for this game | | |
 | `Tractor Engine` | Engine of the tractor | made for this game | | |
+| `Ice Cream Jingle` | Jingle of the ice cream van, a tune of its own | made for this game | | |
 | `Wheels Asphalt`, `Wheels Paving`, `Wheels Sand` | Wheels on asphalt, paving and sand | https://opengameart.org/content/fantozzis-footsteps-grasssand-stone | Fantozzi | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | `Wheels Grass` | Wheels on grass | https://opengameart.org/content/fantozzis-footsteps-grasssand-stone<br>https://opengameart.org/content/different-steps-on-wood-stone-leaves-gravel-and-mud | Fantozzi, TinyWorlds | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | `Wheels Gravel` | Wheels on gravel | https://opengameart.org/content/different-steps-on-wood-stone-leaves-gravel-and-mud<br>https://opengameart.org/content/42-snow-and-gravel-footsteps<br>https://opengameart.org/content/fantozzis-footsteps-grasssand-stone | TinyWorlds, Corsica_S, Fantozzi | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |

@@ -424,7 +424,7 @@ namespace Bumpolino.Tests
             yield return Tap(keyboard.dKey);
             yield return Tap(keyboard.dKey);
             Assert.That(HelpPage, Is.EqualTo("< Vehicles >"));
-            Assert.That(TestScene.AllShown("help-name"), Is.EqualTo(new[] { "Buggy", "Mini", "Pickup", "Sports car", "Bumper Car", "Tractor" }));
+            Assert.That(TestScene.AllShown("help-name"), Is.EqualTo(new[] { "Buggy", "Mini", "Pickup", "Sports car", "Bumper Car", "Tractor", "Ice cream van" }));
         }
 
         [UnityTest]

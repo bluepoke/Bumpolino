@@ -12,6 +12,7 @@ namespace Bumpolino.Presentation
         [SerializeField, Tooltip("In the same order")] MeshFilter[] rims;
         [SerializeField] Renderer roof;
         [SerializeField] Transform driver;
+        [SerializeField, Tooltip("On the roof of the ice cream van")] GameObject iceCreamCone;
 
         Vehicle vehicle;
 
@@ -33,6 +34,7 @@ namespace Bumpolino.Presentation
             for (var i = 0; i < rims.Length; i++) rims[i].sharedMesh = model.RimOf(i);
             roof.sharedMaterial = model.Roof;
             driver.localPosition = model.DriverPlace;
+            iceCreamCone.SetActive(model.HasIceCreamCone);
             GetComponent<MarkerBearer>().Paint = model.Paint;
         }
     }

@@ -12,7 +12,7 @@ namespace Bumpolino.Tests
     public class VehicleLookTests
     {
         /// <summary>The names of all Vehicle Models.</summary>
-        internal static readonly string[] Models = { "Buggy", "Mini", "Pickup", "Sports Car", "Bumper Car", "Tractor" };
+        internal static readonly string[] Models = { "Buggy", "Mini", "Pickup", "Sports Car", "Bumper Car", "Tractor", "Ice Cream Van" };
 
         readonly string model;
         GameObject vehicle;
@@ -87,6 +87,45 @@ namespace Bumpolino.Tests
                 var covered = Physics.RaycastAll(above, Vector3.down, 5f).Any(hit => hit.collider is MeshCollider);
                 Assert.That(covered, Is.EqualTo(!isSportsCar && !(isTractor && wheel.Contains("Front"))), wheel);
             }
+        }
+
+        /// <summary>The camera looks down the least when the Players are close together.</summary>
+        [Test]
+        public void The_Driver_and_the_symbol_are_easy_to_see_from_the_camera_whichever_way_it_drives([Values(42f, 62f)] float down)
+        {
+            vehicle.GetComponent<Rigidbody>().isKinematic = true;
+            foreach (var part in vehicle.transform.Find("Look").GetComponentsInChildren<MeshFilter>()) part.gameObject.AddComponent<MeshCollider>();
+            Physics.SyncTransforms();
+            var helmet = vehicle.transform.Find("Look/Driver/Head/Helmet").GetComponent<Collider>();
+            var bodywork = vehicle.transform.Find("Look/Body").GetComponent<Collider>();
+            var symbol = vehicle.transform.TransformPoint(0f, 0.5f, bodywork.GetComponent<Renderer>().sharedMaterial.GetFloat("_SymbolMiddle"));
+
+            const int directions = 24;
+            var hidden = 0;
+            for (var i = 0; i < directions; i++)
+            {
+                var view = Quaternion.Euler(down, i * 360f / directions, 0f);
+                Assert.That(Seen(view, helmet.bounds.center, 0.45f, helmet, helmet.transform.parent), Is.GreaterThan(0.5f), $"helmet, {view.eulerAngles.y} degrees");
+                if (Seen(view, symbol, 0.4f, bodywork, bodywork.transform) < 0.5f) hidden++;
+            }
+            // Its own Driver is in front of it when it drives straight away from a flat camera.
+            Assert.That(hidden, Is.LessThanOrEqualTo(down < 50f ? directions / 6 : 0));
+        }
+
+        /// <returns>How much of a thing is not hidden, compared to how it would be without the rest of the Vehicle.</returns>
+        /// <param name="whole">What it is a part of, which may be in front of it.</param>
+        static float Seen(Quaternion view, Vector3 middle, float reach, Collider thing, Transform whole)
+        {
+            var (seen, all) = (0, 0);
+            for (var x = -1f; x <= 1.01f; x += 0.1f)
+                for (var y = -1f; y <= 1.01f; y += 0.1f)
+                {
+                    var ray = new Ray(middle + view * new Vector3(x * reach, y * reach, -10f), view * Vector3.forward);
+                    if (new Vector2(x, y).magnitude > 1f || !thing.Raycast(ray, out var hit, 20f)) continue;
+                    all++;
+                    if (Physics.RaycastAll(ray, hit.distance - 0.02f).All(other => other.collider is not MeshCollider || other.collider.transform.IsChildOf(whole))) seen++;
+                }
+            return seen / (float)all;
         }
 
         [Test]

@@ -195,6 +195,8 @@ vehicle.Bumper Car = Bumper Car
 vehicle.Bumper Car.about = Slow, but the most agile, and it Bumps hard. Hardly gets along beside the road.
 vehicle.Tractor = Tractor
 vehicle.Tractor.about = Heavy and slow to get going, but nobody is faster beside the road.
+vehicle.Ice Cream Van = Ice cream van
+vehicle.Ice Cream Van.about = Light and agile, but drifts early and is easily pushed away.
 
 track.RaceCircuit = Race circuit
 track.City = City

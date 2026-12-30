@@ -27,6 +27,8 @@ namespace Bumpolino.Simulation
         [SerializeField, Tooltip("m from the middle of the Vehicle. Only if it is electric")] Vector3 poleTip;
         [SerializeField, Tooltip("Puffs out of a chimney instead of the exhausts at the rear")] bool hasChimney;
         [SerializeField, Tooltip("m from the middle of the Vehicle. Only if it has a chimney")] Vector3 chimneyTip;
+        [SerializeField, Tooltip("Goes round and round as long as it has a Turbo. None for most")] AudioClip turboSound;
+        [SerializeField, Tooltip("A huge ice cream cone wobbles on its roof")] bool hasIceCreamCone;
 
         public VehicleStats Stats => stats;
 
@@ -47,6 +49,12 @@ namespace Bumpolino.Simulation
 
         /// <summary>In local space. Only if it has a chimney.</summary>
         public Vector3 ChimneyTip => chimneyTip;
+
+        /// <summary>Goes round and round as long as it has a Turbo. Null for most.</summary>
+        public AudioClip TurboSound => turboSound;
+
+        /// <summary>A huge ice cream cone wobbles on its roof.</summary>
+        public bool HasIceCreamCone => hasIceCreamCone;
 
         public IReadOnlyList<Mesh> Parts => parts;
 

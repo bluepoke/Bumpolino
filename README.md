@@ -11,7 +11,7 @@ A cute arcade racing game in a toy world. Up to eight Vehicles race on compact T
 - **Autoball:** two Teams, a big Ball and two Goals in a stadium. Whoever has more Goals after three minutes wins, and after a draw the next Goal does.
 - **Knockout:** the last one of every lap is out and leaves with an ejector seat, until only one is left. A sign shows who has to hurry.
 - **Weather:** sun, rain, a moonlit night or left to chance. Rain makes everything slippery and leaves more puddles. Only the rink of the bumper cars always stays dry. At night, headlights, street lamps, lit windows and campfires shine, and everything drives as in the sun.
-- **Six Vehicle Models:** buggy, mini, pickup, sports car, Bumper Car and tractor, which differ in shape and handling.
+- **Seven Vehicle Models:** buggy, mini, pickup, sports car, Bumper Car, tractor and ice cream van, which differ in shape and handling.
 - **Nine Power-Ups:** Turbo, Oil Slick, Shield, Giant Car, Jump Spring, Boxing Glove, Magnet, Bee Swarm and Scare Horn.
 - **Awards:** after a Race, a Derby, a Knockout or a Cup every Player gets a funny title, from Battering Ram to Clean Driver, so that whoever came last has something to laugh about too.
 - **Refuelling:** whoever runs out of fuel can only crawl to the Pit Lane. It can be switched off.

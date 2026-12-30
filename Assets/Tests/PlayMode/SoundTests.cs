@@ -235,6 +235,51 @@ namespace Bumpolino.Tests
         }
 
         [UnityTest]
+        public IEnumerator An_ice_cream_van_plays_its_jingle_as_long_as_it_has_a_Turbo_and_nobody_else_does()
+        {
+            yield return Load(model: TestScene.ModelNamed("Ice Cream Van"));
+            TestScene.PlaceOnRoad(race.Track, vehicle, 50f);
+            yield return Drive(0.3f, FullThrottle);
+            Assert.That(VolumeOfJingle(), Is.Zero);
+            yield return UseTurbo(vehicle);
+            yield return Drive(0.5f, FullThrottle);
+            Assert.That(VolumeOfJingle(), Is.GreaterThan(0.1f));
+            yield return Drive(2.5f, FullThrottle);
+            Assert.That(VolumeOfJingle(), Is.Zero);
+
+            var other = TestScene.Join();
+            TestScene.PlaceOnRoad(race.Track, other, 50f);
+            yield return UseTurbo(other);
+            yield return Drive(0.5f);
+            Assert.That(other.GetComponent<PowerUps>().State.HasTurbo, Is.True);
+            Assert.That(VolumeOfJingle(), Is.Zero);
+        }
+
+        [UnityTest]
+        public IEnumerator Several_ice_cream_vans_play_one_jingle_together()
+        {
+            var van = TestScene.ModelNamed("Ice Cream Van");
+            yield return Load(model: van);
+            TestScene.PlaceOnRoad(race.Track, vehicle, 50f);
+            for (var i = 1; i < Race.StartPlaces; i++)
+            {
+                var other = TestScene.Join();
+                other.Model = van;
+                TestScene.PlaceOnRoad(race.Track, other, 50f + 8f * i);
+            }
+            yield return UseTurbo(vehicle);
+            yield return Drive(0.5f);
+            var one = VolumeOfJingle();
+            foreach (var other in race.Standings.Where(other => other != vehicle).ToArray())
+            {
+                yield return UseTurbo(other);
+                yield return Drive(0.1f);
+            }
+            Assert.That(race.Standings.Count(other => other.GetComponent<PowerUps>().State.HasTurbo), Is.GreaterThan(5));
+            Assert.That(VolumeOfJingle(), Is.EqualTo(one).Within(0.02f), "and no louder than one");
+        }
+
+        [UnityTest]
         public IEnumerator An_engine_turns_faster_when_the_Vehicle_accelerates()
         {
             yield return Load();
@@ -320,6 +365,9 @@ namespace Bumpolino.Tests
 
         static float VolumeOf(string clip) => Sources(clip).Single().volume;
 
+        /// <summary>However many play it.</summary>
+        static float VolumeOfJingle() => Sources("Ice Cream Jingle").Where(source => source.isPlaying).Sum(source => source.volume);
+
         Sound[] Sounds() => heard.Select(what => what.sound).ToArray();
 
         /// <summary>One Player is there, and everything after that is written down.</summary>
@@ -336,6 +384,15 @@ namespace Bumpolino.Tests
             yield return null;
             heard.Clear();
             Object.FindAnyObjectByType<Loudspeaker>().Played += (sound, by) => heard.Add((sound, by));
+        }
+
+        IEnumerator UseTurbo(Vehicle user)
+        {
+            // Whoever has joined after the start is not let go by the Race, which stands still here.
+            user.IsHeld = false;
+            user.GetComponent<PowerUps>().TryCollect(PowerUp.Turbo);
+            TestScene.Simulate(Time.captureDeltaTime, race.Standings.Select(each => (each, each == user ? UsesPowerUp : default)).ToArray());
+            yield return null;
         }
 
         /// <summary>Straight on at some speed, long enough to be heard.</summary>

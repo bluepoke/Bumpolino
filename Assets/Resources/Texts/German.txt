@@ -195,6 +195,8 @@ vehicle.Bumper Car = Autoscooter
 vehicle.Bumper Car.about = Langsam, aber der Wendigste, und er rempelt hart. Neben der Straße kommt er kaum voran.
 vehicle.Tractor = Traktor
 vehicle.Tractor.about = Kommt schwer in Fahrt, aber neben der Straße ist keiner schneller.
+vehicle.Ice Cream Van = Eiswagen
+vehicle.Ice Cream Van.about = Leicht und wendig, driftet aber früh und lässt sich leicht wegschubsen.
 
 track.RaceCircuit = Rennstrecke
 track.City = Stadt
