@@ -286,8 +286,9 @@ namespace Bumpolino.Tests
             var arrived = sent.ToOptions();
             Assert.That((arrived.Contest, arrived.Track, arrived.Arena), Is.EqualTo((contest, "City", "Scrapyard")));
             var isDerby = contest == ContestKind.Derby;
-            Assert.That(arrived.Venue, Is.EqualTo(isDerby ? "Scrapyard" : "City"));
-            Assert.That(IsPossible(SentOptions.Of(chosen, isDerby ? "City" : "Scrapyard")), Is.False, "a Derby only in an Arena, and a Race only on a Track");
+            var isAutoball = contest == ContestKind.Autoball;
+            Assert.That(arrived.Venue, Is.EqualTo(isAutoball ? "Stadium" : isDerby ? "Scrapyard" : "City"));
+            if (!isAutoball) Assert.That(IsPossible(SentOptions.Of(chosen, isDerby ? "City" : "Scrapyard")), Is.False, "a Derby only in an Arena, and a Race only on a Track");
             sent.Contest = (ContestKind)77;
             Assert.That(IsPossible(sent), Is.False, "another PC can send anything");
         }
