@@ -401,9 +401,12 @@
 }
 
 .scoreboard > .team {
-    width: 88px;
-    height: 88px;
-    margin: 0 12px;
+    width: 108px;
+    height: 108px;
+    margin: 0 8px;
+    padding: 0;
+    border-radius: 18px;
+    background-color: rgba(32, 44, 70, 0.82);
 }
 
 /* The results of both Teams side by side. */

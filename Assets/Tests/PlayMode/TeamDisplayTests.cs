@@ -94,6 +94,7 @@ namespace Bumpolino.Tests
             Assert.That(TestScene.Results(), Is.EqualTo(new[] { "Player 3, Goals: 1", "Player 1, Goals: 0", "Player 2, Goals: 1, Own Goals: 2", "Player 4, Goals: 0" }));
             Assert.That(TestScene.Screen.Query<Label>(className: "given-goals").ToList().Select(label => label.text), Is.EqualTo(new[] { "Own Goals by Dots: 2" }));
             Assert.That(PennantsIn("team-plate"), Is.EqualTo(new[] { "stripes", "dots" }));
+            Assert.That(PennantsIn("scoreboard"), Is.Empty, "the Goals are in the results now");
         }
 
         [UnityTest]

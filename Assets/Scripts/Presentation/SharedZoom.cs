@@ -189,10 +189,15 @@ namespace Bumpolino.Presentation
         void AddArena()
         {
             visibleRoad.AddRange(arena.Outline);
+            for (var side = -1; side <= 1; side += 2) AddGoal(side);
+        }
+
+        /// <summary>From the line to the back and up to the bar.</summary>
+        void AddGoal(int side)
+        {
             if (arena.Goals.x == 0f) return;
-            for (var side = -1; side <= 1; side += 2)
-                for (var post = -1; post <= 1; post += 2)
-                    visibleRoad.Add(arena.MiddleOfGoal(side) + new Vector3(side * arena.Goals.z, 0f, post * arena.Goals.x / 2f));
+            for (var corner = 0; corner < 8; corner++)
+                visibleRoad.Add(arena.MiddleOfGoal(side) + new Vector3(side * arena.Goals.z * (corner & 1), arena.Goals.y * (corner >> 1 & 1), arena.Goals.x * ((corner >> 2) - 0.5f)));
         }
 
         /// <summary>Collects the road that each Player has to see.</summary>
@@ -227,12 +232,17 @@ namespace Bumpolino.Presentation
             return direction / followed.Count;
         }
 
-        /// <summary>Collects what is around each Player, as far as the Arena reaches. Others can come from anywhere.</summary>
+        /// <summary>Collects what is around each Player, as far as the Arena reaches, and every Goal that is as close. Others can come from anywhere.</summary>
         void LookAround()
         {
             foreach (var vehicle in followed)
+            {
+                var place = vehicle.transform.position;
                 for (var degrees = 0f; degrees < 360f; degrees += DegreesBetweenViews)
-                    visibleRoad.Add(arena.Inside(vehicle.transform.position + Quaternion.Euler(0f, degrees, 0f) * Vector3.forward * metresAround, 0f));
+                    visibleRoad.Add(arena.Inside(place + Quaternion.Euler(0f, degrees, 0f) * Vector3.forward * metresAround, 0f));
+                for (var side = -1; side <= 1; side += 2)
+                    if (Mathf.Abs(arena.MiddleOfGoal(side).x - place.x) < metresAround) AddGoal(side);
+            }
         }
 
         (int? nearest, bool looksBack) LastPlaceOf(Vehicle vehicle) => places.TryGetValue(vehicle, out var known) ? known : ((int?)null, false);

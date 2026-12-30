@@ -101,7 +101,7 @@ namespace Bumpolino.Presentation
             ShowLights(race.Clock);
             Show(clock, TextFor(race.Clock));
             // Beside the Goals.
-            foreach (var team in scoreboard.Query("team").ToList()) Show(team, race.Clock.Phase is RacePhase.Underway or RacePhase.Over && !IsGreenShown(race.Clock));
+            foreach (var team in scoreboard.Query("team").ToList()) Show(team, clock.text != "" && race.Clock.Phase is RacePhase.Underway or RacePhase.Over && !IsGreenShown(race.Clock));
             ballArrows.Show(isOver ? null : (race as Autoball)?.Ball, views);
             ShowLast((race as Race)?.LastOne);
             if (SplitScreen.AreResultsDue(race) && champion.childCount == 0 && HaveResultsChanged())

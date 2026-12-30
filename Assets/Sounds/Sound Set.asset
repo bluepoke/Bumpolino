@@ -165,3 +165,12 @@ MonoBehaviour:
     volume: 0.85
     clips:
     - {fileID: 8300000, guid: d1438f5eb1e8532e9241ebd7728ee30d, type: 3}
+  - sound: 34
+    volume: 0.6
+    clips:
+    - {fileID: 8300000, guid: c287f37061e7413db58ba3f72f0ea47e, type: 3}
+  - sound: 35
+    volume: 0.8
+    clips:
+    - {fileID: 8300000, guid: 8af9303ea62047a386e3d75aa8f3a5c3, type: 3}
+    - {fileID: 8300000, guid: 6ddf646618bc41eb8bc88702ab5530c9, type: 3}
