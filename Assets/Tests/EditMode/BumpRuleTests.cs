@@ -29,6 +29,14 @@ namespace Bumpolino.Tests
         }
 
         [Test]
+        public void Whoever_did_most_of_the_driving_has_rammed_the_other()
+        {
+            Assert.That(BumpRules.HasRammed(new Impact(ownSpeed: 30f, othersSpeed: 0f)), Is.True);
+            Assert.That(BumpRules.HasRammed(new Impact(ownSpeed: 0f, othersSpeed: 30f)), Is.False);
+            Assert.That(BumpRules.HasRammed(new Impact(ownSpeed: 15f, othersSpeed: 15f)), Is.False, "nobody more than the other");
+        }
+
+        [Test]
         public void A_light_touch_is_no_Bump()
         {
             Assert.That(BumpsAfter(new Impact(ownSpeed: 0f, othersSpeed: 2f)), Is.Zero);

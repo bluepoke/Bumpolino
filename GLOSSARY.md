@@ -191,7 +191,7 @@ A collision between two **Vehicles**, stronger than a mere touch and weaker than
 _Avoid_: Collision, accident
 
 **Crash**:
-A violent impact with a **Vehicle** or **Obstacle** that triggers an **Ejection**. The other **Vehicle** has caused it, and nobody has if it was an **Obstacle**.
+A violent impact with a **Vehicle** or **Obstacle** that triggers an **Ejection**. The other **Vehicle** has caused it. Nobody has if it was an **Obstacle**, or if the **Driver** was ejected by ramming the other **Vehicle**.
 _Avoid_: Collision, accident
 
 **Ejection**:

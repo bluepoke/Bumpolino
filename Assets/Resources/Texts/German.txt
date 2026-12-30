@@ -169,8 +169,8 @@ track.Desert = Wüste
 track.Beach = Strand
 track.Mountains = Gebirge
 track.Forest = Wald
-track.RoundArena = Derby, rund (Probe)
-track.RectangularArena = Derby, rechteckig (Probe)
+track.Scrapyard = Derby, Schrottplatz (Probe)
+track.BumperCarRink = Derby, Autoscooter (Probe)
 
 weather.Sun = Sonne
 weather.Rain = Regen

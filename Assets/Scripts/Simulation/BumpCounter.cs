@@ -25,8 +25,8 @@ namespace Bumpolino.Simulation
         public event Action<Vehicle> Bumped;
 
         /// <summary>
-        /// Raised like <see cref="Bumped"/> when the Driver was ejected by a Crash. Nobody has caused one into an Obstacle, so
-        /// there it comes with null. How hard it was is in the state of the Ejection.
+        /// Raised like <see cref="Bumped"/> when the Driver was ejected by a Crash. Nobody has caused one into an Obstacle or
+        /// one of whoever rammed the other, so there it comes with null. How hard it was is in the state of the Ejection.
         /// </summary>
         public event Action<Vehicle> Crashed;
 
@@ -75,14 +75,14 @@ namespace Bumpolino.Simulation
                 var othersSpeed = Vector3.Dot(other.VelocityBeforeStep(contact.point), contact.normal);
                 var impact = new Impact(ownSpeed, othersSpeed, ShareOfWeight(other));
                 // Nobody is left to swear after a Crash. Who was ejected a moment ago swears instead, however violent it was.
-                if (!TryCrash(impact, other) && !ejection.State.IsDriverOut) Judge(impact, 0f, other);
+                if (!TryCrash(impact, BumpRules.HasRammed(impact) ? null : other) && !ejection.State.IsDriverOut) Judge(impact, 0f, other);
             }
             // Loose Obstacles give way.
             else if (hit.TryGetComponent<Obstacle>(out var obstacle) && obstacle is not LooseObstacle)
                 TryCrash(new Impact(ownSpeed, Vector3.Dot(hit.GetPointVelocity(contact.point), contact.normal), othersShareOfWeight: 1f), null);
         }
 
-        /// <param name="cause">None for an Obstacle.</param>
+        /// <param name="cause">None for an Obstacle, and for whoever rammed the other.</param>
         /// <returns>Whether it was one.</returns>
         bool TryCrash(Impact impact, Vehicle cause)
         {

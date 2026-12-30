@@ -262,7 +262,7 @@ namespace Bumpolino.Tests
         }
 
         [UnityTest]
-        public IEnumerator A_Derby_can_be_tried_out_alone_with_Players_and_Bots([Values("Derby, round (trial)", "Derby, rectangular (trial)")] string arena)
+        public IEnumerator A_Derby_can_be_tried_out_alone_with_Players_and_Bots([Values("Derby, scrapyard (trial)", "Derby, bumper cars (trial)")] string arena)
         {
             yield return Tap(gamepads[0].buttonSouth, keyboard.spaceKey);
             yield return Tap(gamepads[0].buttonSouth, keyboard.spaceKey);

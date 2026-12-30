@@ -36,7 +36,7 @@ namespace Bumpolino.Simulation
         static readonly float[] MetresFromReset = { 5f, 10f, 15f };
         const int WaysFromReset = 8;
 
-        [SerializeField, Tooltip("m from edge to edge, to the right and away from the camera")] Vector2 size = new Vector2(60f, 60f);
+        [SerializeField, Tooltip("m from edge to edge, to the right and away from the camera")] Vector2 size = new Vector2(72f, 72f);
         [SerializeField, Min(0f), Tooltip("m. With half of the size or more the Arena is round")] float cornerRadius = 1000f;
 
         Vector3[] outline;

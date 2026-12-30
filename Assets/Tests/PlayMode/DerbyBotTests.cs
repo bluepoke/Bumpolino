@@ -13,7 +13,7 @@ using UnityEngine.TestTools;
 namespace Bumpolino.Tests
 {
     /// <summary>How Bots drive a whole Derby among themselves, and how much happens in it.</summary>
-    [TestFixture("RoundArena"), TestFixture("RectangularArena")]
+    [TestFixture("Scrapyard"), TestFixture("BumperCarRink")]
     public class DerbyBotTests
     {
         const float Minutes = 3f;
@@ -49,7 +49,7 @@ namespace Bumpolino.Tests
         [UnityTest]
         public IEnumerator They_hunt_each_other_in_the_rain_too()
         {
-            if (scene == "RectangularArena") Assert.Ignore("It never rains there");
+            if (scene == "BumperCarRink") Assert.Ignore("It never rains there");
             yield return Drive(BotChoice.Medium, blocks: 0, Weather.Rain);
 
             Assert.That(bumps + crashes, Is.GreaterThan(Minutes * 10f), "hunt each other");
@@ -63,7 +63,7 @@ namespace Bumpolino.Tests
             yield return Drive(BotChoice.Hard, blocks: 5);
 
             Assert.That(bumps + crashes, Is.GreaterThan(Minutes * 10f), "hunt each other");
-            Assert.That(crashesIntoObstacles, Is.LessThan(crashes), "mostly on purpose");
+            Assert.That(crashesOfNobody, Is.LessThan(crashes), "mostly on purpose");
             Assert.That(longestStop, Is.LessThan(15f), "nobody stays in one place");
             Assert.That(resets, Is.LessThanOrEqualTo(MostResets), "seldom stuck");
         }
@@ -91,7 +91,7 @@ namespace Bumpolino.Tests
             Assert.That(seconds, Is.LessThan(6f));
         }
 
-        int bumps, crashes, crashesIntoObstacles, crashesOfRamming, resets;
+        int bumps, crashes, crashesOfNobody, resets;
         float longestStop;
 
         /// <summary>Lets eight Bots drive a whole Derby and notes what happens.</summary>
@@ -115,16 +115,9 @@ namespace Bumpolino.Tests
                 counter.Bumped += _ => bumps++;
                 counter.Crashed += cause =>
                 {
-                    if (!cause)
-                    {
-                        crashesIntoObstacles++;
-                        return;
-                    }
-                    crashes++;
-                    var way = (cause.transform.position - vehicle.transform.position).normalized;
-                    var (own, others) = (Vector3.Dot(vehicle.VelocityBeforeStep(vehicle.transform.position), way), -Vector3.Dot(cause.VelocityBeforeStep(cause.transform.position), way));
-                    // The one that was hit did most of the driving, and still the other one gets the points (#42).
-                    if (own > 0.6f * (own + others)) crashesOfRamming++;
+                    if (cause) crashes++;
+                    // Into an Obstacle, or their own by ramming somebody.
+                    else crashesOfNobody++;
                 };
             }
 
@@ -148,14 +141,14 @@ namespace Bumpolino.Tests
                     else longestStop = Mathf.Max(longestStop, Time.time - moved.time);
                 }
             }
-            TestContext.WriteLine($"{scene}, {choice}, {blocks} blocks: {bumps / Minutes:F1} Bumps and {crashes / Minutes:F1} Crashes per minute, {crashesOfRamming} of {crashes} Crashes hit whoever rammed, "
-                + $"{crashesIntoObstacles} into Obstacles, {resets} Resets, longest stop {longestStop:F0} s, points {string.Join(" ", derby.Standings.Select(vehicle => $"{derby.ScoreOf(vehicle).Points} ({vehicle.Model.name})"))}");
+            TestContext.WriteLine($"{scene}, {choice}, {blocks} blocks: {bumps / Minutes:F1} Bumps and {crashes / Minutes:F1} Crashes per minute, "
+                + $"{crashesOfNobody} Crashes that nobody caused, {resets} Resets, longest stop {longestStop:F0} s, points {string.Join(" ", derby.Standings.Select(vehicle => $"{derby.ScoreOf(vehicle).Points} ({vehicle.Model.name})"))}");
         }
 
         [SetUp]
         public void StartAfresh()
         {
-            bumps = crashes = crashesIntoObstacles = crashesOfRamming = resets = 0;
+            bumps = crashes = crashesOfNobody = resets = 0;
             longestStop = 0f;
         }
     }

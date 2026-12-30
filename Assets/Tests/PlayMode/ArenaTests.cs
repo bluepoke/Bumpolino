@@ -13,7 +13,7 @@ using UnityEngine.TestTools;
 namespace Bumpolino.Tests
 {
     /// <summary>What holds for a Derby in every Arena, faster than real time.</summary>
-    [TestFixture("RoundArena"), TestFixture("RectangularArena")]
+    [TestFixture("Scrapyard"), TestFixture("BumperCarRink")]
     public class ArenaTests
     {
         static readonly VehicleInput FullThrottle = new VehicleInput { Throttle = 1f };
@@ -186,6 +186,18 @@ namespace Bumpolino.Tests
             Ram(vehicles[1], vehicles[0], 34f);
             Assert.That(vehicles.Select(vehicle => derby.ScoreOf(vehicle).Points), Is.EqualTo(new[] { 0, 3, 1 }), "a Crash is no Bump as well");
             Assert.That(derby.Standings, Is.EqualTo(new[] { vehicles[1], vehicles[2], vehicles[0] }));
+        }
+
+        [Test]
+        public void Whoever_rams_somebody_and_is_ejected_gives_them_no_points()
+        {
+            var vehicles = Join(2);
+            TestScene.StartRace(derby);
+            // Only the one that rams is ejected.
+            vehicles[0].GetComponent<PowerUps>().Accept(new PowerUpState { SecondsLeftOfShield = 5f });
+            Ram(vehicles[1], vehicles[0], 34f);
+            Assert.That(vehicles[1].IsDriverless, "there was a Crash");
+            Assert.That(vehicles.Select(vehicle => derby.ScoreOf(vehicle).Points), Is.All.Zero);
         }
 
         [Test]

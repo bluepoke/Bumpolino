@@ -14,12 +14,15 @@ namespace Bumpolino.Rules
         /// <summary>Further impacts within it still belong to the same Bump.</summary>
         internal const float SecondsPerBump = 1f;
 
+        /// <summary>Whether the Vehicle itself drove into the other one, which then has caused nothing.</summary>
+        public static bool HasRammed(Impact impact) => impact.OwnSpeed > impact.Strength * LargestOwnShare;
+
         /// <param name="impact">What the Vehicle was hit by in this step, if anything.</param>
         /// <param name="seconds">How long the step takes.</param>
         public static BumpState Step(BumpState state, Impact? impact, float seconds)
         {
             state.SecondsLeftOfBump = Math.Max(0f, state.SecondsLeftOfBump - seconds);
-            if (!(impact is { } hit) || hit.Strength < WeakestBump || hit.OwnSpeed > hit.Strength * LargestOwnShare) return state;
+            if (!(impact is { } hit) || hit.Strength < WeakestBump || HasRammed(hit)) return state;
 
             if (state.SecondsLeftOfBump == 0f)
             {

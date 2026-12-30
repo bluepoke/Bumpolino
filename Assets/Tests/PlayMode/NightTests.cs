@@ -13,7 +13,7 @@ namespace Bumpolino.Tests
 {
     /// <summary>What the night changes on every Track and in every Arena, and what it does not.</summary>
     [TestFixture("RaceCircuit"), TestFixture("City"), TestFixture("Desert"), TestFixture("Beach"), TestFixture("Mountains"), TestFixture("Forest"),
-     TestFixture("RoundArena"), TestFixture("RectangularArena")]
+     TestFixture("Scrapyard"), TestFixture("BumperCarRink")]
     public class NightTests
     {
         const int Width = 1920;

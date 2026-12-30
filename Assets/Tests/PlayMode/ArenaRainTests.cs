@@ -31,18 +31,18 @@ namespace Bumpolino.Tests
             yield return null;
         }
 
-        IEnumerator LoadRoundArena()
+        IEnumerator LoadScrapyard()
         {
-            yield return Load("RoundArena");
+            yield return Load("Scrapyard");
             derby = Object.FindAnyObjectByType<Derby>();
             arena = derby.Arena;
             Physics.SyncTransforms();
         }
 
         [UnityTest]
-        public IEnumerator It_rains_in_the_round_Arena()
+        public IEnumerator It_rains_in_the_scrapyard()
         {
-            yield return LoadRoundArena();
+            yield return LoadScrapyard();
             Assert.That(arena.Weather, Is.EqualTo(Weather.Rain));
             var look = Object.FindAnyObjectByType<WeatherLook>();
             Assert.That(look.IsRaining, Is.True);
@@ -52,7 +52,7 @@ namespace Bumpolino.Tests
         [UnityTest]
         public IEnumerator Vehicles_slide_farther_there()
         {
-            yield return LoadRoundArena();
+            yield return LoadScrapyard();
             var vehicle = TestScene.Join();
             TestScene.StartRace(derby);
             var wet = SlowedDown(vehicle);
@@ -65,7 +65,7 @@ namespace Bumpolino.Tests
         [UnityTest]
         public IEnumerator A_few_Puddles_lie_inside_and_nobody_starts_in_one()
         {
-            yield return LoadRoundArena();
+            yield return LoadScrapyard();
             Assert.That(arena.Puddles.Count, Is.InRange(3, 5));
             foreach (var puddle in arena.Puddles)
             {
@@ -84,7 +84,7 @@ namespace Bumpolino.Tests
         [UnityTest]
         public IEnumerator It_never_rains_on_the_roofed_one()
         {
-            yield return Load("RectangularArena");
+            yield return Load("BumperCarRink");
             Assert.That(Object.FindAnyObjectByType<Arena>().Weather, Is.EqualTo(Weather.Sun));
         }
 

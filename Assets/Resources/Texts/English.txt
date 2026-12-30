@@ -169,8 +169,8 @@ track.Desert = Desert
 track.Beach = Beach
 track.Mountains = Mountains
 track.Forest = Forest
-track.RoundArena = Derby, round (trial)
-track.RectangularArena = Derby, rectangular (trial)
+track.Scrapyard = Derby, scrapyard (trial)
+track.BumperCarRink = Derby, bumper cars (trial)
 
 weather.Sun = Sun
 weather.Rain = Rain

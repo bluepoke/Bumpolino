@@ -17,7 +17,7 @@ namespace Bumpolino.Controls
         public const string Title = "Title";
 
         // The names of the scenes. The rink has a roof, which is left out of the picture (#51).
-        static readonly string[] Roofed = { "RectangularArena" };
+        static readonly string[] Roofed = { "BumperCarRink" };
         static readonly Weather[] WithoutRain = WeatherRules.All.Where(weather => weather != Weather.Rain).ToArray();
 
         public readonly IReadOnlyList<PlayerChoice> Players;

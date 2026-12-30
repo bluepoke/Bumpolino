@@ -40,7 +40,7 @@ namespace Bumpolino.Simulation
             bumps.Bumped += cause => Count(cause, scores.CountBump);
             bumps.Crashed += cause => Count(cause, scores.CountCrash);
 
-            // At once, because the last one may come just before the end. Nobody gets anything for a Crash into an Obstacle.
+            // At once, because the last one may come just before the end. Nobody gets anything for a Crash that nobody has caused.
             void Count(Vehicle cause, System.Action<int, int, float> points)
             {
                 if (!Clock.IsRunning || !cause) return;
