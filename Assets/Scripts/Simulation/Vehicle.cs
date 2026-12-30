@@ -141,7 +141,7 @@ namespace Bumpolino.Simulation
         /// <summary>How an oil slick steers the Vehicle, first to one side and then to the other.</summary>
         float Swerve => Mathf.Sin((PowerUpRules.SecondsOfSlipping - powerUps.State.SecondsLeftOfSlipping) * SwervesPerSecond * 2f * Mathf.PI);
 
-        /// <summary>Where a wheel touches the ground, or hangs while in the air, in local space.</summary>
+        /// <summary>Where a wheel touches the ground, or hangs while in the air, in local space. At rest on level ground before the first step.</summary>
         public Vector3 WheelContactPoint(int wheel) => wheelContactPoints[wheel];
 
         void Awake()
@@ -154,6 +154,8 @@ namespace Bumpolino.Simulation
             body.linearDamping = 0f;
             body.angularDamping = 0f;
             wheelContactPoints = new Vector3[wheelMounts.Length];
+            // At rest on level ground, for one that is only looked at.
+            for (var i = 0; i < wheelMounts.Length; i++) wheelContactPoints[i] = wheelMounts[i].localPosition + Vector3.down * (SuspensionLength - RestCompression);
         }
 
         /// <summary>Puts it there at rest, together with its Driver.</summary>

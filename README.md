@@ -9,7 +9,7 @@ A cute arcade racing game in a toy world. Up to eight Vehicles race on compact T
 - **Six Tracks:** race circuit, city, desert, beach, mountains and forest, with bridges, tunnels, jumps, puddles and moving Obstacles. Drive them one at a time or as a Cup.
 - **Derby instead of a Race:** three minutes in an enclosed Arena, in which Bumps and Crashes give points, alone, together or as a Cup in both Arenas. One is a scrapyard with a hill to jump over and a crane that swings a wreck through it. The other is a bumper car rink in the middle of a funfair, among spectators who cheer at every Bump.
 - **Weather:** sun, rain, a moonlit night or left to chance. Rain makes everything slippery and leaves more puddles. Only the rink of the bumper cars always stays dry. At night, headlights, street lamps, lit windows and campfires shine, and everything drives as in the sun.
-- **Five Vehicle Models:** buggy, mini, pickup, sports car and Bumper Car, which differ in shape and handling.
+- **Six Vehicle Models:** buggy, mini, pickup, sports car, Bumper Car and tractor, which differ in shape and handling.
 - **Six Power-Ups:** Turbo, Oil Slick, Shield, Giant Car, Jump Spring and Boxing Glove.
 - **Awards:** after a Race, a Derby or a Cup every Player gets a funny title, from Battering Ram to Clean Driver, so that whoever came last has something to laugh about too.
 - **Refuelling:** whoever runs out of fuel can only crawl to the Pit Lane. It can be switched off.

@@ -4,16 +4,21 @@ using UnityEngine;
 
 namespace Bumpolino.Presentation
 {
-    /// <summary>Lets every Vehicle with an engine puff small clouds out of its exhausts, some while it stands and far more when it accelerates.</summary>
+    /// <summary>
+    /// Lets every Vehicle with an engine puff small clouds out of its exhausts, some while it stands and far more when it
+    /// accelerates. Out of a chimney they come one by one and rise.
+    /// </summary>
     [RequireComponent(typeof(ParticleSystem))]
     public sealed class ExhaustFumes : MonoBehaviour
     {
         const float PuffsPerSecondIdle = 9f;
         const float PuffsPerSecondAccelerating = 32f;
+        const float ChimneyPuffsPerSecondIdle = 3f;
+        const float ChimneyPuffsPerSecondAccelerating = 8f;
         const float ShareOfSpeedKept = 0.35f;
         const float SecondsBetweenSearches = 0.5f;
 
-        // m from the middle of the Vehicle, close enough for every Vehicle Model.
+        // m from the middle of the Vehicle, close enough for every Vehicle Model without a chimney.
         static readonly Vector3[] Exhausts = { new Vector3(-0.35f, -0.32f, -2f), new Vector3(0.35f, -0.32f, -2f) };
 
         readonly Dictionary<Vehicle, float> due = new Dictionary<Vehicle, float>();
@@ -43,11 +48,28 @@ namespace Bumpolino.Presentation
         {
             var isAccelerating = vehicle.WantsToAccelerate && !vehicle.IsDriverless;
             due.TryGetValue(vehicle, out var count);
-            count += Time.deltaTime * (isAccelerating ? PuffsPerSecondAccelerating : PuffsPerSecondIdle);
+            var hasChimney = vehicle.Model.HasChimney;
+            var (idle, accelerating) = hasChimney ? (ChimneyPuffsPerSecondIdle, ChimneyPuffsPerSecondAccelerating) : (PuffsPerSecondIdle, PuffsPerSecondAccelerating);
+            count += Time.deltaTime * (isAccelerating ? accelerating : idle);
             var velocity = vehicle.GetComponent<Rigidbody>().linearVelocity;
             for (; count >= 1f; count--)
-                foreach (var exhaust in Exhausts) Emit(vehicle.transform, exhaust, velocity, isAccelerating);
+                if (hasChimney) EmitFromChimney(vehicle, velocity, isAccelerating);
+                else foreach (var exhaust in Exhausts) Emit(vehicle.transform, exhaust, velocity, isAccelerating);
             due[vehicle] = count;
+        }
+
+        /// <summary>Bright enough to be seen on a dark road from far above, and quickly on its way up, so that the Driver stays easy to see.</summary>
+        void EmitFromChimney(Vehicle vehicle, Vector3 velocity, bool isAccelerating)
+        {
+            var grey = Random.Range(0.75f, 0.95f);
+            puffs.Emit(new ParticleSystem.EmitParams
+            {
+                position = vehicle.transform.TransformPoint(vehicle.Model.ChimneyTip),
+                velocity = velocity * ShareOfSpeedKept + Vector3.up * Random.Range(2.2f, 3f),
+                startLifetime = Random.Range(0.6f, 0.9f),
+                startSize = Random.Range(1f, 1.2f) * (isAccelerating ? 1.4f : 1f) * vehicle.Size,
+                startColor = WeatherLook.InThisLight(new Color(grey, grey, grey, 0.8f))
+            }, 1);
         }
 
         void Emit(Transform vehicle, Vector3 exhaust, Vector3 velocity, bool isAccelerating)

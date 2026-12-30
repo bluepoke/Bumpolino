@@ -43,7 +43,7 @@ namespace Bumpolino.Tests
         }
 
         [Test]
-        public void The_edge_throws_every_Vehicle_Model_back_a_little_and_ejects_nobody([Values("Buggy", "Mini", "Pickup", "Sports Car", "Bumper Car")] string model)
+        public void The_edge_throws_every_Vehicle_Model_back_a_little_and_ejects_nobody([ValueSource(typeof(TestScene), nameof(TestScene.VehicleModels))] string model)
         {
             var vehicle = Join(model);
             var body = vehicle.GetComponent<Rigidbody>();

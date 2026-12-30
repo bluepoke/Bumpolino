@@ -87,24 +87,37 @@ namespace Bumpolino.Tests
         }
 
         [UnityTest]
-        public IEnumerator Everybody_chooses_one_of_the_five_Vehicles_for_themselves()
+        public IEnumerator Everybody_chooses_one_of_all_Vehicle_Models_for_themselves()
         {
             yield return Tap(gamepads[0].buttonSouth, keyboard.spaceKey);
             var first = Vehicles()[0].Model;
             var seen = new List<VehicleModel> { Vehicles()[1].Model };
-            for (var i = 0; i < 4; i++)
+            for (var i = 1; i < TestScene.VehicleModels.Length; i++)
             {
                 yield return Tap(keyboard.dKey);
                 seen.Add(Vehicles()[1].Model);
                 Assert.That(TestScene.AllShown("vehicle")[1], Does.Contain(seen.Last().name).IgnoreCase);
             }
-            Assert.That(seen.Distinct().Count(), Is.EqualTo(5));
+            Assert.That(seen.Select(model => model.name), Is.EquivalentTo(TestScene.VehicleModels));
             Assert.That(Vehicles()[0].Model, Is.EqualTo(first), "only their own");
 
             yield return Tap(keyboard.dKey);
             Assert.That(Vehicles()[1].Model, Is.EqualTo(seen.First()), "starts over");
             yield return Tap(keyboard.aKey);
             Assert.That(Vehicles()[1].Model, Is.EqualTo(seen.Last()), "and back again");
+        }
+
+        [UnityTest]
+        public IEnumerator Every_Vehicle_stands_on_all_its_wheels_while_it_is_chosen()
+        {
+            yield return Tap(keyboard.spaceKey);
+            foreach (var _ in TestScene.VehicleModels)
+            {
+                yield return Tap(keyboard.dKey);
+                var vehicle = Vehicles()[0];
+                foreach (var tyre in vehicle.GetComponentsInChildren<MeshRenderer>().Where(part => part.name == "Tyre"))
+                    Assert.That(tyre.bounds.min.y, Is.Zero.Within(0.03f), $"{tyre.transform.parent.name} of the {vehicle.Model.name}");
+            }
         }
 
         [UnityTest]
@@ -378,7 +391,7 @@ namespace Bumpolino.Tests
             yield return Tap(keyboard.dKey);
             yield return Tap(keyboard.dKey);
             Assert.That(HelpPage, Is.EqualTo("< Vehicles >"));
-            Assert.That(TestScene.AllShown("help-name"), Is.EqualTo(new[] { "Buggy", "Mini", "Pickup", "Sports car", "Bumper Car" }));
+            Assert.That(TestScene.AllShown("help-name"), Is.EqualTo(new[] { "Buggy", "Mini", "Pickup", "Sports car", "Bumper Car", "Tractor" }));
         }
 
         [UnityTest]
@@ -390,13 +403,44 @@ namespace Bumpolino.Tests
             for (var page = 0; page < 5; page++)
             {
                 yield return AssertReadable(screenShape);
-                foreach (var plate in TestScene.Screen.Query(className: "help-card").ToList().Concat(TestScene.Screen.Query("help-power-up").ToList()).Concat(TestScene.Screen.Query("help-vehicle").ToList()).Concat(TestScene.Screen.Query("help-line").ToList()))
-                    foreach (var label in plate.Query<Label>().ToList())
-                    {
-                        var (inside, outside) = (label.worldBound, plate.worldBound);
-                        Assert.That(inside.xMax <= outside.xMax + 0.5f && inside.yMin >= outside.yMin - 0.5f && inside.yMax <= outside.yMax + 0.5f, $"{label.text} stays on its plate");
-                    }
+                foreach (var kind in new[] { "help-card", "help-power-up", "help-vehicle", "help-line" }) AssertLabelsStayOnTheirPlates(kind);
                 yield return Tap(keyboard.dKey);
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator The_help_has_room_for_eight_Vehicle_Models_on_every_screen([Values(16f / 9f, 4f / 3f, 5f / 4f, 21f / 9f)] float screenShape, [Values("English", "German")] string language)
+        {
+            var models = UnityEditor.AssetDatabase.LoadAssetAtPath<VehicleModels>("Assets/Vehicles/Vehicle Models.asset");
+            var before = UnityEditor.EditorJsonUtility.ToJson(models);
+            try
+            {
+                // The one with the longest description stands in for those that there are not yet.
+                var filledUp = new UnityEditor.SerializedObject(models);
+                var list = filledUp.FindProperty("models");
+                for (var i = list.arraySize; i < 8; i++)
+                {
+                    list.arraySize++;
+                    list.GetArrayElementAtIndex(i).objectReferenceValue = TestScene.ModelNamed("Bumper Car");
+                }
+                filledUp.ApplyModifiedPropertiesWithoutUndo();
+
+                Texts.Language = language;
+                UseScreen(screenShape);
+                yield return OpenHelp();
+                yield return Tap(keyboard.dKey);
+                yield return Tap(keyboard.dKey);
+                Assert.That(TestScene.AllShown("help-name").Length, Is.EqualTo(8));
+                yield return AssertReadable(screenShape);
+                AssertLabelsStayOnTheirPlates("help-vehicle");
+                var room = TestScene.Screen.Q("help-page").worldBound;
+                foreach (var plate in TestScene.Screen.Query("help-vehicle").ToList())
+                    Assert.That(plate.worldBound.yMin >= room.yMin - 0.5f && plate.worldBound.yMax <= room.yMax + 0.5f, "between the heading and the dots");
+            }
+            finally
+            {
+                UnityEditor.EditorJsonUtility.FromJsonOverwrite(before, models);
+                UnityEditor.EditorUtility.ClearDirty(models);
             }
         }
 
@@ -1328,6 +1372,16 @@ namespace Bumpolino.Tests
                 Assert.That(place.yMax, Is.LessThanOrEqualTo(Lines), label.text);
                 Assert.That(labels.Any(other => other != label && other.worldBound.Overlaps(place)), Is.False, $"{label.text} is covered");
             }
+        }
+
+        static void AssertLabelsStayOnTheirPlates(string kindOfPlate)
+        {
+            foreach (var plate in TestScene.Screen.Query(kindOfPlate).ToList())
+                foreach (var label in plate.Query<Label>().ToList())
+                {
+                    var (inside, outside) = (label.worldBound, plate.worldBound);
+                    Assert.That(inside.xMax <= outside.xMax + 0.5f && inside.yMin >= outside.yMin - 0.5f && inside.yMax <= outside.yMax + 0.5f, $"{label.text} stays on its plate");
+                }
         }
 
         /// <summary>Lays out the menu as on a screen of this shape.</summary>
