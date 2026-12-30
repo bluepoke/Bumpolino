@@ -14,6 +14,9 @@ namespace Bumpolino.Simulation
 
         // m between the middle of the Vehicle and the side of what it passes.
         const float RoomBesideScenery = 1.7f;
+
+        // m from the middle of an Obstacle to its end that it may have without needing more room.
+        const float HalfOfUsual = 1.5f;
         const float MetresToSeeFixed = 20f;
 
         static readonly Collider[] Found = new Collider[64];
@@ -58,15 +61,19 @@ namespace Bumpolino.Simulation
             foreach (var other in others)
             {
                 var offset = other.position - body.position;
-                var isBetween = Vector3.Dot(offset, ahead) > 0f && Mathf.Abs(Vector3.Dot(offset, right)) < RoomToPass;
-                if (other.isKinematic && other.linearVelocity.magnitude < SlowerIsStanding && isBetween && (!nearestOne || DistanceTo(other.position) < DistanceTo(nearestOne.position))) nearestOne = other;
+                var isStanding = other.isKinematic && other.linearVelocity.magnitude < SlowerIsStanding;
+                if (isStanding && Vector3.Dot(offset, ahead) > 0f && Mathf.Abs(Vector3.Dot(offset, right)) < RoomToPassBy(other, right) && (!nearestOne || DistanceTo(other.position) < DistanceTo(nearestOne.position))) nearestOne = other;
             }
             var metres = nearestOne ? Vector3.Dot(nearestOne.position - body.position, ahead) : way.magnitude;
             if (BesideScenery(ahead, right, metres) is { } beside) return beside;
             if (!nearestOne) return place;
             var side = Vector3.Dot(nearestOne.position - body.position, right) > 0f ? -1f : 1f;
-            return nearestOne.position + right * side * RoomToPass;
+            return nearestOne.position + right * side * RoomToPassBy(nearestOne, right);
         }
+
+        /// <summary>m from the middle of a Vehicle to that of something fixed, which can be longer than a Vehicle is wide.</summary>
+        static float RoomToPassBy(Rigidbody other, Vector3 right) =>
+            other.TryGetComponent<Collider>(out var shape) ? RoomToPass + Mathf.Max(0f, HalfOf(shape.bounds, right) - HalfOfUsual) : RoomToPass;
 
         /// <summary>A place beside the first Scenery on the way within some metres, or null if there is none. It can be far wider than an Obstacle.</summary>
         Vector3? BesideScenery(Vector3 ahead, Vector3 right, float metres)

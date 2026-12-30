@@ -362,6 +362,28 @@ namespace Bumpolino.Tests
             Assert.That(Vector3.Distance(shared[0].transform.position, shared[1].transform.position), Is.GreaterThan(15f));
         }
 
+        [UnityTest]
+        public IEnumerator The_crane_swings_its_wreck_where_the_tick_says()
+        {
+            NetworkMeasurement.LayOutOval();
+            Object.Instantiate(UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Swinging Wreck.prefab"));
+            game.Host(Port, new ScriptedControls());
+            yield return new WaitForSeconds(0.3f);
+
+            var shared = Object.FindObjectsByType<SwingingWreck>();
+            Assert.That(shared.Length, Is.EqualTo(1), "only the one for all PCs is left");
+            // Until it has left the end where it rests.
+            yield return new WaitForSeconds(2.5f);
+            var expected = shared[0].PoseAt(Netcode.Tick.TickIndexForValidTick / 60d).position;
+            Assert.That(Vector3.Distance(shared[0].transform.position, shared[0].PoseAt(0d).position), Is.GreaterThan(2f), "is on its way");
+            // Shown up to a tick or two late, and faster than others.
+            Assert.That(Vector3.Distance(shared[0].transform.position, expected), Is.LessThan(0.6f));
+
+            game.Leave();
+            yield return null;
+            Assert.That(Object.FindObjectsByType<SwingingWreck>().Length, Is.EqualTo(1), "the one for driving alone is back");
+        }
+
         static NetworkVehicle[] VehiclesInOrder() =>
             Object.FindObjectsByType<NetworkVehicle>().OrderBy(vehicle => vehicle.Place).ToArray();
     }

@@ -18,6 +18,9 @@ namespace Bumpolino.Simulation
 
         const float DeepestWayBack = 3f;
 
+        // m. A hill can stand in it, which is part of the scene.
+        const float HighestGround = 3f;
+
         // m from the middle of a Vehicle to the edge.
         const float RoomAtStart = 3.8f;
         const float RoomAtReset = 3.5f;
@@ -175,8 +178,8 @@ namespace Bumpolino.Simulation
         /// <summary>Level where nothing else is.</summary>
         (Vector3 point, Vector3 up) GroundAt(Vector3 place)
         {
-            place.y = Middle.y;
-            return Ground.At(place) is { } ground ? (ground.point, ground.normal) : (place, Vector3.up);
+            place.y = Middle.y + HighestGround;
+            return Ground.At(place) is { } ground ? (ground.point, ground.normal) : (new Vector3(place.x, Middle.y, place.z), Vector3.up);
         }
 
         /// <summary>Nobody should ever get out, but whoever does comes back.</summary>

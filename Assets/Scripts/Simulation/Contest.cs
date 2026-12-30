@@ -25,7 +25,7 @@ namespace Bumpolino.Simulation
         // Less than the start places are apart, so that they are filled from the front.
         const float RoomForVehicle = 4.2f;
 
-        [SerializeField, Tooltip("Set off when the light turns green")] MovingObstacle[] movingObstacles = { };
+        [SerializeField, Tooltip("Set off when the light turns green")] TimedObstacle[] movingObstacles = { };
 
         readonly List<RaceEntry> entries = new List<RaceEntry>();
         Rigidbody[] obstacles;
@@ -79,7 +79,14 @@ namespace Bumpolino.Simulation
         protected virtual void Awake() => LookForObstacles();
 
         /// <summary>Takes note of all Obstacles that are there now. Nobody is placed where one of them is in the way.</summary>
-        public void LookForObstacles() => obstacles = FindObjectsByType<Obstacle>().Select(obstacle => obstacle.GetComponent<Rigidbody>()).ToArray();
+        public void LookForObstacles()
+        {
+            obstacles = FindObjectsByType<Obstacle>().Select(obstacle => obstacle.GetComponent<Rigidbody>()).ToArray();
+            TimedObstacles = obstacles.Select(obstacle => obstacle.GetComponent<TimedObstacle>()).Where(timed => timed).ToArray();
+        }
+
+        /// <summary>The Obstacles that move by themselves.</summary>
+        internal IReadOnlyList<TimedObstacle> TimedObstacles { get; private set; } = new TimedObstacle[0];
 
         /// <summary>How far a Vehicle has got.</summary>
         public RaceProgress ProgressOf(Vehicle vehicle) => EntryOf(vehicle).Progress;
@@ -239,7 +246,7 @@ namespace Bumpolino.Simulation
         {
             var way = body.linearVelocity * SecondsToReact;
             var share = way == Vector3.zero ? 0f : Mathf.Clamp01(Vector3.Dot(place - body.position, way) / way.sqrMagnitude);
-            return Vector3.Distance(body.position + way * share, place) - MovingObstacle.ReachBeyondVehicle(body);
+            return Vector3.Distance(body.position + way * share, place) - TimedObstacle.ReachBeyondVehicle(body);
         }
     }
 }

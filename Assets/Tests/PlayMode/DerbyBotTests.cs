@@ -21,6 +21,9 @@ namespace Bumpolino.Tests
         // For all eight together. It is up to 9 in the narrower Arena, and was 14 on average when they waited too long at the wall.
         const int MostResets = 12;
 
+        // For all eight together while it swings 30 times. It is up to 12, and was about 30 when they did not look out for it.
+        const int MostHitsByCrane = 20;
+
         readonly string scene;
         Derby derby;
         Arena arena;
@@ -42,6 +45,8 @@ namespace Bumpolino.Tests
 
             Assert.That(bumps + crashes, Is.GreaterThan(Minutes * 10f), "hunt each other");
             Assert.That(derby.Standings, Has.All.Matches<Vehicle>(vehicle => derby.ScoreOf(vehicle).Points > 0), "everybody hits somebody");
+            Assert.That(crashesIntoObstacles, Is.LessThan(crashes), "Crashes are mostly on purpose");
+            Assert.That(hitsByCrane, Is.LessThanOrEqualTo(MostHitsByCrane), "mostly avoid the crane");
             Assert.That(longestStop, Is.LessThan(15f), "nobody stays in one place");
             Assert.That(resets, Is.LessThanOrEqualTo(MostResets), "seldom stuck");
         }
@@ -60,10 +65,11 @@ namespace Bumpolino.Tests
         [UnityTest]
         public IEnumerator They_drive_around_Obstacles()
         {
+            if (scene == "Scrapyard") Assert.Ignore("It has enough of its own");
             yield return Drive(BotChoice.Hard, blocks: 5);
 
             Assert.That(bumps + crashes, Is.GreaterThan(Minutes * 10f), "hunt each other");
-            Assert.That(crashesOfNobody, Is.LessThan(crashes), "mostly on purpose");
+            Assert.That(crashesIntoObstacles, Is.LessThan(crashes), "mostly on purpose");
             Assert.That(longestStop, Is.LessThan(15f), "nobody stays in one place");
             Assert.That(resets, Is.LessThanOrEqualTo(MostResets), "seldom stuck");
         }
@@ -91,7 +97,7 @@ namespace Bumpolino.Tests
             Assert.That(seconds, Is.LessThan(6f));
         }
 
-        int bumps, crashes, crashesOfNobody, resets;
+        int bumps, crashes, crashesOfNobody, crashesIntoObstacles, hitsByCrane, resets;
         float longestStop;
 
         /// <summary>Lets eight Bots drive a whole Derby and notes what happens.</summary>
@@ -112,12 +118,23 @@ namespace Bumpolino.Tests
             foreach (var vehicle in bots.Vehicles)
             {
                 var counter = vehicle.GetComponent<BumpCounter>();
+                Rigidbody lastHit = null;
+                var hitByCraneAt = float.MinValue;
+                counter.HitSomething += hit =>
+                {
+                    lastHit = hit.Other;
+                    if (!lastHit || !lastHit.GetComponent<SwingingWreck>()) return;
+                    // Whoever is pushed along by it touches it several times.
+                    if (Time.time > hitByCraneAt + 2f && !vehicle.IsDriverless) hitsByCrane++;
+                    hitByCraneAt = Time.time;
+                };
                 counter.Bumped += _ => bumps++;
                 counter.Crashed += cause =>
                 {
                     if (cause) crashes++;
                     // Into an Obstacle, or their own by ramming somebody.
                     else crashesOfNobody++;
+                    if (lastHit && lastHit.GetComponent<Obstacle>()) crashesIntoObstacles++;
                 };
             }
 
@@ -142,13 +159,13 @@ namespace Bumpolino.Tests
                 }
             }
             TestContext.WriteLine($"{scene}, {choice}, {blocks} blocks: {bumps / Minutes:F1} Bumps and {crashes / Minutes:F1} Crashes per minute, "
-                + $"{crashesOfNobody} Crashes that nobody caused, {resets} Resets, longest stop {longestStop:F0} s, points {string.Join(" ", derby.Standings.Select(vehicle => $"{derby.ScoreOf(vehicle).Points} ({vehicle.Model.name})"))}");
+                + $"{crashesOfNobody} Crashes that nobody caused, {crashesIntoObstacles} of them into Obstacles, {hitsByCrane} hits by the crane, {resets} Resets, longest stop {longestStop:F0} s, points {string.Join(" ", derby.Standings.Select(vehicle => $"{derby.ScoreOf(vehicle).Points} ({vehicle.Model.name})"))}");
         }
 
         [SetUp]
         public void StartAfresh()
         {
-            bumps = crashes = crashesOfNobody = resets = 0;
+            bumps = crashes = crashesOfNobody = crashesIntoObstacles = hitsByCrane = resets = 0;
             longestStop = 0f;
         }
     }

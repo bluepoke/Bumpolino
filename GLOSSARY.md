@@ -201,7 +201,7 @@ _Avoid_: Exit, knockout
 ### On the track
 
 **Obstacle**:
-An object on the **Track** that **Vehicles** can collide with. It is either loose, fixed or moving.
+An object on the **Track** or in the **Arena** that **Vehicles** can collide with. It is either loose, fixed or moving.
 _Avoid_: Object, barrier
 
 **Route**:
@@ -209,7 +209,7 @@ The way that a moving **Obstacle** takes apart from the road, such as the rails 
 _Avoid_: Path, rail line
 
 **Loose Obstacle**:
-A small **Obstacle** that can be pushed away and stays where it lands for the rest of the **Race**.
+A small **Obstacle** that can be pushed away and stays where it lands for the rest of the **Race** or **Derby**.
 _Avoid_: Decoration, prop
 
 **Puddle**:
@@ -221,7 +221,7 @@ Whether the sun shines, it rains or it is night during a **Race** or a **Derby**
 _Avoid_: Time of day, condition
 
 **Scenery**:
-What stands around a **Track** to make its **Setting** come alive, such as grandstands, buildings and trucks. **Vehicles** cannot drive through it, but it is too far from the road to be an **Obstacle**.
+What stands around a **Track** or an **Arena** to make its **Setting** come alive, such as grandstands, buildings and trucks. **Vehicles** cannot drive through it, but it is too far from the road or outside the **Arena**, so it is no **Obstacle**.
 _Avoid_: Decoration, prop
 
 **Tyre Mark**:

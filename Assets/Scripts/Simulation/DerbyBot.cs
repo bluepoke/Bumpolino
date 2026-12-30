@@ -47,6 +47,14 @@ namespace Bumpolino.Simulation
         // Faster than it pushes somebody along, which leads nowhere either.
         const float SlowerIsPushing = 1.8f;
 
+        // m between the middles that it keeps from something that comes along by itself, and how it looks for a way past that.
+        const float RoomToTimed = 5f;
+        const float SecondsToSeeTimed = 1.8f;
+        const float SecondsBetweenLooks = 0.15f;
+        const float DegreesBetweenWays = 20f;
+        const float FastestTurn = 140f;
+        const float Braking = 18f;
+
         const float WidestToCrate = 50f;
         const float WidestForTurbo = 12f;
         const float ClosestForTurbo = 8f;
@@ -102,7 +110,7 @@ namespace Bumpolino.Simulation
 
             Hunt(seconds);
             var goal = secondsLeftOfRunUp > 0f ? PlaceForRunUp() : CrateOnTheWay() ? CrateOnTheWay().transform.position : hunted ? PlaceToHit(hunted) : derby.Arena.Middle;
-            var input = DriveTowards(surroundings.AroundWhatStands(goal));
+            var input = DrivePastWhatComesAlong(surroundings.AroundWhatStands(goal));
             input.UsePowerUp = powerUpSense.WantsToUse(IsTimeForTurbo, seconds);
             return input;
         }
@@ -146,6 +154,51 @@ namespace Bumpolino.Simulation
 
         /// <summary>Straight on, but away from the edge.</summary>
         Vector3 PlaceForRunUp() => derby.Arena.Inside(body.position + Forward * MetresOfRunUp, RoomToTurn);
+
+        /// <summary>Towards a place, unless an Obstacle that moves by itself would hit the Vehicle on the way. Then it goes the way that is least different and safe, or brakes.</summary>
+        VehicleInput DrivePastWhatComesAlong(Vector3 place)
+        {
+            var input = DriveTowards(place);
+            foreach (var timed in derby.TimedObstacles)
+            {
+                if (!timed) continue;
+                var wanted = AngleTo(place);
+                var mostRoom = RoomOnWay(timed, wanted, false);
+                if (mostRoom > RoomToTimed) continue;
+                for (var turn = 0f; turn <= 180f && mostRoom <= RoomToTimed; turn += DegreesBetweenWays)
+                    foreach (var angle in new[] { wanted + turn, wanted - turn })
+                        foreach (var brakes in new[] { false, true })
+                        {
+                            var room = RoomOnWay(timed, angle, brakes);
+                            if (room <= mostRoom || mostRoom > RoomToTimed) continue;
+                            mostRoom = room;
+                            input = DriveTowards(body.position + Quaternion.Euler(0f, angle, 0f) * Forward * MetresOfRunUp);
+                            if (brakes) input.Throttle = vehicle.ForwardSpeed > SlowerIsPushing ? -1f : 0f;
+                        }
+            }
+            return input;
+        }
+
+        /// <summary>m that are left at the narrowest between the middles, if the Vehicle turns by an angle from now on. The edge of the Arena counts too.</summary>
+        float RoomOnWay(TimedObstacle timed, float angle, bool brakes)
+        {
+            var place = Vector3.ProjectOnPlane(body.position, Vector3.up);
+            var velocity = Vector3.ProjectOnPlane(body.linearVelocity, Vector3.up);
+            var speed = velocity.magnitude;
+            var goal = Quaternion.Euler(0f, angle, 0f) * Forward;
+            var way = speed > SlowerIsPushing ? velocity / speed : goal;
+            var least = float.MaxValue;
+            for (var seconds = 0f; seconds < SecondsToSeeTimed; seconds += SecondsBetweenLooks)
+            {
+                least = Mathf.Min(least, Vector3.Distance(place, Vector3.ProjectOnPlane(timed.PoseIn(seconds).position, Vector3.up)));
+                if (derby.Arena.RoomAt(place) < RoomToEdge / 2f) speed = 0f;
+                var turn = Mathf.Min(FastestTurn, vehicle.Stats.grip * derby.Venue.Grip * SafeShareOfGrip / Mathf.Max(1f, speed) * Mathf.Rad2Deg) * SecondsBetweenLooks;
+                way = Vector3.RotateTowards(way, goal, turn * Mathf.Deg2Rad, 0f);
+                speed = brakes ? Mathf.Max(0f, speed - Braking * SecondsBetweenLooks) : Mathf.Max(speed, SlowestTurn);
+                place += way * (speed * SecondsBetweenLooks);
+            }
+            return least;
+        }
 
         /// <summary>One that is hardly a detour. Null if it sees none or has no room for it.</summary>
         PowerUpCrate CrateOnTheWay()

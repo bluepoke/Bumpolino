@@ -4,23 +4,23 @@ using UnityEngine;
 
 namespace Bumpolino.Networking
 {
-    /// <summary>Drives a moving Obstacle in a network game. In a Race it sets off when the light turns
-    /// green, and without one when the game begins. Every PC knows the time since then and with it where the Obstacle is.</summary>
-    [RequireComponent(typeof(MovingObstacle))]
+    /// <summary>Drives a moving Obstacle in a network game. In a Race or a Derby it sets off when the light
+    /// turns green, and without one when the game begins. Every PC knows the time since then and with it where the Obstacle is.</summary>
+    [RequireComponent(typeof(TimedObstacle))]
     public sealed partial class NetworkMovingObstacle : GhostBehaviour
     {
-        // Several of a kind come from the same prefab.
+        // Several of a kind come from the same prefab. Only for those that move around a Track.
         GhostField<float> startsAt;
         GhostField<int> route;
 
-        MovingObstacle obstacle;
-        Race race;
+        TimedObstacle obstacle;
+        Contest race;
 
         public override void Awake()
         {
             base.Awake();
-            obstacle = GetComponent<MovingObstacle>();
-            race = FindAnyObjectByType<Race>();
+            obstacle = GetComponent<TimedObstacle>();
+            race = FindAnyObjectByType<Contest>();
         }
 
         /// <summary>Takes the place of one in the scene. Only for the Host.</summary>
@@ -33,8 +33,9 @@ namespace Bumpolino.Networking
 
         void TakeOnWay()
         {
-            obstacle.StartsAt = startsAt.Value;
-            obstacle.RouteNumber = route.Value;
+            if (obstacle is not MovingObstacle moving) return;
+            moving.StartsAt = startsAt.Value;
+            moving.RouteNumber = route.Value;
         }
 
         public override void PredictionPhysicsUpdate(PredictionPhysicsUpdateContext context)

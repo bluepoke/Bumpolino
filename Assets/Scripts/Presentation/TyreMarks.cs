@@ -7,9 +7,9 @@ namespace Bumpolino.Presentation
 {
     /// <summary>
     /// Lets the tyres leave rubber on the road where a Vehicle drifts, and ruts wherever it drives on soft ground beside the
-    /// road. An unpaved road is scraped open instead. The marks stay until so many new ones were made that the oldest have to go, which fade out before.
+    /// road. An unpaved road is scraped open instead. An Arena is like the land around a road. The marks stay until so many new ones were made that the oldest have to go, which fade out before.
     /// </summary>
-    [RequireComponent(typeof(Track))]
+    [RequireComponent(typeof(Venue))]
     public sealed class TyreMarks : MonoBehaviour
     {
         const int MostPieces = 12000;
@@ -33,11 +33,13 @@ namespace Bumpolino.Presentation
         static readonly int OldestId = Shader.PropertyToID("_Oldest");
 
         [SerializeField, Tooltip("Colours what is below")] Material material;
-        [SerializeField, Tooltip("The land around the road is paved, so that no ruts are left there")] bool isLandPaved;
+        [SerializeField, Tooltip("The land around the road, or the ground of an Arena, is paved, so that no ruts are left there")] bool isLandPaved;
         [SerializeField, Tooltip("Ruts are furrows with a bank on either side, which takes a material that shows them")] bool hasFurrows;
 
         readonly List<Trail> trails = new List<Trail>();
         readonly Corner[] corners = new Corner[MostPieces * 4];
+        Venue venue;
+        // None in an Arena.
         Track track;
         GameObject surface;
         Mesh mesh;
@@ -51,7 +53,8 @@ namespace Bumpolino.Presentation
 
         void Awake()
         {
-            track = GetComponent<Track>();
+            venue = GetComponent<Venue>();
+            track = venue as Track;
             properties = new MaterialPropertyBlock();
             mesh = new Mesh { name = "Tyre Marks", hideFlags = HideFlags.DontSave };
             mesh.MarkDynamic();
@@ -111,8 +114,8 @@ namespace Bumpolino.Presentation
         void Draw(Trail trail)
         {
             var place = trail.Vehicle.transform.TransformPoint(trail.Vehicle.WheelContactPoint(trail.Wheel));
-            var isSoft = !isLandPaved && track.IsBesideRoad(place);
-            var isRut = isSoft || track.IsUnpaved && !track.IsPlanked(track.NearestPoint(place));
+            var isSoft = !isLandPaved && (!track || track.IsBesideRoad(place));
+            var isRut = isSoft || track && track.IsUnpaved && !track.IsPlanked(track.NearestPoint(place));
             var strength = trail.Vehicle.IsGrounded ? StrengthAt(trail, place, isSoft) : 0f;
             var step = place - trail.Last;
             if (strength <= 0f || trail.IsRut != isRut || step.magnitude > LongestPiece) trail.IsDrawing = false;
@@ -136,7 +139,7 @@ namespace Bumpolino.Presentation
             var velocity = trail.Body.GetPointVelocity(place);
             if (isSoft) return velocity.magnitude > SpeedForRuts ? StrengthOfRuts : 0f;
             var slide = Mathf.Abs(Vector3.Dot(velocity, trail.Vehicle.transform.right));
-            if (slide < SlideToMark || track.IsWet(place)) return 0f;
+            if (slide < SlideToMark || venue.IsWet(place)) return 0f;
             return Mathf.Lerp(LeastStrength, 1f, Mathf.InverseLerp(SlideToMark, SlideForDarkest, slide));
         }
 

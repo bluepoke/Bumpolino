@@ -10,7 +10,7 @@ In short, you may share and change them if you
 
 ## What it covers
 
-Everything made for this game that can be seen or heard: models, Vehicles, Drivers, Tracks, materials, textures, sounds and pictures. In this repository these are the scenes, prefabs, meshes, materials, textures, sounds and other assets in `Assets`, and `docs/images`.
+Everything made for this game that can be seen or heard: models, Vehicles, Drivers, Tracks, materials, textures, music, sounds and pictures. In this repository these are the scenes, prefabs, meshes, materials, textures, music, sounds and other assets in `Assets`, and `docs/images`.
 
 ## What it does not cover
 

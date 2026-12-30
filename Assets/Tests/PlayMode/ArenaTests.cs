@@ -117,8 +117,8 @@ namespace Bumpolino.Tests
             var vehicles = Join(8);
             TestScene.StartRace(derby);
             var lying = vehicles[0];
-            var place = arena.Middle + new Vector3(12f, TestScene.RideHeight, 6f);
-            for (var i = 1; i < 8; i++) TestScene.Place(vehicles[i], arena.Middle + Vector3.right * (2f + 3f * i) + Vector3.forward * 7f + Vector3.up * TestScene.RideHeight, 0f);
+            var place = Open + new Vector3(12f, TestScene.RideHeight, 6f);
+            for (var i = 1; i < 8; i++) TestScene.Place(vehicles[i], Open + Vector3.right * (2f + 3f * i) + Vector3.forward * 7f + Vector3.up * TestScene.RideHeight, 0f);
             TestScene.Place(lying, place, 0f);
             lying.transform.rotation = lying.GetComponent<Rigidbody>().rotation = Quaternion.Euler(0f, 0f, 180f);
             for (var seconds = 0f; seconds < 2.1f; seconds += TestScene.DeltaTime) derby.Step(TestScene.DeltaTime);
@@ -135,7 +135,7 @@ namespace Bumpolino.Tests
         {
             var lying = Join(1)[0];
             TestScene.StartRace(derby);
-            var place = arena.Middle + new Vector3(12f, TestScene.RideHeight, 6f);
+            var place = Open + new Vector3(12f, TestScene.RideHeight, 6f);
             TestScene.Place(lying, place, 0f);
             lying.transform.rotation = lying.GetComponent<Rigidbody>().rotation = Quaternion.Euler(0f, 0f, 180f);
             for (var seconds = 0f; seconds < 2.1f; seconds += TestScene.DeltaTime) derby.Step(TestScene.DeltaTime);
@@ -180,7 +180,7 @@ namespace Bumpolino.Tests
             Assert.That(derby.Standings[0], Is.EqualTo(vehicles[2]));
 
             Drive(1.5f, vehicles, default);
-            TestScene.Place(vehicles[2], arena.Middle + new Vector3(12f, TestScene.RideHeight, 0f), 0f);
+            TestScene.Place(vehicles[2], Open + new Vector3(12f, TestScene.RideHeight, 0f), 0f);
             // Or else the impact would eject both of them.
             vehicles[1].GetComponent<PowerUps>().Accept(new PowerUpState { SecondsLeftOfShield = 5f });
             Ram(vehicles[1], vehicles[0], 34f);
@@ -205,8 +205,8 @@ namespace Bumpolino.Tests
         {
             var vehicles = Join(2);
             TestScene.StartRace(derby);
-            var block = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Concrete Block.prefab"), arena.Middle, Quaternion.identity);
-            TestScene.Place(vehicles[0], arena.Middle + new Vector3(0f, TestScene.RideHeight, -9f), 0f);
+            var block = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Concrete Block.prefab"), Open, Quaternion.identity);
+            TestScene.Place(vehicles[0], Open + new Vector3(0f, TestScene.RideHeight, -9f), 0f);
             vehicles[0].GetComponent<Rigidbody>().linearVelocity = Vector3.forward * 24f;
             Drive(0.5f, vehicles, default);
             Assert.That(vehicles[0].IsDriverless, "there was a Crash");
@@ -316,6 +316,9 @@ namespace Bumpolino.Tests
             Assert.That(TestScene.Results(), Is.EqualTo(new[] { "1st, Player 2, Points: 1", "2nd, Player 1, Points: 0" }));
         }
 
+        /// <summary>Level ground with room all around.</summary>
+        Vector3 Open => arena.Middle + (scene == "Scrapyard" ? new Vector3(0f, 0f, -22f) : Vector3.zero);
+
         void End()
         {
             derby.Step(200f);
@@ -324,11 +327,11 @@ namespace Bumpolino.Tests
             Assert.That(derby.Clock.Phase, Is.EqualTo(RacePhase.Over));
         }
 
-        /// <summary>Drives straight into the side of a Vehicle that stands in the middle.</summary>
+        /// <summary>Drives straight into the side of a Vehicle that stands on level ground.</summary>
         void Ram(Vehicle ramming, Vehicle standing, float speed)
         {
-            TestScene.Place(standing, arena.Middle + Vector3.up * TestScene.RideHeight, 90f);
-            TestScene.Place(ramming, arena.Middle + new Vector3(0f, TestScene.RideHeight, -5f), 0f);
+            TestScene.Place(standing, Open + Vector3.up * TestScene.RideHeight, 90f);
+            TestScene.Place(ramming, Open + new Vector3(0f, TestScene.RideHeight, -5f), 0f);
             ramming.GetComponent<Rigidbody>().linearVelocity = Vector3.forward * speed;
             Drive(0.4f, new[] { ramming, standing }, default);
         }

@@ -466,7 +466,7 @@ namespace Bumpolino.Simulation
         }
 
         /// <summary>m between the middles, more for something long such as a tram.</summary>
-        static float TooCloseTo(Rigidbody other) => TooClose + MovingObstacle.ReachBeyondVehicle(other);
+        static float TooCloseTo(Rigidbody other) => TooClose + TimedObstacle.ReachBeyondVehicle(other);
 
         /// <summary>m from the middle of the road, as far out as it drives on purpose.</summary>
         float WidestLane => track.RoadWidth / 2f - RoomToEdge;
