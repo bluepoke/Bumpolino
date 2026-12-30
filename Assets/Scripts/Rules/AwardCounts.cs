@@ -1,6 +1,6 @@
 namespace Bumpolino.Rules
 {
-    /// <summary>What a Player has done and what has happened to them, as far as an Award can be given for it. In a Cup over all Races.</summary>
+    /// <summary>What a Player has done and what has happened to them, as far as an Award can be given for it. In a Cup over all of it.</summary>
     public struct AwardCounts
     {
         public int BumpsCaused;

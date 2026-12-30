@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Bumpolino.Presentation
 {
-    /// <summary>Gives every Vehicle in the Race a Player Marker of its own.</summary>
+    /// <summary>Gives every Vehicle in a Race or a Derby a Player Marker of its own.</summary>
     [RequireComponent(typeof(Contest))]
     public sealed class MarkerAssignment : MonoBehaviour
     {

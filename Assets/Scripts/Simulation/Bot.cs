@@ -10,7 +10,7 @@ namespace Bumpolino.Simulation
     /// </summary>
     public sealed class Bot : IVehicleControls
     {
-        const float SafeShareOfGrip = 0.85f;
+        const float SafeShareOfGrip = Surroundings.SafeShareOfGrip;
         const float BrakingDeceleration = 22f;
         const float SlowestCorner = 9f;
         const int PointsAcrossBend = 5;
@@ -36,8 +36,7 @@ namespace Bumpolino.Simulation
         const float SecondsUntilBackingOut = 0.8f;
         const float SecondsToBackOut = 1.1f;
         const float SlowerIsStuck = Surroundings.SlowerIsStanding;
-        // Faster than it pushes a standing Vehicle along, which leads nowhere either.
-        const float SlowerIsPushing = 1.8f;
+        const float SlowerIsPushing = Surroundings.SlowerIsPushing;
 
         const float SecondsToGoAround = 2.5f;
 

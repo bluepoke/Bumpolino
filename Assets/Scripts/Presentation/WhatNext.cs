@@ -59,7 +59,14 @@ namespace Bumpolino.Presentation
             menu.EnableInClassList("selected", isMenuSelected);
         }
 
-        string Again => RaceSetup.Current?.Stage is not { } stage ? race is Derby ? "derby.again" : "race.again" : stage.IsLastRace ? "cup.again" : race is Derby ? "cup.next-derby" : "cup.next";
+        string Again => (RaceSetup.Current?.Stage, race is Derby) switch
+        {
+            (null, false) => "race.again",
+            (null, true) => "derby.again",
+            ({ IsLastRace: true }, _) => "cup.again",
+            (_, false) => "cup.next",
+            (_, true) => "cup.next-derby"
+        };
 
         void LeadOn()
         {

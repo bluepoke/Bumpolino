@@ -41,7 +41,7 @@ namespace Bumpolino.Simulation
         public PowerUpState State { get; private set; }
 
         /// <summary>Raised when the Player uses a Power-Up. Only where that is decided, so never on a PC that follows the Host.</summary>
-        public event Action<PowerUp> Used;
+        public event Action Used;
 
         void Awake()
         {
@@ -94,7 +94,7 @@ namespace Bumpolino.Simulation
             };
             PowerUp used;
             (State, used) = PowerUpRules.Step(State, isButtonDown, canUse, deltaTime, isUseful);
-            if (used != PowerUp.None && !isDecidedByHost) Used?.Invoke(used);
+            if (used != PowerUp.None && !isDecidedByHost) Used?.Invoke();
             if (used == PowerUp.OilSlick && !isDecidedByHost) DropOilSlick();
             if (used == PowerUp.JumpSpring) Hop();
             if (used == PowerUp.BoxingGlove) Punch(target);

@@ -19,6 +19,7 @@
 | `Banner Bumpolino`, `Banner Bump`, `Banner Vroom` | Boards beside the road | made for this game | | |
 | `Fuel Ring`, `Refuelling Bay`, `Guide Arrow`, `Guide Arch`, `Derby Bump`, `Derby Crash`, `Derby Arena` | Pictures of the help | taken in this game | | |
 | `Title` | Lettering of the title screen | drawn for this game, without a font | | |
+| All in `Awards` | Pictures of the Awards | drawn for this game | | |
 | All in `Symbols` | Player Markers, crates, fuel and finish | drawn for this game | | |
 | `Icon 16` to `Icon 1024` | Icon of the program | drawn for this game, without a font | | |
 

@@ -1084,6 +1084,8 @@ MonoBehaviour:
   - {fileID: 9022704227403870854, guid: 44fa548acd26e6647ae68b10d07644b9, type: 3}
   - {fileID: 2909132586577087890, guid: 343a65a4b54ca6344b1af5214d7f9aa6, type: 3}
   - {fileID: 3863140121385354229, guid: e8b0d88d52f786c4a9d2bcc9f2d0f313, type: 3}
+  - {fileID: 7514869261378333653, guid: f2736647f2347824a99159fd3bc5f6d2, type: 3}
+  - {fileID: 5911705101330122127, guid: d7a7b36acb57a3b4dba416db4ae9915f, type: 3}
 --- !u!4 &2017305185
 Transform:
   m_ObjectHideFlags: 0

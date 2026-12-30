@@ -12,6 +12,12 @@ namespace Bumpolino.Simulation
         /// <summary>m/s</summary>
         public const float SlowerIsStanding = 1f;
 
+        /// <summary>m/s. Faster than it pushes a standing Vehicle along, which leads nowhere either.</summary>
+        public const float SlowerIsPushing = 1.8f;
+
+        /// <summary>What a Bot counts on in a bend.</summary>
+        public const float SafeShareOfGrip = 0.85f;
+
         // m between the middle of the Vehicle and the side of what it passes.
         const float RoomBesideScenery = 1.7f;
 

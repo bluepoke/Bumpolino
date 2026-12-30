@@ -92,7 +92,7 @@ namespace Bumpolino.Tests
                     TestScene.Simulate(TestScene.DeltaTime, (vehicle, new VehicleInput { Throttle = 1f }));
                     race.Step(TestScene.DeltaTime);
                     wasWet |= track.IsWet(vehicle.transform.position + Vector3.down * TestScene.RideHeight);
-                    Assert.That(track.IsTooDeep(vehicle.transform.position), Is.False);
+                    Assert.That(track.IsLost(vehicle.transform.position), Is.False);
                 }
                 Assert.That(wasWet, Is.True);
                 Assert.That(track.NearestPoint(vehicle.transform.position), Is.GreaterThanOrEqualTo(ford[^1] + 8), "gets out of the water");

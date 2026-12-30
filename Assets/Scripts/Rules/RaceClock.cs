@@ -2,7 +2,7 @@ using System;
 
 namespace Bumpolino.Rules
 {
-    /// <summary>What is the same for all Vehicles in a Race. Small enough to be copied and compared every step.</summary>
+    /// <summary>What is the same for all Vehicles in a Race or a Derby. Small enough to be copied and compared every step.</summary>
     public struct RaceClock
     {
         /// <summary>From the last Vehicle that enters to the first red light. Enough to find the own one.</summary>

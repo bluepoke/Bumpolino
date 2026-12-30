@@ -66,7 +66,7 @@ namespace Bumpolino.Presentation
             Clear();
             shown = arena.Outline;
             var vertices = new List<Vector3>();
-            var triangles = Enumerable.Range(0, 8).Select(_ => new List<int>()).ToArray();
+            var triangles = System.Enum.GetValues(typeof(Part)).Cast<Part>().Select(_ => new List<int>()).ToArray();
             AddFloor();
             AddStar();
             var stripe = 0;

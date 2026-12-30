@@ -73,13 +73,13 @@ An enclosed open space without a road, on which a **Derby** is driven. It is no 
 _Avoid_: Level, map, battle track
 
 **Setting**:
-The themed world of a **Track**: race circuit, desert, beach, city, mountains or forest.
+The themed world of a **Track** or an **Arena**: race circuit, desert, beach, city, mountains, forest, scrapyard or bumper car rink.
 _Avoid_: Theme, environment, biome
 
 ### View
 
 **Full Track View**:
-The view zoomed out the furthest, in which the whole **Track** fits on the screen.
+The view zoomed out the furthest, in which the whole **Track** or **Arena** fits on the screen.
 _Avoid_: Overview, wide shot
 
 **Shared Zoom**:

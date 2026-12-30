@@ -38,11 +38,11 @@ Everybody joins in the menu with the device they want to drive with. Two Players
 | Brake, reverse | S | Down | Left trigger |
 | Handbrake, to drift | Space | Right Ctrl | X |
 | Use a Power-Up | E | Enter | A |
-| Pause, or leave the Race | Esc | Esc | Start |
+| Pause, or leave the Race or Derby | Esc | Esc | Start |
 
 Whoever accelerates at the right moment of the traffic lights gets a Start Boost.
 
-A pause stops the Race only on a single PC. A network game goes on meanwhile.
+A pause stops everything only on a single PC. A network game goes on meanwhile.
 
 ## Play together
 
@@ -66,7 +66,7 @@ The tests are in **Window → General → Test Runner**. Those of the service fo
 | Folder | What is in it |
 | --- | --- |
 | `Assets/Scripts/Rules` | Laps, points and other rules, without Unity |
-| `Assets/Scripts/Simulation` | Driving, collisions and everything that happens on the Track |
+| `Assets/Scripts/Simulation` | Driving, collisions and everything that happens on a Track or in an Arena |
 | `Assets/Scripts/Controls` | Devices, Players, Bots and the options of a game |
 | `Assets/Scripts/Presentation` | Cameras, effects, sounds, displays and menus |
 | `Assets/Scripts/Networking` | Games on the LAN and over the internet |

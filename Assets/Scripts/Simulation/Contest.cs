@@ -111,10 +111,10 @@ namespace Bumpolino.Simulation
         /// <summary>By what a Cup recognises whoever drives a Vehicle. Null without one, and on a PC that follows the Host.</summary>
         public string RacerOf(Vehicle vehicle) => EntryOf(vehicle).Racer;
 
-        /// <summary>What has been counted for the Awards so far, in a Cup over all Races. Only known on the Host.</summary>
+        /// <summary>What has been counted for the Awards so far, in a Cup from its beginning. Only known on the Host.</summary>
         public AwardCounts CountsOf(Vehicle vehicle) => EntryOf(vehicle).Counts;
 
-        /// <summary>What a Player gets at the end, in a Cup for all Races so far. Null until the Race is over, and for a Bot.</summary>
+        /// <summary>What a Player gets at the end, in a Cup for everything so far. Null until it is over, and for a Bot.</summary>
         public GivenAward? AwardOf(Vehicle vehicle) => EntryOf(vehicle).Award;
 
         private protected RaceEntry EntryOf(Vehicle vehicle) => entries.First(entry => entry.Vehicle == vehicle);
@@ -139,10 +139,10 @@ namespace Bumpolino.Simulation
             somebodyEntered = true;
         }
 
-        /// <summary>For the Awards, until the Race is over.</summary>
+        /// <summary>For the Awards, until it is over.</summary>
         void CountHits(RaceEntry entry)
         {
-            entry.Vehicle.GetComponent<PowerUps>().Used += _ =>
+            entry.Vehicle.GetComponent<PowerUps>().Used += () =>
             {
                 if (Clock.IsRunning) entry.Counts.PowerUpsUsed++;
             };

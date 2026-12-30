@@ -16,7 +16,7 @@ namespace Bumpolino.Controls
         /// <summary>The name of the scene that the game starts with.</summary>
         public const string Title = "Title";
 
-        // The names of the scenes. The rink has a roof, which is left out of the picture (#51).
+        // The names of the scenes. The rink has a roof, which is left out of the picture.
         static readonly string[] Roofed = { "BumperCarRink" };
         static readonly Weather[] WithoutRain = WeatherRules.All.Where(weather => weather != Weather.Rain).ToArray();
 
@@ -32,7 +32,7 @@ namespace Bumpolino.Controls
         /// <summary>Null in a single Race.</summary>
         public readonly CupStage? Stage;
 
-        /// <summary>That of this Race. Drawn once, also if it is started again.</summary>
+        /// <summary>That of this Race or Derby. Drawn once, also if it is started again.</summary>
         public readonly Weather Weather;
 
         /// <summary>Whether only Bots race, and endlessly, to be watched.</summary>
@@ -61,7 +61,7 @@ namespace Bumpolino.Controls
         /// <summary>Without anybody who plays. It has nothing to do with what is set on this PC.</summary>
         public static RaceSetup ForShow(string track) => new RaceSetup(new PlayerChoice[0], new GameOptions { Track = track }) { IsForShow = true };
 
-        /// <summary>The Weather of the next Race. In a network game only the Host or the Server draws it, for all PCs.</summary>
+        /// <summary>The Weather of the next Race or Derby. In a network game only the Host or the Server draws it, for all PCs.</summary>
         /// <param name="cup">The one that the Race belongs to, or null if it is a single one.</param>
         public static Weather DrawWeather(GameOptions options, Cup cup) =>
             WeatherRules.Draw(options.Weather, WeatherOn(cup?.Venue ?? options.Venue), Random.Range(0, int.MaxValue));

@@ -11,7 +11,7 @@ namespace Bumpolino.Simulation
     /// </summary>
     sealed class DerbyBot : IVehicleControls
     {
-        const float SafeShareOfGrip = 0.85f;
+        const float SafeShareOfGrip = Surroundings.SafeShareOfGrip;
         const float SlowestTurn = 9f;
 
         // m/s that it expects to come closer at least, when it guesses where the other one will be.
@@ -43,9 +43,8 @@ namespace Bumpolino.Simulation
         const float SecondsUntilGettingAway = 0.3f;
         const float SecondsUntilOtherWay = 0.35f;
         const float SecondsToGetAway = 0.8f;
-        const float SlowerIsStuck = 1f;
-        // Faster than it pushes somebody along, which leads nowhere either.
-        const float SlowerIsPushing = 1.8f;
+        const float SlowerIsStuck = Surroundings.SlowerIsStanding;
+        const float SlowerIsPushing = Surroundings.SlowerIsPushing;
 
         // m between the middles that it keeps from something that comes along by itself, and how it looks for a way past that.
         const float RoomToTimed = 5f;

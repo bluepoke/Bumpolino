@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Bumpolino.Simulation
 {
-    /// <summary>Something on the Track that Vehicles can collide with.</summary>
+    /// <summary>Something on a Track or in an Arena that Vehicles can collide with.</summary>
     [RequireComponent(typeof(Rigidbody))]
     public abstract class Obstacle : MonoBehaviour
     {

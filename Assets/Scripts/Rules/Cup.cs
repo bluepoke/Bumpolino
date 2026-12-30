@@ -26,13 +26,13 @@ namespace Bumpolino.Rules
 
         public Cup(IReadOnlyList<string> venues, int lot) => (Venues, Lot) = (venues, lot);
 
-        /// <summary>Whether all Races have been counted.</summary>
+        /// <summary>Whether every Race or Derby has been counted.</summary>
         public bool IsOver => racesDone == Venues.Count;
 
-        /// <summary>That of the Race which has not been counted yet.</summary>
+        /// <summary>That of the Race or Derby which has not been counted yet.</summary>
         public CupStage Stage => new CupStage(racesDone + 1, Venues.Count);
 
-        /// <summary>That of the Race which has not been counted yet.</summary>
+        /// <summary>That of the Race or Derby which has not been counted yet.</summary>
         public string Venue => Venues[racesDone];
 
         /// <param name="position">From 1.</param>

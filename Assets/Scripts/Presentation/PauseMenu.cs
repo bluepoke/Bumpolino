@@ -9,7 +9,7 @@ using static Bumpolino.Presentation.Elements;
 namespace Bumpolino.Presentation
 {
     /// <summary>
-    /// Lets anyone on this PC interrupt the Race. Without other PCs everything stands still meanwhile. A network game goes on,
+    /// Lets anyone on this PC interrupt the Race or the Derby. Without other PCs everything stands still meanwhile. A network game goes on,
     /// and only the Players here take their hands off.
     /// </summary>
     [RequireComponent(typeof(UIDocument))]

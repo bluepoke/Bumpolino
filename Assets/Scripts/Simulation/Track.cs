@@ -363,10 +363,8 @@ namespace Bumpolino.Simulation
             return place - Vector3.Project(place - CentreLine[point], UpAt(point));
         }
 
-        /// <summary>Whether the middle of a Vehicle is so far below the ground or in water that nothing leads back up.</summary>
-        public bool IsTooDeep(Vector3 place) => transform.position.y - place.y > DeepestWayBack || place.y < WaterLevelAt(place) - DeepestToWade;
-
-        public override bool IsLost(Vector3 place) => IsTooDeep(place);
+        // Nothing leads back up from there.
+        public override bool IsLost(Vector3 place) => transform.position.y - place.y > DeepestWayBack || place.y < WaterLevelAt(place) - DeepestToWade;
 
         internal override StepFacts FactsOfMoving(Vector3 from, Vector3 to, out float share)
         {
