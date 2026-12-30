@@ -13,6 +13,9 @@ namespace Bumpolino.Networking
     public sealed partial class NetworkRace : GhostBehaviour
     {
         GhostField<RaceClockSnapshot> clock;
+
+        // Only in Autoball.
+        GhostField<AutoballSnapshot> autoballSnapshot;
         Contest race;
 
         public override void Awake()
@@ -23,9 +26,16 @@ namespace Bumpolino.Networking
 
         public override void PredictionPhysicsUpdate(PredictionPhysicsUpdateContext context)
         {
+            var autoball = race as Autoball;
             if (IsServer) race.Step(context.TickedDeltaTime);
-            else clock.Value.HandTo(race, context.TickedDeltaTime);
+            else
+            {
+                // First, because its time goes on together with the clock.
+                if (autoball) autoballSnapshot.Value.HandTo(autoball);
+                clock.Value.HandTo(race, context.TickedDeltaTime);
+            }
             clock.Value = RaceClockSnapshot.Of(race);
+            if (autoball) autoballSnapshot.Value = AutoballSnapshot.Of(autoball);
         }
     }
 }

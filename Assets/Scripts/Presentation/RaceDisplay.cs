@@ -10,7 +10,7 @@ using static Bumpolino.Presentation.Elements;
 namespace Bumpolino.Presentation
 {
     /// <summary>
-    /// Tells the Players on this PC when to start, their laps or points and Power-Ups, how much of a Derby is left, and the result of all that and of the Cup. In a
+    /// Tells the Players on this PC when to start, their laps or points and Power-Ups, how much of a Derby is left, the Goals in Autoball, and the result of all that and of the Cup. In a
     /// Split Screen what belongs to one Player is in their Half.
     /// </summary>
     [RequireComponent(typeof(UIDocument))]
@@ -94,6 +94,11 @@ namespace Bumpolino.Presentation
                     results.parent.AddToClassList("side-by-side");
                     ListCupStandings();
                 }
+                if (race is Autoball autoball)
+                {
+                    Add(results, new Label($"{GoalsIn(autoball.Game)}. {WhoHasWon(autoball.Game)}"), "heading");
+                    results.AddToClassList("of-teams");
+                }
                 ListResults();
             }
             if (ceremony && ceremony.IsShowing && champion.childCount == 0) ShowCeremony();
@@ -161,9 +166,24 @@ namespace Bumpolino.Presentation
                 (Stage is { } stage ? TextFor(stage) + "\n" : "") + Texts.Get(race.Kind, "starts-in", Mathf.CeilToInt(now.SecondsLeft)),
             RacePhase.Underway when IsGreenShown(now) => Texts.Get("race.go"),
             RacePhase.Underway when race is Derby derby => MinutesAndSeconds(Mathf.CeilToInt(derby.SecondsLeft)),
+            // It is above the results then.
+            RacePhase.Over when results.childCount > 0 => "",
+            RacePhase.Underway or RacePhase.Over when race is Autoball autoball => TextFor(autoball.Game, now.Phase == RacePhase.Over),
             RacePhase.LastChance => Texts.Get("race.ends-in", Mathf.CeilToInt(now.SecondsLeft)),
             _ => ""
         };
+
+        /// <summary>The Goals of both Teams, and below that what goes on at the moment or who has won.</summary>
+        static string TextFor(AutoballGame game, bool isOver) => $"{GoalsIn(game)}\n" + (isOver ? WhoHasWon(game)
+            : game.Stage == AutoballStage.Cheering ? Texts.Get("autoball.goal")
+            : game.Stage == AutoballStage.KickOff ? Mathf.CeilToInt(AutoballRules.SecondsToKickOff(game)).ToString()
+            : (AutoballRules.IsExtraTime(game) ? Texts.Get("autoball.next-goal-wins") + " " : "") + MinutesAndSeconds(Mathf.CeilToInt(AutoballRules.SecondsLeft(game))));
+
+        static string GoalsIn(AutoballGame game) => Texts.Get("autoball.goals", NameOf(Team.Stripes), game.GoalsOf(Team.Stripes), game.GoalsOf(Team.Dots), NameOf(Team.Dots));
+
+        static string WhoHasWon(AutoballGame game) => game.Leading is { } winner ? Texts.Get("autoball.winner", NameOf(winner)) : Texts.Get("autoball.draw");
+
+        static string NameOf(Team team) => Texts.Get($"team.{team}");
 
         static string MinutesAndSeconds(int seconds) => $"{seconds / 60}:{seconds % 60:00}";
 
@@ -223,12 +243,13 @@ namespace Bumpolino.Presentation
         static string MessageFor(Vehicle vehicle, RaceProgress progress) => vehicle.SecondsOut < SecondsOutIsShown ? Texts.Get("knockout.you-are-out")
             : progress.SecondsLeftOfStartBoost > 0f ? Texts.Get("race.boost") : "";
 
-        /// <summary>The lap of a Vehicle, the one after which it was out of a Knockout, or its points in a Derby.</summary>
+        /// <summary>The lap of a Vehicle, the one after which it was out of a Knockout, its points in a Derby, or its Team and its Goals in Autoball.</summary>
         string HowFar(Vehicle vehicle) => race switch
         {
             Derby derby => Texts.Get("derby.points", derby.ScoreOf(vehicle).Points),
             Race { IsKnockout: true } knockout when race.ProgressOf(vehicle).IsOut => Texts.Get("knockout.out-in-lap", knockout.LapOfGoingOut(vehicle)),
             Race { IsKnockout: true } when race.ProgressOf(vehicle).HasFinished => Texts.Get("knockout.won"),
+            Autoball autoball => Texts.Get("autoball.achieved", NameOf(autoball.TeamOf(vehicle)), autoball.ScoreOf(vehicle).Goals),
             Race when race.ProgressOf(vehicle).HasFinished => Texts.Get("race.finished"),
             Race { Configuration: var configuration } => Texts.Get("race.lap", race.ProgressOf(vehicle).LapOf(configuration), configuration.Laps),
             _ => ""

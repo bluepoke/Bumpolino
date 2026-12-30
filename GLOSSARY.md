@@ -69,11 +69,11 @@ A closed circuit that is completely visible in the **Full Track View**.
 _Avoid_: Level, map, course
 
 **Arena**:
-An enclosed open space without a road, on which a **Derby** is driven. It is no **Track**.
+An enclosed open space without a road, on which a **Derby** is driven or **Autoball** is played. It is no **Track**.
 _Avoid_: Level, map, battle track
 
 **Setting**:
-The themed world of a **Track** or an **Arena**: race circuit, desert, beach, city, mountains, forest, scrapyard or bumper car rink.
+The themed world of a **Track** or an **Arena**: race circuit, desert, beach, city, mountains, forest, scrapyard, bumper car rink or stadium.
 _Avoid_: Theme, environment, biome
 
 ### View
@@ -83,7 +83,7 @@ The view zoomed out the furthest, in which the whole **Track** or **Arena** fits
 _Avoid_: Overview, wide shot
 
 **Shared Zoom**:
-The view of one **PC** that follows its own **Players** and always shows all of them with as much of the road ahead as they need to find their way. It swings to the side that the road leads to, and rises towards the **Full Track View** the further apart they are. **Players** who are out of a **Knockout** no longer count, and once all of them are, it follows the others who are still in. In an **Arena** it shows what is all around each of them instead and does not swing.
+The view of one **PC** that follows its own **Players** and always shows all of them with as much of the road ahead as they need to find their way. It swings to the side that the road leads to, and rises towards the **Full Track View** the further apart they are. **Players** who are out of a **Knockout** no longer count, and once all of them are, it follows the others who are still in. In an **Arena** it shows what is all around each of them instead and does not swing. In **Autoball** it also always shows the **Ball**.
 _Avoid_: Follow camera, auto zoom
 
 **Split Screen**:
@@ -103,6 +103,22 @@ _Avoid_: Match, game, round
 **Derby**:
 A contest of three minutes in an **Arena** in which **Bumps** and **Crashes** give points to whoever has caused them.
 _Avoid_: Battle, bump mode, deathmatch
+
+**Autoball**:
+A contest of three minutes in the stadium, in which two **Teams** of **Vehicles** push the **Ball** into each other's **Goal**. After a draw the next **Goal** wins. There is no **Cup** of it.
+_Avoid_: Football, soccer, car ball
+
+**Team**:
+One of the two groups of **Vehicles** in **Autoball**, Stripes or Dots. It takes nothing away from the **Player Marker**.
+_Avoid_: Side, squad
+
+**Ball**:
+What the **Vehicles** push around in **Autoball**, about as high as two of them. It is no **Obstacle**: to hit it or to be hit by it is neither a **Bump** nor a **Crash**. Stuck or lost, it comes back to the middle.
+_Avoid_: Football
+
+**Goal**:
+What the **Ball** has to get into, and what a **Team** is given for it. It belongs to the one of the scoring **Team** who has touched the **Ball** last, and is an own **Goal** if nobody of them has lately.
+_Avoid_: Net, score
 
 **Knockout**:
 A contest on a **Track** in which the last **Vehicle** of every lap is out. When all others have finished the lap, an ejector seat takes its **Driver** away, and the **Vehicle** is gone, which is no **Crash**. The last one left wins. It has one lap less than **Vehicles**, no refuelling and no **Cup**.

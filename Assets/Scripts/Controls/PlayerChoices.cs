@@ -59,6 +59,15 @@ namespace Bumpolino.Controls
                 if (HasRoom && share.Device != Typist?.Share.Device && share.Pressed(MenuButton.Confirm) && !players.Any(player => player.Share.Equals(share))) Join(share);
         }
 
+#if DEVELOPMENT_BUILD || UNITY_EDITOR
+        /// <summary>Lets Players take part who are ready at once and have nothing to drive with. Only to measure something without anybody there.</summary>
+        public void JoinWithoutDevices(int count)
+        {
+            for (var i = 0; i < count; i++) Join(default);
+            foreach (var player in players) player.IsReady = true;
+        }
+#endif
+
         public void ThinkAgain()
         {
             foreach (var player in players) player.IsReady = false;

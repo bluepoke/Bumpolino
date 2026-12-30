@@ -43,14 +43,14 @@ namespace Bumpolino.Controls
         /// <summary>Under which name they are kept. Tests have one of their own.</summary>
         public static string Key { get; set; } = "Options";
 
-        /// <summary>Whether there is a Race on every Track, or a Derby in every Arena, instead of a single one.</summary>
-        public bool IsCup { get => isCup; set => isCup = value; }
+        /// <summary>The name of the scene of Autoball, which takes place nowhere else.</summary>
+        public const string Stadium = "Stadium";
 
-        /// <summary>Whether it counts that there is to be a Cup. A Knockout has none.</summary>
-        public bool StartsCup => isCup && HasCup(contest);
+        /// <summary>Whether there is a Race on every Track, or a Derby in every Arena, instead of a single one. Never where there is no Cup.</summary>
+        public bool IsCup { get => isCup && HasCup(contest); set => isCup = value; }
 
         /// <summary>Whether there is a Cup for a way to play.</summary>
-        public static bool HasCup(ContestKind contest) => contest != ContestKind.Knockout;
+        public static bool HasCup(ContestKind contest) => contest is ContestKind.Race or ContestKind.Derby;
 
         /// <summary>The name of its scene. Empty if none was ever chosen.</summary>
         public string Track { get => track; set => track = value; }
@@ -62,7 +62,12 @@ namespace Bumpolino.Controls
         public string Arena { get => arena; set => arena = value; }
 
         /// <summary>The Track or the Arena, whichever of them counts now.</summary>
-        public string Venue => contest == ContestKind.Derby ? arena : track;
+        public string Venue => contest switch
+        {
+            ContestKind.Derby => arena,
+            ContestKind.Autoball => Stadium,
+            _ => track
+        };
 
         public WeatherChoice Weather { get => weather; set => weather = value; }
 
@@ -152,7 +157,8 @@ namespace Bumpolino.Controls
         /// <summary>Takes over what the Race will be like, but nothing that is up to each PC.</summary>
         public void SetRaceLike(GameOptions other)
         {
-            IsCup = other.IsCup;
+            // Also if it does not count just now.
+            isCup = other.isCup;
             Contest = other.Contest;
             Track = other.Track;
             Arena = other.Arena;
