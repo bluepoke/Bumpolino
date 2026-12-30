@@ -107,6 +107,27 @@ namespace Bumpolino.Tests
         }
 
         [UnityTest]
+        public IEnumerator A_Swap_is_heard_from_both_who_swap_places([Values] bool isUser)
+        {
+            yield return Load();
+            var other = TestScene.JoinFromElsewhere(race);
+            var (user, ahead) = isUser ? (vehicle, other) : (other, vehicle);
+            race.enabled = false;
+            TestScene.PlaceOnRoad(race.Track, user, 5f);
+            TestScene.PlaceOnRoad(race.Track, ahead, 20f);
+            race.Step(TestScene.DeltaTime);
+            yield return null;
+            user.GetComponent<PowerUps>().TryCollect(PowerUp.Swap);
+            for (var i = 0; i < 30; i++)
+            {
+                TestScene.Simulate(TestScene.DeltaTime, (user, new VehicleInput { UsePowerUp = i == 20 }), (ahead, default));
+                race.Step(TestScene.DeltaTime);
+                yield return null;
+            }
+            Assert.That(heard.Where(what => what.sound == Sound.Swap).Select(what => what.vehicle), Is.EquivalentTo(new[] { user, ahead }));
+        }
+
+        [UnityTest]
         public IEnumerator The_bees_are_heard_as_long_as_they_are_there_and_whoever_they_chase_swears()
         {
             yield return Load();

@@ -68,6 +68,20 @@ namespace Bumpolino.Rules
                 .ThenByDescending(i => vehicles[i].metresPastCheckpoint)
                 .ToArray();
 
+        /// <summary>Two Vehicles have swapped places, and with them how far they have got. What belongs to them stays theirs, such as their fuel.</summary>
+        public static (RaceProgress one, RaceProgress other) SwapPlaces(RaceProgress one, RaceProgress other) =>
+            (AtPlaceOf(one, other), AtPlaceOf(other, one));
+
+        static RaceProgress AtPlaceOf(RaceProgress progress, RaceProgress other)
+        {
+            progress.CheckpointsPassed = other.CheckpointsPassed;
+            progress.CheckpointsGoneBack = other.CheckpointsGoneBack;
+            progress.HasMissedCheckpoint = other.HasMissedCheckpoint;
+            // Has not tried yet to get away from there.
+            progress.SecondsHelpless = 0f;
+            return progress;
+        }
+
         static RaceEvents StepStartBoost(RaceClock clock, ref RaceProgress progress, StepFacts facts, float seconds)
         {
             if (clock.IsRunning) progress.SecondsLeftOfStartBoost = Math.Max(0f, progress.SecondsLeftOfStartBoost - seconds);
