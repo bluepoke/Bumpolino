@@ -119,6 +119,43 @@ namespace Bumpolino.Tests
         }
 
         [UnityTest]
+        public IEnumerator A_Swap_just_before_the_end_of_a_lap_saves_the_last_one()
+        {
+            var (second, last) = DriveLapExceptForTheEnd();
+            last.GetComponent<PowerUps>().TryCollect(PowerUp.Swap);
+            var places = (second.transform.position, last.transform.position);
+            for (var i = 0; i < 120 && race.StillIn.Count() == 3; i++)
+            {
+                TestScene.Simulate(TestScene.DeltaTime, (second, new VehicleInput { Throttle = 1f }), (last, new VehicleInput { Throttle = 1f, UsePowerUp = true }));
+                race.Step(TestScene.DeltaTime);
+                if (i > 0) continue;
+                Assert.That(Vector3.Distance(last.transform.position, places.Item1), Is.LessThan(1f));
+                Assert.That(Vector3.Distance(second.transform.position, places.Item2), Is.LessThan(1f));
+                Assert.That(race.StillIn.Count(), Is.EqualTo(3), "nobody has finished the lap with it");
+            }
+            Assert.That((last.IsOut, second.IsOut), Is.EqualTo((false, true)));
+            Assert.That(race.ProgressOf(last).CheckpointsPassed, Is.EqualTo(track.Checkpoints.Count + 1));
+            Assert.That((race.PositionOf(last), race.PositionOf(second)), Is.EqualTo((2, 3)));
+            yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator A_Swap_comes_too_late_for_whoever_is_out_in_the_same_moment()
+        {
+            var (second, last) = DriveLapExceptForTheEnd();
+            last.GetComponent<PowerUps>().TryCollect(PowerUp.Swap);
+            var place = last.transform.position;
+            last.Step(new VehicleInput { UsePowerUp = true }, TestScene.DeltaTime);
+            TestScene.PlaceOnRoad(track, second, 2f);
+            race.Step(TestScene.DeltaTime);
+            Assert.That((last.IsOut, second.IsOut), Is.EqualTo((true, false)));
+            race.Step(TestScene.DeltaTime);
+            Assert.That(Vector3.Distance(last.transform.position, place), Is.LessThan(0.5f));
+            Assert.That(race.StillIn, Has.No.Member(last));
+            yield return null;
+        }
+
+        [UnityTest]
         public IEnumerator Whoever_has_no_Driver_or_was_just_Reset_is_out_like_anybody_else([Values] bool isReset)
         {
             var vehicles = Enumerable.Range(0, 3).Select(_ => TestScene.Join()).ToArray();
@@ -162,16 +199,13 @@ namespace Bumpolino.Tests
         }
 
         [UnityTest]
-        public IEnumerator Nobody_sees_anything_more_of_whoever_is_out_than_the_ejector_seat()
+        public IEnumerator Nobody_sees_anything_more_of_a_Bot_that_is_out_than_the_ejector_seat()
         {
-            var (anna, ben, carl) = (TestScene.Join("Anna"), TestScene.Join("Ben"), TestScene.Join("Carl"));
+            var (anna, ben, carl) = (TestScene.Join("Anna"), TestScene.Join("Ben"), TestScene.JoinFromElsewhere(race));
             TestScene.StartRace(race);
             Drive(anna, -2, 30);
             Drive(ben, -2, 40);
             Drive(carl, -2, 20);
-            for (var i = 0; i < 4; i++) yield return null;
-            Assert.That(TestScene.Screen.Q("names").Children().Count(tag => tag.visible), Is.EqualTo(3));
-            Assert.That(TestScene.Screen.Q("places").Children().Count(TestScene.IsShown), Is.EqualTo(3));
 
             var body = carl.transform.Find("Look/Body").GetComponent<Renderer>();
             var helmet = carl.transform.Find("Look/Driver/Head/Helmet").GetComponent<Renderer>();
@@ -182,15 +216,30 @@ namespace Bumpolino.Tests
             for (var i = 0; i < 2; i++) yield return null;
             Assert.That((body.forceRenderingOff, helmet.forceRenderingOff), Is.EqualTo((true, false)));
             Assert.That(helmet.transform.position.y, Is.GreaterThan(before + 4f), "flies upwards");
-            Assert.That(TestScene.AllShown("message"), Has.Member("You are out!"));
-            Assert.That(TestScene.AllShown("lap"), Is.EqualTo(new[] { "Lap 2/2", "Lap 2/2", "Out" }));
-            Assert.That(TestScene.Screen.Q("names").Children().Count(tag => tag.visible), Is.EqualTo(2));
-            Assert.That(TestScene.Screen.Q("places").Children().Count(TestScene.IsShown), Is.EqualTo(2));
 
             race.Step(3f);
             for (var i = 0; i < 2; i++) yield return null;
             Assert.That(carl.GetComponentsInChildren<Renderer>().All(part => part.forceRenderingOff), Is.True);
-            Assert.That(TestScene.AllShown("message"), Has.No.Member("You are out!"));
+        }
+
+        [UnityTest]
+        public IEnumerator A_Player_who_is_out_is_told_so_and_then_what_to_do_in_the_Balloon()
+        {
+            var (anna, ben, carl) = (TestScene.Join("Anna"), TestScene.Join("Ben"), TestScene.Join("Carl"));
+            TestScene.StartRace(race);
+            DriveLap(anna, ben);
+            race.enabled = false;
+            race.Step(0.5f);
+            yield return null;
+            Assert.That(TestScene.AllShown("message"), Has.Member("You are out!"));
+            Assert.That(TestScene.AllShown("lap"), Is.EqualTo(new[] { "Lap 2/2", "Lap 2/2", "Out" }));
+            Assert.That(TestScene.Screen.Q("places").Children().Count(TestScene.IsShown), Is.EqualTo(2));
+            race.Step(2f);
+            yield return null;
+            Assert.That(TestScene.AllShown("message"), Is.EqualTo(new[] { "Tomatoes away!" }));
+            race.Step(3f);
+            yield return null;
+            Assert.That(TestScene.AllShown("message"), Is.Empty);
         }
 
         [UnityTest]
@@ -223,7 +272,7 @@ namespace Bumpolino.Tests
         }
 
         [UnityTest]
-        public IEnumerator The_camera_follows_those_of_this_PC_who_are_still_in_and_then_the_others()
+        public IEnumerator The_camera_follows_those_of_this_PC_who_are_still_in_and_then_whom_their_Balloons_are_in_front_of()
         {
             var zoom = Object.FindAnyObjectByType<SharedZoom>();
             var own = new[] { TestScene.Join(), TestScene.Join() };
@@ -238,16 +287,12 @@ namespace Bumpolino.Tests
             Assert.That(zoom.Followed, Is.EqualTo(new[] { own[0] }));
             DriveLap(others);
             race.Step(3f);
-            Assert.That(zoom.Followed, Is.EquivalentTo(others));
+            Assert.That(zoom.Followed, Is.EqualTo(new[] { others[0] }));
 
             TestScene.PlaceOnRoad(track, others[0], 100f);
-            TestScene.PlaceOnRoad(track, others[1], 110f);
             for (var i = 0; i < 240; i++) zoom.Follow(TestScene.DeltaTime);
-            foreach (var other in others)
-            {
-                var place = zoom.GetComponent<Camera>().WorldToViewportPoint(other.transform.position);
-                Assert.That(place.z > 0f && place.x is > 0f and < 1f && place.y is > 0f and < 1f, Is.True, $"{place}");
-            }
+            var place = zoom.GetComponent<Camera>().WorldToViewportPoint(others[0].transform.position);
+            Assert.That(place.z > 0f && place.x is > 0f and < 1f && place.y is > 0f and < 1f, Is.True, $"{place}");
             yield return null;
         }
 
@@ -266,8 +311,8 @@ namespace Bumpolino.Tests
             race.Step(3f);
             var followed = SplitScreen.Views.Select(view => view.Camera.GetComponent<SharedZoom>().Followed).ToArray();
             Assert.That(followed, Has.Length.EqualTo(2));
-            Assert.That(followed[0], Is.EquivalentTo(isOtherStillIn ? own.Take(1) : others));
-            Assert.That(followed[1], Is.EquivalentTo(isOtherStillIn ? own.Take(1).Concat(others) : others));
+            Assert.That(followed[0], Is.EqualTo(new[] { isOtherStillIn ? own[0] : others[0] }));
+            Assert.That(followed[1], Is.EqualTo(followed[0]), "in front of whom its Balloon is");
         }
 
         [UnityTest]
@@ -308,6 +353,22 @@ namespace Bumpolino.Tests
                 Drive(vehicle, -2, track.CentreLine.Count + 3);
                 Assert.That(race.ProgressOf(vehicle).CheckpointsPassed % track.Checkpoints.Count, Is.EqualTo(1), "over the finish line");
             }
+        }
+
+        /// <summary>One has finished the lap. The other two are about to, one behind the other.</summary>
+        (Vehicle second, Vehicle last) DriveLapExceptForTheEnd()
+        {
+            var (first, second, last) = (TestScene.Join(), TestScene.Join(), TestScene.Join());
+            TestScene.StartRace(race);
+            DriveLap(first);
+            TestScene.PlaceOnRoad(track, first, 80f);
+            Drive(second, -2, track.CentreLine.Count - 12);
+            Drive(last, -2, track.CentreLine.Count - 30);
+            // Onto their wheels.
+            TestScene.Simulate(0.3f, (second, default), (last, default));
+            race.Step(TestScene.DeltaTime);
+            Assert.That((race.PositionOf(second), race.PositionOf(last)), Is.EqualTo((2, 3)));
+            return (second, last);
         }
 
         /// <param name="from">Point of the middle of the road.</param>

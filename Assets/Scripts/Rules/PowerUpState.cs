@@ -39,6 +39,15 @@ namespace Bumpolino.Rules
         /// <summary>After the scare horn of another one.</summary>
         public float SecondsLeftOfScare;
 
+        /// <summary>How many times the Vehicle has swapped places with another one, whichever of them wanted to. So everybody notices each time once.</summary>
+        public int Swaps;
+
+        /// <summary>For so long it is still shown.</summary>
+        public float SecondsLeftOfSwap;
+
+        /// <summary>The place in the world where it was before.</summary>
+        public float SwapFromX, SwapFromY, SwapFromZ;
+
         public bool HasTurbo => SecondsLeftOfTurbo > 0f;
         public bool IsShielded => SecondsLeftOfShield > 0f;
         public bool IsSlipping => SecondsLeftOfSlipping > 0f;

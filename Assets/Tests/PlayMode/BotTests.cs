@@ -276,6 +276,59 @@ namespace Bumpolino.Tests
         }
 
         [Test]
+        public void A_Bot_swaps_places_with_whoever_is_ahead_but_not_with_somebody_who_stands([Values] bool isStanding)
+        {
+            var vehicle = DriveAlone(BotLevel.Hard, out var bot);
+            var other = TestScene.Join();
+            Drive(vehicle, bot, 2f);
+            var powerUps = vehicle.GetComponent<PowerUps>();
+            powerUps.TryCollect(PowerUp.Swap);
+            TestScene.Place(other, vehicle.transform.TransformPoint(0f, 0.3f, -15f), vehicle.transform.eulerAngles.y);
+            Drive(vehicle, bot, 1f);
+            Assert.That(powerUps.State.Carried, Is.EqualTo(PowerUp.Swap), "is first");
+
+            var ahead = track.NearestPoint(vehicle.transform.position) + 25;
+            TestScene.PlaceOnRoad(track, other, ahead);
+            // Goes on from there, so that no Checkpoint counts as missed.
+            race.Accept(other, race.ProgressOf(vehicle), 1);
+            if (!isStanding) other.GetComponent<Rigidbody>().linearVelocity = other.transform.forward * 15f;
+            for (var i = 0; i < 40; i++)
+            {
+                TestScene.Simulate(TestScene.DeltaTime, (vehicle, bot.ReadInput()), (other, new VehicleInput { Throttle = isStanding ? 0f : 0.8f }));
+                race.Step(TestScene.DeltaTime);
+            }
+            Assert.That(powerUps.State.Carried, Is.EqualTo(isStanding ? PowerUp.Swap : PowerUp.None));
+        }
+
+        [Test]
+        public void Bots_who_swap_places_again_and_again_find_their_way_from_there_and_miss_nothing([Values] BotLevel level)
+        {
+            // They run into those now and then without a Swap too.
+            GameObject.Find("Obstacles").SetActive(false);
+            var first = DriveAlone(level, out var firstBot);
+            var vehicles = new[] { first, TestScene.Join(), TestScene.Join() };
+            var all = new[] { firstBot, new Bot(vehicles[1], track, level, 1, race), new Bot(vehicles[2], track, level, 2, race) };
+            var swaps = 0;
+            foreach (var vehicle in vehicles) vehicle.GetComponent<PowerUps>().Used += () => swaps++;
+            var stepsBesideRoad = 0;
+            const int Steps = 60 * 90;
+            for (var step = 0; step < Steps; step++)
+            {
+                if (step % 90 == 0) foreach (var vehicle in vehicles) vehicle.GetComponent<PowerUps>().TryCollect(PowerUp.Swap);
+                TestScene.Simulate(TestScene.DeltaTime, vehicles.Select((vehicle, i) => (vehicle, all[i].ReadInput())).ToArray());
+                race.Step(TestScene.DeltaTime);
+                stepsBesideRoad += vehicles.Count(vehicle => vehicle.IsBesideRoad);
+                Assert.That(vehicles.Any(vehicle => race.ProgressOf(vehicle).HasMissedCheckpoint), Is.False);
+            }
+            var passed = vehicles.Select(vehicle => race.ProgressOf(vehicle).CheckpointsPassed).ToArray();
+            TestContext.WriteLine($"{swaps} times, {stepsBesideRoad / 60f:F1} s beside the road, {string.Join(", ", passed)} Checkpoints");
+            Assert.That(swaps, Is.GreaterThan(20));
+            Assert.That(stepsBesideRoad / (3f * Steps), Is.LessThan(0.02f));
+            Assert.That(passed, Is.All.GreaterThan(2 * track.Checkpoints.Count));
+            Assert.That(vehicles.Select(vehicle => race.CountsOf(vehicle).Ejections), Is.All.Zero);
+        }
+
+        [Test]
         public void A_Bot_lets_the_Magnet_pull_it_along_a_straight_and_stays_on_the_road([Values] BotLevel level)
         {
             var vehicle = DriveAlone(level, out var bot);

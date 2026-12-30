@@ -16,5 +16,8 @@ namespace Bumpolino.Rules
         public float SecondsInWater;
         public float SecondsBesideRoad;
         public int CheckpointsMissed;
+
+        /// <summary>With tomatoes from a Balloon.</summary>
+        public int DriversHit;
     }
 }

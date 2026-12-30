@@ -19,7 +19,7 @@ namespace Bumpolino.Presentation
         Thud,
         HeadShake,
 
-        /// <summary>Gibberish of a Driver who was Bumped, or whom the bees have reached.</summary>
+        /// <summary>Gibberish of a Driver who was Bumped, or whom the bees or a tomato have reached.</summary>
         Swearing,
 
         /// <summary>A Power-Up out of its crate.</summary>
@@ -61,6 +61,18 @@ namespace Bumpolino.Presentation
 
         /// <summary>A cannonball lands on the road.</summary>
         CannonballImpact,
+
+        /// <summary>Two Vehicles swap places.</summary>
+        Swap,
+
+        /// <summary>Opens above whoever was thrown out.</summary>
+        Balloon,
+
+        /// <summary>Is dropped.</summary>
+        Tomato,
+
+        /// <summary>A tomato lands.</summary>
+        Splat,
 
         /// <summary>Of the stadium, at a Goal.</summary>
         StadiumHorn,

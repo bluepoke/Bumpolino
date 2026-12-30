@@ -83,7 +83,7 @@ The view zoomed out the furthest, in which the whole **Track** or **Arena** fits
 _Avoid_: Overview, wide shot
 
 **Shared Zoom**:
-The view of one **PC** that follows its own **Players** and always shows all of them with as much of the road ahead as they need to find their way. It swings to the side that the road leads to, and rises towards the **Full Track View** the further apart they are. **Players** who are out of a **Knockout** no longer count, and once all of them are, it follows the others who are still in. In an **Arena** it shows what is all around each of them instead and does not swing. In **Autoball** it also always shows the **Ball**.
+The view of one **PC** that follows its own **Players** and always shows all of them with as much of the road ahead as they need to find their way. It swings to the side that the road leads to, and rises towards the **Full Track View** the further apart they are. **Players** who are out of a **Knockout** no longer count, and once all of them are, it follows the **Vehicles** that their **Balloons** hover in front of. In an **Arena** it shows what is all around each of them instead and does not swing. In **Autoball** it also always shows the **Ball**, and all of a **Goal** that is close.
 _Avoid_: Follow camera, auto zoom
 
 **Split Screen**:
@@ -121,8 +121,12 @@ What the **Ball** has to get into, and what a **Team** is given for it. It belon
 _Avoid_: Net, score
 
 **Knockout**:
-A contest on a **Track** in which the last **Vehicle** of every lap is out. When all others have finished the lap, an ejector seat takes its **Driver** away, and the **Vehicle** is gone, which is no **Crash**. The last one left wins. It has one lap less than **Vehicles**, no refuelling and no **Cup**.
+A contest on a **Track** in which the last **Vehicle** of every lap is out. When all others have finished the lap, an ejector seat takes its **Driver** away, and the **Vehicle** is gone, which is no **Crash**. The last one left wins. It has one lap less than **Vehicles**, no refuelling and no **Cup**. **Players** who are out go on in a **Balloon**, **Bots** are gone.
 _Avoid_: Elimination, last man standing
+
+**Balloon**:
+What a **Player** sits in after they are out of a **Knockout**. It hovers in front of a **Vehicle** that is still in, touches nothing, and drops a tomato every eight seconds, which makes the **Driver** whom it hits swear and the road slippery for a moment. That is no **Bump**.
+_Avoid_: Ghost, spectator
 
 **Cup**:
 A series of **Races**, one on every **Track**, or of **Derbies**, one in every **Arena**, in which points for the position in each decide the overall winner.
@@ -303,3 +307,7 @@ _Avoid_: Bees, wasps, homing missile
 **Scare Horn**:
 A **Power-Up** that pushes everybody close by away and gives them such a fright that they take the foot off the accelerator for a moment. It also chases away the bees of a **Bee Swarm**. It is never a **Bump**.
 _Avoid_: Horn, shock wave
+
+**Swap**:
+A **Power-Up** that lets the **Vehicle** and the one one position ahead swap places. Each goes on with the direction and the speed of the other and has got as far, but keeps its own fuel and **Power-Up**. As long as nobody is ahead, the other one is more than 40 m away or has a **Shield**, or one of them lacks a **Driver**, the ground or room, it is kept. It is only found in a **Race** or a **Knockout**. It is never a **Bump**.
+_Avoid_: Exchange, teleport, switch

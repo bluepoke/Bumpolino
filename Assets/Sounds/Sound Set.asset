@@ -150,10 +150,26 @@ MonoBehaviour:
     clips:
     - {fileID: 8300000, guid: f4fae5ccf555431da9552441ae94f9ff, type: 3}
   - sound: 30
+    volume: 0.85
+    clips:
+    - {fileID: 8300000, guid: fb8c6dc2ec7d5d53bcd94c553e2d528b, type: 3}
+  - sound: 31
+    volume: 0.7
+    clips:
+    - {fileID: 8300000, guid: 44b4f5ab536c53a3a7935b3627b49ac1, type: 3}
+  - sound: 32
+    volume: 0.55
+    clips:
+    - {fileID: 8300000, guid: 30382ac425b35aa981975d63078af335, type: 3}
+  - sound: 33
+    volume: 0.85
+    clips:
+    - {fileID: 8300000, guid: d1438f5eb1e8532e9241ebd7728ee30d, type: 3}
+  - sound: 34
     volume: 0.6
     clips:
     - {fileID: 8300000, guid: c287f37061e7413db58ba3f72f0ea47e, type: 3}
-  - sound: 31
+  - sound: 35
     volume: 0.8
     clips:
     - {fileID: 8300000, guid: 8af9303ea62047a386e3d75aa8f3a5c3, type: 3}
