@@ -195,6 +195,8 @@ vehicle.Sports Car = Sportwagen
 vehicle.Sports Car.about = Der Schnellste auf der Geraden, aber er rutscht in Kurven.
 vehicle.Bumper Car = Autoscooter
 vehicle.Bumper Car.about = Langsam, aber der Wendigste, und er rempelt hart. Neben der Straße kommt er kaum voran.
+vehicle.Tractor = Traktor
+vehicle.Tractor.about = Kommt schwer in Fahrt, aber neben der Straße ist keiner schneller.
 
 track.RaceCircuit = Rennstrecke
 track.City = Stadt

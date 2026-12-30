@@ -1,0 +1,40 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 75de513b8b6b241428a49b02f0fb2ae9, type: 3}
+  m_Name: Tractor
+  m_EditorClassIdentifier: Bumpolino.Simulation::Bumpolino.Simulation.VehicleModel
+  stats: {fileID: 11400000, guid: c668031efec02ad4f817852fe271f466, type: 2}
+  parts:
+  - {fileID: 4300000, guid: af2becb2f8228f24e9ed6cfcaffbf093, type: 2}
+  - {fileID: -1895966032342658181, guid: af2becb2f8228f24e9ed6cfcaffbf093, type: 2}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: -6577139408821515303, guid: af2becb2f8228f24e9ed6cfcaffbf093, type: 2}
+  - {fileID: 4004839283220610032, guid: af2becb2f8228f24e9ed6cfcaffbf093, type: 2}
+  - {fileID: 2098499958358245803, guid: af2becb2f8228f24e9ed6cfcaffbf093, type: 2}
+  - {fileID: 7799201898004225558, guid: af2becb2f8228f24e9ed6cfcaffbf093, type: 2}
+  - {fileID: -8513749877955034606, guid: af2becb2f8228f24e9ed6cfcaffbf093, type: 2}
+  paint: {fileID: 2100000, guid: 2440dbe46d011cc468b3b22574ad8936, type: 2}
+  roof: {fileID: 2100000, guid: f964fa289f1091d4b90cea74f5b7fccb, type: 2}
+  tyre: {fileID: -8425435718525468446, guid: af2becb2f8228f24e9ed6cfcaffbf093, type: 2}
+  rim: {fileID: 5275532164820225126, guid: af2becb2f8228f24e9ed6cfcaffbf093, type: 2}
+  wheelRadius: 0.42
+  rearTyre: {fileID: -1540012853264790506, guid: af2becb2f8228f24e9ed6cfcaffbf093, type: 2}
+  rearRim: {fileID: -4370610933479007046, guid: af2becb2f8228f24e9ed6cfcaffbf093, type: 2}
+  rearWheelRadius: 0.78
+  driverPlace: {x: 0, y: 0.42, z: -0.56}
+  enginePitch: 1
+  engineSound: {fileID: 8300000, guid: 676ae908742a4051af04318888250342, type: 3}
+  isElectric: 0
+  poleTip: {x: 0, y: 0, z: 0}
+  hasChimney: 1
+  chimneyTip: {x: 0.69, y: 1.7, z: 0.42}

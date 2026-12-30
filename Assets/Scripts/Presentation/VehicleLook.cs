@@ -4,12 +4,12 @@ using UnityEngine;
 namespace Bumpolino.Presentation
 {
     /// <summary>Gives a Vehicle the shape of its Vehicle Model.</summary>
-    [RequireComponent(typeof(Vehicle), typeof(MarkerBearer), typeof(WheelVisuals))]
+    [RequireComponent(typeof(Vehicle), typeof(MarkerBearer))]
     public sealed class VehicleLook : MonoBehaviour
     {
         [SerializeField, Tooltip("In the same order as in the Vehicle Models")] MeshFilter[] parts;
-        [SerializeField] MeshFilter[] tyres;
-        [SerializeField] MeshFilter[] rims;
+        [SerializeField, Tooltip("Front left, front right, rear left, rear right")] MeshFilter[] tyres;
+        [SerializeField, Tooltip("In the same order")] MeshFilter[] rims;
         [SerializeField] Renderer roof;
         [SerializeField] Transform driver;
 
@@ -29,12 +29,11 @@ namespace Bumpolino.Presentation
         public void Show(VehicleModel model)
         {
             for (var i = 0; i < parts.Length; i++) parts[i].sharedMesh = model.Parts[i];
-            foreach (var tyre in tyres) tyre.sharedMesh = model.Tyre;
-            foreach (var rim in rims) rim.sharedMesh = model.Rim;
+            for (var i = 0; i < tyres.Length; i++) tyres[i].sharedMesh = model.TyreOf(i);
+            for (var i = 0; i < rims.Length; i++) rims[i].sharedMesh = model.RimOf(i);
             roof.sharedMaterial = model.Roof;
             driver.localPosition = model.DriverPlace;
             GetComponent<MarkerBearer>().Paint = model.Paint;
-            GetComponent<WheelVisuals>().WheelRadius = model.WheelRadius;
         }
     }
 }

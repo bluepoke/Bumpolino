@@ -52,7 +52,7 @@ namespace Bumpolino.Tests
             Assert.That(race.Standings.Count, Is.EqualTo(8));
             Assert.That(race.Standings[0], Is.SameAs(player), "Bots line up behind");
             Assert.That(race.Standings.Select(vehicle => vehicle.GetComponent<MarkerBearer>().Marker).Distinct().Count(), Is.EqualTo(8));
-            Assert.That(bots.Vehicles.Select(vehicle => vehicle.Model).Distinct().Count(), Is.EqualTo(5), "drive all kinds of Vehicles");
+            Assert.That(bots.Vehicles.Select(vehicle => vehicle.Model).Distinct().Count(), Is.EqualTo(Mathf.Min(TestScene.VehicleModels.Length, bots.Vehicles.Count())), "drive all kinds of Vehicles");
             Assert.That(TestScene.AllShown("lap").Length, Is.EqualTo(1), "only Players have a display");
         }
 

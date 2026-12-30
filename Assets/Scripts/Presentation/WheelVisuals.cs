@@ -12,21 +12,21 @@ namespace Bumpolino.Presentation
         [SerializeField] Vehicle vehicle;
         [SerializeField, Tooltip("Front left, front right, rear left, rear right")] Transform[] wheels;
 
-        /// <summary>In m.</summary>
-        public float WheelRadius { get; set; }
-
-        float rollAngle;
+        float[] rollAngles;
         float steerAngle;
+
+        void Awake() => rollAngles = new float[wheels.Length];
 
         void LateUpdate()
         {
-            rollAngle = Mathf.Repeat(rollAngle + vehicle.ForwardSpeed / (WheelRadius * vehicle.Size) * Mathf.Rad2Deg * Time.deltaTime, 360f);
             steerAngle = Mathf.MoveTowards(steerAngle, vehicle.Steer * MaxSteerAngle, SteerDegreesPerSecond * Time.deltaTime);
 
             for (var i = 0; i < wheels.Length; i++)
             {
-                wheels[i].localPosition = vehicle.WheelContactPoint(i) + Vector3.up * WheelRadius;
-                wheels[i].localRotation = Quaternion.Euler(rollAngle, i < 2 ? steerAngle : 0f, 0f);
+                var radius = vehicle.Model.WheelRadiusOf(i);
+                rollAngles[i] = Mathf.Repeat(rollAngles[i] + vehicle.ForwardSpeed / (radius * vehicle.Size) * Mathf.Rad2Deg * Time.deltaTime, 360f);
+                wheels[i].localPosition = vehicle.WheelContactPoint(i) + Vector3.up * radius;
+                wheels[i].localRotation = Quaternion.Euler(rollAngles[i], i < 2 ? steerAngle : 0f, 0f);
             }
         }
     }

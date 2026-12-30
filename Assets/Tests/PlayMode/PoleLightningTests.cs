@@ -4,7 +4,6 @@ using Bumpolino.Presentation;
 using Bumpolino.Rules;
 using Bumpolino.Simulation;
 using NUnit.Framework;
-using UnityEditor;
 using UnityEngine;
 using UnityEngine.TestTools;
 
@@ -106,19 +105,17 @@ namespace Bumpolino.Tests
             var puffs = Object.FindAnyObjectByType<ExhaustFumes>().GetComponent<ParticleSystem>();
             yield return Drive(1.5f, FullThrottle);
             Assert.That(puffs.particleCount, Is.Zero);
-            vehicle.Model = ModelNamed("Mini");
+            vehicle.Model = TestScene.ModelNamed("Mini");
             yield return Drive(0.2f, FullThrottle);
             yield return Drive(1.5f, FullThrottle);
             Assert.That(puffs.particleCount, Is.GreaterThan(0));
             Assert.That(seen, Is.Zero);
         }
 
-        static VehicleModel ModelNamed(string name) => AssetDatabase.LoadAssetAtPath<VehicleModel>($"Assets/Vehicles/{name}.asset");
-
         static Vehicle Join(string model)
         {
             var vehicle = TestScene.Join();
-            vehicle.Model = ModelNamed(model);
+            vehicle.Model = TestScene.ModelNamed(model);
             return vehicle;
         }
 

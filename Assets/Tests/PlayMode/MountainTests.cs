@@ -12,8 +12,6 @@ namespace Bumpolino.Tests
     /// <summary>The mountain Track with its tunnel and its slopes.</summary>
     public class MountainTests
     {
-        static readonly string[] Models = { "Mini", "Buggy", "Pickup", "Sports Car", "Bumper Car" };
-
         Track track;
         Race race;
 
@@ -93,7 +91,7 @@ namespace Bumpolino.Tests
             var (fall, climb) = (slopes.First(), slopes.Last());
             foreach (var (uphill, turnedBy) in new[] { (climb, 0f), (fall, 180f) })
             {
-                var shares = Models.Select(model =>
+                var shares = TestScene.VehicleModels.Select(model =>
                 {
                     vehicle.Model = UnityEditor.AssetDatabase.LoadAssetAtPath<VehicleModel>($"Assets/Vehicles/{model}.asset");
                     var (up, down, level) = (MetresFrom(uphill, turnedBy), MetresFrom(uphill, 180f - turnedBy), MetresFrom(20, 0f));

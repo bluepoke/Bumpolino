@@ -120,8 +120,6 @@ namespace Bumpolino.Presentation
             vehicle.Model = original.Model;
             vehicle.GetComponent<MarkerBearer>().Wear(race.MarkerOf(original));
             vehicle.GetComponent<PlayerControls>().enabled = false;
-            // It asks where the wheels touch the ground, which only a Vehicle that drives knows.
-            vehicle.GetComponent<WheelVisuals>().enabled = false;
             var body = vehicle.GetComponent<Rigidbody>();
             body.isKinematic = true;
             // Only there to be looked at.

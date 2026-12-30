@@ -49,8 +49,6 @@ namespace Bumpolino.Presentation
             var vehicle = Instantiate(vehiclePrefab);
             vehicle.GetComponent<PlayerControls>().enabled = false;
             vehicle.GetComponent<Rigidbody>().isKinematic = true;
-            // It asks where the wheels touch the ground, which only a Vehicle that drives knows.
-            vehicle.GetComponent<WheelVisuals>().enabled = false;
             return vehicle;
         }
     }

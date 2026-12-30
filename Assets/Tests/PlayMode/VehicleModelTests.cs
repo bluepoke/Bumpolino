@@ -17,6 +17,7 @@ namespace Bumpolino.Tests
         const string Pickup = "Pickup";
         const string SportsCar = "Sports Car";
         const string BumperCar = "Bumper Car";
+        const string Tractor = "Tractor";
 
         VehicleModels models;
 
@@ -27,11 +28,11 @@ namespace Bumpolino.Tests
         public void RestorePhysics() => TestScene.RestorePhysics();
 
         [Test]
-        public void There_are_a_buggy_a_mini_a_pickup_a_sports_car_and_a_Bumper_Car() =>
-            Assert.That(models.All.Select(model => model.name), Is.EquivalentTo(new[] { Buggy, Mini, Pickup, SportsCar, BumperCar }));
+        public void There_are_all_that_the_tests_know() =>
+            Assert.That(models.All.Select(model => model.name), Is.EqualTo(TestScene.VehicleModels));
 
         [UnityTest]
-        public IEnumerator The_buggy_is_the_fastest_on_rough_ground_and_the_Bumper_Car_the_slowest()
+        public IEnumerator The_tractor_is_the_fastest_on_rough_ground_the_buggy_comes_next_and_the_Bumper_Car_is_the_slowest()
         {
             yield return TestScene.Load("RaceCircuit");
             var track = Object.FindAnyObjectByType<Track>();
@@ -46,6 +47,8 @@ namespace Bumpolino.Tests
                 Assert.That(track.IsBesideRoad(vehicle.transform.position), Is.True);
                 return vehicle.ForwardSpeed;
             });
+            AssertIsAhead(speeds, Tractor, by: 1.05f);
+            speeds.Remove(Tractor);
             AssertIsAhead(speeds, Buggy, by: 1.3f);
             foreach (var other in speeds.Keys.Where(other => other != BumperCar))
                 Assert.That(speeds[BumperCar], Is.LessThan(speeds[other] / 1.1f), $"against {other}");
@@ -106,7 +109,27 @@ namespace Bumpolino.Tests
         }
 
         [UnityTest]
-        public IEnumerator The_sports_car_is_the_fastest_on_a_straight_and_the_Bumper_Car_the_slowest()
+        public IEnumerator The_pickup_and_the_tractor_are_harder_to_push_aside_than_the_light_ones()
+        {
+            yield return TestScene.Load();
+            var bumped = TestScene.FindVehicle();
+            var vehicle = Object.Instantiate(bumped);
+            vehicle.Model = models.All.Single(model => model.name == Buggy);
+
+            var pushed = Measure(model =>
+            {
+                Prepare(bumped, model, TestScene.OpenGround, heading: 90f);
+                TestScene.Place(vehicle, TestScene.OpenGround + Vector3.back * 9f, heading: 0f);
+                TestScene.Simulate(1.2f, (vehicle, new VehicleInput { Throttle = 1f }), (bumped, default));
+                return bumped.transform.position.z - TestScene.OpenGround.z;
+            });
+            foreach (var heavy in new[] { Pickup, Tractor })
+                foreach (var other in new[] { Mini, Buggy, SportsCar })
+                    Assert.That(pushed[heavy], Is.LessThan(pushed[other] / 1.15f), $"{heavy} against {other}");
+        }
+
+        [UnityTest]
+        public IEnumerator The_tractor_accelerates_the_slowest()
         {
             yield return TestScene.Load();
             var vehicle = TestScene.FindVehicle();
@@ -114,11 +137,28 @@ namespace Bumpolino.Tests
             var speeds = Measure(model =>
             {
                 Prepare(vehicle, model, TestScene.OpenGround, heading: 90f);
-                TestScene.Simulate(1.7f, (vehicle, new VehicleInput { Throttle = 1f }));
+                TestScene.Simulate(1f, (vehicle, new VehicleInput { Throttle = 1f }));
+                return vehicle.ForwardSpeed;
+            });
+            foreach (var other in speeds.Keys.Where(other => other != Tractor))
+                Assert.That(speeds[Tractor], Is.LessThan(speeds[other] / 1.03f), $"against {other}");
+        }
+
+        [UnityTest]
+        public IEnumerator The_sports_car_is_the_fastest_on_a_straight_and_the_Bumper_Car_the_slowest_with_the_tractor_a_little_ahead()
+        {
+            yield return TestScene.Load();
+            var vehicle = TestScene.FindVehicle();
+
+            var speeds = Measure(model =>
+            {
+                Prepare(vehicle, model, TestScene.OpenGround, heading: 90f);
+                TestScene.Simulate(1.8f, (vehicle, new VehicleInput { Throttle = 1f }));
                 return vehicle.ForwardSpeed;
             });
             AssertIsAhead(speeds, SportsCar, by: 1.05f);
-            Assert.That(speeds.OrderBy(entry => entry.Value).First().Key, Is.EqualTo(BumperCar));
+            Assert.That(speeds.OrderBy(entry => entry.Value).Select(entry => entry.Key).Take(2), Is.EqualTo(new[] { BumperCar, Tractor }));
+            Assert.That(speeds[Tractor] / speeds[BumperCar], Is.InRange(1.01f, 1.05f));
         }
 
         [UnityTest]

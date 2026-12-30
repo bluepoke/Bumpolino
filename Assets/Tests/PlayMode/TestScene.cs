@@ -14,6 +14,9 @@ namespace Bumpolino.Tests
     {
         public const float DeltaTime = 1f / 60f;
 
+        /// <summary>The names of all Vehicle Models.</summary>
+        public static readonly string[] VehicleModels = { "Buggy", "Mini", "Pickup", "Sports Car", "Bumper Car", "Tractor" };
+
         /// <summary>Room in the test area to drive in every direction.</summary>
         public static readonly Vector3 OpenGround = new Vector3(-25f, 0.75f, -8f);
 
@@ -42,6 +45,8 @@ namespace Bumpolino.Tests
         }
 
         public static void RestorePhysics() => Physics.simulationMode = SimulationMode.FixedUpdate;
+
+        public static VehicleModel ModelNamed(string name) => AssetDatabase.LoadAssetAtPath<VehicleModel>($"Assets/Vehicles/{name}.asset");
 
         /// <summary>The only Vehicle in the scene, ignoring the keyboard and gamepads.</summary>
         public static Vehicle FindVehicle()
