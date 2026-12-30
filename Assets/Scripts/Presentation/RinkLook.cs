@@ -11,7 +11,7 @@ namespace Bumpolino.Presentation
     /// the editor.
     /// </summary>
     [ExecuteAlways, RequireComponent(typeof(Arena), typeof(MeshFilter), typeof(MeshRenderer))]
-    public sealed class RinkLook : MonoBehaviour
+    public sealed class RinkLook : MonoBehaviour, IStands
     {
         // All in m.
         const float SizeOfPlates = 3f;
@@ -26,9 +26,6 @@ namespace Bumpolino.Presentation
         // Painted on the plates, below everything that lies on them.
         const float HeightOfStar = 0.004f;
 
-        // Any will do that is not wider than the narrowest corner.
-        const float ToFindWayOut = 0.5f;
-
         /// <summary>In the order of the materials of the renderer.</summary>
         enum Part { DarkPlates, LightPlates, Rubber, OneStripe, OtherStripe, Steps, Funfair, Star }
 
@@ -40,12 +37,27 @@ namespace Bumpolino.Presentation
             new Vector2(0.75f, HeightOfFirstStep), new Vector2(1.8f, HeightOfFirstStep), new Vector2(1.8f, HeightOfSecondStep), new Vector2(2.85f, HeightOfSecondStep), new Vector2(2.85f, 0f)
         };
 
-        internal const float HeightOfFirstStep = 0.3f;
-        internal const float HeightOfSecondStep = 0.7f;
+        const float HeightOfFirstStep = 0.3f;
+        const float HeightOfSecondStep = 0.7f;
+
+        // How far outwards and how high the Spectators stand.
+        static readonly Vector2[] PlacesOnSteps = { new Vector2(1.25f, HeightOfFirstStep), new Vector2(2.3f, HeightOfSecondStep) };
 
         Arena arena;
         IReadOnlyList<Vector3> shown;
         Mesh mesh;
+
+        /// <summary>On both steps.</summary>
+        public IEnumerable<PartOfRow> Rows
+        {
+            get
+            {
+                // It may be asked for before it is enabled.
+                if (!arena) arena = GetComponent<Arena>();
+                var edge = arena.Outline;
+                return from place in PlacesOnSteps from i in Enumerable.Range(0, edge.Count) select new PartOfRow(Beyond(edge[i], place), Beyond(edge[(i + 1) % edge.Count], place));
+            }
+        }
 
         void OnEnable()
         {
@@ -97,7 +109,7 @@ namespace Bumpolino.Presentation
                 for (var x = -plates.x; x < plates.x; x++)
                     for (var z = -plates.y; z < plates.y; z++)
                     {
-                        var plate = CutOff(new[] { PlateCorner(x, z), PlateCorner(x, z + 1), PlateCorner(x + 1, z + 1), PlateCorner(x + 1, z) });
+                        var plate = ArenaEdge.CutOff(new[] { PlateCorner(x, z), PlateCorner(x, z + 1), PlateCorner(x + 1, z + 1), PlateCorner(x + 1, z) }, shown);
                         for (var i = 2; i < plate.Count; i++) AddTriangle((x + z) % 2 == 0 ? Part.DarkPlates : Part.LightPlates, plate[0], plate[i - 1], plate[i]);
                     }
             }
@@ -141,34 +153,10 @@ namespace Bumpolino.Presentation
             }
         }
 
-        /// <summary>What is left of an area inside of the Arena.</summary>
-        IReadOnlyList<Vector3> CutOff(IReadOnlyList<Vector3> area)
-        {
-            for (var i = 0; i < shown.Count; i++)
-            {
-                var (from, along) = (shown[i], shown[(i + 1) % shown.Count] - shown[i]);
-                var left = new List<Vector3>();
-                for (var corner = 0; corner < area.Count; corner++)
-                {
-                    var (a, b) = (area[corner], area[(corner + 1) % area.Count]);
-                    var (insideA, insideB) = (Inwards(a), Inwards(b));
-                    if (insideA >= 0f) left.Add(a);
-                    if (insideA * insideB < 0f) left.Add(Vector3.Lerp(a, b, insideA / (insideA - insideB)));
-                }
-                area = left;
-
-                float Inwards(Vector3 place) => Vector3.Cross(along, place - from).y;
-            }
-            return area;
-        }
-
         /// <summary>A place behind the edge.</summary>
         /// <param name="edge">A place at the edge.</param>
         /// <param name="offset">m outwards and up.</param>
-        Vector3 Beyond(Vector3 edge, Vector2 offset) => edge + WayOut(arena, edge) * offset.x + Vector3.up * offset.y;
-
-        /// <summary>Away from the Arena, at a place at its edge.</summary>
-        internal static Vector3 WayOut(Arena arena, Vector3 edge) => (edge - arena.Inside(edge, ToFindWayOut)).normalized;
+        Vector3 Beyond(Vector3 edge, Vector2 offset) => edge + ArenaEdge.WayOut(arena, edge) * offset.x + Vector3.up * offset.y;
 
         void Clear()
         {
