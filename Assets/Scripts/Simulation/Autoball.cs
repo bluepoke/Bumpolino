@@ -15,8 +15,8 @@ namespace Bumpolino.Simulation
         // m. Nobody who stands in the middle is inside of it then.
         const float HeightToDropFrom = 4f;
 
-        // From the middle of the Arena, as shares of its size. Two of a Team start further in front than the others, and closer to the edge.
-        static readonly Vector2[] StartPlacesOfTeam = { new Vector2(0.25f, 0.24f), new Vector2(0.25f, -0.24f), new Vector2(0.4f, -0.1f), new Vector2(0.4f, 0.1f) };
+        // From the middle of the Arena, as shares of its size. Two of a Team start further in front, and the third one between them before the Goal.
+        static readonly Vector2[] StartPlacesOfTeam = { new Vector2(0.25f, 0.24f), new Vector2(0.25f, -0.24f), new Vector2(0.4f, 0f) };
 
         [SerializeField] Arena arena;
 
@@ -52,6 +52,8 @@ namespace Bumpolino.Simulation
         public override Venue Venue => arena;
 
         public override ContestKind Kind => ContestKind.Autoball;
+
+        private protected override int Places => TeamRules.MostVehicles;
 
         public override IVehicleControls NewBot(Vehicle vehicle, BotLevel level, int seed) => new AutoballBot(vehicle, this, level, seed);
 

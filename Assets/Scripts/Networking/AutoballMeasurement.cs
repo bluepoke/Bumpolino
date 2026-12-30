@@ -18,7 +18,7 @@ namespace Bumpolino.Networking
     /// <summary>
     /// Plays Autoball on the LAN without anybody at the PC and records the Ball, to compare what the PCs saw. All Vehicles are
     /// driven by Bots, but those of the Players on their own PC, so that they react to what is seen there.
-    /// Usage: Bumpolino.exe -measure result.csv -autoball [-join address] [-pcs 2] [-players 4] [-seconds 60] [-bots medium].
+    /// Usage: Bumpolino.exe -measure result.csv -autoball [-join address] [-pcs 2] [-players 3] [-seconds 60] [-bots medium].
     /// The Host waits for as many PCs as given by "pcs". The seconds count from the green light.
     /// Each line of result.csv is a frame. x, y, z is where the Ball was at the start of its last tick, before a correction is smoothed.
     /// "correction" is how many m that is away from where the Ball was predicted before for the last tick of the frame before.
@@ -61,7 +61,7 @@ namespace Bumpolino.Networking
             var models = Resources.FindObjectsOfTypeAll<VehicleModels>()[0];
             var options = new GameOptions { Contest = ContestKind.Autoball, Track = NetworkPlay.Current.Tracks[0], Arena = NetworkPlay.Current.Arenas[0], Bots = System.Enum.Parse<BotChoice>(Argument("-bots") ?? "Medium", ignoreCase: true) };
             var choices = new PlayerChoices(models, Contest.StartPlaces, options, new PlayerChoice[0]);
-            choices.JoinWithoutDevices(int.Parse(Argument("-players") ?? "4"));
+            choices.JoinWithoutDevices(int.Parse(Argument("-players") ?? "3"));
             var session = NetworkPlay.Current;
             if (Argument("-join") is { } address) session.Join(new OpenGame("", address, NetworkGame.DefaultPort, 0, false));
             else session.Open(choices, options);

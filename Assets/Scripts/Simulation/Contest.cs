@@ -16,7 +16,7 @@ namespace Bumpolino.Simulation
     {
         private protected const float RideHeight = 0.75f;
 
-        /// <summary>As many Vehicles can take part.</summary>
+        /// <summary>As many Vehicles can take part at the most, whatever the way to play.</summary>
         public const int StartPlaces = 8;
 
         // Enough for a Driver who comes along to notice a Vehicle that appears.
@@ -38,8 +38,11 @@ namespace Bumpolino.Simulation
         /// <summary>0 until then. Goes on after the end.</summary>
         public double SecondsSinceGreen { get; private set; }
 
+        /// <summary>As many Vehicles can take part in this contest.</summary>
+        private protected virtual int Places => StartPlaces;
+
         /// <summary>Whether there is a start place left.</summary>
-        public bool HasRoom => entries.Count < StartPlaces;
+        public bool HasRoom => entries.Count < Places;
 
         /// <summary>All Vehicles, from the first to the last. In the order of entering until the light is green, and fixed once it is over.</summary>
         public IReadOnlyList<Vehicle> Standings { get; private set; } = new Vehicle[0];
@@ -150,7 +153,7 @@ namespace Bumpolino.Simulation
             var free = Enumerable.Range(0, StartPlaces).Except(entries.Select(other => other.Marker)).ToArray();
             var entry = new RaceEntry(vehicle, marker is { } wanted && free.Contains(wanted) ? wanted : free[0], playerNumber, playerName, entrant?.Racer, entrant?.Points ?? 0);
             entry.Counts = entrant?.Counts ?? default;
-            entry.PlaceAt(entrant is { } placed ? StartPose(placed.StartPlace) : PoseWithMostRoom(Enumerable.Range(0, StartPlaces).Select(StartPose), entry));
+            entry.PlaceAt(entrant is { } placed ? StartPose(placed.StartPlace) : PoseWithMostRoom(Enumerable.Range(0, Places).Select(StartPose), entry));
             PrepareForStart(entry);
             Add(entry);
             CountHits(entry);

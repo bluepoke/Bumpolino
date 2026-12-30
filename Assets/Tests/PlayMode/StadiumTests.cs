@@ -41,10 +41,11 @@ namespace Bumpolino.Tests
         [Test]
         public void Two_Teams_of_the_same_size_start_alike_in_their_own_halves()
         {
-            var vehicles = Join(8);
+            var vehicles = Join(6);
+            Assert.That(autoball.HasRoom, Is.False);
             var stripes = vehicles.Where(vehicle => autoball.TeamOf(vehicle) == Team.Stripes).ToArray();
             var dots = vehicles.Except(stripes).ToArray();
-            Assert.That(stripes.Length, Is.EqualTo(4));
+            Assert.That(stripes.Length, Is.EqualTo(3));
             Assert.That(stripes, Has.All.Matches<Vehicle>(vehicle => vehicle.transform.position.x < arena.Middle.x - 10f));
             Assert.That(dots, Has.All.Matches<Vehicle>(vehicle => vehicle.transform.position.x > arena.Middle.x + 10f));
             Assert.That(stripes.Select(MetresToBall), Is.EquivalentTo(dots.Select(MetresToBall)).Using<float>((a, b) => Mathf.Abs(a - b) < 0.1f ? 0 : 1));
@@ -240,7 +241,7 @@ namespace Bumpolino.Tests
         }
 
         [UnityTest]
-        public IEnumerator Eight_Bots_score_Goals_and_the_Ball_never_gets_stuck([Values] BotLevel level)
+        public IEnumerator Six_Bots_score_Goals_and_the_Ball_never_gets_stuck([Values] BotLevel level)
         {
             yield return SceneManager.LoadSceneAsync("Stadium");
             Physics.simulationMode = SimulationMode.FixedUpdate;
@@ -248,7 +249,8 @@ namespace Bumpolino.Tests
             Random.InitState(1);
             var bots = Object.FindAnyObjectByType<Bots>();
             bots.Choice = (BotChoice)level;
-            bots.TakePlaces(Contest.StartPlaces);
+            while (autoball.HasRoom) bots.TakePlaces(1);
+            Assert.That(bots.Vehicles.Count, Is.EqualTo(6));
             var (crashes, longestRest, movedAt, place) = (0, 0f, 0f, Vector3.zero);
             foreach (var vehicle in bots.Vehicles) vehicle.GetComponent<BumpCounter>().Crashed += _ => crashes++;
 

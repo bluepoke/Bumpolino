@@ -316,8 +316,7 @@ namespace Bumpolino.Tests
             Assert.That(SceneManager.GetActiveScene().name, Is.EqualTo("Stadium"));
             var autoball = Object.FindAnyObjectByType<Autoball>();
             Assert.That(Players.Count, Is.EqualTo(2));
-            yield return LetBotsIn();
-            Assert.That(autoball.Standings.Count, Is.EqualTo(8), "Bots fill the other places");
+            yield return LetBotsIn(6);
             TestScene.WaitForGreen(autoball);
             autoball.Accept(new AutoballGame { SecondsPlayed = AutoballRules.SecondsOfGame - 0.01f, GoalsOfDots = 2 });
             autoball.Step(TestScene.DeltaTime);
@@ -824,13 +823,13 @@ namespace Bumpolino.Tests
             return Vector3.Dot(line.Position - vehicle.transform.position, line.Forward);
         }
 
-        static IEnumerator LetBotsIn()
+        static IEnumerator LetBotsIn(int vehicles = 8)
         {
             var race = Object.FindAnyObjectByType<Contest>();
             while (race.Clock.Phase == RacePhase.Gathering) race.Step(0.5f);
             yield return new WaitForFixedUpdate();
             yield return null;
-            Assert.That(race.Standings.Count, Is.EqualTo(8));
+            Assert.That(race.Standings.Count, Is.EqualTo(vehicles));
         }
 
         static string[] OverallStandings() =>

@@ -109,7 +109,7 @@ A contest of three minutes in the stadium, in which two **Teams** of **Vehicles*
 _Avoid_: Football, soccer, car ball
 
 **Team**:
-One of the two groups of **Vehicles** in **Autoball**, Stripes or Dots. It takes nothing away from the **Player Marker**.
+One of the two groups of up to three **Vehicles** in **Autoball**, Stripes or Dots. It takes nothing away from the **Player Marker**.
 _Avoid_: Side, squad
 
 **Ball**:
