@@ -312,6 +312,7 @@ namespace Bumpolino.Tests
             Assert.That(autoball.Clock.Phase, Is.EqualTo(RacePhase.Over));
             Assert.That(TestScene.Shown("clock"), Is.EqualTo("Stripes 0 : 2 Dots\nDots win!"));
             yield return WaitForQuestion();
+            Assert.That(TestScene.AllShown("heading"), Is.EqualTo(new[] { "Stripes 0 : 2 Dots. Dots win!" }));
             yield return SkipAwards(keyboard.spaceKey);
             Assert.That(TestScene.Shown("again"), Is.EqualTo("Another game"));
             yield return Tap(keyboard.spaceKey);

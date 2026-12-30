@@ -85,6 +85,11 @@ namespace Bumpolino.Presentation
                     results.parent.AddToClassList("side-by-side");
                     ListCupStandings();
                 }
+                if (race is Autoball autoball)
+                {
+                    Add(results, new Label($"{GoalsIn(autoball.Game)}. {WhoHasWon(autoball.Game)}"), "heading");
+                    results.AddToClassList("of-teams");
+                }
                 ListResults();
             }
             if (ceremony && ceremony.IsShowing && champion.childCount == 0) ShowCeremony();
@@ -143,20 +148,22 @@ namespace Bumpolino.Presentation
                 (Stage is { } stage ? TextFor(stage) + "\n" : "") + Texts.Get(race is Autoball ? "autoball.starts-in" : race is Derby ? "derby.starts-in" : "race.starts-in", Mathf.CeilToInt(now.SecondsLeft)),
             RacePhase.Underway when IsGreenShown(now) => Texts.Get("race.go"),
             RacePhase.Underway when race is Derby derby => MinutesAndSeconds(Mathf.CeilToInt(derby.SecondsLeft)),
+            // It is above the results then.
+            RacePhase.Over when results.childCount > 0 => "",
             RacePhase.Underway or RacePhase.Over when race is Autoball autoball => TextFor(autoball.Game, now.Phase == RacePhase.Over),
             RacePhase.LastChance => Texts.Get("race.ends-in", Mathf.CeilToInt(now.SecondsLeft)),
             _ => ""
         };
 
-        /// <summary>The Goals of both Teams, and below that what goes on at the moment.</summary>
-        static string TextFor(AutoballGame game, bool isOver)
-        {
-            var below = isOver ? game.Leading is { } winner ? Texts.Get("autoball.winner", NameOf(winner)) : Texts.Get("autoball.draw")
-                : game.Stage == AutoballStage.Cheering ? Texts.Get("autoball.goal")
-                : game.Stage == AutoballStage.KickOff ? Mathf.CeilToInt(AutoballRules.SecondsToKickOff(game)).ToString()
-                : (AutoballRules.IsExtraTime(game) ? Texts.Get("autoball.next-goal-wins") + " " : "") + MinutesAndSeconds(Mathf.CeilToInt(AutoballRules.SecondsLeft(game)));
-            return $"{Texts.Get("autoball.goals", NameOf(Team.Stripes), game.GoalsOf(Team.Stripes), game.GoalsOf(Team.Dots), NameOf(Team.Dots))}\n{below}";
-        }
+        /// <summary>The Goals of both Teams, and below that what goes on at the moment or who has won.</summary>
+        static string TextFor(AutoballGame game, bool isOver) => $"{GoalsIn(game)}\n" + (isOver ? WhoHasWon(game)
+            : game.Stage == AutoballStage.Cheering ? Texts.Get("autoball.goal")
+            : game.Stage == AutoballStage.KickOff ? Mathf.CeilToInt(AutoballRules.SecondsToKickOff(game)).ToString()
+            : (AutoballRules.IsExtraTime(game) ? Texts.Get("autoball.next-goal-wins") + " " : "") + MinutesAndSeconds(Mathf.CeilToInt(AutoballRules.SecondsLeft(game))));
+
+        static string GoalsIn(AutoballGame game) => Texts.Get("autoball.goals", NameOf(Team.Stripes), game.GoalsOf(Team.Stripes), game.GoalsOf(Team.Dots), NameOf(Team.Dots));
+
+        static string WhoHasWon(AutoballGame game) => game.Leading is { } winner ? Texts.Get("autoball.winner", NameOf(winner)) : Texts.Get("autoball.draw");
 
         static string NameOf(Team team) => Texts.Get($"team.{team}");
 

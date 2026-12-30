@@ -302,7 +302,7 @@ namespace Bumpolino.Tests
             Assert.That(autoball.Standings.Count, Is.EqualTo(8), "Bots fill the free places");
             Assert.That(Object.FindObjectsByType<Ball>().Length, Is.EqualTo(1));
             Assert.That(autoball.Ball.GetComponent<GhostObject>(), Is.Not.Null, "it is shared");
-            yield return WaitUntil(() => autoball.Clock.IsRunning, 12f);
+            yield return WaitUntil(() => TestScene.Shown("clock").StartsWith("Stripes 0 : 0 Dots"), 14f);
 
             autoball.Ball.PlaceAt(autoball.GoalOf(Team.Dots) + Vector3.right * 2f, 0f);
             yield return WaitUntil(() => autoball.Game.GoalsOfStripes == 1, 2f);
