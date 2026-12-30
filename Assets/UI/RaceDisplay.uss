@@ -65,6 +65,12 @@
     background-color: rgb(255, 214, 92);
 }
 
+/* Out of the Knockout next. */
+.threatened {
+    color: white;
+    background-color: rgb(206, 44, 58);
+}
+
 /* The tank. */
 .empty {
     width: 50px;
@@ -281,6 +287,16 @@
 
 .clock {
     font-size: 48px;
+}
+
+/* Whoever is out of the Knockout next. */
+.last {
+    flex-direction: row;
+    align-items: center;
+    margin-top: 8px;
+    padding: 4px 20px 4px 8px;
+    font-size: 36px;
+    background-color: rgba(206, 44, 58, 0.9);
 }
 
 /* Has room for eight. */

@@ -53,6 +53,9 @@ namespace Bumpolino.Presentation
         BeeSwarm,
         ScareHorn,
 
+        /// <summary>Throws somebody out of a Knockout.</summary>
+        EjectorSeat,
+
         /// <summary>Two Vehicles swap places.</summary>
         Swap
     }

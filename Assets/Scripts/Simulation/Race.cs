@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace Bumpolino.Simulation
 {
-    /// <summary>A contest over a number of laps on a Track.</summary>
+    /// <summary>A contest over a number of laps on a Track, or a Knockout, in which the last one of every lap is out.</summary>
     // As in the base class, which Unity does not look at for this.
     [DefaultExecutionOrder(-10)]
     public sealed class Race : Contest
@@ -29,13 +29,24 @@ namespace Bumpolino.Simulation
         [SerializeField, Min(1)] int laps = 5;
         [SerializeField, Tooltip("Vehicles use up fuel and have to refuel in the Pit Lane")] bool hasRefuelling = true;
 
-        public RaceConfiguration Configuration => new RaceConfiguration(laps, track.Checkpoints.Count, track.Length, hasRefuelling);
+        public RaceConfiguration Configuration => new RaceConfiguration(Laps, track.Checkpoints.Count, track.Length, HasRefuelling);
 
-        /// <summary>To be settled before the start.</summary>
-        public int Laps { get => laps; set => laps = value; }
+        /// <summary>Whether it is a Knockout. To be settled before the start.</summary>
+        public bool IsKnockout { get; set; }
 
-        /// <summary>Whether Vehicles use up fuel. To be settled before the start.</summary>
-        public bool HasRefuelling { get => hasRefuelling; set => hasRefuelling = value; }
+        public override ContestKind Kind => IsKnockout ? ContestKind.Knockout : ContestKind.Race;
+
+        /// <summary>To be settled before the start. In a Knockout it depends on how many Vehicles there are.</summary>
+        public int Laps { get => IsKnockout ? KnockoutRules.LapsFor(Entries.Count) : laps; set => laps = value; }
+
+        /// <summary>Whether Vehicles use up fuel. To be settled before the start. Never in a Knockout.</summary>
+        public bool HasRefuelling { get => hasRefuelling && !IsKnockout; set => hasRefuelling = value; }
+
+        /// <summary>Who is out of a Knockout if nothing changes until the others have finished the lap. None before the middle of it.</summary>
+        public Vehicle LastOne => IsKnockout && Clock.IsRunning && KnockoutRules.LastOne(Standings.Select(ProgressOf).ToArray(), Configuration) is { } last ? Standings[last] : null;
+
+        /// <summary>The lap after which a Vehicle was out of a Knockout.</summary>
+        public int LapOfGoingOut(Vehicle vehicle) => KnockoutRules.LapOfGoingOut(Entries.Count, ProgressOf(vehicle).OutAtPosition);
 
         public Track Track => track;
 
@@ -52,22 +63,37 @@ namespace Bumpolino.Simulation
         {
             var entry = EntryOf(vehicle);
             if (entry.Progress.HasFinished) return 0f;
-            var checkpoints = laps * track.Checkpoints.Count + 1 - entry.Progress.CheckpointsPassed;
+            var checkpoints = Laps * track.Checkpoints.Count + 1 - entry.Progress.CheckpointsPassed;
             return checkpoints * track.Length / track.Checkpoints.Count - entry.MetresGained(track, Configuration);
         }
 
         /// <summary>How far a Vehicle gets with what is in its tank. Any distance without refuelling.</summary>
-        public float MetresOfFuel(Vehicle vehicle) => hasRefuelling ? ProgressOf(vehicle).Fuel * Configuration.MetresPerTank : float.PositiveInfinity;
+        public float MetresOfFuel(Vehicle vehicle) => HasRefuelling ? ProgressOf(vehicle).Fuel * Configuration.MetresPerTank : float.PositiveInfinity;
 
         /// <summary>The Refuelling Bays that Bots are on the way to or stand in, so that no two go for the same one.</summary>
         internal Dictionary<int, RefuellingPlan> ClaimedBays { get; } = new Dictionary<int, RefuellingPlan>();
 
         private protected override RaceClock NextClock(RaceFacts facts, float deltaTime) => RaceRules.StepClock(Clock, facts, deltaTime);
 
-        private protected override RaceEvents StepEntry(RaceEntry entry, float deltaTime) => entry.Step(Configuration, Clock, Finished, deltaTime);
+        private protected override RaceEvents StepEntry(RaceEntry entry, float deltaTime) 
+        {
+            var events = entry.Step(Configuration, Clock, Finished, deltaTime);
+            if (!IsKnockout || (events & (RaceEvents.LapStarted | RaceEvents.Finished)) == 0) return events;
+            ThrowOutLast();
+            // Whoever is out stays where they are.
+            return entry.Progress.IsOut ? events & ~RaceEvents.Reset : events;
+        }
 
-        private protected override IReadOnlyList<int> Order() =>
-            RaceRules.Order(Entries.Select(entry => (entry.Progress, entry.MetresGained(track, Configuration))).ToArray());
+        void ThrowOutLast()
+        {
+            var now = KnockoutRules.ThrowOutLast(HowFar(), Configuration, (float)SecondsSinceGreen);
+            for (var i = 0; i < now.Count; i++)
+                if (now[i].IsOut && !Entries[i].Progress.IsOut) Entries[i].Accept(now[i], Clock);
+        }
+
+        private protected override IReadOnlyList<int> Order() => RaceRules.Order(HowFar());
+
+        (RaceProgress, float)[] HowFar() => Entries.Select(entry => (entry.Progress, entry.MetresGained(track, Configuration))).ToArray();
 
         private protected override IEnumerable<Pose> ResetPoses(RaceEntry entry)
         {

@@ -73,9 +73,10 @@ namespace Bumpolino.Presentation
             var heard = loudspeaker.Hear(vehicle, out var pan);
             own.Volume = VolumeOfOne * heard * Mathf.Lerp(VolumeCoasting, 1f, own.Effort);
             if (vehicle.IsLimping) own.Volume *= Mathf.PerlinNoise(Time.time * SputtersPerSecond, race.MarkerOf(vehicle)) > 0.45f ? 1f : 0.25f;
+            if (vehicle.IsOut) own.Volume = 0f;
             own.Source.panStereo = pan;
             if (!own.Crackling) return;
-            own.VolumeOfCrackling = VolumeOfCrackling * heard * own.Lightning.Liveliness;
+            own.VolumeOfCrackling = vehicle.IsOut ? 0f : VolumeOfCrackling * heard * own.Lightning.Liveliness;
             own.Crackling.panStereo = pan;
         }
 

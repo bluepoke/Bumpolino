@@ -140,6 +140,7 @@ namespace Bumpolino.Simulation
 
         public VehicleInput ReadInput()
         {
+            if (vehicle.IsOut) return default;
             var seconds = Time.fixedDeltaTime;
             if (swapsSeen != powerUps.State.Swaps) FindBearings();
             nearest = Follow(nearest);

@@ -17,6 +17,7 @@ namespace Bumpolino.Presentation
     public sealed class RaceDisplay : MonoBehaviour
     {
         const float SecondsGreenIsShown = 1.5f;
+        const float SecondsOutIsShown = 3f;
 
         // Of the plate for the winner of a Cup, as in its style.
         const float ShareOfWidth = 0.96f;
@@ -42,6 +43,9 @@ namespace Bumpolino.Presentation
         VisualElement names;
         VisualElement champion;
         Label clock;
+        VisualElement last;
+        VisualElement symbolOfLast;
+        Label nameOfLast;
 
         void OnEnable()
         {
@@ -57,6 +61,10 @@ namespace Bumpolino.Presentation
             names = root.Q("names");
             champion = root.Q("champion");
             clock = root.Q<Label>("clock");
+            last = root.Q("last");
+            last.Clear();
+            symbolOfLast = Add(last, new VisualElement(), "symbol");
+            nameOfLast = Add(last, new Label(), "message");
             views = null;
         }
 
@@ -69,12 +77,13 @@ namespace Bumpolino.Presentation
             var isOver = race.Clock.Phase == RacePhase.Over;
             for (var i = 0; i < progresses.Length; i++)
             {
-                laps[i].text = HowFar(players.Vehicles[i]);
+                laps[i].text = progresses[i].IsOut ? Texts.Get("knockout.out") : HowFar(players.Vehicles[i]);
                 ShowPowerUp(powerUps[i], players.Vehicles[i].GetComponent<PowerUps>().State.Carried);
-                Show(personalMessages[i], isOver ? "" : MessageFor(progresses[i]), around: personalMessages[i].parent);
+                Show(personalMessages[i], isOver ? "" : MessageFor(players.Vehicles[i], progresses[i]), around: personalMessages[i].parent);
             }
             ShowLights(race.Clock);
             Show(clock, TextFor(race.Clock));
+            ShowLast((race as Race)?.LastOne);
             if (SplitScreen.AreResultsDue(race) && champion.childCount == 0 && HaveResultsChanged())
             {
                 results.Clear();
@@ -140,12 +149,21 @@ namespace Bumpolino.Presentation
             }
         }
 
+        /// <summary>Whoever is going to be out of a Knockout soon. Null to show nobody.</summary>
+        void ShowLast(Vehicle vehicle)
+        {
+            Show(last, vehicle);
+            if (!vehicle) return;
+            ShowMarker(symbolOfLast, vehicle.GetComponent<MarkerBearer>().Marker);
+            nameOfLast.text = Texts.Get("knockout.last", NameOf(vehicle));
+        }
+
         static bool IsGreenShown(RaceClock now) => now.Phase == RacePhase.Underway && now.SecondsInPhase < SecondsGreenIsShown;
 
         string TextFor(RaceClock now) => now.Phase switch
         {
             RacePhase.Gathering when players.Vehicles.Count > 0 =>
-                (Stage is { } stage ? TextFor(stage) + "\n" : "") + Texts.Get(race is Autoball ? "autoball.starts-in" : race is Derby ? "derby.starts-in" : "race.starts-in", Mathf.CeilToInt(now.SecondsLeft)),
+                (Stage is { } stage ? TextFor(stage) + "\n" : "") + Texts.Get(race.Kind, "starts-in", Mathf.CeilToInt(now.SecondsLeft)),
             RacePhase.Underway when IsGreenShown(now) => Texts.Get("race.go"),
             RacePhase.Underway when race is Derby derby => MinutesAndSeconds(Mathf.CeilToInt(derby.SecondsLeft)),
             // It is above the results then.
@@ -222,13 +240,15 @@ namespace Bumpolino.Presentation
         string NameOf(Vehicle vehicle) =>
             race.PlayerNumberOf(vehicle) is { } number ? Texts.NameOf(race.PlayerNameOf(vehicle), number) : Texts.Get("bot");
 
-        static string MessageFor(RaceProgress progress) =>
-            progress.SecondsLeftOfStartBoost > 0f ? Texts.Get("race.boost") : "";
+        static string MessageFor(Vehicle vehicle, RaceProgress progress) => vehicle.SecondsOut < SecondsOutIsShown ? Texts.Get("knockout.you-are-out")
+            : progress.SecondsLeftOfStartBoost > 0f ? Texts.Get("race.boost") : "";
 
-        /// <summary>The lap of a Vehicle, its points in a Derby, or its Team and its Goals in Autoball.</summary>
+        /// <summary>The lap of a Vehicle, the one after which it was out of a Knockout, its points in a Derby, or its Team and its Goals in Autoball.</summary>
         string HowFar(Vehicle vehicle) => race switch
         {
             Derby derby => Texts.Get("derby.points", derby.ScoreOf(vehicle).Points),
+            Race { IsKnockout: true } knockout when race.ProgressOf(vehicle).IsOut => Texts.Get("knockout.out-in-lap", knockout.LapOfGoingOut(vehicle)),
+            Race { IsKnockout: true } when race.ProgressOf(vehicle).HasFinished => Texts.Get("knockout.won"),
             Autoball autoball => Texts.Get("autoball.achieved", NameOf(autoball.TeamOf(vehicle)), autoball.ScoreOf(vehicle).Goals),
             Race when race.ProgressOf(vehicle).HasFinished => Texts.Get("race.finished"),
             Race { Configuration: var configuration } => Texts.Get("race.lap", race.ProgressOf(vehicle).LapOf(configuration), configuration.Laps),

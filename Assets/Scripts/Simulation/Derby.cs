@@ -26,6 +26,8 @@ namespace Bumpolino.Simulation
 
         public override Venue Venue => arena;
 
+        public override ContestKind Kind => ContestKind.Derby;
+
         public override IVehicleControls NewBot(Vehicle vehicle, BotLevel level, int seed) => new DerbyBot(vehicle, this, level, seed);
 
         /// <summary>What a Vehicle has achieved so far.</summary>

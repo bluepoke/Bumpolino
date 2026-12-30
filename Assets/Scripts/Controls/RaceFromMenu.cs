@@ -30,6 +30,7 @@ namespace Bumpolino.Controls
             var contest = GetComponent<Contest>();
             if (contest is Race race)
             {
+                race.IsKnockout = setup.Options.Contest == ContestKind.Knockout;
                 race.Laps = setup.Options.Laps;
                 race.HasRefuelling = setup.Options.HasRefuelling;
             }

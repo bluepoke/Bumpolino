@@ -48,6 +48,9 @@ namespace Bumpolino.Simulation
         /// <summary>All Vehicles, from the first to the last. In the order of entering until the light is green, and fixed once it is over.</summary>
         public IReadOnlyList<Vehicle> Standings { get; private set; } = new Vehicle[0];
 
+        /// <summary>Those in the standings who are not out of a Knockout. All of them in any other contest.</summary>
+        public IEnumerable<Vehicle> StillIn => Standings.Where(vehicle => !vehicle.IsOut);
+
         /// <summary>Whoever is first among those who are still under way. None before the green light.</summary>
         internal Vehicle First => Clock.IsRunning ? Standings.FirstOrDefault(IsInContention) : null;
 
@@ -60,7 +63,10 @@ namespace Bumpolino.Simulation
         /// <summary>In the order of entering.</summary>
         private protected IReadOnlyList<RaceEntry> Entries => entries;
 
-        private protected int Finished => entries.Count(entry => entry.Progress.HasFinished);
+        private protected int Finished => entries.Count(entry => entry.Progress.HasFinished && !entry.Progress.IsOut);
+
+        /// <summary>The way to play.</summary>
+        public abstract ContestKind Kind { get; }
 
         /// <summary>The Track or the Arena.</summary>
         public abstract Venue Venue { get; }
@@ -187,6 +193,7 @@ namespace Bumpolino.Simulation
         {
             var entry = EntryOf(vehicle);
             entry.Accept(progress, Clock);
+            entry.ShowWhetherOut(SecondsSinceGreen);
             if (entry.Position == position) return;
             entry.Position = position;
             Standings = entries.OrderBy(other => other.Position).Select(other => other.Vehicle).ToArray();
@@ -216,7 +223,7 @@ namespace Bumpolino.Simulation
         /// <summary>Looks at what has happened since the last step. Call it once per physics step.</summary>
         public void Step(float deltaTime)
         {
-            StepClock(new RaceFacts { Vehicles = entries.Count, Finished = Finished, SomebodyEntered = somebodyEntered }, deltaTime);
+            StepClock(new RaceFacts { Vehicles = entries.Count(entry => !entry.Progress.IsOut), Finished = Finished, SomebodyEntered = somebodyEntered }, deltaTime);
             somebodyEntered = false;
             Watch(deltaTime);
             foreach (var moving in movingObstacles)
@@ -224,6 +231,7 @@ namespace Bumpolino.Simulation
             // In the order in which they have passed something, so that a close finish is decided fairly.
             foreach (var entry in entries.OrderBy(entry => entry.Observe(Venue)).ToArray())
                 if (StepEntry(entry, deltaTime).HasFlag(RaceEvents.Reset)) entry.PlaceAt(PoseWithMostRoom(ResetPoses(entry), entry));
+            foreach (var entry in entries) entry.ShowWhetherOut(SecondsSinceGreen);
             if (Clock.IsRunning)
             {
                 UpdateStandings();
@@ -259,7 +267,7 @@ namespace Bumpolino.Simulation
                 && vehicle.HasRoomAtPlaceOf(other) && other.HasRoomAtPlaceOf(vehicle) ? other : null;
         }
 
-        bool CanSwap(Vehicle vehicle) => IsInContention(vehicle) && !vehicle.IsDriverless && vehicle.CanPushOffGround;
+        bool CanSwap(Vehicle vehicle) => IsInContention(vehicle) && !vehicle.IsOut && !vehicle.IsDriverless && vehicle.CanPushOffGround;
 
         void GiveAwards()
         {
@@ -286,7 +294,7 @@ namespace Bumpolino.Simulation
         /// <summary>The first one that is free, or else the one that all other Vehicles and the Obstacles stay furthest away from.</summary>
         Pose PoseWithMostRoom(IEnumerable<Pose> poses, RaceEntry entry)
         {
-            var others = entries.Where(other => other != entry).Select(other => other.Body)
+            var others = entries.Where(other => other != entry && !other.Vehicle.IsOut).Select(other => other.Body)
                 .Concat(obstacles.Where(obstacle => obstacle && obstacle.gameObject.activeInHierarchy)).ToArray();
             return poses.OrderByDescending(pose => others.Select(other => NearestApproach(other, pose.position)).Append(RoomForVehicle).Min()).First();
         }

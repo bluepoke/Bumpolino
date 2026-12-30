@@ -23,6 +23,8 @@ namespace Bumpolino.Presentation
         const float ShakeAngle = 40f;
         const float StepsPerSecond = 3.5f;
         const float LegAngle = 50f;
+        const float LegAngleSitting = 75f;
+        const float ArmAngleThrownUp = 150f;
         // A little shorter than when it is raised to swear, so that the hands stay off the ground.
         const float ArmSize = 0.8f;
         // m. Keeps the limbs off the ground while the body turns upright.
@@ -75,7 +77,8 @@ namespace Bumpolino.Presentation
             var isOut = ejection.State.IsDriverOut;
             if (isOut && !isShownOut) secondsSinceJump = SecondsToJumpAside;
             isShownOut = isOut;
-            ShowLimbs(isOut);
+            // In the ejector seat they are to be seen as well.
+            ShowLimbs(isOut || vehicle.IsOut);
             if (isOut) Show(ejection.State);
             else SitDown();
         }
@@ -85,6 +88,16 @@ namespace Bumpolino.Presentation
             limp = null;
             driver.SetLocalPositionAndRotation(vehicle.Model.DriverPlace, Quaternion.identity);
             head.localRotation = Quaternion.identity;
+            if (vehicle.IsOut) ThrowUpArms();
+        }
+
+        /// <summary>In the ejector seat.</summary>
+        void ThrowUpArms()
+        {
+            foreach (var leg in legs) leg.localRotation = Quaternion.Euler(-LegAngleSitting, 0f, 0f);
+            leftArm.localScale = rightArm.localScale = Vector3.one * ArmSize;
+            leftArm.localRotation = Quaternion.Euler(0f, 0f, -ArmAngleThrownUp);
+            rightArm.localRotation = Quaternion.Euler(0f, 0f, ArmAngleThrownUp);
         }
 
         void Show(EjectionState state)

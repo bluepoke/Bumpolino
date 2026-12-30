@@ -5,6 +5,9 @@ namespace Bumpolino.Rules
     {
         Race = 0,
         Derby = 1,
-        Autoball = 2
+        Autoball = 2,
+
+        /// <summary>On a Track like a Race.</summary>
+        Knockout = 3
     }
 }

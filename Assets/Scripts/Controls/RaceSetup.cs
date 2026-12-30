@@ -26,7 +26,7 @@ namespace Bumpolino.Controls
         /// <summary>Whether it is a network game, which lets in the Players of all PCs.</summary>
         public readonly bool IsShared;
 
-        /// <summary>Null in a single Race, and on a PC that is not the Host.</summary>
+        /// <summary>Null in a single Race, in a Knockout, and on a PC that is not the Host.</summary>
         public readonly Cup Cup;
 
         /// <summary>Null in a single Race.</summary>
