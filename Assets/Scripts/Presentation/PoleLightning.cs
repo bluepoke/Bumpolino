@@ -79,7 +79,7 @@ namespace Bumpolino.Presentation
             if (bumps.BumpsSeenHere > bumpsSeen) Burst();
             bumpsSeen = bumps.BumpsSeenHere;
             Liveliness = 0f;
-            if (!vehicle.Model.IsElectric) return;
+            if (!vehicle.Model.IsElectric || vehicle.IsOut) return;
 
             var (perSecond, usual) = vehicle.IsLimping ? (FlashesPerSecondLimping, LivelinessLimping)
                 : IsBoosted ? (FlashesPerSecondBoosted, 1f)

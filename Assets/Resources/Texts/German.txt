@@ -139,9 +139,9 @@ help.crash.about = Ramm jemanden so fest, dass der Fahrer herausfliegt. Das brin
 help.three-minutes = Drei Minuten
 help.three-minutes.about = Niemand scheidet aus. Wer am Ende die meisten Punkte hat, gewinnt.
 help.last-one = Der Letzte jeder Runde
-help.last-one.about = Ihr fahrt auf einer Strecke. Ab der Mitte einer Runde zeigt ein Schild, wer gerade hinten liegt.
+help.last-one.about = Ihr fahrt auf einer Strecke. Ab der Mitte einer Runde siehst du, wer gerade hinten liegt.
 help.ejector-seat = Raus!
-help.ejector-seat.about = Sobald alle anderen die Runde geschafft haben, fliegt der Letzte raus. Ein Schild schützt nicht davor.
+help.ejector-seat.about = Sobald alle anderen die Runde geschafft haben, fliegt der Letzte raus. Auch ein Schutzschild hilft da nicht.
 help.one-left = Bis einer übrig ist
 help.one-left.about = Mit jeder Runde ist ein Fahrzeug weniger dabei. Wer am Ende übrig bleibt, gewinnt. Sprit braucht niemand.
 
