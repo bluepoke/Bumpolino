@@ -8,9 +8,12 @@ using UnityEngine;
 namespace Bumpolino.Tests
 {
     /// <summary>The shapes and the materials of the Vehicles.</summary>
-    [TestFixture("Buggy"), TestFixture("Mini"), TestFixture("Pickup"), TestFixture("Sports Car"), TestFixture("Bumper Car")]
+    [TestFixtureSource(nameof(Models))]
     public class VehicleLookTests
     {
+        /// <summary>The names of all Vehicle Models.</summary>
+        internal static readonly string[] Models = { "Buggy", "Mini", "Pickup", "Sports Car", "Bumper Car", "Tractor" };
+
         readonly string model;
         GameObject vehicle;
 
@@ -67,11 +70,12 @@ namespace Bumpolino.Tests
         }
 
         [Test]
-        public void Only_the_sports_car_has_open_wheels_and_the_Driver_in_the_middle()
+        public void Only_the_sports_car_has_open_wheels_and_the_tractor_in_front_and_in_both_the_Driver_is_in_the_middle()
         {
             var isSportsCar = model == "Sports Car";
+            var isTractor = model == "Tractor";
             var look = vehicle.transform.Find("Look");
-            Assert.That(Mathf.Abs(look.Find("Driver").localPosition.x) < 0.01f, Is.EqualTo(isSportsCar));
+            Assert.That(Mathf.Abs(look.Find("Driver").localPosition.x) < 0.01f, Is.EqualTo(isSportsCar || isTractor));
 
             vehicle.GetComponent<Rigidbody>().isKinematic = true;
             look.Find("Body").gameObject.AddComponent<MeshCollider>();
@@ -81,7 +85,7 @@ namespace Bumpolino.Tests
                 var wheelPlace = vehicle.transform.Find(wheel).position;
                 var above = new Vector3(wheelPlace.x * 0.85f, 5f, wheelPlace.z);
                 var covered = Physics.RaycastAll(above, Vector3.down, 5f).Any(hit => hit.collider is MeshCollider);
-                Assert.That(covered, Is.EqualTo(!isSportsCar), wheel);
+                Assert.That(covered, Is.EqualTo(!isSportsCar && !(isTractor && wheel.Contains("Front"))), wheel);
             }
         }
 

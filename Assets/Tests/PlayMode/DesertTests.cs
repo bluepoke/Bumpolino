@@ -28,7 +28,7 @@ namespace Bumpolino.Tests
         public void RestorePhysics() => TestScene.RestorePhysics();
 
         [Test]
-        public void A_Vehicle_flies_far_over_every_Jump_and_lands_on_its_wheels([Values(0, 1, 2, 3)] int number, [Values("Mini", "Buggy", "Pickup", "Sports Car", "Bumper Car")] string model, [Values] bool hasTurbo)
+        public void A_Vehicle_flies_far_over_every_Jump_and_lands_on_its_wheels([Values(0, 1, 2, 3)] int number, [ValueSource(typeof(TestScene), nameof(TestScene.VehicleModels))] string model, [Values] bool hasTurbo)
         {
             var jump = track.Jumps[number];
             var vehicle = VehicleBefore(jump, 5f);

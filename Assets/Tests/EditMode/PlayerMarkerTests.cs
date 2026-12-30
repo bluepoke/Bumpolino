@@ -55,7 +55,7 @@ namespace Bumpolino.Tests
         }
 
         [Test]
-        public void The_symbol_fills_the_bonnet_with_nothing_above_it([Values("Buggy", "Mini", "Pickup", "Sports Car", "Bumper Car")] string model)
+        public void The_symbol_fills_the_bonnet_with_nothing_above_it([ValueSource(typeof(VehicleLookTests), nameof(VehicleLookTests.Models))] string model)
         {
             Remove();
             vehicle = VehicleLookTests.PutUp(model);

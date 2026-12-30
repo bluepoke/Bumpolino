@@ -180,7 +180,7 @@ namespace Bumpolino.Tests
         [UnityTest]
         public IEnumerator A_Bumper_Car_hums_and_crackles_quietly_and_eight_are_hardly_louder_than_one()
         {
-            var bumperCar = UnityEditor.AssetDatabase.LoadAssetAtPath<VehicleModel>("Assets/Vehicles/Bumper Car.asset");
+            var bumperCar = TestScene.ModelNamed("Bumper Car");
             yield return Load(model: bumperCar);
             TestScene.PlaceOnRoad(race.Track, vehicle, 50f);
             yield return Drive(0.6f);
@@ -205,6 +205,33 @@ namespace Bumpolino.Tests
 
             // Independent sounds add up as their squares do.
             float Volume() => Mathf.Sqrt(Sources("Electric Motor").Concat(Sources("Lightning")).Sum(source => source.volume * source.volume));
+        }
+
+        [UnityTest]
+        public IEnumerator A_tractor_chugs_and_eight_are_hardly_louder_than_one()
+        {
+            var tractor = TestScene.ModelNamed("Tractor");
+            yield return Load(model: tractor);
+            TestScene.PlaceOnRoad(race.Track, vehicle, 50f);
+            yield return Drive(0.6f);
+            Assert.That(Sources("Engine"), Is.Empty);
+            var pitch = Sources("Tractor Engine").Single().pitch;
+            yield return Drive(0.6f, FullThrottle);
+            Assert.That(Sources("Tractor Engine").Single().pitch, Is.GreaterThan(1.1f * pitch));
+
+            var one = VolumeOf("Tractor Engine");
+            for (var i = 1; i < Race.StartPlaces; i++)
+            {
+                var other = TestScene.Join();
+                other.Model = tractor;
+                TestScene.PlaceOnRoad(race.Track, other, 50f + 8f * i);
+            }
+            yield return null;
+            var engines = Sources("Tractor Engine");
+            Assert.That(engines.Length, Is.EqualTo(Race.StartPlaces));
+            // Independent sounds add up as their squares do.
+            Assert.That(Mathf.Sqrt(engines.Sum(engine => engine.volume * engine.volume)), Is.InRange(one, 1.4f * one));
+            Assert.That(engines.Select(engine => engine.pitch).Distinct().Count(), Is.EqualTo(Race.StartPlaces), "none sounds like another");
         }
 
         [UnityTest]

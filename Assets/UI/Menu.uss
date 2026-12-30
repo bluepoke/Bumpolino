@@ -434,6 +434,16 @@
     background-color: rgba(32, 44, 70, 0.9);
 }
 
+/* Four rows have to fit. */
+.help-vehicle {
+    height: 190px;
+    padding: 8px 24px;
+}
+
+.help-vehicle .help-about {
+    font-size: 28px;
+}
+
 /* Five rows of them have to fit. */
 .help-power-up {
     height: 148px;
