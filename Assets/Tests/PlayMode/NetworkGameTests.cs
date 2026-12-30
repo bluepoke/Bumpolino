@@ -337,7 +337,7 @@ namespace Bumpolino.Tests
             object state = new PowerUpState();
             var number = 1;
             foreach (var field in typeof(PowerUpState).GetFields())
-                field.SetValue(state, field.FieldType == typeof(float) ? (float)number++ : field.FieldType == typeof(bool) ? true : (object)PowerUp.JumpSpring);
+                field.SetValue(state, field.FieldType == typeof(float) ? (float)number++ : field.FieldType == typeof(int) ? number++ : field.FieldType == typeof(bool) ? true : (object)PowerUp.JumpSpring);
             var powerUps = Object.FindAnyObjectByType<PowerUps>();
             powerUps.Accept((PowerUpState)state);
             var snapshot = PowerUpSnapshot.Of(powerUps);

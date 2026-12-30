@@ -31,7 +31,7 @@ namespace Bumpolino.Simulation
         Team? goal;
 
         // They only help against single Vehicles, but this is about the Ball.
-        static readonly PowerUp[] NotForTeams = { PowerUp.Magnet, PowerUp.BeeSwarm };
+        static readonly PowerUp[] NotForTeams = { PowerUp.Magnet, PowerUp.BeeSwarm, PowerUp.Swap };
 
         internal override IReadOnlyCollection<PowerUp> LeftOutPowerUps => NotForTeams;
 

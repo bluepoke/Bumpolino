@@ -126,7 +126,7 @@ namespace Bumpolino.Presentation
 
         static void AddDerby(VisualElement page) => AddPictures(page, "derby", "bump", "crash", "three-minutes");
 
-        static void AddKnockout(VisualElement page) => AddPictures(page, "knockout", "last-one", "ejector-seat", "one-left");
+        static void AddKnockout(VisualElement page) => AddPictures(page, "knockout", "last-one", "ejector-seat", "balloon", "one-left");
 
         static void AddAutoball(VisualElement page) => AddPictures(page, "autoball", "teams", "goal", "next-goal");
 
@@ -134,6 +134,7 @@ namespace Bumpolino.Presentation
         static void AddPictures(VisualElement page, string contest, params string[] cards)
         {
             page.AddToClassList("help-cards");
+            page.EnableInClassList("four", cards.Length == 4);
             foreach (var about in cards)
             {
                 var card = Card(page, about);

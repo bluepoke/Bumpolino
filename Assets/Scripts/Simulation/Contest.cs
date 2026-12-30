@@ -14,7 +14,8 @@ namespace Bumpolino.Simulation
     [DefaultExecutionOrder(-10)]
     public abstract class Contest : MonoBehaviour
     {
-        private protected const float RideHeight = 0.75f;
+        /// <summary>m from the ground to the middle of a Vehicle at rest.</summary>
+        internal const float RideHeight = 0.75f;
 
         /// <summary>As many Vehicles can take part at the most, whatever the way to play.</summary>
         public const int StartPlaces = 8;
@@ -24,6 +25,9 @@ namespace Bumpolino.Simulation
 
         // Less than the start places are apart, so that they are filled from the front.
         const float RoomForVehicle = 4.2f;
+
+        // m from one Vehicle to the other.
+        const float ReachOfSwap = 40f;
 
         [SerializeField, Tooltip("Set off when the light turns green")] TimedObstacle[] movingObstacles = { };
 
@@ -115,6 +119,13 @@ namespace Bumpolino.Simulation
         /// <summary>The number of the Player Marker that a Vehicle has got.</summary>
         public int MarkerOf(Vehicle vehicle) => EntryOf(vehicle).Marker;
 
+        /// <summary>The one with the Player Marker of this number. None if there is no such Vehicle.</summary>
+        internal Vehicle VehicleWith(int marker) => entries.Find(entry => entry.Marker == marker)?.Vehicle;
+
+        /// <summary>Whether Players on the same PC drive both of them. Only known on the Host.</summary>
+        internal bool AreAtSamePC(Vehicle one, Vehicle other) =>
+            EntryOf(one) is { PlayerNumber: not null, PC: var pc } && EntryOf(other) is { PlayerNumber: not null } second && second.PC == pc;
+
         /// <summary>Counted from 1 through all Players. Null for a Bot.</summary>
         public int? PlayerNumberOf(Vehicle vehicle) => EntryOf(vehicle).PlayerNumber;
 
@@ -149,10 +160,11 @@ namespace Bumpolino.Simulation
         /// <param name="entrant">Only in a Cup, which also decides where it starts.</param>
         /// <param name="playerName">Empty for a Bot, and for a Player without one.</param>
         /// <param name="team">For which the Player wants to play. Only matters in Autoball.</param>
-        public void Enter(Vehicle vehicle, int? marker = null, int? playerNumber = null, CupEntrant? entrant = null, string playerName = "", Team? team = null)
+        /// <param name="pc">The number of the PC on which the Player sits. Always the same one without a network game.</param>
+        public void Enter(Vehicle vehicle, int? marker = null, int? playerNumber = null, CupEntrant? entrant = null, string playerName = "", Team? team = null, int pc = 0)
         {
             var free = Enumerable.Range(0, StartPlaces).Except(entries.Select(other => other.Marker)).ToArray();
-            var entry = new RaceEntry(vehicle, marker is { } wanted && free.Contains(wanted) ? wanted : free[0], playerNumber, playerName, entrant?.Racer, entrant?.Points ?? 0);
+            var entry = new RaceEntry(vehicle, marker is { } wanted && free.Contains(wanted) ? wanted : free[0], playerNumber, playerName, entrant?.Racer, entrant?.Points ?? 0, pc);
             entry.Counts = entrant?.Counts ?? default;
             entry.ChosenTeam = team;
             entry.PlaceAt(entrant is { } placed ? StartPose(placed.StartPlace) : PoseWithMostRoom(Enumerable.Range(0, Places).Select(StartPose), entry));
@@ -233,9 +245,46 @@ namespace Bumpolino.Simulation
             foreach (var entry in entries.OrderBy(entry => entry.Observe(Venue)).ToArray())
                 if (StepEntry(entry, deltaTime).HasFlag(RaceEvents.Reset)) entry.PlaceAt(PoseWithMostRoom(ResetPoses(entry), entry));
             foreach (var entry in entries) entry.ShowWhetherOut(SecondsSinceGreen);
-            if (Clock.IsRunning) UpdateStandings();
+            if (Clock.IsRunning)
+            {
+                UpdateStandings();
+                SwapPlaces();
+            }
             if (Clock.Phase == RacePhase.Over && !hasGivenAwards) GiveAwards();
         }
+
+        /// <summary>
+        /// Lets those swap places who want to and can. Here and not in the step of a Vehicle, because all Checkpoints up to now have
+        /// been counted and no forces are at work. Anybody else keeps the Swap, also if one of the two has just swapped in this step:
+        /// two swaps at once would only confuse, or even cancel each other out.
+        /// </summary>
+        void SwapPlaces()
+        {
+            var swapped = new HashSet<Vehicle>();
+            foreach (var entry in entries)
+            {
+                if (!entry.PowerUps.WantsToSwap || swapped.Contains(entry.Vehicle)) continue;
+                if (OneToSwapWith(entry.Vehicle) is not { } other || swapped.Contains(other)) continue;
+                entry.SwapPlacesWith(EntryOf(other));
+                swapped.UnionWith(new[] { entry.Vehicle, other });
+                UpdateStandings();
+            }
+        }
+
+        /// <summary>
+        /// The one that is one position ahead, if a Vehicle could swap places with it right now. Both need a Driver and the ground
+        /// beneath them, and enough room at the place of the other. A Shield protects from it.
+        /// </summary>
+        internal Vehicle OneToSwapWith(Vehicle vehicle)
+        {
+            var position = PositionOf(vehicle);
+            if (!Clock.IsRunning || position < 2 || position > Standings.Count || !CanSwap(vehicle)) return null;
+            var other = Standings[position - 2];
+            return CanSwap(other) && !other.GetComponent<PowerUps>().State.IsShielded && vehicle.IsWithin(ReachOfSwap, other)
+                && vehicle.HasRoomAtPlaceOf(other) && other.HasRoomAtPlaceOf(vehicle) ? other : null;
+        }
+
+        bool CanSwap(Vehicle vehicle) => IsInContention(vehicle) && !vehicle.IsOut && !vehicle.IsDriverless && vehicle.CanPushOffGround;
 
         void GiveAwards()
         {

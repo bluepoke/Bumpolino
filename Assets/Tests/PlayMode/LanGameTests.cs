@@ -160,6 +160,32 @@ namespace Bumpolino.Tests
         }
 
         [UnityTest]
+        public IEnumerator Vehicles_swap_places_in_a_network_game()
+        {
+            yield return OpenGame();
+            yield return StartRace();
+            var race = Object.FindAnyObjectByType<Race>();
+            yield return WaitUntil(() => race.Clock.IsRunning, 12f);
+            yield return new WaitForSeconds(3f);
+            var powerUps = race.Standings.Select(vehicle => vehicle.GetComponent<PowerUps>()).ToArray();
+            foreach (var one in powerUps) one.Accept(default);
+            // Only one of them, so that there is only one Swap.
+            powerUps.Last().TryCollect(PowerUp.Swap);
+            var last = new Vector3[powerUps.Length];
+            for (var until = Time.time + 10f; Time.time < until && powerUps.All(one => one.State.Swaps == 0);)
+            {
+                for (var i = 0; i < powerUps.Length; i++) last[i] = powerUps[i].transform.position;
+                yield return null;
+            }
+            var swapped = Enumerable.Range(0, powerUps.Length).Where(i => powerUps[i].State.Swaps == 1).ToArray();
+            Assert.That(swapped, Has.Length.EqualTo(2), "a Bot uses it");
+            var (first, other) = (swapped[0], swapped[1]);
+            var atMost = 40f * Time.deltaTime + 1f;
+            Assert.That(Vector3.Distance(powerUps[first].transform.position, last[other]), Is.LessThan(atMost));
+            Assert.That(Vector3.Distance(powerUps[other].transform.position, last[first]), Is.LessThan(atMost));
+        }
+
+        [UnityTest]
         public IEnumerator A_Bot_takes_over_when_nothing_comes_from_a_PC_any_more()
         {
             yield return OpenGame(bots: false);
@@ -379,6 +405,19 @@ namespace Bumpolino.Tests
             Assert.That(players[0].Input.Throttle, Is.EqualTo(1f).Within(0.01f), "is still known");
             Assert.That(Vector3.Distance(players[0].transform.position, place), Is.LessThan(0.01f));
             Assert.That(race.PlayerNumberOf(players[1]), Is.EqualTo(2));
+
+            var balloon = players[0].GetComponent<Balloon>();
+            Assert.That(balloon.Above, Is.EqualTo(players[1]), "of the same PC");
+            devices.Set(gamepads[0].leftStick, Vector2.right);
+            yield return WaitUntil(() => balloon.Above != players[1], 1f);
+            yield return WaitUntil(() => balloon.ShareOfTomato == 1f, 3f);
+            devices.Press(gamepads[0].buttonSouth);
+            yield return WaitUntil(() => Tomato.All.Count == 1, 1f);
+            var tomato = Tomato.All[0];
+            Assert.That(tomato.GetComponent<GhostObject>(), Is.Not.Null, "it is shared");
+            Assert.That(tomato.Thrower, Is.EqualTo(race.MarkerOf(players[0])));
+            yield return WaitUntil(() => tomato.HasLanded, 1.5f);
+            yield return WaitUntil(() => Tomato.All.Count == 0, 6f);
 
             // Now the one of the lost PC.
             yield return Lead(race, race.StillIn.Where(vehicle => vehicle != players[1]).ToArray());

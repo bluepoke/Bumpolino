@@ -23,6 +23,11 @@ namespace Bumpolino.Networking
         public float BeesFromZ;
         public float SecondsLeftOfHorn;
         public float SecondsLeftOfScare;
+        public int Swaps;
+        public float SecondsLeftOfSwap;
+        public float SwapFromX;
+        public float SwapFromY;
+        public float SwapFromZ;
 
         public static PowerUpSnapshot Of(PowerUps powerUps) => new PowerUpSnapshot
         {
@@ -42,7 +47,12 @@ namespace Bumpolino.Networking
             BeesFromY = powerUps.State.BeesFromY,
             BeesFromZ = powerUps.State.BeesFromZ,
             SecondsLeftOfHorn = powerUps.State.SecondsLeftOfHorn,
-            SecondsLeftOfScare = powerUps.State.SecondsLeftOfScare
+            SecondsLeftOfScare = powerUps.State.SecondsLeftOfScare,
+            Swaps = powerUps.State.Swaps,
+            SecondsLeftOfSwap = powerUps.State.SecondsLeftOfSwap,
+            SwapFromX = powerUps.State.SwapFromX,
+            SwapFromY = powerUps.State.SwapFromY,
+            SwapFromZ = powerUps.State.SwapFromZ
         };
 
         public void HandTo(PowerUps powerUps) => powerUps.Accept(new PowerUpState
@@ -63,7 +73,12 @@ namespace Bumpolino.Networking
             BeesFromY = BeesFromY,
             BeesFromZ = BeesFromZ,
             SecondsLeftOfHorn = SecondsLeftOfHorn,
-            SecondsLeftOfScare = SecondsLeftOfScare
+            SecondsLeftOfScare = SecondsLeftOfScare,
+            Swaps = Swaps,
+            SecondsLeftOfSwap = SecondsLeftOfSwap,
+            SwapFromX = SwapFromX,
+            SwapFromY = SwapFromY,
+            SwapFromZ = SwapFromZ
         });
     }
 }

@@ -60,6 +60,7 @@ namespace Bumpolino.Presentation
             slot.EnableInClassList("magnet", carried == PowerUp.Magnet);
             slot.EnableInClassList("bee-swarm", carried == PowerUp.BeeSwarm);
             slot.EnableInClassList("scare-horn", carried == PowerUp.ScareHorn);
+            slot.EnableInClassList("swap", carried == PowerUp.Swap);
         }
 
         /// <summary>Moves an element to a place, but not over the edge of what the camera shows.</summary>

@@ -57,7 +57,7 @@ namespace Bumpolino.Tests
         }
 
         [Test]
-        public void No_crate_has_a_Magnet_or_a_Bee_Swarm_but_all_the_others_are_there()
+        public void No_crate_has_a_Magnet_a_Bee_Swarm_or_a_Swap_but_all_the_others_are_there()
         {
             var vehicle = Join(1)[0];
             var powerUps = vehicle.GetComponent<PowerUps>();

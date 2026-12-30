@@ -37,6 +37,8 @@ namespace Bumpolino.Presentation
 
         readonly Dictionary<Vehicle, Ears> known = new Dictionary<Vehicle, Ears>();
         readonly Dictionary<(Object, Object), (float time, float speed)> hits = new Dictionary<(Object, Object), (float, float)>();
+        readonly HashSet<Tomato> falling = new HashSet<Tomato>();
+        readonly HashSet<Tomato> landed = new HashSet<Tomato>();
         Loudspeaker loudspeaker;
         AudioSource pump;
         AudioSource buzzing;
@@ -72,8 +74,33 @@ namespace Bumpolino.Presentation
                 // As in a bottle that fills up.
                 pump.pitch = Mathf.Lerp(0.8f, 1.4f, race.ProgressOf(vehicle).Fuel);
             }
+            ListenToTomatoes();
             pump.volume = Mathf.MoveTowards(pump.volume, volume, Time.deltaTime * ShareOfVolumePerSecond);
             buzzing.volume = Mathf.MoveTowards(buzzing.volume, volumeOfBees, Time.deltaTime * ShareOfVolumePerSecond);
+        }
+
+        /// <summary>They are heard from whoever they are meant for, who is close to them.</summary>
+        void ListenToTomatoes()
+        {
+            falling.RemoveWhere(tomato => !tomato);
+            landed.RemoveWhere(tomato => !tomato);
+            foreach (var tomato in Tomato.All)
+            {
+                if (!tomato.HasLanded)
+                {
+                    if (falling.Add(tomato)) loudspeaker.PlayAnyway(Sound.Tomato, NearestTo(tomato), 1f, Mathf.Lerp(0.92f, 1.08f, SoundSet.Chance));
+                }
+                // Not one that had landed before this PC knew it.
+                else if (landed.Add(tomato) && falling.Contains(tomato)) loudspeaker.PlayAnyway(Sound.Splat, NearestTo(tomato), 1f, Mathf.Lerp(0.92f, 1.08f, SoundSet.Chance));
+            }
+        }
+
+        Vehicle NearestTo(Tomato tomato)
+        {
+            Vehicle nearest = null;
+            foreach (var vehicle in race.StillIn)
+                if (!nearest || Vector3.Distance(vehicle.transform.position, tomato.transform.position) < Vector3.Distance(nearest.transform.position, tomato.transform.position)) nearest = vehicle;
+            return nearest;
         }
 
         /// <summary>Both Vehicles of a collision notice it, but it is heard only once.</summary>
@@ -105,6 +132,7 @@ namespace Bumpolino.Presentation
             PowerUp.Magnet => Sound.Magnet,
             PowerUp.BeeSwarm => Sound.BeeSwarm,
             PowerUp.ScareHorn => Sound.ScareHorn,
+            PowerUp.Swap => Sound.Swap,
             _ => Sound.BoxingGlove
         };
 
@@ -128,6 +156,8 @@ namespace Bumpolino.Presentation
             float fuel;
             bool wasBoosted;
             bool wasOut;
+            bool hadBalloon;
+            int tomatoes;
 
             public Ears(VehicleSounds sounds, Vehicle vehicle)
             {
@@ -177,6 +207,9 @@ namespace Bumpolino.Presentation
                     Play(Sound.EjectorSeat);
                     Say(Sound.Scream);
                 }
+                var hasBalloon = vehicle.GetComponent<EjectorSeat>().Balloon;
+                if (hasBalloon && !hadBalloon) Play(Sound.Balloon);
+                hadBalloon = hasBalloon;
                 carried.Follow(PowerUp.None);
                 Remember(progress);
             }
@@ -191,14 +224,16 @@ namespace Bumpolino.Presentation
                 }
                 if (driver.HasLanded && !hadLanded) Play(Sound.Thud);
                 if (driver.IsShakingHead && !wasShakingHead) Say(Sound.HeadShake);
-                if (bumps.BumpsSeenHere > bumpsSeen && !ejection.State.IsDriverOut) Say(Sound.Swearing);
+                if ((bumps.BumpsSeenHere > bumpsSeen || vehicle.TomatoesTaken > tomatoes) && !ejection.State.IsDriverOut) Say(Sound.Swearing);
             }
 
             void ListenToPowerUps()
             {
                 var now = powerUps.State;
                 var (found, used) = carried.Follow(now.Carried);
-                if (used != PowerUp.None) Play(SoundOf(used));
+                // Is heard from both.
+                if (used != PowerUp.None && used != PowerUp.Swap) Play(SoundOf(used));
+                if (now.Swaps != powers.Swaps) Play(Sound.Swap);
                 if (found != PowerUp.None) Play(Sound.Collect);
                 if (now.IsSlipping && !powers.IsSlipping) Play(Sound.Slip);
                 if (now.HasBees && !powers.HasBees) Say(Sound.Swearing);
@@ -214,6 +249,7 @@ namespace Bumpolino.Presentation
                 fuel = progress.Fuel;
                 wasBoosted = progress.SecondsLeftOfStartBoost > 0f;
                 wasOut = vehicle.IsOut;
+                tomatoes = vehicle.TomatoesTaken;
             }
 
             void Hear(BumpCounter.Hit hit) => sounds.Hear(vehicle, hit);

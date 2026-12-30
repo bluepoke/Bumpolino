@@ -10,7 +10,7 @@ namespace Bumpolino.Tests
     {
         const float StepTime = 1f / 60f;
 
-        static readonly PowerUp[] AllKinds = { PowerUp.Turbo, PowerUp.OilSlick, PowerUp.Shield, PowerUp.GiantCar, PowerUp.JumpSpring, PowerUp.BoxingGlove, PowerUp.Magnet, PowerUp.BeeSwarm, PowerUp.ScareHorn };
+        static readonly PowerUp[] AllKinds = { PowerUp.Turbo, PowerUp.OilSlick, PowerUp.Shield, PowerUp.GiantCar, PowerUp.JumpSpring, PowerUp.BoxingGlove, PowerUp.Magnet, PowerUp.BeeSwarm, PowerUp.ScareHorn, PowerUp.Swap };
 
         [Test]
         public void In_the_middle_of_the_field_every_kind_is_drawn_equally_often()
@@ -41,15 +41,16 @@ namespace Bumpolino.Tests
         [TestCase(PowerUp.BoxingGlove, 2)]
         [TestCase(PowerUp.Magnet, 2)]
         [TestCase(PowerUp.BeeSwarm, 2)]
+        [TestCase(PowerUp.Swap, 2)]
         [TestCase(PowerUp.OilSlick, 1)]
         [TestCase(PowerUp.Shield, 1)]
         [TestCase(PowerUp.JumpSpring, 1)]
         [TestCase(PowerUp.ScareHorn, 1)]
         public void The_last_one_finds_the_good_ones_about_twice_as_often_as_the_others(PowerUp kind, int times)
         {
-            // Five good ones that count twice and four others make 14 shares.
+            // Six good ones that count twice and four others make 16 shares.
             var share = DrawnBy(howFarBack: 1f).Count(found => found == kind) / (float)Draws;
-            Assert.That(share, Is.EqualTo(times / 14f).Within(0.01f));
+            Assert.That(share, Is.EqualTo(times / 16f).Within(0.01f));
         }
 
         [Test]
@@ -311,12 +312,12 @@ namespace Bumpolino.Tests
         }
 
         // 100 for each kind.
-        const int Draws = 900;
+        const int Draws = 1000;
 
         static PowerUp[] DrawnBy(float howFarBack, params PowerUp[] leftOut) =>
             Enumerable.Range(0, Draws).Select(i => PowerUpRules.Draw((i + 0.5f) / Draws, howFarBack, leftOut)).ToArray();
 
-        static bool IsGood(PowerUp kind) => kind is PowerUp.Turbo or PowerUp.GiantCar or PowerUp.BoxingGlove or PowerUp.Magnet or PowerUp.BeeSwarm;
+        static bool IsGood(PowerUp kind) => kind is PowerUp.Turbo or PowerUp.GiantCar or PowerUp.BoxingGlove or PowerUp.Magnet or PowerUp.BeeSwarm or PowerUp.Swap;
 
         static PowerUpState AfterFlight(PowerUpState state)
         {

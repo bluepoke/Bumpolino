@@ -9,7 +9,7 @@ namespace Bumpolino.Presentation
 {
     /// <summary>
     /// Shows in one view the Player Names above the Vehicles of those who have one, each with the Player Marker, so that it
-    /// is clear whose it is in a crowd.
+    /// is clear whose it is in a crowd. In a Knockout the Balloons have them too, those of Players without a name only the Player Marker.
     /// </summary>
     sealed class NameTags
     {
@@ -53,11 +53,12 @@ namespace Bumpolino.Presentation
             foreach (var vehicle in race.Standings)
             {
                 var name = race.PlayerNameOf(vehicle);
-                if (name == "") continue;
+                var balloon = vehicle.IsOut ? vehicle.GetComponent<EjectorSeat>().Balloon : null;
+                if (name == "" && !balloon) continue;
                 if (!all.TryGetValue(vehicle, out var tag)) all.Add(vehicle, tag = AddTag(layer, vehicle, name));
                 var size = tag.Plate.layout.size;
-                var place = view.WorldToViewportPoint(vehicle.transform.position);
-                tag.Plate.visible = !vehicle.IsOut && place is { z: > 0f, x: > 0f and < 1f, y: > 0f and < 1f } && !float.IsNaN(size.x) && !float.IsNaN(screen.x);
+                var place = view.WorldToViewportPoint(balloon ? balloon.Top : vehicle.transform.position);
+                tag.Plate.visible = (vehicle.IsOut ? balloon && balloon.IsOpen : name != "") && place is { z: > 0f, x: > 0f and < 1f, y: > 0f and < 1f } && !float.IsNaN(size.x) && !float.IsNaN(screen.x);
                 if (!tag.Plate.visible)
                 {
                     shown.Remove(tag);
@@ -65,7 +66,7 @@ namespace Bumpolino.Presentation
                     continue;
                 }
 
-                (tag.Place, tag.PlaceBelow) = PlacesBeside(vehicle, race is Autoball, size, screen, view, rings, found);
+                (tag.Place, tag.PlaceBelow) = balloon ? PlacesBeside(balloon, size, screen, view) : PlacesBeside(vehicle, race is Autoball, size, screen, view, rings, found);
                 tag.Middle = OnScreen(screen, view, place).y;
                 if (!shown.Contains(tag)) shown.Add(tag);
             }
@@ -83,7 +84,7 @@ namespace Bumpolino.Presentation
         {
             var plate = Add(layer, new VisualElement(), "name-tag");
             AddSymbol(plate, vehicle.GetComponent<MarkerBearer>().Marker);
-            Add(plate, new Label(name), "name-tag-text");
+            if (name != "") Add(plate, new Label(name), "name-tag-text");
             return new Tag { Plate = plate, Vehicle = vehicle };
         }
 
@@ -112,6 +113,15 @@ namespace Bumpolino.Presentation
             return (new Rect(Mathf.Clamp(left, picture.xMin, picture.xMax - size.x), highest - Gap - size.y, size.x, size.y), lowest + Gap);
 
             void Include(float height) => (highest, lowest) = (Mathf.Min(highest, height), Mathf.Max(lowest, height));
+        }
+
+        /// <summary>The same for a Balloon.</summary>
+        static (Rect above, float below) PlacesBeside(BalloonLook balloon, Vector2 size, Vector2 screen, Camera view)
+        {
+            var picture = OnScreen(screen, view);
+            var top = OnScreen(screen, view, view.WorldToViewportPoint(balloon.Top));
+            var bottom = OnScreen(screen, view, view.WorldToViewportPoint(balloon.Bottom));
+            return (new Rect(Mathf.Clamp(top.x - size.x / 2f, picture.xMin, picture.xMax - size.x), top.y - Gap - size.y, size.x, size.y), bottom.y + Gap);
         }
 
         void Sort()

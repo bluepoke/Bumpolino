@@ -584,6 +584,10 @@
     background-image: url("project://database/Assets/Textures/Help/Knockout%20Winner.png");
 }
 
+.knockout-balloon {
+    background-image: url("project://database/Assets/Textures/Help/Knockout%20Balloon.png");
+}
+
 .autoball-teams {
     background-image: url("project://database/Assets/Textures/Help/Autoball%20Teams.png");
 }

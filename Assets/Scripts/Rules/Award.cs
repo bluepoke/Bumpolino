@@ -38,6 +38,9 @@ namespace Bumpolino.Rules
         /// <summary>For the fewest Bumps, caused and taken. The only one that several can get.</summary>
         CleanDriver,
 
+        /// <summary>For the most Drivers hit by a tomato from a Balloon.</summary>
+        TomatoThrower,
+
         /// <summary>For the most Goals.</summary>
         TopScorer,
 
