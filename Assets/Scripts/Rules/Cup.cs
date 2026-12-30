@@ -5,7 +5,7 @@ using System.Linq;
 namespace Bumpolino.Rules
 {
     /// <summary>
-    /// Keeps the points in a series of Races, one on every Track, and what is counted for the Awards. Whoever is gone for
+    /// Keeps the points in a series of Races, one on every Track, or of Derbies, one in every Arena, and what is counted for the Awards. Whoever is gone for
     /// some Races keeps theirs until they return.
     /// </summary>
     public sealed class Cup
@@ -18,22 +18,22 @@ namespace Bumpolino.Rules
         Dictionary<string, int> lastPositions = new Dictionary<string, int>();
         int racesDone;
 
-        /// <summary>In the order in which they are raced on.</summary>
-        public readonly IReadOnlyList<string> Tracks;
+        /// <summary>The Tracks or the Arenas, in the order in which it leads over them.</summary>
+        public readonly IReadOnlyList<string> Venues;
 
         /// <summary>Decides everything that is random in this Cup.</summary>
         public readonly int Lot;
 
-        public Cup(IReadOnlyList<string> tracks, int lot) => (Tracks, Lot) = (tracks, lot);
+        public Cup(IReadOnlyList<string> venues, int lot) => (Venues, Lot) = (venues, lot);
 
         /// <summary>Whether all Races have been counted.</summary>
-        public bool IsOver => racesDone == Tracks.Count;
+        public bool IsOver => racesDone == Venues.Count;
 
         /// <summary>That of the Race which has not been counted yet.</summary>
-        public CupStage Stage => new CupStage(racesDone + 1, Tracks.Count);
+        public CupStage Stage => new CupStage(racesDone + 1, Venues.Count);
 
         /// <summary>That of the Race which has not been counted yet.</summary>
-        public string Track => Tracks[racesDone];
+        public string Venue => Venues[racesDone];
 
         /// <param name="position">From 1.</param>
         public static int PointsFor(int position) => position <= PointsByPosition.Length ? PointsByPosition[position - 1] : 0;

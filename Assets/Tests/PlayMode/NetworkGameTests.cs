@@ -262,20 +262,34 @@ namespace Bumpolino.Tests
         public void Every_choice_of_Bots_reaches_the_other_PCs([Values] BotChoice choice, [Values] bool hasBots)
         {
             var bots = hasBots ? choice : (BotChoice?)null;
-            var sent = SentOptions.Of(new GameOptions { Bots = bots }, "City");
-            Assert.That(sent.IsPossible(new[] { "City" }), Is.True);
+            var sent = SentOptions.Of(new GameOptions { Bots = bots, Arena = "Scrapyard" }, "City");
+            Assert.That(IsPossible(sent), Is.True);
             Assert.That(sent.ToOptions().Bots, Is.EqualTo(bots));
         }
 
         [Test]
         public void Every_choice_of_the_Weather_reaches_the_other_PCs([Values] WeatherChoice choice)
         {
-            var sent = SentOptions.Of(new GameOptions { Weather = choice }, "City");
-            Assert.That(sent.IsPossible(new[] { "City" }), Is.True);
+            var sent = SentOptions.Of(new GameOptions { Weather = choice, Arena = "Scrapyard" }, "City");
+            Assert.That(IsPossible(sent), Is.True);
             Assert.That(sent.ToOptions().Weather, Is.EqualTo(choice));
             sent.Weather = (WeatherChoice)77;
-            Assert.That(sent.IsPossible(new[] { "City" }), Is.False, "another PC can send anything");
+            Assert.That(IsPossible(sent), Is.False, "another PC can send anything");
         }
+
+        [Test]
+        public void The_other_PCs_know_the_Track_and_the_Arena_and_which_of_them_counts([Values] bool isDerby)
+        {
+            var chosen = new GameOptions { IsDerby = isDerby, Track = "City", Arena = "Scrapyard" };
+            var sent = SentOptions.Of(chosen, chosen.Venue);
+            Assert.That(IsPossible(sent), Is.True);
+            var arrived = sent.ToOptions();
+            Assert.That((arrived.IsDerby, arrived.Track, arrived.Arena), Is.EqualTo((isDerby, "City", "Scrapyard")));
+            Assert.That(arrived.Venue, Is.EqualTo(isDerby ? "Scrapyard" : "City"));
+            Assert.That(IsPossible(SentOptions.Of(chosen, isDerby ? "City" : "Scrapyard")), Is.False, "a Derby only in an Arena, and a Race only on a Track");
+        }
+
+        static bool IsPossible(SentOptions sent) => sent.IsPossible(new[] { "City" }, new[] { "Scrapyard" });
 
         [Test]
         public void The_other_PCs_hear_of_it_when_the_Host_has_drawn_other_Weather()

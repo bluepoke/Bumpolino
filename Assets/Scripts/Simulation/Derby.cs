@@ -26,6 +26,9 @@ namespace Bumpolino.Simulation
         /// <summary>What a Vehicle has achieved so far.</summary>
         public DerbyScore ScoreOf(Vehicle vehicle) => scores[NumberOf(vehicle)];
 
+        /// <summary>Takes over what the Host has counted for a Vehicle.</summary>
+        public void Accept(Vehicle vehicle, DerbyScore score) => scores[NumberOf(vehicle)] = score;
+
         protected override void Awake()
         {
             base.Awake();

@@ -217,7 +217,7 @@ namespace Bumpolino.Tests
             yield return Tap(confirm);
 
             var options = TestScene.AllShown("caption");
-            Assert.That(options, Is.EqualTo(new[] { "Cup", "Track", "Weather", "Laps", "Bots", "Refuelling", "Screen shake", "Music", "Sounds", "Resolution", "Language", "Start the Race", "LAN game", "Internet game", "Help", "Quit" }));
+            Assert.That(options, Is.EqualTo(new[] { "Mode", "Cup", "Track", "Weather", "Laps", "Bots", "Refuelling", "Screen shake", "Music", "Sounds", "Resolution", "Language", "Start the Race", "LAN game", "Internet game", "Help", "Quit" }));
             Assert.That(Selected, Is.EqualTo("Start the Race"), "one more press is enough");
             yield return Push(down);
             Assert.That(Selected, Is.EqualTo("LAN game"));
@@ -262,12 +262,13 @@ namespace Bumpolino.Tests
         }
 
         [UnityTest]
-        public IEnumerator A_Derby_can_be_tried_out_alone_with_Players_and_Bots([Values("Derby, scrapyard (trial)", "Derby, bumper cars (trial)")] string arena)
+        public IEnumerator A_Derby_is_as_it_was_set_up([Values("Scrapyard", "Bumper cars")] string arena)
         {
             yield return Tap(gamepads[0].buttonSouth, keyboard.spaceKey);
             yield return Tap(gamepads[0].buttonSouth, keyboard.spaceKey);
-            yield return SetUp("Track", arena);
-            Assert.That(AllTexts(), Has.None.EqualTo("Laps").And.None.EqualTo("Refuelling"));
+            yield return SetUp("Mode", "Derby");
+            Assert.That(TestScene.AllShown("caption"), Has.None.EqualTo("Track").And.None.EqualTo("Laps").And.None.EqualTo("Refuelling"));
+            yield return SetUp("Arena", arena);
             yield return SetUp("Bots", "Hard");
             yield return StartRace(keyboard.spaceKey);
 
@@ -327,12 +328,12 @@ namespace Bumpolino.Tests
             Assert.That(HelpPage, Is.EqualTo("< Power-Ups >"));
             yield return Push(left);
             yield return Push(left);
-            Assert.That(HelpPage, Is.EqualTo("< Good to know >"));
+            Assert.That(HelpPage, Is.EqualTo("< Derby >"));
             yield return Push(back);
             Assert.That(HelpPage, Is.Empty);
             Assert.That(Selected, Is.EqualTo("Help"));
 
-            for (var i = 0; i < 5; i++) yield return Push(confirm);
+            for (var i = 0; i < 6; i++) yield return Push(confirm);
             Assert.That(HelpPage, Is.Empty, "confirming leads through all pages and out again");
             Assert.That((GameOptions.Load().Track, LookOf(Vehicles()[0]), string.Join("|", TestScene.AllShown("value"))), Is.EqualTo(before));
             Assert.That(Joined, Is.EqualTo(0), "nobody has to choose again");
@@ -386,7 +387,7 @@ namespace Bumpolino.Tests
             Texts.Language = language;
             UseScreen(screenShape);
             yield return OpenHelp();
-            for (var page = 0; page < 4; page++)
+            for (var page = 0; page < 5; page++)
             {
                 yield return AssertReadable(screenShape);
                 foreach (var plate in TestScene.Screen.Query(className: "help-card").ToList().Concat(TestScene.Screen.Query("help-power-up").ToList()).Concat(TestScene.Screen.Query("help-vehicle").ToList()).Concat(TestScene.Screen.Query("help-line").ToList()))
@@ -456,7 +457,7 @@ namespace Bumpolino.Tests
             yield return Tap(keyboard.spaceKey);
             Assert.That(LookOf(Vehicles()[0]), Is.EqualTo(chosen));
             yield return Tap(keyboard.spaceKey);
-            Assert.That(TestScene.AllShown("value"), Is.EqualTo(new[] { "< Aus >", "< Rennstrecke >", "< Zufällig >", "< 7 >", "< Keine >", "< Aus >", "< Aus >", "< 4 >", "< 9 >", "< 1280 × 720 >", "< Deutsch >" }));
+            Assert.That(TestScene.AllShown("value"), Is.EqualTo(new[] { "< Rennen >", "< Aus >", "< Rennstrecke >", "< Zufällig >", "< 7 >", "< Keine >", "< Aus >", "< Aus >", "< 4 >", "< 9 >", "< 1280 × 720 >", "< Deutsch >" }));
         }
 
         [UnityTest]
@@ -599,6 +600,75 @@ namespace Bumpolino.Tests
             race = Object.FindAnyObjectByType<Race>();
             Assert.That(Players.Select(race.CupPointsOf), Is.All.Zero);
             Assert.That(RaceSetup.Current.Stage?.Race, Is.EqualTo(1));
+        }
+
+        [UnityTest]
+        public IEnumerator A_Cup_of_Derbies_leads_through_all_Arenas_and_celebrates_the_winner()
+        {
+            yield return Tap(gamepads[0].buttonSouth, keyboard.spaceKey);
+            yield return Tap(gamepads[0].buttonSouth, keyboard.spaceKey);
+            yield return SetUp("Mode", "Derby");
+            yield return SetUp("Bots", "None");
+            yield return SetUp("Cup", "On");
+            Assert.That(TestScene.AllShown("caption"), Has.No.Member("Arena"), "it is in all of them");
+            yield return StartRace(keyboard.spaceKey);
+            Assert.That(SceneManager.GetActiveScene().name, Is.EqualTo("Scrapyard"));
+            Assert.That(TestScene.Shown("clock"), Is.EqualTo("Cup, Derby 1 of 2\nThe Derby starts in 3"));
+
+            yield return FinishDerby(winner: 1);
+            Assert.That(TestScene.Results(), Is.EqualTo(new[] { "1st, Player 2, Points: 5", "2nd, Player 1, Points: 0" }));
+            Assert.That(OverallStandings(), Is.EqualTo(new[] { "1st, Player 2, +10, 10", "2nd, Player 1, +8, 8" }), "by position");
+            yield return WaitForQuestion();
+            Assert.That(TestScene.Shown("again"), Is.EqualTo("Next Derby"));
+            yield return Tap(gamepads[0].buttonSouth);
+            yield return null;
+            Assert.That(SceneManager.GetActiveScene().name, Is.EqualTo("BumperCarRink"));
+
+            yield return FinishDerby(winner: 1);
+            Assert.That(OverallStandings(), Is.EqualTo(new[] { "1st, Player 2, +10, 20", "2nd, Player 1, +8, 16" }));
+            yield return WaitForQuestion();
+            yield return WaitForQuestion();
+            var ceremony = Object.FindAnyObjectByType<CupCeremony>();
+            Assert.That(ceremony.Winner, Is.SameAs(Players[1]));
+            Assert.That(TestScene.Shown("winner"), Is.EqualTo("Player 2 wins the Cup!"));
+            yield return SkipAwards();
+            Assert.That(TestScene.Shown("again"), Is.EqualTo("New Cup"));
+            yield return Tap(gamepads[0].buttonSouth);
+            yield return null;
+            Assert.That(SceneManager.GetActiveScene().name, Is.EqualTo("Scrapyard"));
+            Assert.That(RaceSetup.Current.Stage?.Race, Is.EqualTo(1));
+        }
+
+        /// <summary>Gives one Player some points and lets the time run out.</summary>
+        IEnumerator FinishDerby(int winner)
+        {
+            Physics.simulationMode = SimulationMode.Script;
+            var derby = Object.FindAnyObjectByType<Derby>();
+            TestScene.WaitForGreen(derby);
+            derby.Accept(Players[winner], new DerbyScore { Points = 5, ReachedAt = 1f });
+            derby.Step(TestScene.DeltaTime);
+            derby.Step(200f);
+            derby.Step(TestScene.DeltaTime);
+            Assert.That(derby.Clock.Phase, Is.EqualTo(RacePhase.Over));
+            yield return null;
+            yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator Race_or_Derby_is_remembered_with_the_Track_and_the_Arena()
+        {
+            yield return JoinAlone();
+            yield return SetUp("Track", "City");
+            yield return SetUp("Mode", "Derby");
+            yield return SetUp("Arena", "Bumper cars");
+            yield return SceneManager.LoadSceneAsync("Menu");
+            yield return null;
+            yield return JoinAlone();
+            Assert.That(ValueOf("Mode"), Is.EqualTo("< Derby >"));
+            Assert.That(ValueOf("Arena"), Is.EqualTo("< Bumper cars >"));
+            Assert.That(TestScene.AllShown("caption"), Has.Member("Start the Derby"));
+            yield return SetUp("Mode", "Race");
+            Assert.That(ValueOf("Track"), Is.EqualTo("< City >"));
         }
 
         [UnityTest]
@@ -1023,7 +1093,7 @@ namespace Bumpolino.Tests
             var game = PretendedGame.Begin();
             game.OnServer = new[] { new OpenGame("Kitchen", "server", 7979, 2, false, "k1", true), new OpenGame("Attic", "server", 7980, 2, true, "a1") };
             yield return LookOnServer(gamepads[0]);
-            Assert.That((ValueOf("Kitchen"), ValueOf("Attic")), Is.EqualTo(("2/8, Join Code", "2/8, racing")));
+            Assert.That((ValueOf("Kitchen"), ValueOf("Attic")), Is.EqualTo(("2/8, Join Code", "2/8, underway")));
             yield return Tap(gamepads[0].dpad.up, gamepads[0].dpad.up, gamepads[0].buttonSouth);
             Assert.That(TestScene.Shown("notice"), Is.EqualTo("Kitchen asks for a Join Code"));
             yield return Tap(gamepads[0].buttonSouth);
@@ -1065,7 +1135,7 @@ namespace Bumpolino.Tests
             game.SetByHost = new GameOptions { Track = "RaceCircuit", Laps = 7 };
             (game.IsIn, game.IsServed) = (true, true);
             yield return Tap(keyboard.spaceKey, keyboard.spaceKey);
-            Assert.That(TestScene.Shown("notice"), Is.EqualTo("Anna starts the Race"));
+            Assert.That(TestScene.Shown("notice"), Is.EqualTo("Anna starts the game"));
             Assert.That(Selected, Is.EqualTo("Leave the game"));
 
             game.IsHere = true;
@@ -1089,7 +1159,7 @@ namespace Bumpolino.Tests
             Assert.That(ValueOf("Laps"), Is.EqualTo("7"));
             Assert.That(ValueOf("Bots"), Is.EqualTo("None"));
             Assert.That(TestScene.AllShown("caption"), Has.None.EqualTo("Start the Race"));
-            Assert.That(TestScene.Shown("notice"), Is.EqualTo("The Host starts the Race"));
+            Assert.That(TestScene.Shown("notice"), Is.EqualTo("The Host starts the game"));
             Assert.That(Selected, Is.EqualTo("Leave the LAN game"));
             yield return Tap(gamepads[0].dpad.up, gamepads[0].dpad.up, gamepads[0].dpad.right, gamepads[0].dpad.up, gamepads[0].dpad.right, gamepads[0].dpad.up, gamepads[0].dpad.left);
             Assert.That((ValueOf("Resolution"), ValueOf("Sounds"), ValueOf("Music")), Is.EqualTo(("< 1280 × 720 >", "< Off >", "< 7 >")));
@@ -1100,7 +1170,7 @@ namespace Bumpolino.Tests
             Assert.That(ValueOf("Laps"), Is.EqualTo("7"));
             game.IsRaceOn = true;
             yield return null;
-            Assert.That(TestScene.Shown("notice"), Does.StartWith("The Race is still on"));
+            Assert.That(TestScene.Shown("notice"), Does.StartWith("The others are still driving"));
             yield return Tap(gamepads[0].buttonSouth);
             Assert.That(NetworkPlay.Together, Is.Null);
             Assert.That(Selected, Is.EqualTo("Start the Race"));
@@ -1295,7 +1365,7 @@ namespace Bumpolino.Tests
 
         IEnumerator StartRace(ButtonControl confirm)
         {
-            yield return Select(Texts.Get("menu.start"));
+            yield return Select(Texts.Get(TestScene.AllShown("caption").Contains(Texts.Get("menu.start-derby")) ? "menu.start-derby" : "menu.start"));
             yield return Tap(confirm);
             yield return null;
             Assert.That(Object.FindAnyObjectByType<Contest>(), Is.Not.Null);

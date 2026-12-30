@@ -57,7 +57,7 @@ namespace Bumpolino.Tests
             Assert.That(Rows(), Does.Contain("Kitchen: 3/8"));
             Assert.That(NetworkPlay.Current.LanGames.Count, Is.EqualTo(1), "once, however many ways there are to it");
             yield return AnswerAs(new OpenGame("Kitchen", "", 7979, 5, true), 1.5f);
-            Assert.That(Rows(), Does.Contain("Kitchen: 5/8, racing"));
+            Assert.That(Rows(), Does.Contain("Kitchen: 5/8, underway"));
 
             otherHost.Dispose();
             yield return new WaitForSeconds(4f);
@@ -85,8 +85,8 @@ namespace Bumpolino.Tests
             Assert.That(NetworkPlay.Together.IsLeader, Is.True);
             Assert.That(TestScene.AllShown("lobby-player-name"), Is.EqualTo(new[] { "Player 1", "Player 2" }));
             Assert.That(TestScene.AllShown("lobby-player-state"), Is.All.EqualTo("Ready!"));
-            Assert.That(Rows().Select(row => row.Split(':')[0]), Is.EqualTo(new[] { "Cup", "Track", "Weather", "Laps", "Bots", "Refuelling", "View", "Screen shake", "Music", "Sounds", "Resolution", "Start the Race", "Help", "Close the LAN game" }));
-            Assert.That(Selected, Is.EqualTo("Start the Race"));
+            Assert.That(Rows().Select(row => row.Split(':')[0]), Is.EqualTo(new[] { "Mode", "Cup", "Track", "Weather", "Laps", "Bots", "Refuelling", "View", "Screen shake", "Music", "Sounds", "Resolution", "Start the Race", "Help", "Close the LAN game" }));
+            Assert.That(Selected, Does.StartWith("Start the "));
 
             yield return Tap(gamepads[1].buttonEast);
             Assert.That(NetworkPlay.Together, Is.Not.Null, "stays open while they choose again");
@@ -245,6 +245,54 @@ namespace Bumpolino.Tests
         }
 
         [UnityTest]
+        public IEnumerator A_Cup_of_Derbies_goes_on_from_Arena_to_Arena_and_all_PCs_know_the_points()
+        {
+            yield return OpenGame(isCup: true, isDerby: true);
+            yield return StartRace();
+            Assert.That(SceneManager.GetActiveScene().name, Is.EqualTo("Scrapyard"));
+            var derby = Object.FindAnyObjectByType<Derby>();
+            Assert.That(derby.Standings.Count, Is.EqualTo(8), "Bots fill the free places");
+            Assert.That(TestScene.Shown("clock"), Does.StartWith("Cup, Derby 1 of 2\nThe Derby starts in"));
+            Assert.That(Object.FindObjectsByType<Obstacle>().Where(obstacle => obstacle.NetworkVersion).All(obstacle => obstacle.GetComponent<GhostObject>()), Is.True, "what can be pushed is shared");
+            yield return WaitUntil(() => derby.Clock.IsRunning, 12f);
+            yield return WaitUntil(() => derby.Standings.Sum(vehicle => derby.ScoreOf(vehicle).Points) > 5, 25f);
+            // It lasts too long to wait for all of it.
+            derby.Accept(new RaceClock { Phase = RacePhase.Underway, SecondsInPhase = DerbyRules.SecondsOfDerby - 0.5f }, DerbyRules.SecondsOfDerby - 0.5f, 0f);
+            yield return WaitUntil(() => derby.Clock.Phase == RacePhase.Over, 5f);
+            yield return null;
+            yield return null;
+            foreach (var shared in Object.FindObjectsByType<NetworkVehicle>())
+                Assert.That(shared.DerbyScore, Is.EqualTo(derby.ScoreOf(shared.GetComponent<Vehicle>())), "the other PCs are told");
+            yield return WaitUntil(() => TestScene.Results().Length == 8, 5f);
+            Assert.That(TestScene.Results()[0], Does.EndWith($"Points: {derby.ScoreOf(derby.Standings[0]).Points}"));
+            yield return WaitUntil(() => TestScene.Shown("again") != "", 12f);
+            Assert.That(TestScene.Shown("again"), Is.EqualTo("Next Derby"));
+
+            yield return Tap(gamepads[0].buttonSouth);
+            yield return WaitUntil(() => derby == null && Object.FindAnyObjectByType<LocalPlayers>() is { } players && players.Vehicles.Count == 2, 15f);
+            Assert.That(SceneManager.GetActiveScene().name, Is.EqualTo("BumperCarRink"));
+            Assert.That(Object.FindAnyObjectByType<Derby>().Standings.Select(Object.FindAnyObjectByType<Derby>().CupPointsOf), Is.EquivalentTo(new[] { 10, 8, 6, 5, 4, 3, 2, 1 }), "by position");
+        }
+
+        [UnityTest]
+        public IEnumerator A_Bot_takes_over_in_a_Derby_and_keeps_the_points()
+        {
+            yield return OpenGame(bots: false, isDerby: true);
+            yield return StartRace();
+            var derby = Object.FindAnyObjectByType<Derby>();
+            var lost = Object.FindObjectsByType<NetworkVehicle>().First(vehicle => vehicle.LocalPlayer == 1);
+            var vehicle = lost.GetComponent<Vehicle>();
+            yield return WaitUntil(() => derby.Clock.IsRunning, 12f);
+            derby.Accept(vehicle, new DerbyScore { Points = 7, CrashesCaused = 1, ReachedAt = 1f });
+
+            // As if it belonged to a PC that is gone.
+            lost.Assign(lost.Place, new NetworkId { Value = 99 }, 1);
+            yield return WaitUntil(() => derby.ScoreOf(vehicle).Points > 7, 25f);
+            Assert.That(derby.PlayerNumberOf(vehicle), Is.EqualTo(2), "still counts for the Player");
+            Assert.That(derby.ScoreOf(vehicle).CrashesCaused, Is.GreaterThanOrEqualTo(1));
+        }
+
+        [UnityTest]
         public IEnumerator Whoever_pauses_drives_no_more_and_can_end_the_Race_or_the_game([Values] bool endsGame)
         {
             yield return OpenGame(bots: false);
@@ -280,14 +328,14 @@ namespace Bumpolino.Tests
             yield return Tap(gamepads[0].buttonSouth, gamepads[1].buttonSouth);
             if (isNamed) yield return Tap(gamepads[0].buttonNorth, gamepads[0].buttonSouth, gamepads[0].dpad.down, gamepads[0].buttonSouth);
             yield return Tap(gamepads[0].buttonSouth, gamepads[1].buttonSouth);
-            Assert.That(Selected, Is.EqualTo("Start the Race"));
+            Assert.That(Selected, Does.StartWith("Start the "));
             yield return Tap(gamepads[0].dpad.down, gamepads[0].buttonSouth);
             Assert.That(Selected, Is.EqualTo("Open a new game"));
         }
 
-        IEnumerator OpenGame(int laps = 5, bool bots = true, bool isCup = false, bool isNamed = false)
+        IEnumerator OpenGame(int laps = 5, bool bots = true, bool isCup = false, bool isNamed = false, bool isDerby = false)
         {
-            var options = new GameOptions { IsCup = isCup, Laps = laps, Bots = bots ? BotChoice.Mixed : null };
+            var options = new GameOptions { IsCup = isCup, IsDerby = isDerby, Laps = laps, Bots = bots ? BotChoice.Mixed : null };
             options.Save();
             yield return SceneManager.LoadSceneAsync("Menu");
             yield return null;

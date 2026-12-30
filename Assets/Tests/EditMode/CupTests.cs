@@ -31,7 +31,7 @@ namespace Bumpolino.Tests
             for (var race = 1; race <= races; race++)
             {
                 Assert.That(cup.IsOver, Is.False);
-                Assert.That(cup.Track, Is.EqualTo($"Track {race}"));
+                Assert.That(cup.Venue, Is.EqualTo($"Track {race}"));
                 Assert.That((cup.Stage.Race, cup.Stage.Races, cup.Stage.IsLastRace), Is.EqualTo((race, races, race == races)));
                 cup.CountRace(Eight);
             }

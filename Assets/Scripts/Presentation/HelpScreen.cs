@@ -10,7 +10,7 @@ using static Bumpolino.Presentation.Elements;
 
 namespace Bumpolino.Presentation
 {
-    /// <summary>Explains on several pages how to drive, what the Power-Ups do, how the Vehicle Models differ and what else to know before the first Race.</summary>
+    /// <summary>Explains on several pages how to drive, what the Power-Ups do, how the Vehicle Models differ, what else to know before the first Race and what a Derby is.</summary>
     sealed class HelpScreen
     {
         const int LampsOfLights = 3;
@@ -27,7 +27,7 @@ namespace Bumpolino.Presentation
             this.screen = screen;
             this.actions = actions;
             this.models = models;
-            pages = new (string, Action<VisualElement>)[] { ("help.controls", AddControls), ("help.power-ups", AddPowerUps), ("help.vehicles", AddVehicles), ("help.race", AddGoodToKnow) };
+            pages = new (string, Action<VisualElement>)[] { ("help.controls", AddControls), ("help.power-ups", AddPowerUps), ("help.vehicles", AddVehicles), ("help.race", AddGoodToKnow), ("help.derby", AddDerby) };
         }
 
         public bool IsOnLastPage => page == pages.Length - 1;
@@ -104,30 +104,41 @@ namespace Bumpolino.Presentation
 
         static void AddGoodToKnow(VisualElement page)
         {
-            page.AddToClassList("help-race");
-            var refuelling = Card("refuelling");
+            page.AddToClassList("help-cards");
+            var refuelling = Card(page, "refuelling");
             Picture(refuelling, "fuel-ring");
             Picture(refuelling, "refuelling-bay");
             AddTexts(refuelling, "help.refuelling");
-            var boost = Card("start-boost");
+            var boost = Card(page, "start-boost");
             AddLights(boost, "red", "help.wait");
             AddLights(boost, "green", "help.now");
             AddTexts(boost, "help.start-boost");
-            var guide = Card("checkpoint-guide");
+            var guide = Card(page, "checkpoint-guide");
             Picture(guide, "guide-arrow");
             Picture(guide, "guide-arch");
             AddTexts(guide, "help.checkpoint-guide");
-
-            VisualElement Card(string about)
-            {
-                var card = Add(page, new VisualElement(), "help-card");
-                card.AddToClassList("plate");
-                card.AddToClassList(about);
-                return card;
-            }
-
-            static void Picture(VisualElement card, string of) => Add(card, new VisualElement(), "help-picture").AddToClassList(of);
         }
+
+        static void AddDerby(VisualElement page)
+        {
+            page.AddToClassList("help-cards");
+            foreach (var about in new[] { "bump", "crash", "three-minutes" })
+            {
+                var card = Card(page, about);
+                Picture(card, $"derby-{about}");
+                AddTexts(card, $"help.{about}");
+            }
+        }
+
+        static VisualElement Card(VisualElement page, string about)
+        {
+            var card = Add(page, new VisualElement(), "help-card");
+            card.AddToClassList("plate");
+            card.AddToClassList(about);
+            return card;
+        }
+
+        static void Picture(VisualElement card, string of) => Add(card, new VisualElement(), "help-picture").AddToClassList(of);
 
         /// <summary>The traffic lights of the start and what to do then.</summary>
         static void AddLights(VisualElement card, string colour, string what)

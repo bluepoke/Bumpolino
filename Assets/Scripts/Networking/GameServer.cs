@@ -79,7 +79,7 @@ namespace Bumpolino.Networking
             }
             if (now < reportAt) return;
             reportAt = now + SecondsBetweenReports;
-            WatchRate(FindAnyObjectByType<Race>() is { } race && race.Clock.IsRunning, now);
+            WatchRate(FindAnyObjectByType<Contest>() is { } race && race.Clock.IsRunning, now);
             Tell($"@game {{\"pcs\":{session.PCs},\"players\":{session.Players.Count},\"isRaceRunning\":{(session.IsRaceRunning ? "true" : "false")}}}");
         }
 

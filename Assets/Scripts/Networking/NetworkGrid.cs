@@ -8,14 +8,14 @@ using UnityEngine;
 
 namespace Bumpolino.Networking
 {
-    /// <summary>Lets Players on all PCs and Bots into a Race. Only for the Host.</summary>
+    /// <summary>Lets Players on all PCs and Bots into a Race or a Derby. Only for the Host.</summary>
     sealed class NetworkGrid
     {
-        readonly Race race;
+        readonly Contest race;
         readonly NetworkVehicle vehiclePrefab;
         readonly VehicleModels models;
 
-        public NetworkGrid(Race race, NetworkVehicle vehiclePrefab, VehicleModels models)
+        public NetworkGrid(Contest race, NetworkVehicle vehiclePrefab, VehicleModels models)
         {
             this.race = race;
             this.vehiclePrefab = vehiclePrefab;
@@ -60,7 +60,7 @@ namespace Bumpolino.Networking
             }
         }
 
-        Bot NewBot(Vehicle vehicle, BotLevel level) => new Bot(vehicle, race.Track, level, Random.Range(0, int.MaxValue), race);
+        IVehicleControls NewBot(Vehicle vehicle, BotLevel level) => race.NewBot(vehicle, level, Random.Range(0, int.MaxValue));
 
         NetworkVehicle Add(VehicleModel model, int? marker, int? playerNumber, CupEntrant? entrant, string playerName = "")
         {

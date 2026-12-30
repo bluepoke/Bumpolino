@@ -17,7 +17,12 @@ namespace Bumpolino.Rules
         /// <summary>How many Vehicles there are.</summary>
         public int Count => scores.Count;
 
-        public DerbyScore this[int vehicle] => scores[vehicle];
+        /// <summary>Only set to take over what somebody else has counted.</summary>
+        public DerbyScore this[int vehicle]
+        {
+            get => scores[vehicle];
+            set => scores[vehicle] = value;
+        }
 
         /// <summary>One more Vehicle takes part.</summary>
         public void Enter() => scores.Add(default);

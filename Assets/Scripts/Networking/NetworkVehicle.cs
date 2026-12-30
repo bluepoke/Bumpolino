@@ -40,6 +40,9 @@ namespace Bumpolino.Networking
         GhostField<RaceProgress> progress;
         GhostField<int> position;
 
+        // Only in a Derby.
+        GhostField<DerbyScore> derbyScore;
+
         // Only the Host counts, and gives them once at the end. None until then, and for a Bot.
         GhostField<int> award;
         GhostField<int> awardNumber;
@@ -64,9 +67,9 @@ namespace Bumpolino.Networking
         Ejection ejection;
         PowerUps powerUps;
         IVehicleControls bot;
-        Func<Bot> callStandIn;
-        Bot standIn;
-        Race race;
+        Func<IVehicleControls> callStandIn;
+        IVehicleControls standIn;
+        Contest race;
         bool isInRace;
 
         /// <summary>One entry for each Player on this PC.</summary>
@@ -81,6 +84,9 @@ namespace Bumpolino.Networking
         /// <summary>What all PCs are told about the Award of its Player.</summary>
         public Award Award => (Award)award.Value;
 
+        /// <summary>What all PCs are told that it has achieved in a Derby.</summary>
+        public DerbyScore DerbyScore => derbyScore.Value;
+
         /// <summary>Whether a Player on this PC drives this Vehicle.</summary>
         public bool IsDrivenHere => Netcode.LocalConnection.IsValid() && Ghost.OwnerNetworkId.Value == Netcode.LocalConnection.NetworkId.Value;
 
@@ -94,7 +100,7 @@ namespace Bumpolino.Networking
             bumps = GetComponent<BumpCounter>();
             ejection = GetComponent<Ejection>();
             powerUps = GetComponent<PowerUps>();
-            race = FindAnyObjectByType<Race>();
+            race = FindAnyObjectByType<Contest>();
         }
 
         // The Editor keeps it from one start of the game to the next.
@@ -158,7 +164,7 @@ namespace Bumpolino.Networking
 
         /// <summary>Lets a Bot on the Host drive whenever nothing comes from the PC of the Player, for a moment or for good.</summary>
         /// <param name="newStandIn">Makes one that goes on from where the Vehicle is then.</param>
-        public void AllowStandIn(Func<Bot> newStandIn) => callStandIn = newStandIn;
+        public void AllowStandIn(Func<IVehicleControls> newStandIn) => callStandIn = newStandIn;
 
         public override void PredictionGatherInput(PredictionGatherInputContext context) =>
             command.Capture(VehicleCommand.From(localPlayer.Value < ControlsHere.Count ? ControlsHere[localPlayer.Value].ReadInput() : default, Netcode.Tick));
@@ -186,6 +192,7 @@ namespace Bumpolino.Networking
             if (!isInRace) return;
             progress.Value = race.ProgressOf(vehicle);
             position.Value = race.PositionOf(vehicle);
+            if (race is Derby derby) derbyScore.Value = derby.ScoreOf(vehicle);
             if (race.AwardOf(vehicle) is { } earned) (award.Value, awardNumber.Value) = ((int)earned.Award, earned.Number);
         }
 
@@ -197,7 +204,7 @@ namespace Bumpolino.Networking
 
         void DismissStandIn()
         {
-            standIn?.HandOver();
+            if (standIn is Bot onTrack) onTrack.HandOver();
             standIn = null;
         }
 
@@ -207,6 +214,7 @@ namespace Bumpolino.Networking
             powerUpSnapshot.Value.HandTo(powerUps);
             if (!isInRace) return;
             race.Accept(vehicle, progress.Value, position.Value);
+            if (race is Derby derby) derby.Accept(vehicle, derbyScore.Value);
             if (Award != Award.None) race.Accept(vehicle, new GivenAward(Award, awardNumber.Value));
         }
 

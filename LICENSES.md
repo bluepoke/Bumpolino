@@ -17,7 +17,7 @@
 | `Gravel`, `Gravel Normal` | Road of the beach | made for this game | | |
 | `Earth`, `Earth Normal` | Road of the forest and ground of the scrapyard | made for this game | | |
 | `Banner Bumpolino`, `Banner Bump`, `Banner Vroom` | Boards beside the road | made for this game | | |
-| `Fuel Ring`, `Refuelling Bay`, `Guide Arrow`, `Guide Arch` | Pictures of the help | taken in this game | | |
+| `Fuel Ring`, `Refuelling Bay`, `Guide Arrow`, `Guide Arch`, `Derby Bump`, `Derby Crash`, `Derby Arena` | Pictures of the help | taken in this game | | |
 | `Title` | Lettering of the title screen | drawn for this game, without a font | | |
 | All in `Symbols` | Player Markers, crates, fuel and finish | drawn for this game | | |
 | `Icon 16` to `Icon 1024` | Icon of the program | drawn for this game, without a font | | |

@@ -463,7 +463,7 @@
     -unity-text-align: upper-left;
 }
 
-.help-race {
+.help-cards {
     flex-direction: row;
     align-items: stretch;
 }
@@ -498,6 +498,18 @@
 
 .guide-arch {
     background-image: url("project://database/Assets/Textures/Help/Guide%20Arch.png");
+}
+
+.derby-bump {
+    background-image: url("project://database/Assets/Textures/Help/Derby%20Bump.png");
+}
+
+.derby-crash {
+    background-image: url("project://database/Assets/Textures/Help/Derby%20Crash.png");
+}
+
+.derby-three-minutes {
+    background-image: url("project://database/Assets/Textures/Help/Derby%20Arena.png");
 }
 
 .help-moment {

@@ -23,15 +23,15 @@ A computer with its screen, shared by one to four **Players**.
 _Avoid_: Client, machine, station
 
 **Host**:
-The **PC** that opens a network game on the LAN and decides what happens in the **Race**. A game on the **Server** has none.
+The **PC** that opens a network game on the LAN and decides what happens in the **Race** or **Derby**. A game on the **Server** has none.
 _Avoid_: Server
 
 **Server**:
-The computer on the internet that runs several network games at the same time and decides what happens in their **Races**. No **Player** sits at it.
+The computer on the internet that runs several network games at the same time and decides what happens in their **Races** and **Derbies**. No **Player** sits at it.
 _Avoid_: Host, cloud, backend
 
 **Leader**:
-The **PC** whose **Players** set the options and start the **Races** in a **Lobby**. On the LAN that is the **Host**, and on the **Server** the one that came first of those who are there, or of those in the **Race** while there is one.
+The **PC** whose **Players** set the options and start the **Races** and **Derbies** in a **Lobby**. On the LAN that is the **Host**, and on the **Server** the one that came first of those who are there, or of those in the **Race** while there is one.
 _Avoid_: Admin, owner, Host
 
 **Player Marker**:
@@ -43,7 +43,7 @@ What a **Player** wants to be called. It is optional; without one a **Player** g
 _Avoid_: Nickname, username, profile, account
 
 **Lobby**:
-Where the **Players** of all **PCs** in a network game come together before and between **Races**.
+Where the **Players** of all **PCs** in a network game come together before and between **Races** and **Derbies**.
 _Avoid_: Waiting room
 
 **Join Code**:
@@ -105,11 +105,11 @@ A contest of three minutes in an **Arena** in which **Bumps** and **Crashes** gi
 _Avoid_: Battle, bump mode, deathmatch
 
 **Cup**:
-A series of **Races** on different **Tracks** in which points decide the overall winner.
+A series of **Races**, one on every **Track**, or of **Derbies**, one in every **Arena**, in which points for the position in each decide the overall winner.
 _Avoid_: Tournament, championship, season
 
 **Award**:
-The funny title that every **Player** gets after a **Race**, or after the last one of a **Cup** for all of them, with the number it was given for. Each is given once, only several can be a Clean Driver. **Bots** get none.
+The funny title that every **Player** gets after a **Race** or a **Derby**, or after the last one of a **Cup** for all of them, with the number it was given for. Each is given once, only several can be a Clean Driver. **Bots** get none.
 _Avoid_: Prize, achievement, trophy
 
 **Checkpoint**:
@@ -181,7 +181,7 @@ The short burst of speed for a **Player** who accelerates at the right moment of
 _Avoid_: Turbo start, turbo
 
 **Pause Menu**:
-What any **Player** can open during a **Race** to interrupt it. On a single **PC** everything stands still meanwhile, and the **Race** can be restarted. A network game goes on without input for the **Vehicles** of that **PC**, which can leave, and the **Leader** can end the **Race** for all.
+What any **Player** can open during a **Race** or a **Derby** to interrupt it. On a single **PC** everything stands still meanwhile, and it can be restarted. A network game goes on without input for the **Vehicles** of that **PC**, which can leave, and the **Leader** can end the **Race** for all.
 _Avoid_: Break, options, in-game menu
 
 ### Collisions

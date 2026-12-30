@@ -148,7 +148,7 @@ namespace Bumpolino.Networking
         int RaceHere => !isHost ? news.Race : racing.Count > 0 ? raceNumber : 0;
 
         /// <summary>The Host tells the others that of the Cup as an option.</summary>
-        string NextTrack => cup?.Track ?? options.Track;
+        string NextVenue => cup?.Venue ?? options.Venue;
 
         /// <summary>The number of this PC in the lobby. 0 on the Server.</summary>
         static int Here => Netcode.LocalConnection.IsValid() ? Netcode.LocalConnection.NetworkId.Value : 0;
@@ -214,7 +214,7 @@ namespace Bumpolino.Networking
             lobby = new Lobby();
             check = new CodeCheck(newJoinCode);
             idOfServerGame = id;
-            options = new GameOptions { Track = Tracks.FirstOrDefault() ?? "" };
+            options = new GameOptions { Track = Tracks.FirstOrDefault() ?? "", Arena = Arenas.FirstOrDefault() ?? "" };
             return true;
         }
 
@@ -364,7 +364,7 @@ namespace Bumpolino.Networking
 
         void Lead(LeaderWish wish)
         {
-            var message = new LeadMessage { Wish = wish, Options = SentOptions.Of(options, options.Track) };
+            var message = new LeadMessage { Wish = wish, Options = SentOptions.Of(options, options.Venue) };
             if (wish == LeaderWish.SetOptions)
             {
                 if (message.Equals(optionsSent)) return;
@@ -532,17 +532,17 @@ namespace Bumpolino.Networking
             isRaceWanted = false;
             if (!IsRaceRunning)
             {
-                if (lobby.Players.All(player => player.IsReady)) StartRaceForAll(CanGoOnWithCup ? interruptedCup : RaceSetup.NewCup(options, Tracks));
+                if (lobby.Players.All(player => player.IsReady)) StartRaceForAll(CanGoOnWithCup ? interruptedCup : RaceSetup.NewCup(options, Tracks, Arenas));
             }
-            else if (FindAnyObjectByType<Race>() is { } race && race.Clock.Phase == RacePhase.Over) StartRaceForAll(RaceSetup.CountRace(race));
+            else if (FindAnyObjectByType<Contest>() is { } race && race.Clock.Phase == RacePhase.Over) StartRaceForAll(RaceSetup.CountRace(race));
         }
 
         /// <summary>Whether somebody has returned who took part in a Cup that ended because everybody had lost the connection.</summary>
-        bool CanGoOnWithCup => options.IsCup && interruptedCup != null && idsOfPCs.Values.Any(cupPCs.Contains);
+        bool CanGoOnWithCup => options.IsCup && interruptedCup != null && interruptedCup.Venues.SequenceEqual(options.IsDerby ? Arenas : Tracks) && idsOfPCs.Values.Any(cupPCs.Contains);
 
         void Follow(LeadMessage message)
         {
-            if (!IsRaceRunning && message.Options.IsPossible(Tracks)) options = message.Options.ToOptions();
+            if (!IsRaceRunning && message.Options.IsPossible(Tracks, Arenas)) options = message.Options.ToOptions();
             if (message.Wish == LeaderWish.StartRace) isRaceWanted = true;
             if (message.Wish == LeaderWish.EndRace && IsRaceRunning) EndRaceForAll();
         }
@@ -574,7 +574,7 @@ namespace Bumpolino.Networking
                     Answered = number,
                     Leader = LeadingPC,
                     Players = players.ToMessage(),
-                    Options = SentOptions.Of(options, NextTrack),
+                    Options = SentOptions.Of(options, NextVenue),
                     Stage = cup?.Stage,
                     IsRaceRunning = racing.Count > 0,
                     Weather = weather,
@@ -637,7 +637,7 @@ namespace Bumpolino.Networking
         /// <summary>Nobody is left in the Race, but they may return.</summary>
         void InterruptCup()
         {
-            interruptedCup = FindAnyObjectByType<Race>() is { } race && race.Clock.Phase == RacePhase.Over ? RaceSetup.CountRace(race) : cup;
+            interruptedCup = FindAnyObjectByType<Contest>() is { } race && race.Clock.Phase == RacePhase.Over ? RaceSetup.CountRace(race) : cup;
             cup = null;
         }
 
@@ -656,9 +656,9 @@ namespace Bumpolino.Networking
         {
             // The Leader may want something else by now, but the Server has decided.
             var raceOptions = isHost ? options : news.Options.ToOptions();
-            var track = isHost ? NextTrack : raceOptions.Track;
+            var venue = isHost ? NextVenue : raceOptions.Venue;
             var stage = isHost ? cup?.Stage : news.Stage;
-            if (!Application.CanStreamedLevelBeLoaded(track))
+            if (!Application.CanStreamedLevelBeLoaded(venue))
             {
                 endOnNextUpdate = NetworkGameEnd.DifferentVersion;
                 yield break;
@@ -667,7 +667,7 @@ namespace Bumpolino.Networking
             vehiclesFollowed = 0;
             yield return LetVehiclesGo();
             RaceSetup.Current = RaceSetup.Shared(playersHere.ToArray(), raceOptions, cup, stage, isHost ? weather : news.Weather);
-            yield return SceneManager.LoadSceneAsync(track);
+            yield return SceneManager.LoadSceneAsync(venue);
             // So that the Track has set itself up.
             yield return null;
             ReleaseDevices();
@@ -715,7 +715,7 @@ namespace Bumpolino.Networking
         /// <summary>Puts everything on the Track that the Host shares with the other PCs.</summary>
         void Populate(SharedThings things)
         {
-            var race = FindAnyObjectByType<Race>();
+            var race = FindAnyObjectByType<Contest>();
             things.Share();
             race.LookForObstacles();
             Instantiate(racePrefab);

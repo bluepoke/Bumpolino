@@ -12,7 +12,7 @@ using static Bumpolino.Presentation.Elements;
 namespace Bumpolino.Presentation
 {
     /// <summary>
-    /// The start screen. First the Players join and choose, then they set up the Race together. There they can also open
+    /// The start screen. First the Players join and choose, then they set up the Race or the Derby together. There they can also open
     /// a network game for others on the LAN or on the Server, or join one, and then see who else is there.
     /// </summary>
     [RequireComponent(typeof(UIDocument))]
@@ -31,7 +31,7 @@ namespace Bumpolino.Presentation
         [SerializeField] PlayerMarkers markers;
         [SerializeField] VehicleShow show;
         [SerializeField, Tooltip("The names of the scenes")] string[] tracks;
-        [SerializeField, Tooltip("The names of the scenes. Only to try out a Derby on this PC until the menu offers one (#45)")] string[] arenas;
+        [SerializeField, Tooltip("The names of the scenes")] string[] arenas;
         [SerializeField, Tooltip("Lets the volume of the sounds be heard when it is changed")] AudioSource example;
         [SerializeField, Tooltip("What the help says about driving")] InputActionAsset actions;
 
@@ -81,9 +81,6 @@ namespace Bumpolino.Presentation
         /// <summary>What the Race will be like. Only the Leader decides that.</summary>
         GameOptions Settled => NetworkPlay.Together?.Options ?? options;
 
-        /// <summary>Whether an Arena is chosen instead of a Track.</summary>
-        bool IsDerby => !Settled.IsCup && arenas.Contains(Settled.Track);
-
         /// <summary>Whether the Players here can choose to have a Half of the screen each.</summary>
         bool CanSplitScreen => ShowsOptions && choices.Players.Count == SplitScreen.Halves;
 
@@ -102,8 +99,9 @@ namespace Bumpolino.Presentation
         void Start()
         {
             options = GameOptions.Load();
-            if (!tracks.Concat(arenas).Contains(options.Track)) options.Track = tracks[0];
-            if (Play) Play.Tracks = tracks;
+            if (!tracks.Contains(options.Track)) options.Track = tracks[0];
+            if (!arenas.Contains(options.Arena)) options.Arena = arenas[0];
+            if (Play) (Play.Tracks, Play.Arenas) = (tracks, arenas);
             choices = new PlayerChoices(models, markers.All.Count, options, RaceSetup.Current?.Players ?? new PlayerChoice[0]);
 
             var root = GetComponent<UIDocument>().rootVisualElement;
@@ -160,12 +158,14 @@ namespace Bumpolino.Presentation
         void AddRows()
         {
             var list = racePage.Q("rows");
+            AddOption("contest", () => ShowsOptions, () => Texts.Get(Settled.IsDerby ? "menu.derby" : "menu.race"), _ => Settled.IsDerby = !Settled.IsDerby);
             AddOption("cup", () => ShowsOptions, () => Texts.Get(Settled.IsCup ? "menu.on" : "menu.off"), _ => Settled.IsCup = !Settled.IsCup);
-            AddOption("track", () => ShowsOptions && !Settled.IsCup, () => Texts.Get($"track.{Settled.Track}"), steps => Settled.Track = Next(IsAlone ? tracks.Concat(arenas).ToArray() : tracks, Settled.Track, steps));
+            AddOption("track", () => ShowsOptions && !Settled.IsCup && !Settled.IsDerby, () => Texts.Get($"track.{Settled.Track}"), steps => Settled.Track = Next(tracks, Settled.Track, steps));
+            AddOption("arena", () => ShowsOptions && !Settled.IsCup && Settled.IsDerby, () => Texts.Get($"arena.{Settled.Arena}"), steps => Settled.Arena = Next(arenas, Settled.Arena, steps));
             AddOption("weather", () => ShowsOptions, () => Texts.Get($"weather.{Settled.Weather}"), steps => Settled.Weather = Next(WeatherChoices, Settled.Weather, steps));
-            AddOption("laps", () => ShowsOptions && !IsDerby, () => Settled.Laps.ToString(), steps => Settled.Laps += steps);
+            AddOption("laps", () => ShowsOptions && !Settled.IsDerby, () => Settled.Laps.ToString(), steps => Settled.Laps += steps);
             AddOption("bots", () => ShowsOptions, () => Texts.Get($"bots.{Settled.Bots?.ToString() ?? "none"}"), steps => Settled.Bots = Next(BotChoices, Settled.Bots, steps));
-            AddOption("refuelling", () => ShowsOptions && !IsDerby, () => Texts.Get(Settled.HasRefuelling ? "menu.on" : "menu.off"), _ => Settled.HasRefuelling = !Settled.HasRefuelling);
+            AddOption("refuelling", () => ShowsOptions && !Settled.IsDerby, () => Texts.Get(Settled.HasRefuelling ? "menu.on" : "menu.off"), _ => Settled.HasRefuelling = !Settled.HasRefuelling);
             // Those are up to each PC.
             AddOption("view", () => CanSplitScreen, () => Texts.Get(options.HasSplitScreen ? "menu.split-screen" : "menu.shared-zoom"), _ => options.HasSplitScreen = !options.HasSplitScreen, isShared: false);
             AddOption("halves", () => CanSplitScreen && options.HasSplitScreen, TextForHalves, _ => options.AreHalvesSwapped = !options.AreHalvesSwapped, isShared: false);
@@ -174,7 +174,7 @@ namespace Bumpolino.Presentation
             AddOption("sounds", () => ShowsOptions, () => TextForVolume(options.SoundVolume), ChangeSoundVolume, isShared: false);
             AddOption("resolution", () => ShowsOptions, TextForResolution, ChangeResolution, isShared: false);
             AddOption("language", () => ShowsOptions && IsAlone, () => Texts.Get("language"), steps => Texts.Language = options.Language = Next(Texts.Languages, Texts.Language, steps));
-            rows.Add(start = new MenuRow(list, "start", () => ShowsOptions && !IsGuest, StartRace));
+            rows.Add(start = new MenuRow(list, () => Texts.Get(Settled.IsDerby ? "menu.start-derby" : "menu.start"), null, () => ShowsOptions && !IsGuest, StartRace));
             rows.Add(new MenuRow(list, "lan", () => ShowsOptions && IsAlone && Play, () => GoTo(Page.LanGames)));
             rows.Add(new MenuRow(list, "online", () => ShowsOptions && IsAlone && Play, () => GoTo(Page.ServerGames)));
             rows.Add(helpRow = new MenuRow(list, "help", () => ShowsOptions, OpenHelp));
@@ -240,8 +240,6 @@ namespace Bumpolino.Presentation
         {
             page = next;
             isTooFull = false;
-            // There is no Derby in a network game yet.
-            if (arenas.Contains(options.Track)) options.Track = tracks[0];
             // Whatever went wrong before, it is something else that they want now.
             Play.Leave();
         }
@@ -440,12 +438,12 @@ namespace Bumpolino.Presentation
             if (NetworkPlay.Together is { } together)
             {
                 // It takes everybody there at the same time.
-                if (together.AreAllReady) together.StartRace(RaceSetup.NewCup(Settled, tracks));
+                if (together.AreAllReady) together.StartRace(RaceSetup.NewCup(Settled, tracks, arenas));
                 return;
             }
             // They don't care any more why the last network game has ended.
             if (Play) Play.Leave();
-            new RaceSetup(choices.Players, options, RaceSetup.NewCup(options, tracks)).StartRace();
+            new RaceSetup(choices.Players, options, RaceSetup.NewCup(options, tracks, arenas)).StartRace();
             enabled = false;
         }
 

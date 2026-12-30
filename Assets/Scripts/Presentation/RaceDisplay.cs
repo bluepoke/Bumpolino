@@ -158,7 +158,7 @@ namespace Bumpolino.Presentation
             return true;
         }
 
-        static string TextFor(CupStage stage) => Texts.Get("cup.race", stage.Race, stage.Races);
+        string TextFor(CupStage stage) => Texts.Get(race is Derby ? "cup.derby" : "cup.race", stage.Race, stage.Races);
 
         void ListResults()
         {

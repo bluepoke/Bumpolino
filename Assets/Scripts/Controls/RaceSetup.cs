@@ -64,15 +64,15 @@ namespace Bumpolino.Controls
         /// <summary>The Weather of the next Race. In a network game only the Host or the Server draws it, for all PCs.</summary>
         /// <param name="cup">The one that the Race belongs to, or null if it is a single one.</param>
         public static Weather DrawWeather(GameOptions options, Cup cup) =>
-            WeatherRules.Draw(options.Weather, WeatherOn(cup?.Track ?? options.Track), Random.Range(0, int.MaxValue));
+            WeatherRules.Draw(options.Weather, WeatherOn(cup?.Venue ?? options.Venue), Random.Range(0, int.MaxValue));
 
         /// <summary>The kinds of Weather that there are on a Track or in an Arena.</summary>
         static IReadOnlyList<Weather> WeatherOn(string venue) => Roofed.Contains(venue) ? WithoutRain : WeatherRules.All;
 
-        /// <summary>A Cup on these Tracks if that is what was set, or else null.</summary>
-        public static Cup NewCup(GameOptions options, IReadOnlyList<string> tracks) => options.IsCup ? NewCup(tracks) : null;
+        /// <summary>A Cup on these Tracks or in these Arenas if that is what was set, or else null.</summary>
+        public static Cup NewCup(GameOptions options, IReadOnlyList<string> tracks, IReadOnlyList<string> arenas) => options.IsCup ? NewCup(options.IsDerby ? arenas : tracks) : null;
 
-        static Cup NewCup(IReadOnlyList<string> tracks) => new Cup(tracks, Random.Range(0, int.MaxValue));
+        static Cup NewCup(IReadOnlyList<string> venues) => new Cup(venues, Random.Range(0, int.MaxValue));
 
         /// <summary>Of the Race that runs or has just ended. Null before the first one.</summary>
         public static RaceSetup Current { get; set; }
@@ -84,10 +84,10 @@ namespace Bumpolino.Controls
         public void StartRace()
         {
             Current = this;
-            SceneManager.LoadScene(Cup?.Track ?? Options.Track);
+            SceneManager.LoadScene(Cup?.Venue ?? Options.Venue);
         }
 
-        /// <summary>Goes on with the Cup, or else races on the same Track again.</summary>
+        /// <summary>Goes on with the Cup, or else starts the same again.</summary>
         /// <param name="race">The one that is over.</param>
         public static void RaceOn(Contest race)
         {
@@ -105,7 +105,7 @@ namespace Bumpolino.Controls
         {
             if (Current?.Cup is not { } cup) return null;
             cup.CountRace(race.Standings.Select(race.RacerOf).ToArray(), race.Standings.Select(race.CountsOf).ToArray());
-            return cup.IsOver ? NewCup(cup.Tracks) : cup;
+            return cup.IsOver ? NewCup(cup.Venues) : cup;
         }
 
         public static void GoToMenu() => SceneManager.LoadScene(Menu);

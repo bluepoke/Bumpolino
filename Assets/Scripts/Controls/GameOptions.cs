@@ -18,7 +18,9 @@ namespace Bumpolino.Controls
         const string EndOfCodeKey = " to come back";
 
         [SerializeField] bool isCup;
+        [SerializeField] bool isDerby;
         [SerializeField] string track = "";
+        [SerializeField] string arena = "";
         [SerializeField] WeatherChoice weather = WeatherChoice.Sun;
         [SerializeField] int laps = RaceConfiguration.UsualLaps;
         [SerializeField] bool hasBots = true;
@@ -39,11 +41,20 @@ namespace Bumpolino.Controls
         /// <summary>Under which name they are kept. Tests have one of their own.</summary>
         public static string Key { get; set; } = "Options";
 
-        /// <summary>Whether there is a Race on every Track instead of a single one.</summary>
+        /// <summary>Whether there is a Race on every Track, or a Derby in every Arena, instead of a single one.</summary>
         public bool IsCup { get => isCup; set => isCup = value; }
 
         /// <summary>The name of its scene. Empty if none was ever chosen.</summary>
         public string Track { get => track; set => track = value; }
+
+        /// <summary>Whether there is a Derby in an Arena instead of a Race on a Track.</summary>
+        public bool IsDerby { get => isDerby; set => isDerby = value; }
+
+        /// <summary>The name of its scene. Empty if none was ever chosen.</summary>
+        public string Arena { get => arena; set => arena = value; }
+
+        /// <summary>The Track or the Arena, whichever of them counts now.</summary>
+        public string Venue => isDerby ? arena : track;
 
         public WeatherChoice Weather { get => weather; set => weather = value; }
 
@@ -129,7 +140,9 @@ namespace Bumpolino.Controls
         public void SetRaceLike(GameOptions other)
         {
             IsCup = other.IsCup;
+            IsDerby = other.IsDerby;
             Track = other.Track;
+            Arena = other.Arena;
             Weather = other.Weather;
             Laps = other.Laps;
             Bots = other.Bots;

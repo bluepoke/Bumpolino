@@ -40,6 +40,9 @@ namespace Bumpolino.Controls
         /// <summary>The names of their scenes, in the order of a Cup.</summary>
         public IReadOnlyList<string> Tracks { get; set; } = new string[0];
 
+        /// <summary>The names of their scenes, in the order of a Cup made of Derbies.</summary>
+        public IReadOnlyList<string> Arenas { get; set; } = new string[0];
+
         /// <summary>Whether there is a Race now in which nobody on this PC takes part, so that they wait for the next one.</summary>
         public abstract bool IsMissingRace { get; }
 

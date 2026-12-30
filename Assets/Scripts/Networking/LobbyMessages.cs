@@ -37,7 +37,7 @@ namespace Bumpolino.Networking
         /// <summary>The PC that sets the options and starts the Races.</summary>
         public int Leader;
 
-        /// <summary>With the Track of the Race while there is one.</summary>
+        /// <summary>With the Track or the Arena of the Race while there is one.</summary>
         public SentOptions Options;
 
         public bool IsRaceRunning;
@@ -74,7 +74,9 @@ namespace Bumpolino.Networking
     public struct SentOptions
     {
         public bool IsCup;
+        public bool IsDerby;
         public FixedString64Bytes Track;
+        public FixedString64Bytes Arena;
 
         /// <summary>What was chosen, which may be to draw it at random.</summary>
         public WeatherChoice Weather;
@@ -86,10 +88,13 @@ namespace Bumpolino.Networking
 
         public bool HasRefuelling;
 
-        public static SentOptions Of(GameOptions options, string track) => new SentOptions
+        /// <param name="venue">The Track or the Arena that counts now. In a Cup it is another one than was chosen.</param>
+        public static SentOptions Of(GameOptions options, string venue) => new SentOptions
         {
             IsCup = options.IsCup,
-            Track = track,
+            IsDerby = options.IsDerby,
+            Track = options.IsDerby ? options.Track : venue,
+            Arena = options.IsDerby ? venue : options.Arena,
             Weather = options.Weather,
             Laps = options.Laps,
             Bots = (int?)options.Bots ?? -1,
@@ -97,13 +102,15 @@ namespace Bumpolino.Networking
         };
 
         /// <summary>Whether there is such a Race. Another PC can send anything.</summary>
-        public bool IsPossible(IReadOnlyCollection<string> tracks) =>
-            tracks.Contains(Track.ToString()) && System.Enum.IsDefined(typeof(WeatherChoice), Weather) && Laps is >= 1 and <= GameOptions.MostLaps && (Bots == -1 || System.Enum.IsDefined(typeof(BotChoice), Bots));
+        public bool IsPossible(IReadOnlyCollection<string> tracks, IReadOnlyCollection<string> arenas) =>
+            tracks.Contains(Track.ToString()) && arenas.Contains(Arena.ToString()) && System.Enum.IsDefined(typeof(WeatherChoice), Weather) && Laps is >= 1 and <= GameOptions.MostLaps && (Bots == -1 || System.Enum.IsDefined(typeof(BotChoice), Bots));
 
         public GameOptions ToOptions() => new GameOptions
         {
             IsCup = IsCup,
+            IsDerby = IsDerby,
             Track = Track.ToString(),
+            Arena = Arena.ToString(),
             Weather = Weather,
             Laps = Laps,
             Bots = Bots < 0 ? null : (BotChoice)Bots,

@@ -8,8 +8,8 @@ using UnityEngine;
 namespace Bumpolino.Presentation
 {
     /// <summary>
-    /// Celebrates the winner of a Cup. Some time after its last Race the first three stand on a podium on the start and
-    /// finish straight, and the camera goes there.
+    /// Celebrates the winner of a Cup. Some time after its last Race the first three stand on a podium, and the
+    /// camera goes there. On a Track it is on the start and finish straight, and in an Arena wherever it was put.
     /// </summary>
     // After everything else that moves the camera, and before whatever is put on the screen beside a Vehicle.
     [DefaultExecutionOrder(60)]
@@ -34,7 +34,7 @@ namespace Bumpolino.Presentation
         const float CameraSwaysPerSecond = 0.05f;
         const float SecondsBetweenBursts = 0.9f;
 
-        [SerializeField] Race race;
+        [SerializeField] Contest race;
         [SerializeField] FinishConfetti confetti;
         [SerializeField] Vehicle vehiclePrefab;
         [SerializeField, Tooltip("Hidden until then")] GameObject podium;
@@ -80,7 +80,7 @@ namespace Bumpolino.Presentation
             ClearTrack();
             // Whoever still drives must not be noticed.
             if (Camera.main.TryGetComponent<CameraShake>(out var shake)) shake.enabled = false;
-            PlaceOnStraight();
+            if (race is Race { Track: var track }) PlaceOnStraight(track);
             podium.SetActive(true);
             var standings = race.CupStandings;
             Winner = standings[0].vehicle;
@@ -102,9 +102,8 @@ namespace Bumpolino.Presentation
         }
 
         /// <summary>Its front looks along the road, so that the finish line is behind it.</summary>
-        void PlaceOnStraight()
+        void PlaceOnStraight(Track track)
         {
-            var track = race.Track;
             var line = track.PointOf(0);
             var middle = track.PoseAt(line + MetresPastLine, 0f);
             // Level, and not sunk into a slope anywhere.

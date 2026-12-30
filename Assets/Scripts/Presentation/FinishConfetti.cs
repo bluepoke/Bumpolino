@@ -7,7 +7,8 @@ namespace Bumpolino.Presentation
 {
     /// <summary>
     /// Throws confetti in the colour of its Player Marker around every Vehicle that finishes. Only for the winner two
-    /// cannons fire more of it from both ends of the finish line.
+    /// cannons fire more of it from both ends of the finish line. Nobody finishes in a Derby, so there it only celebrates who
+    /// has won a Cup.
     /// </summary>
     [RequireComponent(typeof(ParticleSystem))]
     public sealed class FinishConfetti : MonoBehaviour
@@ -20,7 +21,7 @@ namespace Bumpolino.Presentation
 
         static readonly Color[] OtherColours = { Color.white, new Color(1f, 0.84f, 0.3f) };
 
-        [SerializeField] Race race;
+        [SerializeField] Contest race;
 
         readonly HashSet<Vehicle> celebrated = new HashSet<Vehicle>();
         ParticleSystem pieces;
@@ -44,20 +45,20 @@ namespace Bumpolino.Presentation
         void Celebrate(Vehicle vehicle, bool isWinner)
         {
             var colour = vehicle.GetComponent<MarkerBearer>().Marker.Colour;
-            if (isWinner) StartCoroutine(FireCannons(colour));
+            if (isWinner && race is Race { Track: var track }) StartCoroutine(FireCannons(track, colour));
             // Flies along for a while.
             var velocity = vehicle.GetComponent<Rigidbody>().linearVelocity;
             Throw(isWinner ? PiecesPerBurstForWinner : PiecesPerBurst, vehicle.transform.position + Vector3.up, velocity * 0.8f + Vector3.up * 8f, 6f, colour);
         }
 
         /// <summary>One at either end of the finish line, shortly after one another.</summary>
-        IEnumerator FireCannons(Color colour)
+        IEnumerator FireCannons(Track track, Color colour)
         {
-            var line = race.Track.Checkpoints[0];
+            var line = track.Checkpoints[0];
             foreach (var side in new[] { -1f, 1f })
             {
                 if (side > 0f) yield return new WaitForSeconds(SecondsBetweenCannons);
-                var end = line.Position + line.Right * (side * race.Track.RoadWidth / 2f);
+                var end = line.Position + line.Right * (side * track.RoadWidth / 2f);
                 Throw(PiecesPerBurstForWinner, end + Vector3.up * 0.5f, line.Right * (-side * 5f) + line.Forward * 3f + Vector3.up * 11f, 7f, colour);
                 // Not quite the same, so that they are heard as two.
                 if (loudspeaker) loudspeaker.PlayAnyway(Sound.ConfettiCannon, null, 1f, 1f - side * DifferenceInPitch);

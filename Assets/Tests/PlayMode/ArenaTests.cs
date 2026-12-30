@@ -151,7 +151,8 @@ namespace Bumpolino.Tests
             var vehicle = Join(1)[0];
             var powerUps = vehicle.GetComponent<PowerUps>();
             var places = new List<Vector3>();
-            for (var round = 0; round < 25; round++)
+            // So many that it is no matter of luck whether they come everywhere.
+            for (var round = 0; round < 40; round++)
                 foreach (var crate in crates)
                 {
                     foreach (var one in crates) one.Step(TestScene.DeltaTime);
@@ -167,7 +168,7 @@ namespace Bumpolino.Tests
                     Assert.That(crates.Where(other => other != crate).Min(other => Vector3.Distance(other.transform.position, crate.transform.position)), Is.GreaterThan(4f));
                     places.Add(crate.transform.position - arena.Middle);
                 }
-            Assert.That(places.Select(place => (place.x > 0f, place.z > 0f, place.magnitude > 12f)).Distinct().Count(), Is.EqualTo(8), "near the middle and far from it on all sides");
+            Assert.That(places.Select(place => (place.x > 0f, place.z > 0f, new Vector2(place.x / arena.Size.x, place.z / arena.Size.y).magnitude > 0.33f)).Distinct().Count(), Is.EqualTo(8), "near the middle and far from it on all sides");
         }
 
         [Test]
@@ -328,6 +329,41 @@ namespace Bumpolino.Tests
         }
 
         /// <summary>Drives straight into the side of a Vehicle that stands on level ground.</summary>
+        [UnityTest]
+        public IEnumerator A_Cup_ends_with_its_winners_on_a_podium_that_nothing_hides([Values(16f / 9f, 5f / 4f)] float screenShape)
+        {
+            RaceSetup.Current = new RaceSetup(new PlayerChoice[0], new GameOptions(), new Cup(new[] { scene }, 1));
+            yield return TestScene.Load(scene, withObstacles: true);
+            derby = Object.FindAnyObjectByType<Derby>();
+            arena = derby.Arena;
+            var picture = new RenderTexture(Mathf.RoundToInt(720 * screenShape), 720, 24);
+            Camera.main.targetTexture = picture;
+            Join(3);
+            TestScene.StartRace(derby);
+            derby.Step(200f);
+            derby.Step(TestScene.DeltaTime);
+            derby.Step(10f);
+            yield return null;
+            yield return null;
+
+            var ceremony = Object.FindAnyObjectByType<CupCeremony>();
+            Assert.That(ceremony.IsShowing);
+            var celebrated = ceremony.GetComponentsInChildren<Vehicle>();
+            Assert.That(celebrated.Length, Is.EqualTo(3));
+            var view = Camera.main;
+            foreach (var place in celebrated.Select(vehicle => vehicle.transform.position))
+            {
+                Assert.That(arena.RoomAt(place), Is.GreaterThan(3f), "inside");
+                Assert.That(place.y, Is.InRange(1.2f, 4f), "on a step above the ground");
+                Assert.That(IsSeen(view, place), "in the picture");
+                var inFront = Physics.RaycastAll(view.transform.position, place - view.transform.position, Vector3.Distance(place, view.transform.position));
+                // What keeps Vehicles inside can't be seen.
+                Assert.That(inFront.Where(hit => !hit.rigidbody && !hit.collider.GetComponentInParent<Arena>()).Select(hit => hit.collider.name), Is.Empty, "nothing hides them");
+            }
+            view.targetTexture = null;
+            Object.Destroy(picture);
+        }
+
         void Ram(Vehicle ramming, Vehicle standing, float speed)
         {
             TestScene.Place(standing, Open + Vector3.up * TestScene.RideHeight, 90f);
