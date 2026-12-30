@@ -25,7 +25,10 @@ namespace Bumpolino.Rules
         }
 
         /// <summary>One more Vehicle takes part, in the smaller Team.</summary>
-        public void Enter() => scores.Add(new AutoballScore { Team = SizeOf(Team.Dots) < SizeOf(Team.Stripes) ? Team.Dots : Team.Stripes });
+        public void Enter() => scores.Add(new AutoballScore { Team = NextTeam });
+
+        /// <summary>That of the next one who enters.</summary>
+        public Team NextTeam => SizeOf(Team.Dots) < SizeOf(Team.Stripes) ? Team.Dots : Team.Stripes;
 
         int SizeOf(Team team) => scores.Count(score => score.Team == team);
 

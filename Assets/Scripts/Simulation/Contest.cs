@@ -69,6 +69,9 @@ namespace Bumpolino.Simulation
 
         private protected abstract RaceEvents StepEntry(RaceEntry entry, float deltaTime);
 
+        /// <summary>Looks at what the Host has to decide in every step apart from the Vehicles, right after the clock has moved on.</summary>
+        private protected virtual void Watch(float deltaTime) { }
+
         /// <summary>Which of the entries is first, second and so on. Counts through them from 0.</summary>
         private protected abstract IReadOnlyList<int> Order();
 
@@ -202,6 +205,7 @@ namespace Bumpolino.Simulation
         {
             StepClock(new RaceFacts { Vehicles = entries.Count, Finished = Finished, SomebodyEntered = somebodyEntered }, deltaTime);
             somebodyEntered = false;
+            Watch(deltaTime);
             foreach (var moving in movingObstacles)
                 if (moving && moving.isActiveAndEnabled) moving.DriveTo(SecondsSinceGreen);
             // In the order in which they have passed something, so that a close finish is decided fairly.
