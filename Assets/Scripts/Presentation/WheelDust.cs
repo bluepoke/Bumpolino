@@ -94,7 +94,7 @@ namespace Bumpolino.Presentation
             var least = float.PositiveInfinity;
             foreach (var other in race.Standings)
             {
-                if (!other || other == vehicle) continue;
+                if (!other || other == vehicle || other.IsOut) continue;
                 var way = other.transform.position - vehicle.transform.position;
                 if (Vector3.Dot(way, velocity) < 0f) least = Mathf.Min(least, way.magnitude);
             }

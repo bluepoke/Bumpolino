@@ -46,6 +46,12 @@ namespace Bumpolino.Controls
         /// <summary>Whether there is a Race on every Track, or a Derby in every Arena, instead of a single one.</summary>
         public bool IsCup { get => isCup; set => isCup = value; }
 
+        /// <summary>Whether it counts that there is to be a Cup. A Knockout has none.</summary>
+        public bool StartsCup => isCup && HasCup(contest);
+
+        /// <summary>Whether there is a Cup for a way to play.</summary>
+        public static bool HasCup(ContestKind contest) => contest != ContestKind.Knockout;
+
         /// <summary>The name of its scene. Empty if none was ever chosen.</summary>
         public string Track { get => track; set => track = value; }
 

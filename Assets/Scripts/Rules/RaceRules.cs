@@ -23,6 +23,7 @@ namespace Bumpolino.Rules
         /// <param name="seconds">How long the step lasted.</param>
         public static (RaceProgress progress, RaceEvents events) Step(RaceConfiguration configuration, RaceClock clock, RaceProgress progress, StepFacts facts, float seconds)
         {
+            if (progress.IsOut) return (progress, RaceEvents.None);
             var isOver = clock.Phase == RacePhase.Over;
             var (moved, events) = isOver ? (progress, RaceEvents.None) : StepLaps(configuration, progress, facts);
             events |= StepStartBoost(clock, ref moved, facts, seconds);
@@ -57,10 +58,12 @@ namespace Bumpolino.Rules
         }
 
         /// <summary>Which Vehicle is first, second and so on. Counts through the given ones from 0.</summary>
+        /// <remarks>Whoever is out of a Knockout is behind all who are still in, and the first who went out is the last one.</remarks>
         /// <param name="vehicles">How far each has got, and how many metres of road it has covered since its last Checkpoint.</param>
         public static IReadOnlyList<int> Order(IReadOnlyList<(RaceProgress progress, float metresPastCheckpoint)> vehicles) =>
             Enumerable.Range(0, vehicles.Count)
-                .OrderBy(i => vehicles[i].progress.HasFinished ? vehicles[i].progress.FinishPosition : int.MaxValue)
+                .OrderBy(i => vehicles[i].progress.OutAtPosition)
+                .ThenBy(i => vehicles[i].progress.HasFinished ? vehicles[i].progress.FinishPosition : int.MaxValue)
                 .ThenByDescending(i => vehicles[i].progress.CheckpointsPassed - vehicles[i].progress.CheckpointsGoneBack)
                 .ThenByDescending(i => vehicles[i].metresPastCheckpoint)
                 .ToArray();

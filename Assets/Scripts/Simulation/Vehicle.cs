@@ -63,10 +63,12 @@ namespace Bumpolino.Simulation
         BumpCounter bumps;
         Ejection ejection;
         PowerUps powerUps;
+        Collider[] colliders;
         VehicleStats givenStats;
         Vector3[] wheelContactPoints;
         Vector3 velocityBeforeStep;
         Vector3 turningBeforeStep;
+        float? secondsOut;
 
         /// <summary>What kind of Vehicle it is. To be settled before it drives.</summary>
         public VehicleModel Model
@@ -105,6 +107,31 @@ namespace Bumpolino.Simulation
         /// </summary>
         public Vector3 VelocityBeforeStep(Vector3 place) =>
             velocityBeforeStep + Vector3.Cross(turningBeforeStep, place - body.worldCenterOfMass);
+
+        /// <summary>
+        /// How long ago it was thrown out of a Knockout. Null as long as it is in. Whoever is out stays where that has happened, but
+        /// nothing collides with it, it is not to be seen, and what its Player wants no longer moves it.
+        /// </summary>
+        public float? SecondsOut
+        {
+            get => secondsOut;
+            internal set
+            {
+                var wasOut = IsOut;
+                secondsOut = value;
+                if (IsOut == wasOut) return;
+                // Not kinematic, because the network game takes that for its own.
+                body.constraints = IsOut ? RigidbodyConstraints.FreezeAll : RigidbodyConstraints.None;
+                foreach (var part in colliders) part.enabled = !IsOut;
+                if (IsOut) ComeToRest();
+            }
+        }
+
+        /// <summary>Whether it was thrown out of a Knockout.</summary>
+        public bool IsOut => secondsOut != null;
+
+        /// <summary>What whoever drives it wanted in the last step. Also known of a Player who is out.</summary>
+        public VehicleInput Input { get; private set; }
 
         /// <summary>The steering input of the last step.</summary>
         public float Steer { get; private set; }
@@ -150,6 +177,7 @@ namespace Bumpolino.Simulation
             bumps = GetComponent<BumpCounter>();
             ejection = GetComponent<Ejection>();
             powerUps = GetComponent<PowerUps>();
+            colliders = GetComponents<Collider>();
             body.centerOfMass = CentreOfMass;
             body.linearDamping = 0f;
             body.angularDamping = 0f;
@@ -167,6 +195,17 @@ namespace Bumpolino.Simulation
             ejection.CutShort();
             powerUps.CalmDown();
             TakeOnSize();
+        }
+
+        /// <summary>Nothing goes on that has just had an effect on it.</summary>
+        void ComeToRest()
+        {
+            body.linearVelocity = velocityBeforeStep = Vector3.zero;
+            body.angularVelocity = turningBeforeStep = Vector3.zero;
+            ejection.CutShort();
+            powerUps.LoseAll();
+            IsGrounded = IsInWater = IsBesideRoad = WantsToDrive = WantsToAccelerate = false;
+            Steer = 0f;
         }
 
         /// <summary>A boxing glove throws it off its line.</summary>
@@ -189,6 +228,8 @@ namespace Bumpolino.Simulation
         /// <summary>Applies one step of driving. Call it once before each physics step.</summary>
         public void Step(VehicleInput input, float deltaTime)
         {
+            Input = input;
+            if (IsOut) return;
             bumps.Step(deltaTime);
             ejection.Step(deltaTime);
             powerUps.Step(input.UsePowerUp, canUse: !IsDriverless && !IsHeld, deltaTime);

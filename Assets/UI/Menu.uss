@@ -512,6 +512,18 @@
     background-image: url("project://database/Assets/Textures/Help/Derby%20Arena.png");
 }
 
+.knockout-last-one {
+    background-image: url("project://database/Assets/Textures/Help/Knockout%20Last.png");
+}
+
+.knockout-ejector-seat {
+    background-image: url("project://database/Assets/Textures/Help/Knockout%20Ejector%20Seat.png");
+}
+
+.knockout-one-left {
+    background-image: url("project://database/Assets/Textures/Help/Knockout%20Winner.png");
+}
+
 .help-moment {
     font-size: 36px;
 }

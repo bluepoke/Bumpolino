@@ -57,7 +57,7 @@ namespace Bumpolino.Presentation
                 if (!all.TryGetValue(vehicle, out var tag)) all.Add(vehicle, tag = AddTag(layer, vehicle, name));
                 var size = tag.Plate.layout.size;
                 var place = view.WorldToViewportPoint(vehicle.transform.position);
-                tag.Plate.visible = place is { z: > 0f, x: > 0f and < 1f, y: > 0f and < 1f } && !float.IsNaN(size.x) && !float.IsNaN(screen.x);
+                tag.Plate.visible = !vehicle.IsOut && place is { z: > 0f, x: > 0f and < 1f, y: > 0f and < 1f } && !float.IsNaN(size.x) && !float.IsNaN(screen.x);
                 if (!tag.Plate.visible)
                 {
                     shown.Remove(tag);

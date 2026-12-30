@@ -26,7 +26,7 @@ namespace Bumpolino.Controls
         /// <summary>Whether it is a network game, which lets in the Players of all PCs.</summary>
         public readonly bool IsShared;
 
-        /// <summary>Null in a single Race, and on a PC that is not the Host.</summary>
+        /// <summary>Null in a single Race, in a Knockout, and on a PC that is not the Host.</summary>
         public readonly Cup Cup;
 
         /// <summary>Null in a single Race.</summary>
@@ -70,7 +70,7 @@ namespace Bumpolino.Controls
         static IReadOnlyList<Weather> WeatherOn(string venue) => Roofed.Contains(venue) ? WithoutRain : WeatherRules.All;
 
         /// <summary>A Cup on these Tracks or in these Arenas if that is what was set, or else null.</summary>
-        public static Cup NewCup(GameOptions options, IReadOnlyList<string> tracks, IReadOnlyList<string> arenas) => options.IsCup ? NewCup(options.Contest == ContestKind.Derby ? arenas : tracks) : null;
+        public static Cup NewCup(GameOptions options, IReadOnlyList<string> tracks, IReadOnlyList<string> arenas) => options.StartsCup ? NewCup(options.Contest == ContestKind.Derby ? arenas : tracks) : null;
 
         static Cup NewCup(IReadOnlyList<string> venues) => new Cup(venues, Random.Range(0, int.MaxValue));
 

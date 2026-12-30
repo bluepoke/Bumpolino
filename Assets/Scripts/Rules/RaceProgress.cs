@@ -21,6 +21,15 @@ namespace Bumpolino.Rules
 
         public bool HasFinished => FinishPosition > 0;
 
+        /// <summary>Only in a Knockout. How many were still in when it went out, itself included, and so its position. 0 as long as it is in.</summary>
+        public int OutAtPosition;
+
+        /// <summary>Seconds since the green light. Means nothing as long as it is in.</summary>
+        public float WentOutAt;
+
+        /// <summary>Whether it was thrown out of a Knockout.</summary>
+        public bool IsOut => OutAtPosition > 0;
+
         /// <summary>Whether the moment for a Start Boost is gone. The first attempt counts.</summary>
         public bool HasTriedStartBoost;
 

@@ -42,7 +42,7 @@ namespace Bumpolino.Presentation
                 var place = PlaceInView(vehicle, view);
                 // Nothing at its edge for those who are not in the picture.
                 var isInView = place is { z: > 0f, x: > 0f and < 1f, y: > 0f and < 1f };
-                found.Symbol.visible = isInView && seconds < SecondsToShow && Mathf.Repeat(seconds, SecondsOfBlink) < SecondsOfBlink * (1f - ShareOfBlinkHidden);
+                found.Symbol.visible = isInView && !vehicle.IsOut && seconds < SecondsToShow && Mathf.Repeat(seconds, SecondsOfBlink) < SecondsOfBlink * (1f - ShareOfBlinkHidden);
                 if (!found.Symbol.visible) continue;
                 found.Symbol.style.scale = Vector2.one * Mathf.SmoothStep(0.4f, 1f, seconds / SecondsToGrow);
                 Put(found.Symbol, layer.layout.size, view, place);
@@ -50,7 +50,7 @@ namespace Bumpolino.Presentation
         }
 
         /// <summary>Also while it is just hidden, because it blinks.</summary>
-        public bool IsFlashing(Vehicle vehicle) => all.TryGetValue(vehicle, out var found) && Time.time - found.Since < SecondsToShow;
+        public bool IsFlashing(Vehicle vehicle) => !vehicle.IsOut && all.TryGetValue(vehicle, out var found) && Time.time - found.Since < SecondsToShow;
 
         /// <summary>Where the symbol for a Vehicle flashes when it finds something.</summary>
         public static Rect PlaceOnScreen(Vehicle vehicle, Vector2 screen, Camera view) =>

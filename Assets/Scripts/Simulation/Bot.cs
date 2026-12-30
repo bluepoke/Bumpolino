@@ -136,6 +136,7 @@ namespace Bumpolino.Simulation
 
         public VehicleInput ReadInput()
         {
+            if (vehicle.IsOut) return default;
             var seconds = Time.fixedDeltaTime;
             nearest = Follow(nearest);
             if (vehicle.IsHeld || vehicle.IsDriverless) return default;

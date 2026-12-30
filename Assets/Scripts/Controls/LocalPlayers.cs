@@ -18,6 +18,9 @@ namespace Bumpolino.Controls
         readonly List<Vehicle> vehicles = new List<Vehicle>();
         readonly List<PlayerDevices> devices = new List<PlayerDevices>();
 
+        /// <summary>The one that they take part in.</summary>
+        public Contest Contest => race;
+
         /// <summary>In the order in which their Players have joined.</summary>
         public IReadOnlyList<Vehicle> Vehicles => vehicles;
 

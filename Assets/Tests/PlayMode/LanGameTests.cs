@@ -293,6 +293,57 @@ namespace Bumpolino.Tests
         }
 
         [UnityTest]
+        public IEnumerator A_Knockout_goes_on_until_one_is_left_and_a_Bot_takes_over_for_a_lost_PC()
+        {
+            yield return OpenGame(isCup: true, contest: ContestKind.Knockout);
+            yield return StartRace();
+            var race = Object.FindAnyObjectByType<Race>();
+            Assert.That((race.Kind, race.Laps, RaceSetup.Current.Stage), Is.EqualTo((ContestKind.Knockout, 7, (CupStage?)null)), "without a Cup");
+            yield return WaitUntil(() => race.Clock.IsRunning, 12f);
+            var players = Object.FindAnyObjectByType<LocalPlayers>().Vehicles;
+            var lost = players[1].GetComponent<NetworkVehicle>();
+            lost.Assign(lost.Place, new NetworkId { Value = 99 }, 1);
+            yield return WaitUntil(() => players[1].ForwardSpeed > 5f, 12f);
+
+            // All but the first Player get around the Track.
+            yield return Lead(race, race.Standings.Where(vehicle => vehicle != players[0]).ToArray());
+            yield return WaitUntil(() => players[0].IsOut, 3f);
+            Assert.That(race.PositionOf(players[0]), Is.EqualTo(8));
+            Assert.That(race.StillIn.Count(), Is.EqualTo(7));
+            devices.Set(gamepads[0].rightTrigger, 1f);
+            var place = players[0].transform.position;
+            yield return new WaitForSeconds(1f);
+            Assert.That(players[0].Input.Throttle, Is.EqualTo(1f).Within(0.01f), "is still known");
+            Assert.That(Vector3.Distance(players[0].transform.position, place), Is.LessThan(0.01f));
+            Assert.That(race.PlayerNumberOf(players[1]), Is.EqualTo(2));
+
+            // Now the one of the lost PC.
+            yield return Lead(race, race.StillIn.Where(vehicle => vehicle != players[1]).ToArray());
+            yield return WaitUntil(() => players[1].IsOut, 3f);
+            Assert.That(race.PositionOf(players[1]), Is.EqualTo(7));
+            Assert.That(race.Clock.IsRunning, Is.True);
+        }
+
+        /// <summary>Carries Vehicles once around the Track, close behind each other.</summary>
+        static IEnumerator Lead(Race race, Vehicle[] vehicles)
+        {
+            const int metresPerStep = 4;
+            const int metresBetween = 6;
+            var line = race.Track.CentreLine;
+            var end = line.Count + 8 + vehicles.Length * metresBetween;
+            for (var i = -2; i <= end; i += metresPerStep)
+            {
+                for (var k = 0; k < vehicles.Length; k++)
+                {
+                    var point = (i - k * metresBetween + line.Count) % line.Count;
+                    vehicles[k].PlaceAt(line[point] + Vector3.up * 0.75f, Quaternion.LookRotation(race.Track.ForwardAt(point)));
+                }
+                // A step has to see each place.
+                yield return new WaitForSeconds(1.5f / 60f);
+            }
+        }
+
+        [UnityTest]
         public IEnumerator Whoever_pauses_drives_no_more_and_can_end_the_Race_or_the_game([Values] bool endsGame)
         {
             yield return OpenGame(bots: false);

@@ -4,6 +4,9 @@ namespace Bumpolino.Rules
     public enum ContestKind
     {
         Race = 0,
-        Derby = 1
+        Derby = 1,
+
+        /// <summary>On a Track like a Race. 2 belongs to Autoball.</summary>
+        Knockout = 3
     }
 }

@@ -45,6 +45,9 @@ namespace Bumpolino.Presentation
         LoudCheer,
 
         /// <summary>Of the bumper car rink, at the start and at the end.</summary>
-        FunfairHorn
+        FunfairHorn,
+
+        /// <summary>Throws somebody out of a Knockout.</summary>
+        EjectorSeat
     }
 }

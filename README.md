@@ -8,16 +8,17 @@ A cute arcade racing game in a toy world. Up to eight Vehicles race on compact T
 
 - **Six Tracks:** race circuit, city, desert, beach, mountains and forest, with bridges, tunnels, jumps, puddles and moving Obstacles. Drive them one at a time or as a Cup.
 - **Derby instead of a Race:** three minutes in an enclosed Arena, in which Bumps and Crashes give points, alone, together or as a Cup in both Arenas. One is a scrapyard with a hill to jump over and a crane that swings a wreck through it. The other is a bumper car rink in the middle of a funfair, among spectators who cheer at every Bump.
+- **Knockout:** the last one of every lap is out and leaves with an ejector seat, until only one is left. A sign shows who has to hurry.
 - **Weather:** sun, rain, a moonlit night or left to chance. Rain makes everything slippery and leaves more puddles. Only the rink of the bumper cars always stays dry. At night, headlights, street lamps, lit windows and campfires shine, and everything drives as in the sun.
 - **Five Vehicle Models:** buggy, mini, pickup, sports car and Bumper Car, which differ in shape and handling.
 - **Six Power-Ups:** Turbo, Oil Slick, Shield, Giant Car, Jump Spring and Boxing Glove.
-- **Awards:** after a Race, a Derby or a Cup every Player gets a funny title, from Battering Ram to Clean Driver, so that whoever came last has something to laugh about too.
+- **Awards:** after a Race, a Derby, a Knockout or a Cup every Player gets a funny title, from Battering Ram to Clean Driver, so that whoever came last has something to laugh about too.
 - **Refuelling:** whoever runs out of fuel can only crawl to the Pit Lane. It can be switched off.
 - **Up to four Players on one PC,** with a shared picture, or a split screen for two.
 - **Up to eight Vehicles in a network game** of several PCs, on the LAN or over the internet.
 - **Bots** that fill the free places, in three strengths or mixed.
 - **Colours and symbols** that tell the Vehicles apart, also for people who can't distinguish all colours.
-- **Help in the menu** with the controls, the Power-Ups, the Vehicle Models, what else to know before the first Race and how a Derby works.
+- **Help in the menu** with the controls, the Power-Ups, the Vehicle Models, what else to know before the first Race and how a Derby and a Knockout work.
 - **German and English.**
 
 ## Download
@@ -38,7 +39,7 @@ Everybody joins in the menu with the device they want to drive with. Two Players
 | Brake, reverse | S | Down | Left trigger |
 | Handbrake, to drift | Space | Right Ctrl | X |
 | Use a Power-Up | E | Enter | A |
-| Pause, or leave the Race or Derby | Esc | Esc | Start |
+| Pause, or leave the Race, Derby or Knockout | Esc | Esc | Start |
 
 Whoever accelerates at the right moment of the traffic lights gets a Start Boost.
 

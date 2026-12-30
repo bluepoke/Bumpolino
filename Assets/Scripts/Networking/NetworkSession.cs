@@ -538,7 +538,7 @@ namespace Bumpolino.Networking
         }
 
         /// <summary>Whether somebody has returned who took part in a Cup that ended because everybody had lost the connection.</summary>
-        bool CanGoOnWithCup => options.IsCup && interruptedCup != null && interruptedCup.Venues.SequenceEqual(options.Contest == ContestKind.Derby ? Arenas : Tracks) && idsOfPCs.Values.Any(cupPCs.Contains);
+        bool CanGoOnWithCup => options.StartsCup && interruptedCup != null && interruptedCup.Venues.SequenceEqual(options.Contest == ContestKind.Derby ? Arenas : Tracks) && idsOfPCs.Values.Any(cupPCs.Contains);
 
         void Follow(LeadMessage message)
         {

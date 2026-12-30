@@ -32,8 +32,15 @@ namespace Bumpolino.Simulation
         Vehicle vehicle;
         bool isDecidedByHost;
 
-        /// <summary>Of all Vehicles that are there.</summary>
-        internal static IReadOnlyList<PowerUps> All => AllThere;
+        /// <summary>Of all Vehicles that are there and not out of a Knockout.</summary>
+        internal static IEnumerable<PowerUps> All
+        {
+            get
+            {
+                foreach (var one in AllThere)
+                    if (!one.vehicle.IsOut) yield return one;
+            }
+        }
 
         /// <summary>How long a Vehicle flies after a hop on level ground.</summary>
         internal static float SecondsOfHop => 2f * SpeedOfHop / -Physics.gravity.y;
@@ -79,6 +86,9 @@ namespace Bumpolino.Simulation
 
         /// <summary>The Vehicle was placed on the Track again.</summary>
         public void CalmDown() => State = PowerUpRules.AfterReset(State);
+
+        /// <summary>The Vehicle is out of a Knockout.</summary>
+        internal void LoseAll() => State = default;
 
         /// <summary>Lets the time of a step pass.</summary>
         /// <param name="isButtonDown">Whether the Player holds the button for the Power-Up.</param>
