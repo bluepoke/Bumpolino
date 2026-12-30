@@ -111,3 +111,17 @@ MonoBehaviour:
     volume: 0.75
     clips:
     - {fileID: 8300000, guid: dcaa232f07d846b4ba2c5e1fb7fff3e1, type: 3}
+  - sound: 21
+    volume: 0.5
+    clips:
+    - {fileID: 8300000, guid: 81092ed630e30f24d9d6871b581f8fbf, type: 3}
+    - {fileID: 8300000, guid: 5f35843e846f1f4419d94bb7b947f9f9, type: 3}
+  - sound: 22
+    volume: 0.75
+    clips:
+    - {fileID: 8300000, guid: 503f85814f1520344917a631b942d789, type: 3}
+    - {fileID: 8300000, guid: aa9b3c73f37ea8546a88356f97147c8f, type: 3}
+  - sound: 23
+    volume: 0.6
+    clips:
+    - {fileID: 8300000, guid: 6c4bf582deec95c41bb12c1bd183ab36, type: 3}

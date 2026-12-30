@@ -41,6 +41,7 @@ namespace Bumpolino.Simulation
 
         [SerializeField, Tooltip("m from edge to edge, to the right and away from the camera")] Vector2 size = new Vector2(72f, 72f);
         [SerializeField, Min(0f), Tooltip("m. With half of the size or more the Arena is round")] float cornerRadius = 1000f;
+        [SerializeField, Tooltip("What the walls are made of. None if they are hard")] PhysicsMaterial edge;
 
         Vector3[] outline;
 
@@ -65,7 +66,7 @@ namespace Bumpolino.Simulation
                 var along = Quaternion.LookRotation(to - from);
                 // They overlap outside, where nobody gets.
                 var middle = (from + to) / 2f + along * Vector3.left * (ThicknessOfWalls / 2f) + Vector3.up * (HeightOfWalls / 2f - DepthOfGround);
-                AddBox("Wall", middle, along, new Vector3(ThicknessOfWalls, HeightOfWalls, Vector3.Distance(from, to)));
+                AddBox("Wall", middle, along, new Vector3(ThicknessOfWalls, HeightOfWalls, Vector3.Distance(from, to))).GetComponent<Collider>().sharedMaterial = edge;
             }
         }
 

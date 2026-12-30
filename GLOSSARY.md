@@ -224,6 +224,10 @@ _Avoid_: Time of day, condition
 What stands around a **Track** or an **Arena** to make its **Setting** come alive, such as grandstands, buildings and trucks. **Vehicles** cannot drive through it, but it is too far from the road or outside the **Arena**, so it is no **Obstacle**.
 _Avoid_: Decoration, prop
 
+**Spectators**:
+The people behind the edge of the bumper car rink, who cheer at **Bumps** and more at **Crashes**. They are only for the eye and the ear, and every PC has its own.
+_Avoid_: Audience, fans
+
 **Tyre Mark**:
 What the tyres of a **Vehicle** leave behind: rubber where it drifts on the road, and a rut where it drives on the grass, on sand or on a road without asphalt. Paved ground takes no ruts. It changes nothing about how others drive.
 _Avoid_: Skid mark, track
