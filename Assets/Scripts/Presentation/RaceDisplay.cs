@@ -17,8 +17,8 @@ namespace Bumpolino.Presentation
     public sealed class RaceDisplay : MonoBehaviour
     {
         const float SecondsGreenIsShown = 1.5f;
-        const float SecondsOutIsShown = 2.5f;
-        const float SecondsBalloonIsShown = 4.5f;
+        const float SecondsOutIsShown = 2f;
+        const float SecondsBalloonIsShown = 3.5f;
 
         // Of the plate for the winner of a Cup, as in its style.
         const float ShareOfWidth = 0.96f;

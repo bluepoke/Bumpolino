@@ -197,7 +197,7 @@ namespace Bumpolino.Tests
             Assert.That(TestScene.AllShown("message"), Has.Member("You are out!"));
             Assert.That(TestScene.AllShown("lap"), Is.EqualTo(new[] { "Lap 2/2", "Lap 2/2", "Out" }));
             Assert.That(TestScene.Screen.Q("places").Children().Count(TestScene.IsShown), Is.EqualTo(2));
-            race.Step(3f);
+            race.Step(2f);
             yield return null;
             Assert.That(TestScene.AllShown("message"), Is.EqualTo(new[] { "Tomatoes away!" }));
             race.Step(3f);
