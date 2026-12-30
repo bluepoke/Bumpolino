@@ -134,6 +134,8 @@ help.start-boost = Start Boost
 help.start-boost.about = Accelerate just when the lights turn green, not earlier. Then you dash off!
 help.checkpoint-guide = Lost your way?
 help.checkpoint-guide.about = An arrow above your Vehicle means that you have left out a part of the Track. Follow it back to the arch with your symbol.
+help.cannonballs = Pirate harbour
+help.cannonballs.about = Watch out for the red rings: a cannonball is about to land there. And keep clear of the arm of the kraken!
 help.bump = Bump: 1 point
 help.bump.about = There are no laps here. Ram the others, and every Bump gives you a point.
 help.crash = Crash: 3 points
@@ -200,6 +202,7 @@ track.Desert = Desert
 track.Beach = Beach
 track.Mountains = Mountains
 track.Forest = Forest
+track.PirateHarbour = Pirate harbour
 
 arena.Scrapyard = Scrapyard
 arena.BumperCarRink = Bumper cars

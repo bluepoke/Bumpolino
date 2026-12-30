@@ -17,7 +17,7 @@ namespace Bumpolino.Tests
         public void RestoreTime() => Time.captureDeltaTime = 0f;
 
         [UnityTest]
-        public IEnumerator Eight_Bots_drive_until_one_is_left([Values("RaceCircuit", "City", "Desert", "Beach", "Mountains", "Forest")] string scene)
+        public IEnumerator Eight_Bots_drive_until_one_is_left([Values("RaceCircuit", "City", "Desert", "Beach", "Mountains", "Forest", "PirateHarbour")] string scene)
         {
             RaceSetup.Current = new RaceSetup(new PlayerChoice[0], new GameOptions());
             yield return SceneManager.LoadSceneAsync(scene);

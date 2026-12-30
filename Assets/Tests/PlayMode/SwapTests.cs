@@ -173,6 +173,24 @@ namespace Bumpolino.Tests
             Swap();
         }
 
+        [Test]
+        public void Nobody_swaps_places_twice_at_once([Values] bool isThirdOneInFront)
+        {
+            var third = TestScene.JoinFromElsewhere(race);
+            Pass(user, 0, 30);
+            Pass(ahead, 0, 42);
+            Pass(third, 0, isThirdOneInFront ? 54 : 18);
+            Settle((user, 30f, 0f), (ahead, 42f, 0f), (third, isThirdOneInFront ? 54f : 18f, 0f));
+            var all = new[] { user, ahead, third };
+            // Two of them want to at the same time, and one of these is right behind the other.
+            var willing = isThirdOneInFront ? new[] { user, ahead } : new[] { user, third };
+            foreach (var one in willing) one.GetComponent<PowerUps>().TryCollect(PowerUp.Swap);
+            TestScene.Simulate(TestScene.DeltaTime, all.Select(one => (one, willing.Contains(one) ? UsePowerUp : default)).ToArray());
+            race.Step(TestScene.DeltaTime);
+            Assert.That(willing.Count(one => Carried(one) == PowerUp.Swap), Is.EqualTo(1), "one of them has to wait");
+            Assert.That(all.Select(one => one.GetComponent<PowerUps>().State.Swaps), Is.EquivalentTo(new[] { 0, 1, 1 }));
+        }
+
         public enum Hindrance { IsBehind, HasShield, HasNoDriver, OtherIsInTheAir, IsInTheAir, IsTooFarAway, HasFinished }
 
         [Test]

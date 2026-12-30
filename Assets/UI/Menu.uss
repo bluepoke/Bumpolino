@@ -497,6 +497,11 @@
     background-color: rgba(32, 44, 70, 0.9);
 }
 
+/* Where there are more of them. */
+.help-cards.four > .help-card {
+    width: 23.6%;
+}
+
 .help-picture {
     align-items: center;
     justify-content: center;
@@ -520,6 +525,14 @@
 
 .guide-arch {
     background-image: url("project://database/Assets/Textures/Help/Guide%20Arch.png");
+}
+
+.landing-mark {
+    background-image: url("project://database/Assets/Textures/Help/Landing%20Mark.png");
+}
+
+.kraken {
+    background-image: url("project://database/Assets/Textures/Help/Kraken.png");
 }
 
 .derby-bump {

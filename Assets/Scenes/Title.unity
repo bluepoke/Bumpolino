@@ -248,6 +248,7 @@ MonoBehaviour:
   - Beach
   - Mountains
   - Forest
+  - PirateHarbour
 --- !u!114 &903981779
 MonoBehaviour:
   m_ObjectHideFlags: 0

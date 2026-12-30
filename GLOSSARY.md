@@ -73,7 +73,7 @@ An enclosed open space without a road, on which a **Derby** is driven or **Autob
 _Avoid_: Level, map, battle track
 
 **Setting**:
-The themed world of a **Track** or an **Arena**: race circuit, desert, beach, city, mountains, forest, scrapyard, bumper car rink or stadium.
+The themed world of a **Track** or an **Arena**: race circuit, desert, beach, city, mountains, forest, pirate harbour, scrapyard, bumper car rink or stadium.
 _Avoid_: Theme, environment, biome
 
 ### View
@@ -231,6 +231,14 @@ _Avoid_: Path, rail line
 **Loose Obstacle**:
 A small **Obstacle** that can be pushed away and stays where it lands for the rest of the **Race**, **Derby** or **Knockout**.
 _Avoid_: Decoration, prop
+
+**Cannonball**:
+A moving **Obstacle** that a fort fires at the road, over and over in the same rhythm and at the same place. It only hits whoever is where it lands.
+_Avoid_: Bullet, bomb, projectile
+
+**Landing Mark**:
+The red ring and the growing shadow on the road that show where a **Cannonball** is about to land. Nothing collides with it.
+_Avoid_: Target, crosshair
 
 **Puddle**:
 A wet place on the road that is slippery and slows a **Vehicle** down a little. It is not an **Obstacle**, because nothing collides with it. In the rain a **Track** has a few more of them, and an **Arena** has some too.

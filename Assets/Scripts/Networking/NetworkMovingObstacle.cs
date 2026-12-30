@@ -13,6 +13,9 @@ namespace Bumpolino.Networking
         GhostField<float> startsAt;
         GhostField<int> route;
 
+        // Only for cannonballs.
+        GhostField<int> shot;
+
         TimedObstacle obstacle;
         Contest race;
 
@@ -24,18 +27,17 @@ namespace Bumpolino.Networking
         }
 
         /// <summary>Takes the place of one in the scene. Only for the Host.</summary>
-        public void TakePlaceOf(MovingObstacle other)
+        public void TakePlaceOf(TimedObstacle other)
         {
-            startsAt.Value = other.StartsAt;
-            route.Value = other.RouteNumber;
+            if (other is MovingObstacle moving) (startsAt.Value, route.Value) = (moving.StartsAt, moving.RouteNumber);
+            if (other is Cannonball ball) shot.Value = ball.Shot;
             TakeOnWay();
         }
 
         void TakeOnWay()
         {
-            if (obstacle is not MovingObstacle moving) return;
-            moving.StartsAt = startsAt.Value;
-            moving.RouteNumber = route.Value;
+            if (obstacle is MovingObstacle moving) (moving.StartsAt, moving.RouteNumber) = (startsAt.Value, route.Value);
+            if (obstacle is Cannonball ball) ball.Shot = shot.Value;
         }
 
         public override void PredictionPhysicsUpdate(PredictionPhysicsUpdateContext context)

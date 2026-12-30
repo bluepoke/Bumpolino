@@ -429,6 +429,68 @@ namespace Bumpolino.Tests
             Assert.That(Object.FindObjectsByType<SwingingWreck>().Length, Is.EqualTo(1), "the one for driving alone is back");
         }
 
+        [UnityTest]
+        public IEnumerator The_kraken_swings_its_arm_where_the_tick_says()
+        {
+            NetworkMeasurement.LayOutOval();
+            Object.Instantiate(UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Kraken Arm.prefab"));
+            game.Host(Port, new ScriptedControls());
+            yield return new WaitForSeconds(0.3f);
+
+            var shared = Object.FindObjectsByType<KrakenArm>();
+            Assert.That(shared.Length, Is.EqualTo(1), "only the one for all PCs is left");
+            // Until it has left the end where it rests.
+            yield return new WaitForSeconds(3.5f);
+            var expected = shared[0].PoseAt(Netcode.Tick.TickIndexForValidTick / 60d).position;
+            Assert.That(Vector3.Distance(shared[0].transform.position, shared[0].PoseAt(0d).position), Is.GreaterThan(2f), "is on its way");
+            // Shown up to a tick or two late.
+            Assert.That(Vector3.Distance(shared[0].transform.position, expected), Is.LessThan(1f));
+
+            game.Leave();
+            yield return null;
+            Assert.That(Object.FindObjectsByType<KrakenArm>().Length, Is.EqualTo(1), "the one for driving alone is back");
+        }
+
+        [UnityTest]
+        public IEnumerator Every_cannonball_lands_where_its_own_shot_is_aimed_at()
+        {
+            NetworkMeasurement.LayOutOval();
+            var fort = LayOutFort(20f, 60f);
+            for (var shot = 0; shot < fort.ShotCount; shot++)
+                Object.Instantiate(UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Cannonball.prefab")).GetComponent<Cannonball>().Shot = shot;
+            game.Host(Port, new ScriptedControls());
+            yield return new WaitForSeconds(1f);
+
+            var shared = Object.FindObjectsByType<Cannonball>().OrderBy(ball => Vector3.Distance(ball.transform.position, fort.TargetOf(0).position)).ToArray();
+            Assert.That(shared.Length, Is.EqualTo(2), "only the ones for all PCs are left");
+            for (var shot = 0; shot < 2; shot++)
+            {
+                Assert.That(shared[shot].Shot, Is.EqualTo(shot));
+                Assert.That(Vector3.Distance(shared[shot].transform.position, fort.TargetOf(shot).position), Is.LessThan(3f));
+            }
+
+            game.Leave();
+            yield return null;
+            Assert.That(Object.FindObjectsByType<Cannonball>().Length, Is.EqualTo(2), "the ones for driving alone are back");
+        }
+
+        /// <param name="targets">m along the road</param>
+        static Fort LayOutFort(params float[] targets)
+        {
+            var fort = new GameObject("Fort").AddComponent<Fort>();
+            var layout = new UnityEditor.SerializedObject(fort);
+            layout.FindProperty("track").objectReferenceValue = Object.FindAnyObjectByType<Track>();
+            var shots = layout.FindProperty("shots");
+            shots.arraySize = targets.Length;
+            for (var i = 0; i < targets.Length; i++)
+            {
+                shots.GetArrayElementAtIndex(i).FindPropertyRelative("muzzle").objectReferenceValue = fort.transform;
+                shots.GetArrayElementAtIndex(i).FindPropertyRelative("metres").floatValue = targets[i];
+            }
+            layout.ApplyModifiedPropertiesWithoutUndo();
+            return fort;
+        }
+
         static NetworkVehicle[] VehiclesInOrder() =>
             Object.FindObjectsByType<NetworkVehicle>().OrderBy(vehicle => vehicle.Place).ToArray();
     }

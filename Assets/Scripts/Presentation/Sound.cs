@@ -56,6 +56,12 @@ namespace Bumpolino.Presentation
         /// <summary>Throws somebody out of a Knockout.</summary>
         EjectorSeat,
 
+        /// <summary>Of the Fort in the pirate harbour.</summary>
+        FortCannon,
+
+        /// <summary>A cannonball lands on the road.</summary>
+        CannonballImpact,
+
         /// <summary>Two Vehicles swap places.</summary>
         Swap
     }

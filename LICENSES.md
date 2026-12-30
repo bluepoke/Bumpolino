@@ -15,10 +15,11 @@
 | `Paving`, `Paving Normal` | Ground of the city | made for this game | | |
 | `Sand`, `Sand Normal` | Ground of the desert and the beach | made for this game | | |
 | `Gravel`, `Gravel Normal` | Road of the beach | made for this game | | |
+| `Cobbles`, `Cobbles Normal` | Road of the pirate harbour | made for this game | | |
 | `Earth`, `Earth Normal` | Road of the forest and ground of the scrapyard | made for this game | | |
 | `Ball` | Ball of Autoball | made for this game | | |
 | `Banner Bumpolino`, `Banner Bump`, `Banner Vroom` | Boards beside the road | made for this game | | |
-| `Fuel Ring`, `Refuelling Bay`, `Guide Arrow`, `Guide Arch`, `Derby Bump`, `Derby Crash`, `Derby Arena`, `Knockout Last`, `Knockout Ejector Seat`, `Knockout Winner` | Pictures of the help | taken in this game | | |
+| `Fuel Ring`, `Refuelling Bay`, `Guide Arrow`, `Guide Arch`, `Landing Mark`, `Kraken`, `Derby Bump`, `Derby Crash`, `Derby Arena`, `Knockout Last`, `Knockout Ejector Seat`, `Knockout Winner` | Pictures of the help | taken in this game | | |
 | `Title` | Lettering of the title screen | drawn for this game, without a font | | |
 | All in `Awards` | Pictures of the Awards | drawn for this game | | |
 | All in `Symbols` | Player Markers, crates, fuel and finish | drawn for this game | | |
@@ -37,6 +38,7 @@ All models that are not listed here were made for this game. The font of all tex
 | `Feel Good Island` | Beach | https://opengameart.org/content/feel-good-island-loop | AntumDeluge, after Brandon Morris | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | `Children's March Theme` | Mountains | https://opengameart.org/content/childrens-march-theme | Cleyton Kauffman | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | `Gone Fishin'` | Forest | https://opengameart.org/content/gone-fishin | Memoraphile | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| `Rum Barrel Jig` | Pirate harbour | made for this game | | |
 | `Junkyard Stomp` | Scrapyard | made for this game | | |
 | `Bumper Car Waltz` | Bumper car rink | made for this game | | |
 
@@ -64,6 +66,7 @@ All were mixed for this game, from the recordings named here and from synthesise
 | `Swap` | Swap | made for this game | | |
 | `Cheer 1`, `Cheer 2`, `Loud Cheer 1`, `Loud Cheer 2`, `Funfair Horn` | Spectators and horn of the bumper car rink | made for this game | | |
 | `Ejector Seat` | Ejector seats in a Knockout | made for this game | | |
+| `Fort Cannon`, `Cannonball Impact` | Cannons of the fort in the pirate harbour and what they fire | made for this game | | |
 | `Scream 1`, `Scream 2`, `Scream 4` | Ejected Drivers | made for this game | | |
 | `Thud` | Ejected Drivers that land | https://opengameart.org/content/100-cc0-metal-and-wood-sfx<br>https://opengameart.org/content/100-cc0-sfx<br>https://opengameart.org/content/fantozzis-footsteps-grasssand-stone | rubberduck, Fantozzi | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | `Cannon` | Confetti cannons at the finish | https://opengameart.org/content/cannon-fire | Thimras | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |

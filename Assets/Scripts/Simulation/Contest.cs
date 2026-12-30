@@ -242,14 +242,18 @@ namespace Bumpolino.Simulation
 
         /// <summary>
         /// Lets those swap places who want to and can. Here and not in the step of a Vehicle, because all Checkpoints up to now have
-        /// been counted and no forces are at work. Anybody else keeps the Swap.
+        /// been counted and no forces are at work. Anybody else keeps the Swap, also if one of the two has just swapped in this step:
+        /// two swaps at once would only confuse, or even cancel each other out.
         /// </summary>
         void SwapPlaces()
         {
+            var swapped = new HashSet<Vehicle>();
             foreach (var entry in entries)
             {
-                if (!entry.PowerUps.WantsToSwap || OneToSwapWith(entry.Vehicle) is not { } other) continue;
+                if (!entry.PowerUps.WantsToSwap || swapped.Contains(entry.Vehicle)) continue;
+                if (OneToSwapWith(entry.Vehicle) is not { } other || swapped.Contains(other)) continue;
                 entry.SwapPlacesWith(EntryOf(other));
+                swapped.UnionWith(new[] { entry.Vehicle, other });
                 UpdateStandings();
             }
         }

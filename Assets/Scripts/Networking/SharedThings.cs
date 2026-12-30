@@ -36,7 +36,7 @@ namespace Bumpolino.Networking
         static GameObject ShareOne(GameObject thing, GameObject networkVersion, Pose pose)
         {
             var shared = Object.Instantiate(networkVersion, pose.position, pose.rotation);
-            if (thing.TryGetComponent<MovingObstacle>(out var moving)) shared.GetComponent<NetworkMovingObstacle>().TakePlaceOf(moving);
+            if (thing.TryGetComponent<TimedObstacle>(out var moving)) shared.GetComponent<NetworkMovingObstacle>().TakePlaceOf(moving);
             return shared;
         }
     }

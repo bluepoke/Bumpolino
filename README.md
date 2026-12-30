@@ -6,7 +6,7 @@ A cute arcade racing game in a toy world. Up to eight Vehicles race on compact T
 
 ## What is in it
 
-- **Six Tracks:** race circuit, city, desert, beach, mountains and forest, with bridges, tunnels, jumps, puddles and moving Obstacles. Drive them one at a time or as a Cup.
+- **Seven Tracks:** race circuit, city, desert, beach, mountains, forest and pirate harbour, with bridges, tunnels, jumps, puddles and moving Obstacles. In the pirate harbour a fort fires cannonballs at the road and a kraken swings its arm across it. Drive them one at a time or as a Cup.
 - **Derby instead of a Race:** three minutes in an enclosed Arena, in which Bumps and Crashes give points, alone, together or as a Cup in both Arenas. One is a scrapyard with a hill to jump over and a crane that swings a wreck through it. The other is a bumper car rink in the middle of a funfair, among spectators who cheer at every Bump.
 - **Autoball:** two Teams, a big Ball and two Goals in a stadium. Whoever has more Goals after three minutes wins, and after a draw the next Goal does.
 - **Knockout:** the last one of every lap is out and leaves with an ejector seat, until only one is left. A sign shows who has to hurry.
