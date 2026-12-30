@@ -212,6 +212,14 @@ _Avoid_: Path, rail line
 A small **Obstacle** that can be pushed away and stays where it lands for the rest of the **Race** or **Derby**.
 _Avoid_: Decoration, prop
 
+**Cannonball**:
+A moving **Obstacle** that a fort fires at the road, over and over in the same rhythm and at the same place. It only hits whoever is where it lands.
+_Avoid_: Bullet, bomb, projectile
+
+**Landing Mark**:
+The red ring and the growing shadow on the road that show where a **Cannonball** is about to land. Nothing collides with it.
+_Avoid_: Target, crosshair
+
 **Puddle**:
 A wet place on the road that is slippery and slows a **Vehicle** down a little. It is not an **Obstacle**, because nothing collides with it. In the rain a **Track** has a few more of them, and an **Arena** has some too.
 _Avoid_: Water, wet patch
