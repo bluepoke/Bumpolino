@@ -550,7 +550,7 @@ namespace Bumpolino.Tests
             Assert.That(TestScene.AllShown("caption"), Has.No.Member("Track"), "it is on all of them");
             yield return StartRace(keyboard.spaceKey);
             Assert.That(SceneManager.GetActiveScene().name, Is.EqualTo("RaceCircuit"));
-            Assert.That(TestScene.Shown("clock"), Is.EqualTo("Cup, Race 1 of 6\nThe Race starts in 3"));
+            Assert.That(TestScene.Shown("clock"), Is.EqualTo("Cup, Race 1 of 7\nThe Race starts in 3"));
 
             // A shorter one, to get to its end.
             var current = RaceSetup.Current;

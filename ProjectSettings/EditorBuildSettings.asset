@@ -41,5 +41,8 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/BumperCarRink.unity
     guid: 433c5f7cb268470419bfa3d1096328b4
+  - enabled: 1
+    path: Assets/Scenes/PirateHarbour.unity
+    guid: 4c26f51e90246734284de47ea4f78d29
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}

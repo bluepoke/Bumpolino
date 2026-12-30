@@ -11,7 +11,7 @@ using UnityEngine.TestTools;
 namespace Bumpolino.Tests
 {
     /// <summary>What the rain changes on every Track.</summary>
-    [TestFixture("RaceCircuit"), TestFixture("City"), TestFixture("Desert"), TestFixture("Beach"), TestFixture("Mountains"), TestFixture("Forest")]
+    [TestFixture("RaceCircuit"), TestFixture("City"), TestFixture("Desert"), TestFixture("Beach"), TestFixture("Mountains"), TestFixture("Forest"), TestFixture("PirateHarbour")]
     public class RainTests
     {
         // m. Vehicles fly farther the faster they are, with a Turbo even farther than usual.

@@ -181,6 +181,7 @@ track.Desert = Wüste
 track.Beach = Strand
 track.Mountains = Gebirge
 track.Forest = Wald
+track.PirateHarbour = Piratenhafen
 
 arena.Scrapyard = Schrottplatz
 arena.BumperCarRink = Autoscooter

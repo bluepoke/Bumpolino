@@ -250,6 +250,7 @@ MonoBehaviour:
   - Beach
   - Mountains
   - Forest
+  - PirateHarbour
   arenas:
   - Scrapyard
   - BumperCarRink

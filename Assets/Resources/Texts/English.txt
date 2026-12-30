@@ -181,6 +181,7 @@ track.Desert = Desert
 track.Beach = Beach
 track.Mountains = Mountains
 track.Forest = Forest
+track.PirateHarbour = Pirate harbour
 
 arena.Scrapyard = Scrapyard
 arena.BumperCarRink = Bumper cars

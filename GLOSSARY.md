@@ -73,7 +73,7 @@ An enclosed open space without a road, on which a **Derby** is driven. It is no 
 _Avoid_: Level, map, battle track
 
 **Setting**:
-The themed world of a **Track** or an **Arena**: race circuit, desert, beach, city, mountains, forest, scrapyard or bumper car rink.
+The themed world of a **Track** or an **Arena**: race circuit, desert, beach, city, mountains, forest, pirate harbour, scrapyard or bumper car rink.
 _Avoid_: Theme, environment, biome
 
 ### View

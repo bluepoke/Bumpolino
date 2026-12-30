@@ -15,6 +15,7 @@
 | `Paving`, `Paving Normal` | Ground of the city | made for this game | | |
 | `Sand`, `Sand Normal` | Ground of the desert and the beach | made for this game | | |
 | `Gravel`, `Gravel Normal` | Road of the beach | made for this game | | |
+| `Cobbles`, `Cobbles Normal` | Road of the pirate harbour | made for this game | | |
 | `Earth`, `Earth Normal` | Road of the forest and ground of the scrapyard | made for this game | | |
 | `Banner Bumpolino`, `Banner Bump`, `Banner Vroom` | Boards beside the road | made for this game | | |
 | `Fuel Ring`, `Refuelling Bay`, `Guide Arrow`, `Guide Arch`, `Derby Bump`, `Derby Crash`, `Derby Arena` | Pictures of the help | taken in this game | | |
