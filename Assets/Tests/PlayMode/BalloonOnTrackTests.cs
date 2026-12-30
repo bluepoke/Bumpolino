@@ -218,6 +218,30 @@ namespace Bumpolino.Tests
         }
 
         [UnityTest]
+        public IEnumerator Nobody_in_a_Balloon_holds_a_Swap_or_takes_part_in_one()
+        {
+            var (anna, ben, carl) = (TestScene.Join("Anna"), TestScene.Join("Ben"), TestScene.Join("Carl"));
+            TestScene.StartRace(race);
+            carl.GetComponent<PowerUps>().TryCollect(PowerUp.Swap);
+            DriveLap(anna, ben);
+            Assert.That(carl.IsOut, Is.True);
+            Assert.That(carl.GetComponent<PowerUps>().State.Carried, Is.EqualTo(PowerUp.None), "lost with the Vehicle");
+            Assert.That(carl.GetComponent<PowerUps>().TryCollect(PowerUp.Swap), Is.False);
+
+            // Carl's Vehicle stands right behind the others.
+            TestScene.PlaceOnRoad(track, anna, 100f);
+            TestScene.PlaceOnRoad(track, ben, 90f);
+            carl.transform.position = track.CentreLine[80];
+            Physics.SyncTransforms();
+            var places = new[] { anna, ben, carl }.Select(vehicle => vehicle.transform.position).ToArray();
+            Step(carl, default);
+            Step(carl, Press);
+            Assert.That(new[] { anna, ben, carl }.Select(vehicle => vehicle.GetComponent<PowerUps>().State.Swaps), Is.All.Zero);
+            Assert.That(new[] { anna, ben, carl }.Select((vehicle, i) => Vector3.Distance(vehicle.transform.position, places[i])), Is.All.LessThan(1f));
+            yield return null;
+        }
+
+        [UnityTest]
         public IEnumerator It_turns_transparent_in_front_of_a_Vehicle_and_is_solid_otherwise()
         {
             var (anna, ben, carl) = (TestScene.Join("Anna"), TestScene.Join("Ben"), TestScene.Join("Carl"));

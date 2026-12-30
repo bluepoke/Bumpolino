@@ -102,7 +102,7 @@ namespace Bumpolino.Simulation
         /// <returns>False if there is no room for it or nobody to take it.</returns>
         public bool TryCollect(PowerUp found)
         {
-            if (ejection.State.IsDriverOut || !PowerUpRules.HasRoom(State)) return false;
+            if (vehicle.IsOut || ejection.State.IsDriverOut || !PowerUpRules.HasRoom(State)) return false;
             State = PowerUpRules.Collect(State, found);
             return true;
         }
