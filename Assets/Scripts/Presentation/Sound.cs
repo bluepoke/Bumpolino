@@ -36,6 +36,15 @@ namespace Bumpolino.Presentation
         TankFull,
 
         /// <summary>Beside the finish line, throws confetti for the winner.</summary>
-        ConfettiCannon
+        ConfettiCannon,
+
+        /// <summary>Of the spectators close to a Bump.</summary>
+        Cheer,
+
+        /// <summary>Of all spectators at a Crash.</summary>
+        LoudCheer,
+
+        /// <summary>Of the bumper car rink, at the start and at the end.</summary>
+        FunfairHorn
     }
 }

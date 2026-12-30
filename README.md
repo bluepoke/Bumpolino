@@ -7,7 +7,7 @@ A cute arcade racing game in a toy world. Up to eight Vehicles race on compact T
 ## What is in it
 
 - **Six Tracks:** race circuit, city, desert, beach, mountains and forest, with bridges, tunnels, jumps, puddles and moving Obstacles. Drive them one at a time or as a Cup.
-- **Derby, for a trial on one PC:** three minutes in an enclosed Arena, in which Bumps and Crashes give points. The Arenas are still plain.
+- **Derby, for a trial on one PC:** three minutes in an enclosed Arena, in which Bumps and Crashes give points. The bumper car rink stands in the middle of a funfair, among spectators who cheer at every Bump. The scrapyard is still plain.
 - **Weather:** sun, rain, a moonlit night or left to chance. Rain makes everything slippery and leaves more puddles. Only the rink of the bumper cars always stays dry. At night, headlights, street lamps, lit windows and campfires shine, and everything drives as in the sun.
 - **Five Vehicle Models:** buggy, mini, pickup, sports car and Bumper Car, which differ in shape and handling.
 - **Six Power-Ups:** Turbo, Oil Slick, Shield, Giant Car, Jump Spring and Boxing Glove.

@@ -93,7 +93,8 @@ namespace Bumpolino.Tests
             Assert.That(contest.Venue.Grip, Is.EqualTo(grip));
             Assert.That(contest.Venue.Puddles.Count, Is.EqualTo(puddles.Length));
             var atNight = Drive();
-            Assert.That((atNight[^1] - atNight[0]).magnitude, Is.GreaterThan(15f), "it has driven");
+            // It may have come back from the edge of an Arena.
+            Assert.That(atNight.Max(place => Vector3.Distance(place, atNight[0])), Is.GreaterThan(15f), "it has driven");
             for (var i = 0; i < byDay.Length; i++) Assert.That(Vector3.Distance(atNight[i], byDay[i]), Is.LessThan(0.01f), $"after {i} s");
         }
 

@@ -236,10 +236,10 @@ namespace Bumpolino.Tests
         }
 
         [UnityTest]
-        public IEnumerator Every_Setting_has_a_tune_of_its_own()
+        public IEnumerator Every_Setting_and_the_bumper_car_rink_have_a_tune_of_their_own()
         {
             var tunes = new List<string>();
-            foreach (var scene in new[] { "RaceCircuit", "City", "Desert", "Beach", "Mountains", "Forest", "Menu" })
+            foreach (var scene in new[] { "RaceCircuit", "City", "Desert", "Beach", "Mountains", "Forest", "BumperCarRink", "Menu" })
             {
                 yield return TestScene.Load(scene);
                 var source = Object.FindAnyObjectByType<Music>().GetComponent<AudioSource>();
