@@ -148,6 +148,31 @@ namespace Bumpolino.Tests
             }
         }
 
+        [UnityTest]
+        public IEnumerator Every_shot_is_heard_when_it_is_fired_and_when_it_lands()
+        {
+            TestScene.RestorePhysics();
+            TestScene.Join();
+            TestScene.StartRace(race);
+            Time.captureDeltaTime = 0.05f;
+            // The start has been skipped.
+            yield return null;
+            var (fired, landed) = (new List<float>(), new List<float>());
+            Object.FindAnyObjectByType<Loudspeaker>().Played += (sound, _) =>
+            {
+                var sinceShots = Enumerable.Range(0, Fort.ShotCount).Select(shot => Fort.SecondsSinceShot(shot, race.SecondsSinceGreen));
+                if (sound == Sound.FortCannon) fired.Add(sinceShots.Where(seconds => seconds >= 0f).Min());
+                if (sound == Sound.CannonballImpact) landed.Add(sinceShots.Min(seconds => Mathf.Abs(seconds - Fort.SecondsOfFlight)));
+            };
+            for (var end = race.SecondsSinceGreen + Fort.SecondsOfRound; race.SecondsSinceGreen < end;) yield return null;
+
+            foreach (var late in new[] { fired, landed })
+            {
+                Assert.That(late.Count, Is.EqualTo(Balls.Length).Within(1), "in one round");
+                Assert.That(late, Is.All.LessThan(0.11f));
+            }
+        }
+
         [Test]
         public void The_kraken_swings_its_arm_across_the_road_in_a_fixed_rhythm_and_rests_beside_it()
         {

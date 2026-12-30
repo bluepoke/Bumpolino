@@ -45,6 +45,12 @@ namespace Bumpolino.Presentation
         LoudCheer,
 
         /// <summary>Of the bumper car rink, at the start and at the end.</summary>
-        FunfairHorn
+        FunfairHorn,
+
+        /// <summary>Of the Fort in the pirate harbour.</summary>
+        FortCannon,
+
+        /// <summary>A cannonball lands on the road.</summary>
+        CannonballImpact
     }
 }

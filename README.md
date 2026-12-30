@@ -6,7 +6,7 @@ A cute arcade racing game in a toy world. Up to eight Vehicles race on compact T
 
 ## What is in it
 
-- **Seven Tracks:** race circuit, city, desert, beach, mountains, forest and pirate harbour, with bridges, tunnels, jumps, puddles and moving Obstacles. Drive them one at a time or as a Cup.
+- **Seven Tracks:** race circuit, city, desert, beach, mountains, forest and pirate harbour, with bridges, tunnels, jumps, puddles and moving Obstacles. In the pirate harbour a fort fires cannonballs at the road and a kraken swings its arm across it. Drive them one at a time or as a Cup.
 - **Derby instead of a Race:** three minutes in an enclosed Arena, in which Bumps and Crashes give points, alone, together or as a Cup in both Arenas. One is a scrapyard with a hill to jump over and a crane that swings a wreck through it. The other is a bumper car rink in the middle of a funfair, among spectators who cheer at every Bump.
 - **Weather:** sun, rain, a moonlit night or left to chance. Rain makes everything slippery and leaves more puddles. Only the rink of the bumper cars always stays dry. At night, headlights, street lamps, lit windows and campfires shine, and everything drives as in the sun.
 - **Five Vehicle Models:** buggy, mini, pickup, sports car and Bumper Car, which differ in shape and handling.

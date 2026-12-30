@@ -46,37 +46,56 @@ namespace Bumpolino.Presentation
         /// <summary>Even if it was only just heard.</summary>
         public void PlayAnyway(Sound sound, Vehicle vehicle, float volume, float pitch)
         {
-            var source = NextSource();
-            source.clip = sounds.Choose(sound, out var usual);
             var pan = 0f;
             var heard = vehicle ? Hear(vehicle, out pan) : 1f;
-            source.volume = volume * usual * heard;
+            Play(sound, volume * heard, pan, pitch);
+            Played?.Invoke(sound, vehicle);
+        }
+
+        /// <summary>From a place where no Vehicle is.</summary>
+        public void PlayAt(Sound sound, Vector3 place, float pitch = 1f)
+        {
+            var volume = Hear(place, _ => true, out var pan);
+            Play(sound, volume, pan, pitch);
+            Played?.Invoke(sound, null);
+        }
+
+        void Play(Sound sound, float volume, float pan, float pitch)
+        {
+            var source = NextSource();
+            source.clip = sounds.Choose(sound, out var usual);
+            source.volume = volume * usual;
             source.panStereo = pan;
             source.pitch = pitch;
             source.Play();
-            Played?.Invoke(sound, vehicle);
         }
 
         /// <param name="pan">From -1 on the left to 1 on the right.</param>
         /// <returns>How loud, from 0 to 1.</returns>
         public float Hear(Vehicle vehicle, out float pan)
         {
+            var isOwn = IsOwn(vehicle);
+            // Those who sit in front of the other Half must not hear it from there.
+            return (isOwn ? 1f : VolumeOfOthers) * Hear(vehicle.transform.position, owner => owner == vehicle || !isOwn || !owner, out pan);
+        }
+
+        /// <param name="isHeardBy">Says for the owner of a view whether it is heard from there.</param>
+        static float Hear(Vector3 place, Func<Vehicle, bool> isHeardBy, out float pan)
+        {
             pan = 0f;
-            var volume = IsOwn(vehicle) ? 1f : VolumeOfOthers;
-            if (!Camera.main) return volume;
+            if (!Camera.main) return 1f;
             var (loudest, sum) = (0f, 0f);
             foreach (var view in SplitScreen.Views)
             {
-                // Those who sit in front of the other Half must not hear it from there.
-                if (view.Owner != vehicle && IsOwn(vehicle) && view.Owner) continue;
-                var (heard, side) = HearIn(view.Camera, vehicle.transform.position);
+                if (!isHeardBy(view.Owner)) continue;
+                var (heard, side) = HearIn(view.Camera, place);
                 loudest = Mathf.Max(loudest, heard);
                 sum += heard;
                 pan += heard * side;
             }
             // Between the two Halves if it is in both, so that it never jumps from one to the other.
             if (sum > 0f) pan *= WidthOfStage / sum;
-            return volume * loudest;
+            return loudest;
         }
 
         /// <returns>How loud, from 0 to 1, and from where on the whole screen, from -1 on the left to 1 on the right.</returns>
