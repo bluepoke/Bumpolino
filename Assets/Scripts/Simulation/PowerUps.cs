@@ -22,6 +22,24 @@ namespace Bumpolino.Simulation
         const float ReachOfGlove = 18f;
         const float AngleOfReach = 35f;
 
+        // m that the magnet reaches, and that it leaves between two Vehicles of the usual size, from middle to middle.
+        internal const float ReachOfMagnet = 35f;
+        const float RoomToLetGo = 5.2f;
+
+        // It is of no use for less.
+        const float LeastPull = 1.5f;
+
+        // m/s that it pulls the Vehicle closer at the most, and that it allows at the end and more for each m that is left.
+        const float FastestPull = 15f;
+        const float SlowestPull = 2f;
+        const float PullPerMetre = 1.2f;
+
+        // m/s² that it adds until then.
+        const float StrengthOfPull = 32f;
+
+        // m around it that the scare horn is heard.
+        public const float ReachOfHorn = 8f;
+
         static readonly List<PowerUps> AllThere = new List<PowerUps>();
         static readonly RaycastHit[] Between = new RaycastHit[16];
 
@@ -30,6 +48,7 @@ namespace Bumpolino.Simulation
         Rigidbody body;
         Ejection ejection;
         Vehicle vehicle;
+        Contest contest;
         bool isDecidedByHost;
 
         /// <summary>Of all Vehicles that are there.</summary>
@@ -40,6 +59,9 @@ namespace Bumpolino.Simulation
 
         public PowerUpState State { get; private set; }
 
+        /// <summary>The one that the magnet has pulled the Vehicle to in the last step. None most of the time.</summary>
+        public Vehicle PulledTo { get; private set; }
+
         /// <summary>Raised when the Player uses a Power-Up. Only where that is decided, so never on a PC that follows the Host.</summary>
         public event Action Used;
 
@@ -48,6 +70,7 @@ namespace Bumpolino.Simulation
             body = GetComponent<Rigidbody>();
             ejection = GetComponent<Ejection>();
             vehicle = GetComponent<Vehicle>();
+            contest = FindAnyObjectByType<Contest>();
         }
 
         // The Editor keeps it from one start of the game to the next.
@@ -58,7 +81,7 @@ namespace Bumpolino.Simulation
 
         void OnDisable() => AllThere.Remove(this);
 
-        /// <summary>Takes over what the Host knows. From then on this PC drops no oil slicks itself.</summary>
+        /// <summary>Takes over what the Host knows. From then on this PC drops no oil slicks and sends no bees itself.</summary>
         public void Accept(PowerUpState state)
         {
             isDecidedByHost = true;
@@ -85,11 +108,18 @@ namespace Bumpolino.Simulation
         /// <param name="canUse">Whether the Driver is there and may drive.</param>
         public void Step(bool isButtonDown, bool canUse, float deltaTime)
         {
-            var target = State.Carried == PowerUp.BoxingGlove ? VehicleAhead() : null;
+            ListenForHorns();
+            var target = State.Carried switch
+            {
+                PowerUp.BoxingGlove => VehicleAhead(ReachOfGlove),
+                PowerUp.Magnet => VehicleToPullTo(),
+                PowerUp.BeeSwarm => FirstOne(),
+                _ => null
+            };
             var isUseful = State.Carried switch
             {
                 PowerUp.JumpSpring => vehicle.CanPushOffGround,
-                PowerUp.BoxingGlove => (bool)target,
+                PowerUp.BoxingGlove or PowerUp.Magnet or PowerUp.BeeSwarm => (bool)target,
                 _ => true
             };
             PowerUp used;
@@ -98,16 +128,70 @@ namespace Bumpolino.Simulation
             if (used == PowerUp.OilSlick && !isDecidedByHost) DropOilSlick();
             if (used == PowerUp.JumpSpring) Hop();
             if (used == PowerUp.BoxingGlove) Punch(target);
+            // Only there, because on the other PCs the other Vehicle would forget it again when it takes its own step.
+            if (used == PowerUp.BeeSwarm && !isDecidedByHost) target.State = PowerUpRules.SendBees(target.State, body.position.x, body.position.y, body.position.z);
+            PulledTo = null;
+            if (State.HasMagnet) Pull(deltaTime);
+        }
+
+        /// <summary>
+        /// Everybody notices the scare horn of the others in their own step, instead of being told by its user. So every PC
+        /// comes to the same result, also when it repeats steps.
+        /// </summary>
+        void ListenForHorns()
+        {
+            foreach (var other in All)
+            {
+                if (other == this || !PowerUpRules.HasJustSoundedHorn(other.State)) continue;
+                var way = body.position - other.body.position;
+                if (way.magnitude > ReachOfHorn || Bridge.IsBetweenLevels(way)) continue;
+                State = PowerUpRules.Scare(State);
+                if (!State.IsShielded) vehicle.TakeFright(Vector3.ProjectOnPlane(way, Vector3.up).normalized);
+            }
+        }
+
+        /// <summary>Whoever the bees would fly to. None if that is the Vehicle itself, or if nobody drives there.</summary>
+        internal PowerUps FirstOne()
+        {
+            var first = contest ? contest.First : null;
+            return first && first != vehicle && !first.IsDriverless ? first.GetComponent<PowerUps>() : null;
+        }
+
+        /// <summary>The nearest one in front, unless it is so close that the magnet would let go at once.</summary>
+        internal PowerUps VehicleToPullTo() => VehicleAhead(ReachOfMagnet) is { } target && RoomTo(target) > LeastPull ? target : null;
+
+        /// <summary>m that are left until the magnet lets go.</summary>
+        float RoomTo(PowerUps other) =>
+            Vector3.ProjectOnPlane(other.body.position - body.position, Vector3.up).magnitude - RoomToLetGo * (vehicle.Size + other.vehicle.Size) / 2f;
+
+        /// <summary>Slower and slower on the last few metres, so that it ends without a Bump.</summary>
+        void Pull(float deltaTime)
+        {
+            if (VehicleAhead(ReachOfMagnet) is not { } target) return;
+            var room = RoomTo(target);
+            if (room <= 0f)
+            {
+                State = PowerUpRules.LetGo(State);
+                return;
+            }
+            PulledTo = target.vehicle;
+            var way = Vector3.ProjectOnPlane(target.body.position - body.position, Vector3.up).normalized;
+            var approach = Vector3.Dot(body.linearVelocity - target.body.linearVelocity, way);
+            var allowed = SlowestPull + PullPerMetre * room;
+            var wanted = Mathf.Clamp(approach, Mathf.Min(FastestPull, allowed), allowed);
+            var most = StrengthOfPull * deltaTime;
+            body.AddForce(way * Mathf.Clamp(wanted - approach, -most, most), ForceMode.VelocityChange);
         }
 
         /// <summary>Always up to the same height, however the Vehicle bounces at the moment.</summary>
         void Hop() => body.AddForce(Vector3.up * (SpeedOfHop - body.linearVelocity.y), ForceMode.VelocityChange);
 
         /// <summary>The nearest one in front that has a Driver, whatever its position in the Race. None if it is out of reach or behind a wall.</summary>
-        internal PowerUps VehicleAhead()
+        /// <param name="reach">m</param>
+        internal PowerUps VehicleAhead(float reach = ReachOfGlove)
         {
             PowerUps nearest = null;
-            var least = ReachOfGlove;
+            var least = reach;
             foreach (var other in All)
             {
                 var way = other.body.position - body.position;

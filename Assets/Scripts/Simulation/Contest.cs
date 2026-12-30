@@ -44,6 +44,12 @@ namespace Bumpolino.Simulation
         /// <summary>All Vehicles, from the first to the last. In the order of entering until the light is green, and fixed once it is over.</summary>
         public IReadOnlyList<Vehicle> Standings { get; private set; } = new Vehicle[0];
 
+        /// <summary>Whoever is first among those who are still under way. None before the green light.</summary>
+        internal Vehicle First => Clock.IsRunning ? Standings.FirstOrDefault(IsInContention) : null;
+
+        /// <summary>The Power-Ups that are never in a crate here, because they make no sense in this kind of contest.</summary>
+        internal virtual IReadOnlyCollection<PowerUp> LeftOutPowerUps => Array.Empty<PowerUp>();
+
         /// <summary>A Vehicle takes part now, with the Player Marker of this number.</summary>
         public event Action<Vehicle, int> Entered;
 
@@ -71,6 +77,9 @@ namespace Bumpolino.Simulation
 
         /// <summary>Which of the entries is first, second and so on. Counts through them from 0.</summary>
         private protected abstract IReadOnlyList<int> Order();
+
+        /// <summary>Whether a Vehicle can count as the first one.</summary>
+        private protected virtual bool IsInContention(Vehicle vehicle) => !ProgressOf(vehicle).HasFinished;
 
         /// <summary>Somebody who drives a Vehicle here with the same input as a Player.</summary>
         /// <param name="seed">Makes Bots of the same level differ a little.</param>

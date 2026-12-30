@@ -258,6 +258,33 @@ namespace Bumpolino.Tests
             Assert.That(vehicles[0].transform.localScale.x, Is.GreaterThan(1.4f), "is larger");
         }
 
+        [UnityTest]
+        public IEnumerator A_magnet_and_a_scare_horn_have_their_effect_in_a_network_game()
+        {
+            var controls = new ScriptedControls();
+            game.Host(Port, controls, new ScriptedControls());
+            yield return new WaitForSeconds(0.2f);
+            var vehicles = VehiclesInOrder();
+            var powerUps = vehicles.Select(vehicle => vehicle.GetComponent<PowerUps>()).ToArray();
+            vehicles[1].transform.position = vehicles[0].transform.TransformPoint(0f, 0f, 20f);
+            powerUps[0].TryCollect(PowerUp.Magnet);
+            yield return new WaitForSeconds(0.1f);
+            controls.Input.UsePowerUp = true;
+            for (var waited = 0f; waited < 4f && (waited < 0.5f || powerUps[0].State.HasMagnet); waited += Time.deltaTime) yield return null;
+            Assert.That(Distance(), Is.InRange(3f, 8f), "is pulled up to the other one");
+
+            controls.Input.UsePowerUp = false;
+            powerUps[0].TryCollect(PowerUp.ScareHorn);
+            yield return new WaitForSeconds(0.1f);
+            var before = Distance();
+            controls.Input.UsePowerUp = true;
+            yield return new WaitForSeconds(0.8f);
+            Assert.That(Distance(), Is.GreaterThan(before + 1.5f), "is pushed away");
+            Assert.That(vehicles.Select(vehicle => vehicle.GetComponent<BumpCounter>().BumpsTaken), Is.EqualTo(new[] { 0, 0 }));
+
+            float Distance() => Vector3.Distance(vehicles[0].transform.position, vehicles[1].transform.position);
+        }
+
         [Test]
         public void Every_choice_of_Bots_reaches_the_other_PCs([Values] BotChoice choice, [Values] bool hasBots)
         {

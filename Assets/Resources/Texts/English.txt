@@ -148,6 +148,12 @@ power-up.JumpSpring = Jump Spring
 power-up.JumpSpring.about = Lets you hop over whatever is in the way.
 power-up.BoxingGlove = Boxing Glove
 power-up.BoxingGlove.about = Punches the next Vehicle in front of you aside.
+power-up.Magnet = Magnet
+power-up.Magnet.about = Pulls you up to the next Vehicle in front of you.
+power-up.BeeSwarm = Bee Swarm
+power-up.BeeSwarm.about = Sends angry bees to whoever is first.
+power-up.ScareHorn = Scare Horn
+power-up.ScareHorn.about = Frightens everybody around you away, and bees too.
 
 control.space = Space
 control.enter = Enter

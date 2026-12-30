@@ -59,6 +59,7 @@ All were mixed for this game, from the recordings named here and from synthesise
 | `Start Boost`, `Slip` | Start Boost and slipping | https://opengameart.org/content/supertuxkart-sound-effects | Scribe | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | `Swearing 1`, `Swearing 2`, `Swearing 3`, `Swearing 4`, `Swearing 5`, `Swearing 6`, `Scream 3`, `Giant Car` | Voices of the Drivers and the Giant Car | https://opengameart.org/content/80-cc0-creature-sfx | rubberduck | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | `Rain` | Falling rain | made for this game | | |
+| `Magnet`, `Bee Swarm`, `Bees`, `Scare Horn` | Magnet, Bee Swarm and Scare Horn | made for this game | | |
 | `Cheer 1`, `Cheer 2`, `Loud Cheer 1`, `Loud Cheer 2`, `Funfair Horn` | Spectators and horn of the bumper car rink | made for this game | | |
 | `Scream 1`, `Scream 2`, `Scream 4` | Ejected Drivers | made for this game | | |
 | `Thud` | Ejected Drivers that land | https://opengameart.org/content/100-cc0-metal-and-wood-sfx<br>https://opengameart.org/content/100-cc0-sfx<br>https://opengameart.org/content/fantozzis-footsteps-grasssand-stone | rubberduck, Fantozzi | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |

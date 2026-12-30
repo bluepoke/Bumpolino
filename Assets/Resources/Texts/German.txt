@@ -148,6 +148,12 @@ power-up.JumpSpring = Sprungfeder
 power-up.JumpSpring.about = Lässt dich über alles hüpfen, was im Weg ist.
 power-up.BoxingGlove = Boxhandschuh
 power-up.BoxingGlove.about = Boxt das nächste Fahrzeug vor dir zur Seite.
+power-up.Magnet = Magnet
+power-up.Magnet.about = Zieht dich an das nächste Fahrzeug vor dir heran.
+power-up.BeeSwarm = Bienenschwarm
+power-up.BeeSwarm.about = Schickt wütende Bienen zum Fahrzeug auf Platz eins.
+power-up.ScareHorn = Schreckhupe
+power-up.ScareHorn.about = Verscheucht alle um dich herum, auch Bienen.
 
 control.space = Leertaste
 control.enter = Enter

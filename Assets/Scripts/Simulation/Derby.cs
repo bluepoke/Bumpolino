@@ -65,6 +65,9 @@ namespace Bumpolino.Simulation
         // There are no laps and there is no fuel to count, but the Start Boost and the Reset are those of a Race.
         private protected override RaceEvents StepEntry(RaceEntry entry, float deltaTime) => entry.Step(default, Clock, 0, deltaTime);
 
+        // At the beginning nobody is better than the others.
+        private protected override bool IsInContention(Vehicle vehicle) => ScoreOf(vehicle).Points > 0;
+
         private protected override IReadOnlyList<int> Order() => scores.Order();
     }
 }

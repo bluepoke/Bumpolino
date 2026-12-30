@@ -110,7 +110,7 @@ namespace Bumpolino.Simulation
             Hunt(seconds);
             var goal = secondsLeftOfRunUp > 0f ? PlaceForRunUp() : CrateOnTheWay() ? CrateOnTheWay().transform.position : hunted ? PlaceToHit(hunted) : derby.Arena.Middle;
             var input = DrivePastWhatComesAlong(surroundings.AroundWhatStands(goal));
-            input.UsePowerUp = powerUpSense.WantsToUse(IsTimeForTurbo, seconds);
+            input.UsePowerUp = powerUpSense.WantsToUse(IsTimeForTurbo, IsTimeForTurbo, seconds);
             return input;
         }
 
@@ -222,7 +222,7 @@ namespace Bumpolino.Simulation
             var angle = AngleTo(place);
             var steer = Mathf.Clamp(angle / 20f, -1f, 1f);
             var radius = DistanceTo(place) / (2f * Mathf.Max(0.01f, Mathf.Sin(Mathf.Min(90f, Mathf.Abs(angle)) * Mathf.Deg2Rad)));
-            var speed = Mathf.Max(SlowestTurn, Mathf.Min(vehicle.Stats.topSpeed * (powerUpSense.HasTurbo ? Vehicle.TurboSpeedFactor : 1f), Mathf.Sqrt(vehicle.Stats.grip * derby.Venue.Grip * SafeShareOfGrip * radius)));
+            var speed = Mathf.Max(SlowestTurn, Mathf.Min(vehicle.Stats.topSpeed * (powerUpSense.IsRushing ? Vehicle.TurboSpeedFactor : 1f), Mathf.Sqrt(vehicle.Stats.grip * derby.Venue.Grip * SafeShareOfGrip * radius)));
             if (Mathf.Abs(angle) > 90f) speed = SlowestTurn;
             return new VehicleInput
             {

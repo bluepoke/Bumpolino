@@ -263,3 +263,15 @@ _Avoid_: Jump, trampoline
 **Boxing Glove**:
 A **Power-Up** that pushes the nearest **Vehicle** in front off its line, whatever its position in the **Race**, which counts as a **Bump** that its user has caused. As long as nobody is within reach, or a wall is in between, it is kept.
 _Avoid_: Fist
+
+**Magnet**:
+A **Power-Up** that pulls the **Vehicle** up to the nearest one in front for a short time and lets go just before they touch. It does nothing to the one in front, so a **Shield** does not help against it. As long as nobody is within reach, it is kept.
+_Avoid_: Tractor beam, grappling hook
+
+**Bee Swarm**:
+A **Power-Up** whose bees fly to whoever is first, or in a **Derby** to whoever has the most **Points**, and make the **Driver** wave both arms and steer restlessly for a while. A **Shield** keeps them away and a **Scare Horn** chases them off. Whoever is first keeps it. It is never a **Bump**.
+_Avoid_: Bees, wasps, homing missile
+
+**Scare Horn**:
+A **Power-Up** that pushes everybody close by away and gives them such a fright that they take the foot off the accelerator for a moment. It also chases away the bees of a **Bee Swarm**. It is never a **Bump**.
+_Avoid_: Horn, shock wave

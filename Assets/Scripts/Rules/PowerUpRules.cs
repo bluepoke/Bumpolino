@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 
 namespace Bumpolino.Rules
 {
@@ -20,6 +22,20 @@ namespace Bumpolino.Rules
         public const float SecondsOfSpring = 0.6f;
         public const float SecondsOfPunch = 0.6f;
 
+        /// <summary>At the most. It lets go before that if it gets there.</summary>
+        public const float SecondsOfMagnet = 3f;
+
+        public const float SecondsOfBees = 4f;
+
+        /// <summary>How long the bees need to whoever is first, however far that is.</summary>
+        public const float SecondsOfBeeFlight = 1.2f;
+
+        public const float SecondsOfHorn = 0.7f;
+        public const float SecondsOfScare = 0.5f;
+
+        // Shorter than a step.
+        const float SecondsToNoticeHorn = 0.005f;
+
         /// <summary>How many times as long, wide and high a giant car is.</summary>
         const float SizeOfGiant = 1.6f;
 
@@ -29,21 +45,26 @@ namespace Bumpolino.Rules
         static readonly (PowerUp kind, bool isGood)[] Kinds =
         {
             (PowerUp.Turbo, true), (PowerUp.GiantCar, true), (PowerUp.BoxingGlove, true),
-            (PowerUp.OilSlick, false), (PowerUp.Shield, false), (PowerUp.JumpSpring, false)
+            (PowerUp.OilSlick, false), (PowerUp.Shield, false), (PowerUp.JumpSpring, false),
+            (PowerUp.Magnet, true), (PowerUp.BeeSwarm, true), (PowerUp.ScareHorn, false)
         };
 
         /// <param name="chance">A random number from 0 to 1.</param>
         /// <param name="howFarBack">From 0 for the first one in the Race to 1 for the last one.</param>
-        public static PowerUp Draw(float chance, float howFarBack)
+        /// <param name="leftOut">Those that make no sense in this contest. Never all of them.</param>
+        public static PowerUp Draw(float chance, float howFarBack, IReadOnlyCollection<PowerUp> leftOut = null)
         {
             var advantage = AdvantageOfLast * (2f * howFarBack - 1f);
-            var left = chance * Kinds.Length;
-            foreach (var (kind, isGood) in Kinds)
+            var shares = Kinds.Where(entry => leftOut == null || !leftOut.Contains(entry.kind))
+                .Select(entry => (entry.kind, share: entry.isGood ? 1f + advantage : 1f - advantage)).ToArray();
+            // There can be more good ones than others, or fewer.
+            var left = chance * shares.Sum(entry => entry.share);
+            foreach (var (kind, share) in shares)
             {
-                left -= isGood ? 1f + advantage : 1f - advantage;
+                left -= share;
                 if (left < 0f) return kind;
             }
-            return Kinds[Kinds.Length - 1].kind;
+            return shares[shares.Length - 1].kind;
         }
 
         /// <summary>How many times as large as usual the Vehicle is. Grows and shrinks bit by bit.</summary>
@@ -78,17 +99,28 @@ namespace Bumpolino.Rules
             state.SecondsLeftOfSpring = Math.Max(0f, state.SecondsLeftOfSpring - seconds);
             state.SecondsLeftOfPunch = Math.Max(0f, state.SecondsLeftOfPunch - seconds);
 
+            state.SecondsLeftOfMagnet = Math.Max(0f, state.SecondsLeftOfMagnet - seconds);
+            state.SecondsLeftOfBees = Math.Max(0f, state.SecondsLeftOfBees - seconds);
+            state.SecondsLeftOfHorn = Math.Max(0f, state.SecondsLeftOfHorn - seconds);
+            state.SecondsLeftOfScare = Math.Max(0f, state.SecondsLeftOfScare - seconds);
+
             // They need somebody who drives. The giant car takes a moment to shrink.
             if (!canUse)
             {
-                state.SecondsLeftOfTurbo = 0f;
+                state.SecondsLeftOfTurbo = state.SecondsLeftOfMagnet = state.SecondsLeftOfScare = 0f;
                 state.SecondsLeftOfGiant = Math.Min(state.SecondsLeftOfGiant, SecondsToGrow * ShareOfGiant(state));
             }
 
             var used = isButtonDown && !state.IsButtonDown && canUse && isUseful ? state.Carried : PowerUp.None;
             state.IsButtonDown = isButtonDown;
-            if (used == PowerUp.None) return (state, used);
+            if (used != PowerUp.None) state = Use(state, used);
+            // They have nobody to bother there. Before, a shield may still end in time.
+            if (state.HasBees && (state.IsShielded || !canUse)) state.SecondsLeftOfBees = 0f;
+            return (state, used);
+        }
 
+        static PowerUpState Use(PowerUpState state, PowerUp used)
+        {
             state.Carried = PowerUp.None;
             if (used == PowerUp.Turbo) state.SecondsLeftOfTurbo = SecondsOfTurbo;
             if (used == PowerUp.Shield)
@@ -100,7 +132,44 @@ namespace Bumpolino.Rules
             if (used == PowerUp.GiantCar) state.SecondsLeftOfGiant = SecondsOfGiant - SecondsToGrow * ShareOfGiant(state);
             if (used == PowerUp.JumpSpring) state.SecondsLeftOfSpring = SecondsOfSpring;
             if (used == PowerUp.BoxingGlove) state.SecondsLeftOfPunch = SecondsOfPunch;
-            return (state, used);
+            if (used == PowerUp.Magnet) state.SecondsLeftOfMagnet = SecondsOfMagnet;
+            if (used == PowerUp.ScareHorn)
+            {
+                state.SecondsLeftOfHorn = SecondsOfHorn;
+                state.SecondsLeftOfBees = 0f;
+            }
+            return state;
+        }
+
+        /// <summary>The magnet has pulled the Vehicle close enough.</summary>
+        public static PowerUpState LetGo(PowerUpState state)
+        {
+            state.SecondsLeftOfMagnet = 0f;
+            return state;
+        }
+
+        /// <summary>Somebody has sent bees to the Vehicle. Whoever has some already keeps them for longer.</summary>
+        /// <param name="x">The place in the world where they start, together with y and z.</param>
+        public static PowerUpState SendBees(PowerUpState state, float x, float y, float z)
+        {
+            if (state.AreBeesComing) return state;
+            state.SecondsLeftOfBees = state.HasBees ? SecondsOfBees : SecondsOfBeeFlight + SecondsOfBees;
+            (state.BeesFromX, state.BeesFromY, state.BeesFromZ) = (x, y, z);
+            return state;
+        }
+
+        /// <summary>
+        /// Whether the scare horn was used in the last step of its Vehicle. As every Vehicle steps once in each step, the
+        /// others notice it exactly once, whichever of them comes first, and also when steps are repeated.
+        /// </summary>
+        public static bool HasJustSoundedHorn(PowerUpState state) => state.SecondsLeftOfHorn > SecondsOfHorn - SecondsToNoticeHorn;
+
+        /// <summary>The scare horn of another one was too close.</summary>
+        public static PowerUpState Scare(PowerUpState state)
+        {
+            state.SecondsLeftOfBees = 0f;
+            if (!state.IsShielded) state.SecondsLeftOfScare = SecondsOfScare;
+            return state;
         }
 
         /// <summary>The Vehicle has driven into an oil slick.</summary>
@@ -115,6 +184,7 @@ namespace Bumpolino.Rules
         {
             state.SecondsLeftOfTurbo = state.SecondsLeftOfSlipping = state.SecondsLeftOfGiant = 0f;
             state.SecondsLeftOfSpring = state.SecondsLeftOfPunch = 0f;
+            state.SecondsLeftOfMagnet = state.SecondsLeftOfBees = state.SecondsLeftOfScare = 0f;
             return state;
         }
 
