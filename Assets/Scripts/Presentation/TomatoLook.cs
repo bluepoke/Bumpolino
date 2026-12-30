@@ -10,8 +10,8 @@ namespace Bumpolino.Presentation
     public sealed class TomatoLook : MonoBehaviour
     {
         const float HeightAboveGround = 0.07f;
-        const float SmallestShadow = 0.3f;
-        const float FaintestShadow = 0.45f;
+        const float SmallestShadow = 0.35f;
+        const float FaintestShadow = 0.6f;
         const float SecondsToSpread = 0.12f;
         const float SecondsToFade = 1f;
         const float TurnsPerSecond = 0.9f;

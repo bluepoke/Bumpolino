@@ -11,7 +11,7 @@ namespace Bumpolino.Simulation
     public sealed class Tomato : MonoBehaviour
     {
         /// <summary>m around it that are slippery. Far less than of an oil slick.</summary>
-        public const float Radius = 1.3f;
+        public const float Radius = 1.6f;
 
         static readonly List<Tomato> AllThere = new List<Tomato>();
 

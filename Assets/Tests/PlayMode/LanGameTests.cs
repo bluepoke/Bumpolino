@@ -344,6 +344,19 @@ namespace Bumpolino.Tests
             Assert.That(Vector3.Distance(players[0].transform.position, place), Is.LessThan(0.01f));
             Assert.That(race.PlayerNumberOf(players[1]), Is.EqualTo(2));
 
+            var balloon = players[0].GetComponent<Balloon>();
+            Assert.That(balloon.Above, Is.EqualTo(players[1]), "of the same PC");
+            devices.Set(gamepads[0].leftStick, Vector2.right);
+            yield return WaitUntil(() => balloon.Above != players[1], 1f);
+            yield return WaitUntil(() => balloon.ShareOfTomato == 1f, 3f);
+            devices.Press(gamepads[0].buttonSouth);
+            yield return WaitUntil(() => Tomato.All.Count == 1, 1f);
+            var tomato = Tomato.All[0];
+            Assert.That(tomato.GetComponent<GhostObject>(), Is.Not.Null, "it is shared");
+            Assert.That(tomato.Thrower, Is.EqualTo(race.MarkerOf(players[0])));
+            yield return WaitUntil(() => tomato.HasLanded, 1.5f);
+            yield return WaitUntil(() => Tomato.All.Count == 0, 6f);
+
             // Now the one of the lost PC.
             yield return Lead(race, race.StillIn.Where(vehicle => vehicle != players[1]).ToArray());
             yield return WaitUntil(() => players[1].IsOut, 3f);

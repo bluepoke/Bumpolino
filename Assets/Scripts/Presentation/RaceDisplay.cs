@@ -18,7 +18,7 @@ namespace Bumpolino.Presentation
     {
         const float SecondsGreenIsShown = 1.5f;
         const float SecondsOutIsShown = 2.5f;
-        const float SecondsBalloonIsShown = 6f;
+        const float SecondsBalloonIsShown = 4.5f;
 
         // Of the plate for the winner of a Cup, as in its style.
         const float ShareOfWidth = 0.96f;
