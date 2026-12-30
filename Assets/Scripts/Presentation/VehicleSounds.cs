@@ -127,6 +127,7 @@ namespace Bumpolino.Presentation
             float timeOfRefuelling = float.NegativeInfinity;
             float fuel;
             bool wasBoosted;
+            bool wasOut;
 
             public Ears(VehicleSounds sounds, Vehicle vehicle)
             {
@@ -152,6 +153,11 @@ namespace Bumpolino.Presentation
 
             public void Listen(RaceProgress progress)
             {
+                if (vehicle.IsOut)
+                {
+                    ListenToEjectorSeat(progress);
+                    return;
+                }
                 if (progress.SecondsLeftOfStartBoost > 0f && !wasBoosted) Play(Sound.StartBoost);
                 ListenToDriver();
                 ListenToPowerUps();
@@ -160,6 +166,18 @@ namespace Bumpolino.Presentation
                     timeOfRefuelling = Time.time;
                     if (progress.Fuel >= 1f) Play(Sound.TankFull);
                 }
+                Remember(progress);
+            }
+
+            /// <summary>Whatever else has just ended with it is not to be heard.</summary>
+            void ListenToEjectorSeat(RaceProgress progress)
+            {
+                if (!wasOut)
+                {
+                    Play(Sound.EjectorSeat);
+                    Say(Sound.Scream);
+                }
+                carried.Follow(PowerUp.None);
                 Remember(progress);
             }
 
@@ -195,6 +213,7 @@ namespace Bumpolino.Presentation
                 powers = powerUps.State;
                 fuel = progress.Fuel;
                 wasBoosted = progress.SecondsLeftOfStartBoost > 0f;
+                wasOut = vehicle.IsOut;
             }
 
             void Hear(BumpCounter.Hit hit) => sounds.Hear(vehicle, hit);

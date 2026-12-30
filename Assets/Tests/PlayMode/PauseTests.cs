@@ -184,6 +184,24 @@ namespace Bumpolino.Tests
         }
 
         [UnityTest]
+        public IEnumerator Whoever_is_out_of_a_Knockout_can_still_pause_and_restart_it()
+        {
+            yield return StartRace(bots: BotChoice.Easy, contest: ContestKind.Knockout);
+            yield return LetBotsIn();
+            TestScene.StartRace(Race);
+            var progress = Race.ProgressOf(Player);
+            (progress.OutAtPosition, progress.WentOutAt) = (8, 0f);
+            Race.Accept(Player, progress, 8);
+            Assert.That(Player.IsOut, Is.True);
+            yield return null;
+
+            var interrupted = Race;
+            yield return Choose("Restart the Knockout");
+            Assert.That(Race, Is.Not.SameAs(interrupted));
+            Assert.That((Race.Kind, Race.Clock.Phase, Player.IsOut), Is.EqualTo((ContestKind.Knockout, RacePhase.Gathering, false)));
+        }
+
+        [UnityTest]
         public IEnumerator A_network_game_goes_on_and_everybody_can_choose_what_is_up_to_them()
         {
             yield return StartRace();
@@ -250,10 +268,10 @@ namespace Bumpolino.Tests
             Assert.That(Menu.worldBound.height, Is.EqualTo(Lines).Within(1f));
         }
 
-        IEnumerator StartRace(int laps = 5, BotChoice? bots = null, Cup cup = null, DeviceShare? share = null)
+        IEnumerator StartRace(int laps = 5, BotChoice? bots = null, Cup cup = null, DeviceShare? share = null, ContestKind contest = ContestKind.Race)
         {
             var player = new PlayerChoice(share ?? new DeviceShare(gamepad));
-            new RaceSetup(new[] { player }, new GameOptions { Track = "RaceCircuit", Laps = laps, Bots = bots }, cup).StartRace();
+            new RaceSetup(new[] { player }, new GameOptions { Contest = contest, Track = "RaceCircuit", Laps = laps, Bots = bots }, cup).StartRace();
             yield return null;
             yield return null;
             Assert.That(Object.FindAnyObjectByType<LocalPlayers>().Vehicles.Count, Is.EqualTo(1));

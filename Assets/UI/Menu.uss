@@ -507,6 +507,11 @@
     background-color: rgba(32, 44, 70, 0.9);
 }
 
+/* Where there are more of them. */
+.help-cards.four > .help-card {
+    width: 23.6%;
+}
+
 .help-picture {
     align-items: center;
     justify-content: center;
@@ -532,6 +537,14 @@
     background-image: url("project://database/Assets/Textures/Help/Guide%20Arch.png");
 }
 
+.landing-mark {
+    background-image: url("project://database/Assets/Textures/Help/Landing%20Mark.png");
+}
+
+.kraken {
+    background-image: url("project://database/Assets/Textures/Help/Kraken.png");
+}
+
 .derby-bump {
     background-image: url("project://database/Assets/Textures/Help/Derby%20Bump.png");
 }
@@ -542,6 +555,18 @@
 
 .derby-three-minutes {
     background-image: url("project://database/Assets/Textures/Help/Derby%20Arena.png");
+}
+
+.knockout-last-one {
+    background-image: url("project://database/Assets/Textures/Help/Knockout%20Last.png");
+}
+
+.knockout-ejector-seat {
+    background-image: url("project://database/Assets/Textures/Help/Knockout%20Ejector%20Seat.png");
+}
+
+.knockout-one-left {
+    background-image: url("project://database/Assets/Textures/Help/Knockout%20Winner.png");
 }
 
 .help-moment {

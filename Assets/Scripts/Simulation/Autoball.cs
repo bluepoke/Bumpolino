@@ -51,6 +51,8 @@ namespace Bumpolino.Simulation
 
         public override Venue Venue => arena;
 
+        public override ContestKind Kind => ContestKind.Autoball;
+
         public override IVehicleControls NewBot(Vehicle vehicle, BotLevel level, int seed) => new AutoballBot(vehicle, this, level, seed);
 
         public Team TeamOf(Vehicle vehicle) => ScoreOf(vehicle).Team;

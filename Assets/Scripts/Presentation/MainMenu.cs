@@ -22,7 +22,7 @@ namespace Bumpolino.Presentation
 
         static readonly BotChoice?[] BotChoices = { null, BotChoice.Easy, BotChoice.Medium, BotChoice.Hard, BotChoice.Mixed };
 
-        static readonly ContestKind[] ContestKinds = { ContestKind.Race, ContestKind.Derby, ContestKind.Autoball };
+        static readonly ContestKind[] ContestKinds = { ContestKind.Race, ContestKind.Derby, ContestKind.Autoball, ContestKind.Knockout };
         static readonly WeatherChoice[] WeatherChoices = { WeatherChoice.Sun, WeatherChoice.Rain, WeatherChoice.Night, WeatherChoice.Random };
 
         /// <summary>Closes the game. Tests, which would end with it, put something else here.</summary>
@@ -160,8 +160,8 @@ namespace Bumpolino.Presentation
         {
             var list = racePage.Q("rows");
             AddOption("contest", () => ShowsOptions, () => Texts.Get($"contest.{Settled.Contest}"), steps => Settled.Contest = Next(ContestKinds, Settled.Contest, steps));
-            AddOption("cup", () => ShowsOptions && Settled.Contest != ContestKind.Autoball, () => Texts.Get(Settled.IsCup ? "menu.on" : "menu.off"), _ => Settled.IsCup = !Settled.IsCup);
-            AddOption("track", () => ShowsOptions && !Settled.IsCup && Settled.Contest == ContestKind.Race, () => Texts.Get($"track.{Settled.Track}"), steps => Settled.Track = Next(tracks, Settled.Track, steps));
+            AddOption("cup", () => ShowsOptions && GameOptions.HasCup(Settled.Contest), () => Texts.Get(Settled.IsCup ? "menu.on" : "menu.off"), _ => Settled.IsCup = !Settled.IsCup);
+            AddOption("track", () => ShowsOptions && !Settled.IsCup && Settled.Contest is ContestKind.Race or ContestKind.Knockout, () => Texts.Get($"track.{Settled.Track}"), steps => Settled.Track = Next(tracks, Settled.Track, steps));
             AddOption("arena", () => ShowsOptions && !Settled.IsCup && Settled.Contest == ContestKind.Derby, () => Texts.Get($"arena.{Settled.Arena}"), steps => Settled.Arena = Next(arenas, Settled.Arena, steps));
             AddOption("weather", () => ShowsOptions, () => Texts.Get($"weather.{Settled.Weather}"), steps => Settled.Weather = Next(WeatherChoices, Settled.Weather, steps));
             AddOption("laps", () => ShowsOptions && Settled.Contest == ContestKind.Race, () => Settled.Laps.ToString(), steps => Settled.Laps += steps);

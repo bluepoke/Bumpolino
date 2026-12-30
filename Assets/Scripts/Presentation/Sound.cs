@@ -51,6 +51,15 @@ namespace Bumpolino.Presentation
 
         /// <summary>The bees take off.</summary>
         BeeSwarm,
-        ScareHorn
+        ScareHorn,
+
+        /// <summary>Throws somebody out of a Knockout.</summary>
+        EjectorSeat,
+
+        /// <summary>Of the Fort in the pirate harbour.</summary>
+        FortCannon,
+
+        /// <summary>A cannonball lands on the road.</summary>
+        CannonballImpact
     }
 }

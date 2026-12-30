@@ -52,22 +52,15 @@ namespace Bumpolino.Presentation
                 enabled = false;
                 return;
             }
-            again.text = NetworkPlay.Together is not { IsLeader: false } waiting ? Texts.Get(Again)
+            again.text = NetworkPlay.Together is not { IsLeader: false } waiting ? Again
                 : waiting is { IsOnServer: true, Leader: var (number, name) } ? Texts.Get("race.wait-for", Texts.NameOf(name, number)) : Texts.Get("race.wait");
             menu.text = Texts.Get(NetworkPlay.Together is not { } game ? "race.menu" : game.IsLeader ? "race.lobby" : "race.leave");
             again.EnableInClassList("selected", !isMenuSelected);
             menu.EnableInClassList("selected", isMenuSelected);
         }
 
-        // There is no Cup of Autoball.
-        string Again => race is Autoball ? "autoball.again" : (RaceSetup.Current?.Stage, race is Derby) switch
-        {
-            (null, false) => "race.again",
-            (null, true) => "derby.again",
-            ({ IsLastRace: true }, _) => "cup.again",
-            (_, false) => "cup.next",
-            (_, true) => "cup.next-derby"
-        };
+        string Again => RaceSetup.Current?.Stage is not { } stage ? Texts.Get(race.Kind, "again")
+            : Texts.Get(stage.IsLastRace ? "cup.again" : race is Derby ? "cup.next-derby" : "cup.next");
 
         void LeadOn()
         {

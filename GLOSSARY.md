@@ -11,7 +11,7 @@ A human who controls exactly one **Vehicle**. Several **Players** can share one 
 _Avoid_: Client, user, participant
 
 **Bot**:
-A computer-controlled opponent that fills a free place in a **Race** or a **Derby**.
+A computer-controlled opponent that fills a free place in a **Race**, a **Derby** or a **Knockout**.
 _Avoid_: AI, NPC, CPU
 
 **Driver**:
@@ -23,7 +23,7 @@ A computer with its screen, shared by one to four **Players**.
 _Avoid_: Client, machine, station
 
 **Host**:
-The **PC** that opens a network game on the LAN and decides what happens in the **Race** or **Derby**. A game on the **Server** has none.
+The **PC** that opens a network game on the LAN and decides what happens in the **Race**, **Derby** or **Knockout**. A game on the **Server** has none.
 _Avoid_: Server
 
 **Server**:
@@ -53,7 +53,7 @@ _Avoid_: Lobby ID, password
 ### World
 
 **Vehicle**:
-What a **Player** or **Bot** drives in a **Race** or a **Derby**.
+What a **Player** or **Bot** drives in a **Race**, a **Derby** or a **Knockout**.
 _Avoid_: Car, kart
 
 **Vehicle Model**:
@@ -73,7 +73,7 @@ An enclosed open space without a road, on which a **Derby** is driven or **Autob
 _Avoid_: Level, map, battle track
 
 **Setting**:
-The themed world of a **Track** or an **Arena**: race circuit, desert, beach, city, mountains, forest, scrapyard, bumper car rink or stadium.
+The themed world of a **Track** or an **Arena**: race circuit, desert, beach, city, mountains, forest, pirate harbour, scrapyard, bumper car rink or stadium.
 _Avoid_: Theme, environment, biome
 
 ### View
@@ -83,7 +83,7 @@ The view zoomed out the furthest, in which the whole **Track** or **Arena** fits
 _Avoid_: Overview, wide shot
 
 **Shared Zoom**:
-The view of one **PC** that follows its own **Players** and always shows all of them with as much of the road ahead as they need to find their way. It swings to the side that the road leads to, and rises towards the **Full Track View** the further apart they are. In an **Arena** it shows what is all around each of them instead and does not swing. In **Autoball** it also always shows the **Ball**.
+The view of one **PC** that follows its own **Players** and always shows all of them with as much of the road ahead as they need to find their way. It swings to the side that the road leads to, and rises towards the **Full Track View** the further apart they are. **Players** who are out of a **Knockout** no longer count, and once all of them are, it follows the others who are still in. In an **Arena** it shows what is all around each of them instead and does not swing. In **Autoball** it also always shows the **Ball**.
 _Avoid_: Follow camera, auto zoom
 
 **Split Screen**:
@@ -120,12 +120,16 @@ _Avoid_: Football
 What the **Ball** has to get into, and what a **Team** is given for it. It belongs to the one of the scoring **Team** who has touched the **Ball** last, and is an own **Goal** if nobody of them has lately.
 _Avoid_: Net, score
 
+**Knockout**:
+A contest on a **Track** in which the last **Vehicle** of every lap is out. When all others have finished the lap, an ejector seat takes its **Driver** away, and the **Vehicle** is gone, which is no **Crash**. The last one left wins. It has one lap less than **Vehicles**, no refuelling and no **Cup**.
+_Avoid_: Elimination, last man standing
+
 **Cup**:
 A series of **Races**, one on every **Track**, or of **Derbies**, one in every **Arena**, in which points for the position in each decide the overall winner.
 _Avoid_: Tournament, championship, season
 
 **Award**:
-The funny title that every **Player** gets after a **Race** or a **Derby**, or after the last one of a **Cup** for all of them, with the number it was given for. Each is given once, only several can be a Clean Driver. **Bots** get none.
+The funny title that every **Player** gets after a **Race**, a **Derby** or a **Knockout**, or after the last one of a **Cup** for all of them, with the number it was given for. Each is given once, only several can be a Clean Driver. **Bots** get none.
 _Avoid_: Prize, achievement, trophy
 
 **Checkpoint**:
@@ -197,7 +201,7 @@ The short burst of speed for a **Player** who accelerates at the right moment of
 _Avoid_: Turbo start, turbo
 
 **Pause Menu**:
-What any **Player** can open during a **Race** or a **Derby** to interrupt it. On a single **PC** everything stands still meanwhile, and it can be restarted. A network game goes on without input for the **Vehicles** of that **PC**, which can leave, and the **Leader** can end the **Race** for all.
+What any **Player** can open during a **Race**, a **Derby** or a **Knockout** to interrupt it. On a single **PC** everything stands still meanwhile, and it can be restarted. A network game goes on without input for the **Vehicles** of that **PC**, which can leave, and the **Leader** can end the **Race** for all.
 _Avoid_: Break, options, in-game menu
 
 ### Collisions
@@ -225,15 +229,23 @@ The way that a moving **Obstacle** takes apart from the road, such as the rails 
 _Avoid_: Path, rail line
 
 **Loose Obstacle**:
-A small **Obstacle** that can be pushed away and stays where it lands for the rest of the **Race** or **Derby**.
+A small **Obstacle** that can be pushed away and stays where it lands for the rest of the **Race**, **Derby** or **Knockout**.
 _Avoid_: Decoration, prop
+
+**Cannonball**:
+A moving **Obstacle** that a fort fires at the road, over and over in the same rhythm and at the same place. It only hits whoever is where it lands.
+_Avoid_: Bullet, bomb, projectile
+
+**Landing Mark**:
+The red ring and the growing shadow on the road that show where a **Cannonball** is about to land. Nothing collides with it.
+_Avoid_: Target, crosshair
 
 **Puddle**:
 A wet place on the road that is slippery and slows a **Vehicle** down a little. It is not an **Obstacle**, because nothing collides with it. In the rain a **Track** has a few more of them, and an **Arena** has some too.
 _Avoid_: Water, wet patch
 
 **Weather**:
-Whether the sun shines, it rains or it is night during a **Race** or a **Derby**. It is an option like the number of laps, can be drawn at random, and does not change before the end. In the rain **Vehicles** have less grip. The night is only for the eye: it is bright, and **Vehicles** drive as in the sun. In an **Arena** with a roof it never rains.
+Whether the sun shines, it rains or it is night during a **Race**, a **Derby** or a **Knockout**. It is an option like the number of laps, can be drawn at random, and does not change before the end. In the rain **Vehicles** have less grip. The night is only for the eye: it is bright, and **Vehicles** drive as in the sun. In an **Arena** with a roof it never rains.
 _Avoid_: Time of day, condition
 
 **Scenery**:

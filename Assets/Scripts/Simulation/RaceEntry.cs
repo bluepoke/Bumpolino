@@ -93,7 +93,7 @@ namespace Bumpolino.Simulation
             (Progress, events) = RaceRules.Step(configuration, clock, Progress, facts, deltaTime);
             if (events.HasFlag(RaceEvents.CheckpointMissed)) Counts.CheckpointsMissed++;
             // Whoever has finished may wait wherever they like.
-            if (clock.IsRunning && !Progress.HasFinished) CountSeconds(deltaTime);
+            if (clock.IsRunning && !Progress.HasFinished && !Progress.IsOut) CountSeconds(deltaTime);
             AffectVehicle(clock);
             return events;
         }
@@ -105,7 +105,7 @@ namespace Bumpolino.Simulation
             if (Vehicle.IsBesideRoad) Counts.SecondsBesideRoad += deltaTime;
         }
 
-        /// <summary>Takes over what the Host has decided.</summary>
+        /// <summary>Takes over what the Host or the rules of the Knockout have decided.</summary>
         public void Accept(RaceProgress progress, RaceClock clock)
         {
             Progress = progress;
@@ -118,6 +118,10 @@ namespace Bumpolino.Simulation
             Vehicle.IsBoosted = Progress.SecondsLeftOfStartBoost > 0f;
             Vehicle.IsLimping = Progress.IsLimping;
         }
+
+        /// <summary>Takes the Vehicle out of the contest, or back into it if it was not out after all.</summary>
+        public void ShowWhetherOut(double secondsSinceGreen) =>
+            Vehicle.SecondsOut = Progress.IsOut ? Mathf.Max(0f, (float)(secondsSinceGreen - Progress.WentOutAt)) : (float?)null;
 
         /// <summary>How far it has got since the last Checkpoint that counts. A shortcut gains nothing.</summary>
         public float MetresGained(Track track, RaceConfiguration configuration)

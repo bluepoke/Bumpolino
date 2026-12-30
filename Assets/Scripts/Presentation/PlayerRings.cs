@@ -59,17 +59,18 @@ namespace Bumpolino.Presentation
                 var radius = FuelRing.Radius * players.Vehicles[i].Size;
                 var progress = race.ProgressOf(players.Vehicles[i]);
                 view.Claim(rings[i].gameObject);
-                rings[i].gameObject.SetActive(race is Race { HasRefuelling: true } && !isOver && !progress.HasFinished);
+                rings[i].gameObject.SetActive(race is Race { HasRefuelling: true } && !isOver && !progress.HasFinished && !progress.IsOut);
                 if (rings[i].gameObject.activeSelf) rings[i].Show(middle, beginning, radius, progress.Fuel, progress.IsLowOnFuel);
 
                 var number = (Label)numbers[i];
                 // Whoever finishes last would never see the badge otherwise.
-                Show(number, race is not Autoball && (!isOver || progress.HasFinished));
+                Show(number, race is not Autoball && !progress.IsOut && (!isOver || progress.HasFinished));
                 ShowPosition(number, i, progress.HasFinished);
                 if (progress.IsLimping) number.text = "";
                 number.EnableInClassList("empty", progress.IsLimping);
                 number.visible = !progress.IsLimping || FuelBlink.IsLit;
                 var place = Put(number, numbers.layout.size, view.Camera, view.Camera.WorldToViewportPoint(Ground.Beside(Ground.At(middle), middle + beginning * radius).point));
+                if (progress.IsOut) continue;
                 ringsOnScreen[view == views[0] ? 0 : 1][players.Vehicles[i]] = new RingOnScreen(rings[i].gameObject.activeSelf ? AreaOf(middle, radius + FuelRing.Width / 2f, numbers.layout.size, view.Camera) : default, place);
             }
             for (var i = 0; i < views.Count; i++)
@@ -122,6 +123,7 @@ namespace Bumpolino.Presentation
             number.EnableInClassList("finished", hasFinished);
             for (var i = 0; i < Medals.Length; i++) number.EnableInClassList(Medals[i], hasFinished && position == i + 1);
             number.EnableInClassList("first", position == 1);
+            number.EnableInClassList("threatened", race is Race { LastOne: var last } && last == players.Vehicles[player]);
             var share = Mathf.Clamp01((Time.time - shown[player].changedAt) / SecondsToGrow);
             number.style.scale = Vector2.one * Mathf.Lerp(LargestWhenChanged, 1f, share);
         }

@@ -22,6 +22,9 @@ namespace Bumpolino.Simulation
         /// <summary>m from the front to the back.</summary>
         public float Length { get; private set; }
 
+        /// <summary>m from one side to the other.</summary>
+        public float Width { get; private set; }
+
         /// <summary>m that something reaches further from its middle than a Vehicle does, such as a tram.</summary>
         internal static float ReachBeyondVehicle(Rigidbody body) =>
             body.TryGetComponent<TimedObstacle>(out var timed) ? Mathf.Max(0f, timed.Length - UsualLength) / 2f : 0f;
@@ -29,7 +32,8 @@ namespace Bumpolino.Simulation
         protected override void Awake()
         {
             body = GetComponent<Rigidbody>();
-            Length = GetComponent<BoxCollider>().size.z;
+            var size = GetComponent<BoxCollider>().size;
+            (Width, Length) = (size.x, size.z);
             var start = PoseAt(0d);
             transform.SetPositionAndRotation(start.position, start.rotation);
             base.Awake();
@@ -41,6 +45,13 @@ namespace Bumpolino.Simulation
         /// <summary>Where it will be.</summary>
         /// <param name="seconds">From now on.</param>
         public Pose PoseIn(float seconds) => PoseAt(SecondsOnTheWay + seconds);
+
+        /// <summary>Whether anybody can run into it then.</summary>
+        /// <param name="seconds">From now on.</param>
+        public bool CanBeHitIn(float seconds) => CanBeHitAt(SecondsOnTheWay + seconds);
+
+        /// <param name="seconds">Since it set off.</param>
+        protected virtual bool CanBeHitAt(double seconds) => true;
 
         /// <summary>Whether it goes back to the beginning between two times without driving there.</summary>
         protected virtual bool JumpsBetween(double from, double to) => false;

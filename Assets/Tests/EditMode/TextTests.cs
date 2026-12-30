@@ -39,7 +39,7 @@ namespace Bumpolino.Tests
         public void Every_text_that_the_code_names_exists()
         {
             var asked = Directory.GetFiles("Assets/Scripts", "*.cs", SearchOption.AllDirectories)
-                .SelectMany(file => Regex.Matches(File.ReadAllText(file), "\"((?:menu|race|derby|autoball|cup|help|title|award)\\.[a-z-]+|player|bot|language)\"").Select(match => match.Groups[1].Value)).Distinct().ToArray();
+                .SelectMany(file => Regex.Matches(File.ReadAllText(file), "\"((?:menu|race|derby|autoball|knockout|cup|help|title|award)\\.[a-z-]+|player|bot|language)\"").Select(match => match.Groups[1].Value)).Distinct().ToArray();
             Assert.That(asked, Is.Not.Empty);
             Assert.That(asked, Is.SubsetOf(TextsIn("English").Keys));
         }
@@ -58,7 +58,7 @@ namespace Bumpolino.Tests
         public void Every_kind_of_contest_has_a_name_and_can_be_started()
         {
             var kinds = System.Enum.GetNames(typeof(ContestKind));
-            Assert.That(kinds.SelectMany(kind => new[] { $"contest.{kind}", $"contest.{kind}.start" }), Is.SubsetOf(TextsIn("English").Keys));
+            Assert.That(kinds.SelectMany(kind => new[] { $"contest.{kind}", $"contest.{kind}.start", $"{kind.ToLowerInvariant()}.starts-in", $"{kind.ToLowerInvariant()}.again", $"{kind.ToLowerInvariant()}.restart" }), Is.SubsetOf(TextsIn("English").Keys));
         }
 
         [Test]

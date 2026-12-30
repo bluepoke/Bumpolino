@@ -22,7 +22,7 @@ namespace Bumpolino.Simulation
         const float RoomBesideScenery = 1.7f;
 
         // m from the middle of an Obstacle to its end that it may have without needing more room.
-        const float HalfOfUsual = 1.5f;
+        internal const float HalfOfUsual = 1.5f;
         const float MetresToSeeFixed = 20f;
 
         static readonly Collider[] Found = new Collider[64];

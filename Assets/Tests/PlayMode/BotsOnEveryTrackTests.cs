@@ -12,7 +12,7 @@ using UnityEngine.TestTools;
 namespace Bumpolino.Tests
 {
     /// <summary>Whole Races of Bots on every Track but the race circuit, which has its own tests.</summary>
-    [TestFixture("City"), TestFixture("Desert"), TestFixture("Beach"), TestFixture("Mountains"), TestFixture("Forest")]
+    [TestFixture("City"), TestFixture("Desert"), TestFixture("Beach"), TestFixture("Mountains"), TestFixture("Forest"), TestFixture("PirateHarbour")]
     public class BotsOnEveryTrackTests
     {
         readonly string scene;

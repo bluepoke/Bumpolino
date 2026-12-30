@@ -10,7 +10,7 @@ using static Bumpolino.Presentation.Elements;
 
 namespace Bumpolino.Presentation
 {
-    /// <summary>Explains on several pages how to drive, what the Power-Ups do, how the Vehicle Models differ, what else to know before the first Race and what a Derby is.</summary>
+    /// <summary>Explains on several pages how to drive, what the Power-Ups do, how the Vehicle Models differ, what else to know before the first Race and what a Derby and a Knockout are.</summary>
     sealed class HelpScreen
     {
         const int LampsOfLights = 3;
@@ -27,7 +27,7 @@ namespace Bumpolino.Presentation
             this.screen = screen;
             this.actions = actions;
             this.models = models;
-            pages = new (string, Action<VisualElement>)[] { ("help.controls", AddControls), ("help.power-ups", AddPowerUps), ("help.vehicles", AddVehicles), ("help.race", AddGoodToKnow), ("help.derby", AddDerby) };
+            pages = new (string, Action<VisualElement>)[] { ("help.controls", AddControls), ("help.power-ups", AddPowerUps), ("help.vehicles", AddVehicles), ("help.race", AddGoodToKnow), ("help.derby", AddDerby), ("help.knockout", AddKnockout) };
         }
 
         public bool IsOnLastPage => page == pages.Length - 1;
@@ -105,6 +105,7 @@ namespace Bumpolino.Presentation
         static void AddGoodToKnow(VisualElement page)
         {
             page.AddToClassList("help-cards");
+            page.AddToClassList("four");
             var refuelling = Card(page, "refuelling");
             Picture(refuelling, "fuel-ring");
             Picture(refuelling, "refuelling-bay");
@@ -117,15 +118,24 @@ namespace Bumpolino.Presentation
             Picture(guide, "guide-arrow");
             Picture(guide, "guide-arch");
             AddTexts(guide, "help.checkpoint-guide");
+            var harbour = Card(page, "cannonballs");
+            Picture(harbour, "landing-mark");
+            Picture(harbour, "kraken");
+            AddTexts(harbour, "help.cannonballs");
         }
 
-        static void AddDerby(VisualElement page)
+        static void AddDerby(VisualElement page) => AddPictures(page, "derby", "bump", "crash", "three-minutes");
+
+        static void AddKnockout(VisualElement page) => AddPictures(page, "knockout", "last-one", "ejector-seat", "one-left");
+
+        /// <summary>A card with a picture and a text for each.</summary>
+        static void AddPictures(VisualElement page, string contest, params string[] cards)
         {
             page.AddToClassList("help-cards");
-            foreach (var about in new[] { "bump", "crash", "three-minutes" })
+            foreach (var about in cards)
             {
                 var card = Card(page, about);
-                Picture(card, $"derby-{about}");
+                Picture(card, $"{contest}-{about}");
                 AddTexts(card, $"help.{about}");
             }
         }

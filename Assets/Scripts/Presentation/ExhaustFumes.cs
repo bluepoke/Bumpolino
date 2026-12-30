@@ -21,6 +21,12 @@ namespace Bumpolino.Presentation
         // m from the middle of the Vehicle, close enough for every Vehicle Model without a chimney.
         static readonly Vector3[] Exhausts = { new Vector3(-0.35f, -0.32f, -2f), new Vector3(0.35f, -0.32f, -2f) };
 
+        // Of a Vehicle that is thrown out of a Knockout, and of its ejector seat.
+        const int PuffsToVanish = 45;
+        const float SecondsToVanish = 0.5f;
+        const float PuffsPerSecondOfSeat = 70f;
+
+        readonly HashSet<Vehicle> vanished = new HashSet<Vehicle>();
         readonly Dictionary<Vehicle, float> due = new Dictionary<Vehicle, float>();
         ParticleSystem puffs;
         Vehicle[] vehicles = new Vehicle[0];
@@ -38,11 +44,17 @@ namespace Bumpolino.Presentation
                 vehicles = FindObjectsByType<Vehicle>();
             }
             foreach (var vehicle in vehicles)
-                if (vehicle && HasRunningEngine(vehicle)) Puff(vehicle);
+            {
+                if (!vehicle) continue;
+                if (HasRunningEngine(vehicle)) Puff(vehicle);
+                if (!vehicle.IsOut) vanished.Remove(vehicle);
+                else if (vanished.Add(vehicle) && vehicle.SecondsOut < SecondsToVanish) Vanish(vehicle.transform.position);
+                if (vehicle.TryGetComponent<EjectorSeat>(out var seat) && seat.IsFlying) FollowSeat(vehicle, seat.Rocket);
+            }
         }
 
         /// <summary>Not with an empty tank, and with a Turbo there are flames instead.</summary>
-        static bool HasRunningEngine(Vehicle vehicle) => vehicle.isActiveAndEnabled && !vehicle.Model.IsElectric && !vehicle.IsLimping && !vehicle.IsBoosted;
+        static bool HasRunningEngine(Vehicle vehicle) => vehicle.isActiveAndEnabled && !vehicle.IsOut && !vehicle.Model.IsElectric && !vehicle.IsLimping && !vehicle.IsBoosted;
 
         void Puff(Vehicle vehicle)
         {
@@ -59,18 +71,37 @@ namespace Bumpolino.Presentation
         }
 
         /// <summary>Bright enough to be seen on a dark road from far above, and quickly on its way up, so that the Driver stays easy to see.</summary>
-        void EmitFromChimney(Vehicle vehicle, Vector3 velocity, bool isAccelerating)
+        void EmitFromChimney(Vehicle vehicle, Vector3 velocity, bool isAccelerating) =>
+            EmitSmoke(vehicle.transform.TransformPoint(vehicle.Model.ChimneyTip), velocity * ShareOfSpeedKept + Vector3.up * Random.Range(2.2f, 3f),
+                Random.Range(0.6f, 0.9f), Random.Range(1f, 1.2f) * (isAccelerating ? 1.4f : 1f) * vehicle.Size, Random.Range(0.75f, 0.95f));
+
+        /// <summary>A cloud in the place of a Vehicle that is not there any more.</summary>
+        void Vanish(Vector3 place)
         {
-            var grey = Random.Range(0.75f, 0.95f);
-            puffs.Emit(new ParticleSystem.EmitParams
+            for (var i = 0; i < PuffsToVanish; i++)
             {
-                position = vehicle.transform.TransformPoint(vehicle.Model.ChimneyTip),
-                velocity = velocity * ShareOfSpeedKept + Vector3.up * Random.Range(2.2f, 3f),
-                startLifetime = Random.Range(0.6f, 0.9f),
-                startSize = Random.Range(1f, 1.2f) * (isAccelerating ? 1.4f : 1f) * vehicle.Size,
-                startColor = WeatherLook.InThisLight(new Color(grey, grey, grey, 0.8f))
-            }, 1);
+                var way = Random.insideUnitSphere;
+                way.y = Mathf.Abs(way.y);
+                EmitSmoke(place + way * 1.6f, way * Random.Range(1.5f, 5f), Random.Range(0.9f, 1.7f), Random.Range(2.2f, 4f), Random.Range(0.75f, 0.95f));
+            }
         }
+
+        void FollowSeat(Vehicle vehicle, Vector3 rocket)
+        {
+            due.TryGetValue(vehicle, out var count);
+            for (count += Time.deltaTime * PuffsPerSecondOfSeat; count >= 1f; count--)
+                EmitSmoke(rocket + Random.insideUnitSphere * 0.3f, Vector3.down * Random.Range(1f, 4f) + Random.insideUnitSphere, Random.Range(0.6f, 1.1f), Random.Range(1f, 1.7f), Random.Range(0.7f, 0.9f));
+            due[vehicle] = count;
+        }
+
+        void EmitSmoke(Vector3 place, Vector3 velocity, float seconds, float size, float grey) => puffs.Emit(new ParticleSystem.EmitParams
+        {
+            position = place,
+            velocity = velocity,
+            startLifetime = seconds,
+            startSize = size,
+            startColor = WeatherLook.InThisLight(new Color(grey, grey, grey, 0.85f))
+        }, 1);
 
         void Emit(Transform vehicle, Vector3 exhaust, Vector3 velocity, bool isAccelerating)
         {

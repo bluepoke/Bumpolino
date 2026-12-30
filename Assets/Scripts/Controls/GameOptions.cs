@@ -46,8 +46,11 @@ namespace Bumpolino.Controls
         /// <summary>The name of the scene of Autoball, which takes place nowhere else.</summary>
         public const string Stadium = "Stadium";
 
-        /// <summary>Whether there is a Race on every Track, or a Derby in every Arena, instead of a single one. Never in Autoball.</summary>
-        public bool IsCup { get => isCup && contest != ContestKind.Autoball; set => isCup = value; }
+        /// <summary>Whether there is a Race on every Track, or a Derby in every Arena, instead of a single one. Never where there is no Cup.</summary>
+        public bool IsCup { get => isCup && HasCup(contest); set => isCup = value; }
+
+        /// <summary>Whether there is a Cup for a way to play.</summary>
+        public static bool HasCup(ContestKind contest) => contest is ContestKind.Race or ContestKind.Derby;
 
         /// <summary>The name of its scene. Empty if none was ever chosen.</summary>
         public string Track { get => track; set => track = value; }
@@ -154,7 +157,8 @@ namespace Bumpolino.Controls
         /// <summary>Takes over what the Race will be like, but nothing that is up to each PC.</summary>
         public void SetRaceLike(GameOptions other)
         {
-            IsCup = other.IsCup;
+            // Also if it does not count just now.
+            isCup = other.isCup;
             Contest = other.Contest;
             Track = other.Track;
             Arena = other.Arena;

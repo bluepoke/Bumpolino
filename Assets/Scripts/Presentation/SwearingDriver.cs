@@ -45,7 +45,7 @@ namespace Bumpolino.Presentation
                 // An arm that is raised already stays up.
                 secondsLeft = IsSwearing ? SecondsOfSwearing - SecondsToRaiseArm : SecondsOfSwearing;
             bumpsShown = bumps.BumpsSeenHere;
-            if (ejection.State.IsDriverOut) secondsLeft = 0f;
+            if (ejection.State.IsDriverOut || vehicle.IsOut) secondsLeft = 0f;
             Show();
         }
 

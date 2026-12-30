@@ -1,0 +1,59 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Harbour Cliff Above Cave
+  m_Shader: {fileID: 4800000, guid: 4204fafcffa75924db6cced5d43a42e4, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _BaseMap:
+        m_Texture: {fileID: 2800000, guid: 36c2ff564f919544994f1cda9f26af5f, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _BumpMap:
+        m_Texture: {fileID: 2800000, guid: 3ee64559e56dfd347bfa673e87fc440a, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _BumpStrength: 0.7
+    - _Cull: 2
+    - _Mixing: 1
+    - _Opacity: 1
+    - _PatchSize: 14
+    - _PatchStrength: 0.7
+    - _Rocks: 0.85
+    - _ShineInRain: 0.2
+    - _Smoothness: 0
+    - _SnowFrom: 1000
+    - _SoftEdge: 0
+    - _SourceBlend: 1
+    - _TargetBlend: 0
+    - _TextureSize: 5
+    - _TextureStrength: 0.6
+    - _WornByWheels: 0
+    m_Colors:
+    - _BaseColor: {r: 0.5568628, g: 0.5137255, b: 0.48235294, a: 1}
+    - _BetweenWheels: {r: 1, g: 1, b: 1, a: 1}
+    - _PatchColor: {r: 0.49411765, g: 0.5411765, b: 0.35686275, a: 1}
+    - _RockColor: {r: 0.5294118, g: 0.4862745, b: 0.4627451, a: 1}
+    - _SnowColor: {r: 0.8399999, g: 0.88, b: 0.93, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1
