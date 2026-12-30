@@ -1,13 +1,16 @@
 using System.Collections.Generic;
 using System.Linq;
+using Bumpolino.Rules;
 using Bumpolino.Simulation;
 using UnityEngine;
 
 namespace Bumpolino.Presentation
 {
     /// <summary>
-    /// The people on the steps around the bumper car rink. Those close to a Bump cheer, and all of them at a Crash. They are a
-    /// single mesh that the shader moves, and each PC has its own, because they are only for the eye.
+    /// The people in the stands around the bumper car rink and the stadium. In a Derby those close to a Bump cheer, and all of
+    /// them at a Crash. In Autoball most of them wear the colour of the Team whose Goal is closer. All cheer at a Goal, those of
+    /// the Team the most, and only those close to it at a Crash. They are a single mesh that the shader moves, and each PC has its
+    /// own, because they are only for the eye.
     /// </summary>
     [ExecuteAlways, RequireComponent(typeof(MeshFilter), typeof(MeshRenderer))]
     public sealed class Spectators : MonoBehaviour
@@ -16,8 +19,6 @@ namespace Bumpolino.Presentation
         const int MostCheers = 4;
 
         // m
-        const float FirstRow = 1.25f;
-        const float SecondRow = 2.3f;
         const float BetweenNeighbours = 0.82f;
         const float MostAstray = 0.16f;
 
@@ -26,11 +27,24 @@ namespace Bumpolino.Presentation
         const float ShareWithBalloon = 0.07f;
         const float ShareWithHat = 0.25f;
 
+        // Of those who wear the colour of a Team, from halfway between the Goals to the Goals.
+        const float LeastShareInColour = 0.3f;
+        const float MostShareInColour = 0.85f;
+        const float ShareWithFlag = 0.11f;
+
         // m around a Bump, and how much they cheer there. All cheer at a Crash.
         const float MetresAroundBump = 16f;
         const float CheerAtBump = 0.55f;
         const float SecondsAtBump = 1.3f;
         const float SecondsAtCrash = 3f;
+
+        // In Autoball a Crash is less than a Goal.
+        const float MetresAroundCrash = 26f;
+        const float CheerAtSmallerCrash = 0.6f;
+        const float SecondsAtSmallerCrash = 1.8f;
+        const float CheerOfAllAtGoal = 0.6f;
+        const float SecondsAtGoal = 4f;
+        const float SecondsOfTeamAtGoal = 5.5f;
 
         // Bumps come too often to hear them at each of them.
         const float SecondsBetweenCheers = 1.6f;
@@ -49,6 +63,8 @@ namespace Bumpolino.Presentation
 
         [SerializeField] Arena arena;
         [SerializeField, Tooltip("What they watch")] Contest race;
+        [SerializeField, Tooltip("Only for Autoball. Has the colour of the Team on the left")] Material stripes;
+        [SerializeField, Tooltip("Only for Autoball. Has the colour of the Team on the right")] Material dots;
 
         readonly Cheer[] cheers = new Cheer[MostCheers];
         readonly Vector4[] forShader = new Vector4[MostCheers];
@@ -65,6 +81,16 @@ namespace Bumpolino.Presentation
 
         /// <summary>How much those cheer who cheer the most, from 0 to 1.</summary>
         public float Cheering => cheers.Max(cheer => cheer.Now);
+
+        /// <summary>Lets all of them cheer at a Goal, and those of the Team the most and the longest.</summary>
+        public void CheerAtGoal(Team team)
+        {
+            var all = arena.Size.magnitude * 2f;
+            Begin(new Cheer(arena.Middle, all, CheerOfAllAtGoal, SecondsAtGoal));
+            // From behind the Goal of the Team to halfway.
+            Begin(new Cheer(arena.MiddleOfGoal(team == Team.Stripes ? -1 : 1), arena.Size.x, 1f, SecondsOfTeamAtGoal));
+            Shout(Sound.GoalRoar);
+        }
 
         void OnEnable()
         {
@@ -95,7 +121,14 @@ namespace Bumpolino.Presentation
             var before = seen.TryGetValue(vehicle, out var known) ? known : now;
             seen[vehicle] = now;
             var place = vehicle.transform.position;
-            if (now.isDriverOut && !before.isDriverOut)
+            var hasCrashed = now.isDriverOut && !before.isDriverOut;
+            if (race is Autoball)
+            {
+                if (!hasCrashed) return;
+                Begin(new Cheer(place, MetresAroundCrash, CheerAtSmallerCrash, SecondsAtSmallerCrash));
+                if (Time.time >= nextCheerFrom) Shout(Sound.Cheer);
+            }
+            else if (hasCrashed)
             {
                 Begin(new Cheer(place, arena.Size.magnitude * 2f, 1f, SecondsAtCrash));
                 Shout(Sound.LoudCheer);
@@ -129,17 +162,12 @@ namespace Bumpolino.Presentation
             var builder = new Builder();
             // Always the same people. That of Unity decides about the Race.
             var random = new System.Random(51);
-            foreach (var (metresOut, height) in new[] { (FirstRow, RinkLook.HeightOfFirstStep), (SecondRow, RinkLook.HeightOfSecondStep) })
+            foreach (var part in arena.GetComponent<IStands>().Rows)
             {
-                var row = outline.Select(edge => edge + RinkLook.WayOut(arena, edge) * metresOut + Vector3.up * height).ToArray();
-                for (var i = 0; i < row.Length; i++)
-                {
-                    var (from, to) = (row[i], row[(i + 1) % row.Length]);
-                    var count = Mathf.RoundToInt(Vector3.Distance(from, to) / BetweenNeighbours);
-                    var wayIn = Vector3.Cross(Vector3.up, to - from).normalized;
-                    for (var person = 0; person < count; person++)
-                        if (Next() >= ShareOfGaps) AddPerson(Vector3.Lerp(from, to, (person + 0.5f) / count) + new Vector3(Astray(), 0f, Astray()), wayIn);
-                }
+                var count = Mathf.RoundToInt(Vector3.Distance(part.From, part.To) / BetweenNeighbours);
+                var wayIn = Vector3.Cross(Vector3.up, part.To - part.From).normalized;
+                for (var person = 0; person < count; person++)
+                    if (Next() >= ShareOfGaps) AddPerson(Vector3.Lerp(part.From, part.To, (person + 0.5f) / count) + new Vector3(Astray(), 0f, Astray()), wayIn, part.HasRoomAbove);
             }
             mesh = builder.ToMesh();
             GetComponent<MeshFilter>().sharedMesh = mesh;
@@ -148,18 +176,31 @@ namespace Bumpolino.Presentation
             float Astray() => (Next() - 0.5f) * 2f * MostAstray;
             Color32 OneOf(Color32[] colours) => colours[random.Next(colours.Length)];
 
-            void AddPerson(Vector3 place, Vector3 wayIn)
+            // In a Derby there are none.
+            Team? TeamAt(Vector3 place)
+            {
+                if (race is not Autoball) return null;
+                var across = (place.x - arena.Middle.x) / (arena.Size.x / 2f);
+                return Next() < Mathf.Lerp(LeastShareInColour, MostShareInColour, Mathf.Abs(across)) ? across < 0f ? Team.Stripes : Team.Dots : null;
+            }
+
+            void AddPerson(Vector3 place, Vector3 wayIn, bool hasRoomAbove)
             {
                 places.Add(place);
                 var facing = Mathf.Atan2(wayIn.x, wayIn.z) + (Next() - 0.5f) * 0.7f;
                 var size = Next() < ShareOfChildren ? Mathf.Lerp(0.62f, 0.75f, Next()) : Mathf.Lerp(0.93f, 1.1f, Next());
                 builder.Begin(place, facing, Next() * 100f, size);
-                var (top, skin) = (OneOf(Clothes), OneOf(Skin));
-                builder.AddBody(top, OneOf(Trousers), skin, Next() < ShareWithHat ? OneOf(Clothes) : OneOf(Hair));
-                var hasBalloon = Next() < ShareWithBalloon;
+                var team = TeamAt(place);
+                Color32 ofTeam = team == null ? default : (team == Team.Stripes ? stripes : dots).color;
+                var (top, skin) = (team == null ? OneOf(Clothes) : ofTeam, OneOf(Skin));
+                builder.AddBody(top, OneOf(Trousers), skin, Next() < ShareWithHat ? team == null ? OneOf(Clothes) : ofTeam : OneOf(Hair));
+                var hasBalloon = team == null && Next() < ShareWithBalloon;
+                var hasFlag = team != null && Next() < ShareWithFlag;
                 builder.AddArm(-1f, top, skin);
                 builder.AddArm(1f, top, skin);
+                if (!hasRoomAbove) return;
                 if (hasBalloon) builder.AddBalloon(OneOf(Clothes));
+                if (hasFlag) builder.AddFlag(ofTeam, isStriped: team == Team.Stripes);
             }
         }
 
@@ -236,6 +277,23 @@ namespace Bumpolino.Presentation
             {
                 AddBox(new Vector3(0.3f, 1.75f, 0.1f), new Vector3(0.02f, 1.5f, 0.02f), 1f, new Color32(235, 235, 235, 255), 0f);
                 AddBall(new Vector3(0.3f, HeightOfBalloon, 0.1f), 0.32f, colour, around: 8, up: 5);
+            }
+
+            /// <summary>In the pattern of a Team, on a stick.</summary>
+            public void AddFlag(Color32 colour, bool isStriped)
+            {
+                var white = new Color32(255, 250, 240, 255);
+                AddBox(new Vector3(0.32f, 1.75f, 0.12f), new Vector3(0.035f, 1.7f, 0.035f), 1f, white, 0f);
+                var middle = new Vector3(0.82f, 2.27f, 0.12f);
+                const int Stripes = 4;
+                if (isStriped)
+                    for (var i = 0; i < Stripes; i++)
+                        AddBox(middle + Vector3.right * (0.25f * (i - 1.5f)), new Vector3(0.25f, 0.66f, 0.03f), 1f, i % 2 == 0 ? colour : white, 0f);
+                else
+                {
+                    AddBox(middle, new Vector3(1f, 0.66f, 0.03f), 1f, colour, 0f);
+                    AddBox(middle, new Vector3(0.36f, 0.36f, 0.06f), 1f, white, 0f);
+                }
             }
 
             /// <param name="wider">How much wider it is at the top.</param>

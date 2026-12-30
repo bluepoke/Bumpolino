@@ -83,7 +83,7 @@ The view zoomed out the furthest, in which the whole **Track** or **Arena** fits
 _Avoid_: Overview, wide shot
 
 **Shared Zoom**:
-The view of one **PC** that follows its own **Players** and always shows all of them with as much of the road ahead as they need to find their way. It swings to the side that the road leads to, and rises towards the **Full Track View** the further apart they are. **Players** who are out of a **Knockout** no longer count, and once all of them are, it follows the **Vehicles** that their **Balloons** hover in front of. In an **Arena** it shows what is all around each of them instead and does not swing. In **Autoball** it also always shows the **Ball**.
+The view of one **PC** that follows its own **Players** and always shows all of them with as much of the road ahead as they need to find their way. It swings to the side that the road leads to, and rises towards the **Full Track View** the further apart they are. **Players** who are out of a **Knockout** no longer count, and once all of them are, it follows the **Vehicles** that their **Balloons** hover in front of. In an **Arena** it shows what is all around each of them instead and does not swing. In **Autoball** it also always shows the **Ball**, and all of a **Goal** that is close.
 _Avoid_: Follow camera, auto zoom
 
 **Split Screen**:
@@ -257,7 +257,7 @@ What stands around a **Track** or an **Arena** to make its **Setting** come aliv
 _Avoid_: Decoration, prop
 
 **Spectators**:
-The people behind the edge of the bumper car rink, who cheer at **Bumps** and more at **Crashes**. They are only for the eye and the ear, and every PC has its own.
+The people around the bumper car rink, who cheer at **Bumps** and more at **Crashes**, and those in the stands of the stadium, who cheer at **Goals** and a little at **Crashes**. Many of those wear the colour of a **Team**. They are only for the eye and the ear, and every PC has its own.
 _Avoid_: Audience, fans
 
 **Tyre Mark**:
