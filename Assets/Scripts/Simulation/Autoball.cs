@@ -25,6 +25,11 @@ namespace Bumpolino.Simulation
         AutoballGame game;
         Team? goal;
 
+        // They only help against single Vehicles, but this is about the Ball.
+        static readonly PowerUp[] NotForTeams = { PowerUp.Magnet, PowerUp.BeeSwarm };
+
+        internal override IReadOnlyCollection<PowerUp> LeftOutPowerUps => NotForTeams;
+
         public Arena Arena => arena;
 
         /// <summary>The Goals of both Teams and how much of the time is over.</summary>

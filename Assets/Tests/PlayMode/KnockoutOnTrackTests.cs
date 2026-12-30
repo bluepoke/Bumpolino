@@ -95,6 +95,30 @@ namespace Bumpolino.Tests
         }
 
         [UnityTest]
+        public IEnumerator No_Power_Up_goes_for_whoever_is_out_and_their_bees_are_gone([Values(PowerUp.Magnet, PowerUp.BoxingGlove)] PowerUp carried)
+        {
+            var (first, second, last) = (TestScene.Join(), TestScene.Join(), TestScene.Join());
+            TestScene.StartRace(race);
+            last.GetComponent<PowerUps>().Accept(new PowerUpState { SecondsLeftOfBees = 3f });
+            TestScene.PlaceOnRoad(track, last, 40f);
+            DriveLap(first, second);
+            Assert.That(last.IsOut, Is.True);
+            Assert.That(last.GetComponent<PowerUps>().State.HasBees, Is.False);
+
+            TestScene.PlaceOnRoad(track, first, 28f);
+            var powerUps = first.GetComponent<PowerUps>();
+            powerUps.TryCollect(carried);
+            first.Step(new VehicleInput { UsePowerUp = true }, TestScene.DeltaTime);
+            Assert.That(powerUps.State.Carried, Is.EqualTo(carried));
+            first.Step(default, TestScene.DeltaTime);
+            TestScene.PlaceOnRoad(track, second, 40f);
+            Physics.SyncTransforms();
+            first.Step(new VehicleInput { UsePowerUp = true }, TestScene.DeltaTime);
+            Assert.That(powerUps.State.Carried, Is.EqualTo(PowerUp.None), "for somebody still in at the same place");
+            yield return null;
+        }
+
+        [UnityTest]
         public IEnumerator Whoever_has_no_Driver_or_was_just_Reset_is_out_like_anybody_else([Values] bool isReset)
         {
             var vehicles = Enumerable.Range(0, 3).Select(_ => TestScene.Join()).ToArray();

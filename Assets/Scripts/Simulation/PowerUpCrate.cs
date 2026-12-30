@@ -104,7 +104,7 @@ namespace Bumpolino.Simulation
             var count = Physics.OverlapSphereNonAlloc(transform.position, Radius, Found);
             for (var i = 0; i < count; i++)
                 if (Found[i].attachedRigidbody is { } body && body.TryGetComponent<PowerUps>(out var visitor)
-                    && visitor.TryCollect(PowerUpRules.Draw(Random.value, HowFarBack(visitor.GetComponent<Vehicle>())))) return true;
+                    && visitor.TryCollect(PowerUpRules.Draw(Random.value, HowFarBack(visitor.GetComponent<Vehicle>()), contest ? contest.LeftOutPowerUps : null))) return true;
             return false;
         }
 

@@ -222,7 +222,7 @@ namespace Bumpolino.Tests
 
         [Test]
         public void A_Bot_keeps_a_Power_Up_until_somebody_is_where_it_is_of_use(
-            [Values(PowerUp.OilSlick, PowerUp.Shield, PowerUp.GiantCar, PowerUp.BoxingGlove)] PowerUp kind)
+            [Values(PowerUp.OilSlick, PowerUp.Shield, PowerUp.GiantCar, PowerUp.BoxingGlove, PowerUp.ScareHorn)] PowerUp kind)
         {
             var vehicle = DriveAlone(BotLevel.Hard, out var bot);
             var other = TestScene.Join();
@@ -237,12 +237,73 @@ namespace Bumpolino.Tests
             {
                 PowerUp.OilSlick => (-10f, 0f),
                 PowerUp.Shield => (-7f, 6f),
+                PowerUp.ScareHorn => (-6f, 0f),
                 _ => (10f, 0f)
             };
             TestScene.Place(other, vehicle.transform.TransformPoint(0f, 0.3f, metres), vehicle.transform.eulerAngles.y);
             other.GetComponent<Rigidbody>().linearVelocity = vehicle.GetComponent<Rigidbody>().linearVelocity + vehicle.transform.forward * faster;
             Drive(vehicle, bot, 0.6f);
             Assert.That(powerUps.State.Carried, Is.EqualTo(PowerUp.None));
+        }
+
+        [Test]
+        public void A_Bot_chases_bees_away_with_the_Scare_Horn()
+        {
+            var vehicle = DriveAlone(BotLevel.Hard, out var bot);
+            Drive(vehicle, bot, 2f);
+            var powerUps = vehicle.GetComponent<PowerUps>();
+            powerUps.Accept(new PowerUpState { Carried = PowerUp.ScareHorn, SecondsLeftOfBees = PowerUpRules.SecondsOfBees });
+            Drive(vehicle, bot, 0.6f);
+            Assert.That(powerUps.State.HasBees, Is.False);
+        }
+
+        [Test]
+        public void A_Bot_sends_the_Bee_Swarm_to_the_first_one_but_never_as_the_first_one()
+        {
+            var vehicle = DriveAlone(BotLevel.Hard, out var bot);
+            var other = TestScene.Join();
+            Drive(vehicle, bot, 2f);
+            var powerUps = vehicle.GetComponent<PowerUps>();
+            powerUps.TryCollect(PowerUp.BeeSwarm);
+            TestScene.Place(other, vehicle.transform.TransformPoint(0f, 0.3f, -15f), vehicle.transform.eulerAngles.y);
+            Drive(vehicle, bot, 1f);
+            Assert.That(powerUps.State.Carried, Is.EqualTo(PowerUp.BeeSwarm), "is first");
+
+            race.Accept(other, new RaceProgress { CheckpointsPassed = race.ProgressOf(vehicle).CheckpointsPassed + 5 }, 1);
+            Drive(vehicle, bot, 0.6f);
+            Assert.That(powerUps.State.Carried, Is.EqualTo(PowerUp.None));
+            Assert.That(other.GetComponent<PowerUps>().State.AreBeesComing, Is.True);
+        }
+
+        [Test]
+        public void A_Bot_lets_the_Magnet_pull_it_along_a_straight_and_stays_on_the_road([Values] BotLevel level)
+        {
+            var vehicle = DriveAlone(level, out var bot);
+            var other = TestScene.Join();
+            var powerUps = vehicle.GetComponent<PowerUps>();
+            powerUps.TryCollect(PowerUp.Magnet);
+            var fastest = 0f;
+            for (var seconds = 0f; powerUps.State.Carried == PowerUp.Magnet || powerUps.State.HasMagnet; seconds += TestScene.DeltaTime)
+            {
+                Assert.That(seconds, Is.LessThan(40f), "never uses it");
+                // Always a little ahead, until it is pulled there.
+                if (powerUps.State.Carried == PowerUp.Magnet) PlaceAhead();
+                Drive(vehicle, bot, TestScene.DeltaTime);
+                fastest = Mathf.Max(fastest, vehicle.ForwardSpeed);
+            }
+            Assert.That(fastest, Is.GreaterThan(vehicle.Stats.topSpeed * 0.8f));
+            for (var step = 0; step < 30; step++)
+            {
+                Drive(vehicle, bot, 0.1f);
+                Assert.That(vehicle.IsBesideRoad, Is.False);
+            }
+
+            void PlaceAhead()
+            {
+                var point = track.NearestPoint(vehicle.transform.position) + 22;
+                TestScene.PlaceOnRoad(track, other, point % track.CentreLine.Count);
+                other.GetComponent<Rigidbody>().linearVelocity = other.transform.forward * vehicle.ForwardSpeed;
+            }
         }
 
         [Test]

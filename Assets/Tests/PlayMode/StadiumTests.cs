@@ -56,6 +56,26 @@ namespace Bumpolino.Tests
         }
 
         [Test]
+        public void No_crate_has_a_Magnet_or_a_Bee_Swarm_but_all_the_others_are_there()
+        {
+            var vehicle = Join(1)[0];
+            var powerUps = vehicle.GetComponent<PowerUps>();
+            var crate = Object.FindAnyObjectByType<PowerUpCrate>();
+            Random.InitState(1);
+            var found = new HashSet<PowerUp>();
+            for (var i = 0; i < 120; i++)
+            {
+                for (var seconds = 0f; !crate.IsThere && seconds < 20f; seconds += TestScene.DeltaTime) crate.Step(TestScene.DeltaTime);
+                crate.Step(TestScene.DeltaTime);
+                powerUps.Accept(default);
+                TestScene.Place(vehicle, crate.transform.position, heading: 0f);
+                crate.Step(TestScene.DeltaTime);
+                found.Add(powerUps.State.Carried);
+            }
+            Assert.That(found, Is.EquivalentTo(new[] { PowerUp.Turbo, PowerUp.OilSlick, PowerUp.Shield, PowerUp.GiantCar, PowerUp.JumpSpring, PowerUp.BoxingGlove, PowerUp.ScareHorn }));
+        }
+
+        [Test]
         public void A_single_Vehicle_can_shoot_the_Ball_across_half_the_field_and_that_is_neither_a_Bump_nor_a_Crash()
         {
             var vehicle = Join(1)[0];

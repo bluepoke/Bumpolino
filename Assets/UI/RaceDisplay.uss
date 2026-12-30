@@ -211,6 +211,21 @@
     background-image: url("project://database/Assets/Textures/Symbols/Boxing%20Glove.png");
 }
 
+.magnet {
+    background-color: rgb(86, 98, 130);
+    background-image: url("project://database/Assets/Textures/Symbols/Magnet.png");
+}
+
+.bee-swarm {
+    background-color: rgb(120, 78, 20);
+    background-image: url("project://database/Assets/Textures/Symbols/Bee%20Swarm.png");
+}
+
+.scare-horn {
+    background-color: rgb(224, 72, 150);
+    background-image: url("project://database/Assets/Textures/Symbols/Scare%20Horn.png");
+}
+
 .messages {
     position: absolute;
     top: 38%;

@@ -104,7 +104,7 @@ namespace Bumpolino.Simulation
             Hunt(seconds);
             var goal = secondsLeftOfRunUp > 0f ? PlaceForRunUp() : driving.CrateOnTheWay() is { } crate ? crate.transform.position : hunted ? PlaceToHit(hunted) : derby.Arena.Middle;
             var input = DrivePastWhatComesAlong(surroundings.AroundWhatStands(goal));
-            input.UsePowerUp = powerUpSense.WantsToUse(IsTimeForTurbo, seconds);
+            input.UsePowerUp = powerUpSense.WantsToUse(IsTimeForTurbo, IsTimeForTurbo, seconds);
             return input;
         }
 

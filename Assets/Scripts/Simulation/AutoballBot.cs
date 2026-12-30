@@ -71,7 +71,7 @@ namespace Bumpolino.Simulation
             if (!pushes && driving.DistanceTo(goal) > ClosestForCrate && driving.CrateOnTheWay() is { } crate) goal = crate.transform.position;
             var input = driving.DriveTowards(goal);
             var isTimeForTurbo = pushes && driving.DistanceTo(goal) > ClosestForTurbo && Mathf.Abs(driving.AngleTo(goal)) < WidestForTurbo;
-            input.UsePowerUp = powerUpSense.WantsToUse(isTimeForTurbo, seconds);
+            input.UsePowerUp = powerUpSense.WantsToUse(isTimeForTurbo, isTimeForMagnet: false, seconds);
             return input;
         }
 
