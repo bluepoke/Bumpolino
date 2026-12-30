@@ -336,6 +336,11 @@
     width: 280px;
 }
 
+/* The name of the Team stands there as well. */
+.of-teams > .result > .lap {
+    width: 480px;
+}
+
 .gained {
     width: 100px;
     -unity-text-align: middle-right;

@@ -305,15 +305,19 @@ namespace Bumpolino.Tests
         }
 
         [Test]
-        public void The_other_PCs_know_the_Track_and_the_Arena_and_which_of_them_counts([Values] bool isDerby)
+        public void The_other_PCs_know_the_Track_and_the_Arena_and_which_of_them_counts([Values] ContestKind contest)
         {
-            var chosen = new GameOptions { IsDerby = isDerby, Track = "City", Arena = "Scrapyard" };
+            var chosen = new GameOptions { Contest = contest, Track = "City", Arena = "Scrapyard" };
             var sent = SentOptions.Of(chosen, chosen.Venue);
             Assert.That(IsPossible(sent), Is.True);
             var arrived = sent.ToOptions();
-            Assert.That((arrived.IsDerby, arrived.Track, arrived.Arena), Is.EqualTo((isDerby, "City", "Scrapyard")));
-            Assert.That(arrived.Venue, Is.EqualTo(isDerby ? "Scrapyard" : "City"));
-            Assert.That(IsPossible(SentOptions.Of(chosen, isDerby ? "City" : "Scrapyard")), Is.False, "a Derby only in an Arena, and a Race only on a Track");
+            Assert.That((arrived.Contest, arrived.Track, arrived.Arena), Is.EqualTo((contest, "City", "Scrapyard")));
+            var isDerby = contest == ContestKind.Derby;
+            var isAutoball = contest == ContestKind.Autoball;
+            Assert.That(arrived.Venue, Is.EqualTo(isAutoball ? "Stadium" : isDerby ? "Scrapyard" : "City"));
+            if (!isAutoball) Assert.That(IsPossible(SentOptions.Of(chosen, isDerby ? "City" : "Scrapyard")), Is.False, "a Derby only in an Arena, and a Race only on a Track");
+            sent.Contest = (ContestKind)77;
+            Assert.That(IsPossible(sent), Is.False, "another PC can send anything");
         }
 
         static bool IsPossible(SentOptions sent) => sent.IsPossible(new[] { "City" }, new[] { "Scrapyard" });

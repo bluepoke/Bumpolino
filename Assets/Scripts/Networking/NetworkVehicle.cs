@@ -43,6 +43,9 @@ namespace Bumpolino.Networking
         // Only in a Derby.
         GhostField<DerbyScore> derbyScore;
 
+        // Only in Autoball.
+        GhostField<AutoballScore> autoballScore;
+
         // Only the Host counts, and gives them once at the end. None until then, and for a Bot.
         GhostField<int> award;
         GhostField<int> awardNumber;
@@ -86,6 +89,9 @@ namespace Bumpolino.Networking
 
         /// <summary>What all PCs are told that it has achieved in a Derby.</summary>
         public DerbyScore DerbyScore => derbyScore.Value;
+
+        /// <summary>What all PCs are told about its Team in Autoball and what it has achieved there.</summary>
+        public AutoballScore AutoballScore => autoballScore.Value;
 
         /// <summary>Whether a Player on this PC drives this Vehicle.</summary>
         public bool IsDrivenHere => Netcode.LocalConnection.IsValid() && Ghost.OwnerNetworkId.Value == Netcode.LocalConnection.NetworkId.Value;
@@ -193,6 +199,7 @@ namespace Bumpolino.Networking
             progress.Value = race.ProgressOf(vehicle);
             position.Value = race.PositionOf(vehicle);
             if (race is Derby derby) derbyScore.Value = derby.ScoreOf(vehicle);
+            if (race is Autoball autoball) autoballScore.Value = autoball.ScoreOf(vehicle);
             if (race.AwardOf(vehicle) is { } earned) (award.Value, awardNumber.Value) = ((int)earned.Award, earned.Number);
         }
 
@@ -215,6 +222,7 @@ namespace Bumpolino.Networking
             if (!isInRace) return;
             race.Accept(vehicle, progress.Value, position.Value);
             if (race is Derby derby) derby.Accept(vehicle, derbyScore.Value);
+            if (race is Autoball autoball) autoball.Accept(vehicle, autoballScore.Value);
             if (Award != Award.None) race.Accept(vehicle, new GivenAward(Award, awardNumber.Value));
         }
 

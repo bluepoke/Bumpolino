@@ -1,0 +1,152 @@
+using System.Collections.Generic;
+using System.Linq;
+using Bumpolino.Rules;
+using UnityEngine;
+
+namespace Bumpolino.Simulation
+{
+    /// <summary>A contest of three minutes in an Arena with Goals, in which two Teams push the Ball into each other's Goal.</summary>
+    // As in the base class, which Unity does not look at for this.
+    [DefaultExecutionOrder(-10)]
+    public sealed class Autoball : Contest
+    {
+        const float SecondsUntilStuck = 5f;
+
+        // m. Nobody who stands in the middle is inside of it then.
+        const float HeightToDropFrom = 4f;
+
+        // From the middle of the Arena, as shares of its size. Two of a Team start further in front than the others, and closer to the edge.
+        static readonly Vector2[] StartPlacesOfTeam = { new Vector2(0.25f, 0.24f), new Vector2(0.25f, -0.24f), new Vector2(0.4f, -0.1f), new Vector2(0.4f, 0.1f) };
+
+        [SerializeField] Arena arena;
+
+        readonly AutoballScores scores = new AutoballScores();
+        Ball ball;
+        AutoballGame game;
+        Team? goal;
+
+        // They only help against single Vehicles, but this is about the Ball.
+        static readonly PowerUp[] NotForTeams = { PowerUp.Magnet, PowerUp.BeeSwarm };
+
+        internal override IReadOnlyCollection<PowerUp> LeftOutPowerUps => NotForTeams;
+
+        public Arena Arena => arena;
+
+        /// <summary>The Goals of both Teams and how much of the time is over.</summary>
+        public AutoballGame Game => game;
+
+        /// <summary>Null as long as it has not arrived on a PC that follows the Host.</summary>
+        public Ball Ball
+        {
+            get
+            {
+                // In a network game another one takes the place of that in the scene.
+                if (ball && ball.isActiveAndEnabled) return ball;
+                if (ball) ball.Touched -= CountTouch;
+                ball = FindAnyObjectByType<Ball>();
+                if (ball) ball.Touched += CountTouch;
+                return ball;
+            }
+        }
+
+        public override Venue Venue => arena;
+
+        public override IVehicleControls NewBot(Vehicle vehicle, BotLevel level, int seed) => new AutoballBot(vehicle, this, level, seed);
+
+        public Team TeamOf(Vehicle vehicle) => ScoreOf(vehicle).Team;
+
+        /// <summary>For which Team a Vehicle plays and what it has achieved so far.</summary>
+        public AutoballScore ScoreOf(Vehicle vehicle) => scores[NumberOf(vehicle)];
+
+        /// <summary>The middle of the line of the Goal that a Team defends.</summary>
+        public Vector3 GoalOf(Team team) => arena.MiddleOfGoal(SideOf(team));
+
+        /// <summary>-1 on the left, 1 on the right.</summary>
+        static int SideOf(Team team) => team == Team.Stripes ? -1 : 1;
+
+        /// <summary>Takes over what the Host has counted for a Vehicle.</summary>
+        public void Accept(Vehicle vehicle, AutoballScore score)
+        {
+            scores[NumberOf(vehicle)] = score;
+            Hold(vehicle);
+        }
+
+        /// <summary>Takes over the Goals and the time from the Host. It goes on from there together with the clock.</summary>
+        public void Accept(AutoballGame ofHost) => game = ofHost;
+
+        protected override void Awake()
+        {
+            base.Awake();
+            Entered += (_, _) => scores.Enter();
+        }
+
+        int NumberOf(Vehicle vehicle) => Entries.TakeWhile(entry => entry.Vehicle != vehicle).Count();
+
+        void CountTouch(Vehicle vehicle)
+        {
+            if (Clock.IsRunning && game.Stage == AutoballStage.Playing && NumberOf(vehicle) < scores.Count) scores.CountTouch(NumberOf(vehicle), game.SecondsPlayed);
+        }
+
+        private protected override Pose StartPose(int number) => StartPose((Team)(number % 2), number / 2);
+
+        /// <summary>In the own half, facing the middle. Both Teams start alike.</summary>
+        /// <param name="number">Counted from 0 through the Team.</param>
+        Pose StartPose(Team team, int number)
+        {
+            var share = StartPlacesOfTeam[number % StartPlacesOfTeam.Length];
+            var place = arena.Middle + new Vector3(share.x * arena.Size.x, RideHeight, share.y * arena.Size.y) * SideOf(team);
+            place.y = arena.Middle.y + RideHeight;
+            return new Pose(place, Quaternion.LookRotation(Vector3.ProjectOnPlane(arena.Middle - place, Vector3.up)));
+        }
+
+        // Its Team is only known now.
+        private protected override void PrepareForStart(RaceEntry entry) =>
+            entry.PlaceAt(StartPose(scores.NextTeam, Enumerable.Range(0, scores.Count).Count(i => scores[i].Team == scores.NextTeam)));
+
+        private protected override IEnumerable<Pose> ResetPoses(RaceEntry entry) =>
+            arena.ResetPoses(entry.Place).Select(ground => new Pose(ground.position + ground.up * RideHeight, ground.rotation));
+
+        private protected override RaceClock NextClock(RaceFacts facts, float deltaTime)
+        {
+            game = AutoballRules.Step(game, Clock, goal, deltaTime);
+            goal = null;
+            return AutoballRules.StepClock(Clock, game, facts, deltaTime);
+        }
+
+        private protected override void Watch(float deltaTime)
+        {
+            if (!Ball) return;
+            if (game.Stage == AutoballStage.KickOff && game.SecondsInStage == 0f) KickOff();
+            if (!Clock.IsRunning || game.Stage != AutoballStage.Playing) return;
+            Ball.Step(deltaTime);
+            var side = arena.GoalAround(Ball.Body.position, Ball.Radius);
+            if (side != 0)
+            {
+                goal = SideOf(Team.Stripes) == side ? Team.Dots : Team.Stripes;
+                scores.CountGoal(goal.Value, game.SecondsPlayed);
+            }
+            else if (arena.IsLost(Ball.Body.position) || Ball.SecondsStanding >= SecondsUntilStuck) Ball.PlaceAt(arena.Middle, HeightToDropFrom);
+        }
+
+        /// <summary>Puts everybody and the Ball back where they were in the beginning.</summary>
+        void KickOff()
+        {
+            Ball.PlaceAt(arena.Middle, 0f);
+            for (var i = 0; i < Entries.Count; i++)
+                Entries[i].PlaceAt(StartPose(scores[i].Team, Enumerable.Range(0, i).Count(before => scores[before].Team == scores[i].Team)));
+        }
+
+        // There are no laps and there is no fuel to count, but the Start Boost and the Reset are those of a Race.
+        private protected override RaceEvents StepEntry(RaceEntry entry, float deltaTime)
+        {
+            var events = entry.Step(default, Clock, 0, deltaTime);
+            Hold(entry.Vehicle);
+            return events;
+        }
+
+        /// <summary>Everybody waits for the kick-off as for the green light.</summary>
+        void Hold(Vehicle vehicle) => vehicle.IsHeld |= game.Stage == AutoballStage.KickOff;
+
+        private protected override IReadOnlyList<int> Order() => scores.Order(game);
+    }
+}

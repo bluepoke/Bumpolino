@@ -156,7 +156,7 @@ namespace Bumpolino.Presentation
 
         string TextFor(Choice choice) => Texts.Get(choice switch
         {
-            Choice.Restart => race is Derby ? "derby.restart" : "race.restart",
+            Choice.Restart => race is Autoball ? "autoball.restart" : race is Derby ? "derby.restart" : "race.restart",
             Choice.Menu => "race.menu",
             Choice.Lobby => "race.lobby",
             // Without the Host it is over for everybody.
