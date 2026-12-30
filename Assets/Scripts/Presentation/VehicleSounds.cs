@@ -42,12 +42,14 @@ namespace Bumpolino.Presentation
         Loudspeaker loudspeaker;
         AudioSource pump;
         AudioSource buzzing;
+        TurboSounds turbos;
 
         void Awake()
         {
             loudspeaker = GetComponent<Loudspeaker>();
             pump = loudspeaker.AddLoop(refuelling);
             buzzing = loudspeaker.AddLoop(bees);
+            turbos = new TurboSounds(loudspeaker);
         }
 
         void OnDestroy()
@@ -64,6 +66,7 @@ namespace Bumpolino.Presentation
                 // What has happened before is over.
                 if (!known.TryGetValue(vehicle, out var ears)) known[vehicle] = ears = new Ears(this, vehicle);
                 ears.Listen(race.ProgressOf(vehicle));
+                turbos.Listen(vehicle, ears.HasTurbo);
                 if (ears.HasBees && loudspeaker.Hear(vehicle, out var side) * VolumeOfBees is var buzz && buzz > volumeOfBees)
                     (volumeOfBees, buzzing.panStereo) = (buzz, side);
                 if (!ears.IsRefuelling) continue;
@@ -77,6 +80,7 @@ namespace Bumpolino.Presentation
             ListenToTomatoes();
             pump.volume = Mathf.MoveTowards(pump.volume, volume, Time.deltaTime * ShareOfVolumePerSecond);
             buzzing.volume = Mathf.MoveTowards(buzzing.volume, volumeOfBees, Time.deltaTime * ShareOfVolumePerSecond);
+            turbos.Play();
         }
 
         /// <summary>They are heard from whoever they are meant for, who is close to them.</summary>
@@ -175,6 +179,8 @@ namespace Bumpolino.Presentation
             public bool IsRefuelling => Time.time - timeOfRefuelling < SecondsToStopRefuelling;
 
             public bool HasBees => powerUps.State.HasBees;
+
+            public bool HasTurbo => powerUps.State.HasTurbo;
 
             public void Close()
             {

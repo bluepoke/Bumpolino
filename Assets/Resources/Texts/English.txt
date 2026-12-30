@@ -203,13 +203,15 @@ vehicle.Buggy.about = Hardly any slower beside the road than on it.
 vehicle.Mini = Mini
 vehicle.Mini.about = Light and nimble, but easy to push aside.
 vehicle.Pickup = Pickup
-vehicle.Pickup.about = Heavy and strong. No other one Bumps as hard.
+vehicle.Pickup.about = Heavy and strong. Only the fire engine Bumps harder.
 vehicle.Sports Car = Sports car
 vehicle.Sports Car.about = The fastest on a straight, but it slides in corners.
 vehicle.Bumper Car = Bumper Car
 vehicle.Bumper Car.about = Slow, but the most agile, and it Bumps hard. Hardly gets along beside the road.
 vehicle.Tractor = Tractor
 vehicle.Tractor.about = Heavy and slow to get going, but nobody is faster beside the road.
+vehicle.Fire Engine = Fire engine
+vehicle.Fire Engine.about = Fast and very heavy. No other one Bumps as hard, but it takes corners wide.
 
 track.RaceCircuit = Race circuit
 track.City = City
