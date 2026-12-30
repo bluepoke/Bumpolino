@@ -136,6 +136,9 @@ namespace Bumpolino.Simulation
         /// <summary>Whether it was thrown out of a Knockout.</summary>
         public bool IsOut => secondsOut != null;
 
+        /// <summary>How many tomatoes have hit the Driver. Only ever grows, and is decided by the Host. It is no Bump.</summary>
+        public int TomatoesTaken { get; private set; }
+
         /// <summary>What whoever drives it wanted in the last step. Also known of a Player who is out.</summary>
         public VehicleInput Input { get; private set; }
 
@@ -224,6 +227,11 @@ namespace Bumpolino.Simulation
             Steer = 0f;
         }
 
+        internal void TakeTomato() => TomatoesTaken++;
+
+        /// <summary>Takes over how many the Host has counted.</summary>
+        public void AcceptTomatoes(int tomatoesTaken) => TomatoesTaken = tomatoesTaken;
+
         /// <summary>A boxing glove throws it off its line.</summary>
         /// <param name="sideways">The way it is pushed.</param>
         /// <param name="cause">The one that used the glove.</param>
@@ -310,7 +318,7 @@ namespace Bumpolino.Simulation
             var touching = 0;
             var onRoughGround = 0;
             var onWetGround = 0;
-            var isInOil = false;
+            var isSlippery = false;
             groundGrip = 1f;
             for (var i = 0; i < wheelMounts.Length; i++)
             {
@@ -324,7 +332,7 @@ namespace Bumpolino.Simulation
                     body.AddForceAtPosition(hit.normal * Mathf.Max(0f, spring - damper), MountInWorld(i));
                     normalSum += hit.normal;
                     touching++;
-                    isInOil |= OilSlick.IsAt(hit.point);
+                    isSlippery |= OilSlick.IsAt(hit.point) || Tomato.IsAt(hit.point);
                     if (hit.collider.TryGetComponent<TrackSurface>(out var ground))
                     {
                         groundGrip = ground.Grip;
@@ -334,7 +342,7 @@ namespace Bumpolino.Simulation
                 }
                 wheelContactPoints[i] = mount + Vector3.down * length;
             }
-            if (isInOil) powerUps.Slip();
+            if (isSlippery) powerUps.Slip();
             groundedShare = touching / (float)wheelMounts.Length;
             roughShare = onRoughGround / (float)wheelMounts.Length;
             wetShare = onWetGround / (float)wheelMounts.Length;

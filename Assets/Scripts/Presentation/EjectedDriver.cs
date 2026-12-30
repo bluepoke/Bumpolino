@@ -25,6 +25,8 @@ namespace Bumpolino.Presentation
         const float LegAngle = 50f;
         const float LegAngleSitting = 75f;
         const float ArmAngleThrownUp = 150f;
+        const float WaveAngle = 25f;
+        const float WavesPerSecond = 1.1f;
         // A little shorter than when it is raised to swear, so that the hands stay off the ground.
         const float ArmSize = 0.8f;
         // m. Keeps the limbs off the ground while the body turns upright.
@@ -49,6 +51,7 @@ namespace Bumpolino.Presentation
 
         Vehicle vehicle;
         Ejection ejection;
+        EjectorSeat seat;
         Transform[] limbs;
         Rigidbody ownBody;
         LimpBody limp;
@@ -69,6 +72,7 @@ namespace Bumpolino.Presentation
             ownBody = GetComponent<Rigidbody>();
             vehicle = GetComponent<Vehicle>();
             ejection = GetComponent<Ejection>();
+            seat = GetComponent<EjectorSeat>();
             ShowLimbs(false);
         }
 
@@ -88,7 +92,18 @@ namespace Bumpolino.Presentation
             limp = null;
             driver.SetLocalPositionAndRotation(vehicle.Model.DriverPlace, Quaternion.identity);
             head.localRotation = Quaternion.identity;
-            if (vehicle.IsOut) ThrowUpArms();
+            if (!vehicle.IsOut) return;
+            if (seat.IsInBalloon) Wave();
+            else ThrowUpArms();
+        }
+
+        /// <summary>In the basket of the Balloon, with the other hand on its rim.</summary>
+        void Wave()
+        {
+            foreach (var leg in legs) leg.localRotation = Quaternion.identity;
+            leftArm.localScale = rightArm.localScale = Vector3.one * ArmSize;
+            leftArm.localRotation = Quaternion.Euler(-WaveAngle, 0f, -WaveAngle);
+            rightArm.localRotation = Quaternion.Euler(0f, 0f, ArmAngleThrownUp + WaveAngle * Mathf.Sin(Time.time * WavesPerSecond * 2f * Mathf.PI));
         }
 
         /// <summary>In the ejector seat.</summary>
@@ -102,7 +117,7 @@ namespace Bumpolino.Presentation
 
         void Show(EjectionState state)
         {
-            var seat = driver.parent.TransformPoint(vehicle.Model.DriverPlace);
+            var inVehicle = driver.parent.TransformPoint(vehicle.Model.DriverPlace);
             var place = ejection.DriverPlace;
             var heading = Quaternion.Euler(0f, ejection.DriverFacing, 0f);
             head.localRotation = Quaternion.identity;
@@ -112,7 +127,7 @@ namespace Bumpolino.Presentation
             switch (state.Phase)
             {
                 case EjectionPhase.Flying:
-                    Fly(seat, place, state);
+                    Fly(inVehicle, place, state);
                     break;
                 case EjectionPhase.GettingUp:
                     // It is still in the air if somebody has just driven into it.
@@ -124,15 +139,15 @@ namespace Bumpolino.Presentation
                     break;
                 case EjectionPhase.ClimbingIn:
                     var share = Mathf.Clamp01(state.SecondsInPhase / EjectionRules.SecondsToClimbIn);
-                    driver.SetPositionAndRotation(Arc(place + Vector3.up * StandingHeight, seat, ClimbHeight, share), Quaternion.Slerp(heading, driver.parent.rotation, share));
+                    driver.SetPositionAndRotation(Arc(place + Vector3.up * StandingHeight, inVehicle, ClimbHeight, share), Quaternion.Slerp(heading, driver.parent.rotation, share));
                     break;
             }
         }
 
-        void Fly(Vector3 seat, Vector3 place, EjectionState state)
+        void Fly(Vector3 inVehicle, Vector3 place, EjectionState state)
         {
             if (limp == null || limp.Seconds > state.SecondsSinceCrash + SecondsBetweenCrashes)
-                limp = new LimpBody(ownBody, seat, driver.parent.rotation, driver.lossyScale.x, place, state.Jolt);
+                limp = new LimpBody(ownBody, inVehicle, driver.parent.rotation, driver.lossyScale.x, place, state.Jolt);
             MoveLimpBody(place, state.SecondsInPhase);
             driver.SetPositionAndRotation(limp.Position, limp.Rotation);
             for (var i = 0; i < limbs.Length; i++) limbs[i].localRotation = limp.RotationOf(i);

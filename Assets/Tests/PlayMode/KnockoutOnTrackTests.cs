@@ -162,16 +162,13 @@ namespace Bumpolino.Tests
         }
 
         [UnityTest]
-        public IEnumerator Nobody_sees_anything_more_of_whoever_is_out_than_the_ejector_seat()
+        public IEnumerator Nobody_sees_anything_more_of_a_Bot_that_is_out_than_the_ejector_seat()
         {
-            var (anna, ben, carl) = (TestScene.Join("Anna"), TestScene.Join("Ben"), TestScene.Join("Carl"));
+            var (anna, ben, carl) = (TestScene.Join("Anna"), TestScene.Join("Ben"), TestScene.JoinFromElsewhere(race));
             TestScene.StartRace(race);
             Drive(anna, -2, 30);
             Drive(ben, -2, 40);
             Drive(carl, -2, 20);
-            for (var i = 0; i < 4; i++) yield return null;
-            Assert.That(TestScene.Screen.Q("names").Children().Count(tag => tag.visible), Is.EqualTo(3));
-            Assert.That(TestScene.Screen.Q("places").Children().Count(TestScene.IsShown), Is.EqualTo(3));
 
             var body = carl.transform.Find("Look/Body").GetComponent<Renderer>();
             var helmet = carl.transform.Find("Look/Driver/Head/Helmet").GetComponent<Renderer>();
@@ -182,15 +179,30 @@ namespace Bumpolino.Tests
             for (var i = 0; i < 2; i++) yield return null;
             Assert.That((body.forceRenderingOff, helmet.forceRenderingOff), Is.EqualTo((true, false)));
             Assert.That(helmet.transform.position.y, Is.GreaterThan(before + 4f), "flies upwards");
-            Assert.That(TestScene.AllShown("message"), Has.Member("You are out!"));
-            Assert.That(TestScene.AllShown("lap"), Is.EqualTo(new[] { "Lap 2/2", "Lap 2/2", "Out" }));
-            Assert.That(TestScene.Screen.Q("names").Children().Count(tag => tag.visible), Is.EqualTo(2));
-            Assert.That(TestScene.Screen.Q("places").Children().Count(TestScene.IsShown), Is.EqualTo(2));
 
             race.Step(3f);
             for (var i = 0; i < 2; i++) yield return null;
             Assert.That(carl.GetComponentsInChildren<Renderer>().All(part => part.forceRenderingOff), Is.True);
-            Assert.That(TestScene.AllShown("message"), Has.No.Member("You are out!"));
+        }
+
+        [UnityTest]
+        public IEnumerator A_Player_who_is_out_is_told_so_and_then_what_to_do_in_the_Balloon()
+        {
+            var (anna, ben, carl) = (TestScene.Join("Anna"), TestScene.Join("Ben"), TestScene.Join("Carl"));
+            TestScene.StartRace(race);
+            DriveLap(anna, ben);
+            race.enabled = false;
+            race.Step(0.5f);
+            yield return null;
+            Assert.That(TestScene.AllShown("message"), Has.Member("You are out!"));
+            Assert.That(TestScene.AllShown("lap"), Is.EqualTo(new[] { "Lap 2/2", "Lap 2/2", "Out" }));
+            Assert.That(TestScene.Screen.Q("places").Children().Count(TestScene.IsShown), Is.EqualTo(2));
+            race.Step(3f);
+            yield return null;
+            Assert.That(TestScene.AllShown("message"), Is.EqualTo(new[] { "Tomatoes away!" }));
+            race.Step(3f);
+            yield return null;
+            Assert.That(TestScene.AllShown("message"), Is.Empty);
         }
 
         [UnityTest]
@@ -223,7 +235,7 @@ namespace Bumpolino.Tests
         }
 
         [UnityTest]
-        public IEnumerator The_camera_follows_those_of_this_PC_who_are_still_in_and_then_the_others()
+        public IEnumerator The_camera_follows_those_of_this_PC_who_are_still_in_and_then_whom_their_Balloons_are_in_front_of()
         {
             var zoom = Object.FindAnyObjectByType<SharedZoom>();
             var own = new[] { TestScene.Join(), TestScene.Join() };
@@ -238,16 +250,12 @@ namespace Bumpolino.Tests
             Assert.That(zoom.Followed, Is.EqualTo(new[] { own[0] }));
             DriveLap(others);
             race.Step(3f);
-            Assert.That(zoom.Followed, Is.EquivalentTo(others));
+            Assert.That(zoom.Followed, Is.EqualTo(new[] { others[0] }));
 
             TestScene.PlaceOnRoad(track, others[0], 100f);
-            TestScene.PlaceOnRoad(track, others[1], 110f);
             for (var i = 0; i < 240; i++) zoom.Follow(TestScene.DeltaTime);
-            foreach (var other in others)
-            {
-                var place = zoom.GetComponent<Camera>().WorldToViewportPoint(other.transform.position);
-                Assert.That(place.z > 0f && place.x is > 0f and < 1f && place.y is > 0f and < 1f, Is.True, $"{place}");
-            }
+            var place = zoom.GetComponent<Camera>().WorldToViewportPoint(others[0].transform.position);
+            Assert.That(place.z > 0f && place.x is > 0f and < 1f && place.y is > 0f and < 1f, Is.True, $"{place}");
             yield return null;
         }
 
@@ -266,8 +274,8 @@ namespace Bumpolino.Tests
             race.Step(3f);
             var followed = SplitScreen.Views.Select(view => view.Camera.GetComponent<SharedZoom>().Followed).ToArray();
             Assert.That(followed, Has.Length.EqualTo(2));
-            Assert.That(followed[0], Is.EquivalentTo(isOtherStillIn ? own.Take(1) : others));
-            Assert.That(followed[1], Is.EquivalentTo(isOtherStillIn ? own.Take(1).Concat(others) : others));
+            Assert.That(followed[0], Is.EqualTo(new[] { isOtherStillIn ? own[0] : others[0] }));
+            Assert.That(followed[1], Is.EqualTo(followed[0]), "in front of whom its Balloon is");
         }
 
         [UnityTest]

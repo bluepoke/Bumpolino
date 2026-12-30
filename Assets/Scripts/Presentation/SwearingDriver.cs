@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Bumpolino.Presentation
 {
-    /// <summary>Lets the Driver shake a fist out of the side window and swear whenever the Vehicle is Bumped.</summary>
+    /// <summary>Lets the Driver shake a fist out of the side window and swear whenever the Vehicle is Bumped or a tomato has hit the Driver.</summary>
     [RequireComponent(typeof(BumpCounter), typeof(Ejection), typeof(Vehicle))]
     public sealed class SwearingDriver : MonoBehaviour
     {
@@ -26,6 +26,7 @@ namespace Bumpolino.Presentation
         Ejection ejection;
         Vehicle vehicle;
         int bumpsShown;
+        int? tomatoesShown;
         float secondsLeft;
 
         public bool IsSwearing => secondsLeft > 0f;
@@ -41,10 +42,11 @@ namespace Bumpolino.Presentation
         void LateUpdate()
         {
             secondsLeft = Mathf.Max(0f, secondsLeft - Time.deltaTime);
-            if (bumps.BumpsSeenHere != bumpsShown)
+            if (bumps.BumpsSeenHere != bumpsShown || vehicle.TomatoesTaken != (tomatoesShown ?? vehicle.TomatoesTaken))
                 // An arm that is raised already stays up.
                 secondsLeft = IsSwearing ? SecondsOfSwearing - SecondsToRaiseArm : SecondsOfSwearing;
             bumpsShown = bumps.BumpsSeenHere;
+            tomatoesShown = vehicle.TomatoesTaken;
             if (ejection.State.IsDriverOut || vehicle.IsOut) secondsLeft = 0f;
             Show();
         }

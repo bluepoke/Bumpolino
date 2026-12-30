@@ -40,6 +40,12 @@ namespace Bumpolino.Networking
         GhostField<RaceProgress> progress;
         GhostField<int> position;
 
+        // Only for a Player who is out of a Knockout.
+        GhostField<BalloonState> balloonState;
+
+        // Decided by the Host alone, like a Bump.
+        GhostField<int> tomatoesTaken;
+
         // Only in a Derby.
         GhostField<DerbyScore> derbyScore;
 
@@ -69,6 +75,7 @@ namespace Bumpolino.Networking
         BumpCounter bumps;
         Ejection ejection;
         PowerUps powerUps;
+        Balloon balloon;
         IVehicleControls bot;
         Func<IVehicleControls> callStandIn;
         IVehicleControls standIn;
@@ -106,6 +113,7 @@ namespace Bumpolino.Networking
             bumps = GetComponent<BumpCounter>();
             ejection = GetComponent<Ejection>();
             powerUps = GetComponent<PowerUps>();
+            balloon = GetComponent<Balloon>();
             race = FindAnyObjectByType<Contest>();
         }
 
@@ -185,7 +193,8 @@ namespace Bumpolino.Networking
                 var given = command.GetForCurrentTick();
                 var isMissing = IsOutdated(given);
                 if (!isMissing) DismissStandIn();
-                lastCommand.Value = !isMissing ? given : callStandIn != null ? CommandOfStandIn() : default;
+                // A Balloon just waits for its Player.
+                lastCommand.Value = !isMissing ? given : callStandIn != null && !vehicle.IsOut ? CommandOfStandIn() : default;
             }
             if (!IsServer)
                 // Of all of them, because a boxing glove depends on the others, which may not have started over yet.
@@ -198,6 +207,8 @@ namespace Bumpolino.Networking
             if (!isInRace) return;
             progress.Value = race.ProgressOf(vehicle);
             position.Value = race.PositionOf(vehicle);
+            balloonState.Value = balloon.State;
+            tomatoesTaken.Value = vehicle.TomatoesTaken;
             if (race is Derby derby) derbyScore.Value = derby.ScoreOf(vehicle);
             if (race is Autoball autoball) autoballScore.Value = autoball.ScoreOf(vehicle);
             if (race.AwardOf(vehicle) is { } earned) (award.Value, awardNumber.Value) = ((int)earned.Award, earned.Number);
@@ -221,6 +232,8 @@ namespace Bumpolino.Networking
             powerUpSnapshot.Value.HandTo(powerUps);
             if (!isInRace) return;
             race.Accept(vehicle, progress.Value, position.Value);
+            balloon.Accept(balloonState.Value);
+            vehicle.AcceptTomatoes(tomatoesTaken.Value);
             if (race is Derby derby) derby.Accept(vehicle, derbyScore.Value);
             if (race is Autoball autoball) autoball.Accept(vehicle, autoballScore.Value);
             if (Award != Award.None) race.Accept(vehicle, new GivenAward(Award, awardNumber.Value));

@@ -18,10 +18,10 @@
 | `Earth`, `Earth Normal` | Road of the forest and ground of the scrapyard | made for this game | | |
 | `Ball` | Ball of Autoball | made for this game | | |
 | `Banner Bumpolino`, `Banner Bump`, `Banner Vroom` | Boards beside the road | made for this game | | |
-| `Fuel Ring`, `Refuelling Bay`, `Guide Arrow`, `Guide Arch`, `Derby Bump`, `Derby Crash`, `Derby Arena`, `Knockout Last`, `Knockout Ejector Seat`, `Knockout Winner` | Pictures of the help | taken in this game | | |
+| `Fuel Ring`, `Refuelling Bay`, `Guide Arrow`, `Guide Arch`, `Derby Bump`, `Derby Crash`, `Derby Arena`, `Knockout Last`, `Knockout Ejector Seat`, `Knockout Balloon`, `Knockout Winner` | Pictures of the help | taken in this game | | |
 | `Title` | Lettering of the title screen | drawn for this game, without a font | | |
 | All in `Awards` | Pictures of the Awards | drawn for this game | | |
-| All in `Symbols` | Player Markers, crates, fuel and finish | drawn for this game | | |
+| All in `Symbols` | Player Markers, crates, fuel, finish and tomatoes | drawn for this game | | |
 | `Icon 16` to `Icon 1024` | Icon of the program | drawn for this game, without a font | | |
 
 All models that are not listed here were made for this game. The font of all texts comes with Unity.
@@ -63,6 +63,7 @@ All were mixed for this game, from the recordings named here and from synthesise
 | `Magnet`, `Bee Swarm`, `Bees`, `Scare Horn` | Magnet, Bee Swarm and Scare Horn | made for this game | | |
 | `Cheer 1`, `Cheer 2`, `Loud Cheer 1`, `Loud Cheer 2`, `Funfair Horn` | Spectators and horn of the bumper car rink | made for this game | | |
 | `Ejector Seat` | Ejector seats in a Knockout | made for this game | | |
+| `Balloon`, `Tomato`, `Splat` | Balloons in a Knockout and their tomatoes | made for this game | | |
 | `Scream 1`, `Scream 2`, `Scream 4` | Ejected Drivers | made for this game | | |
 | `Thud` | Ejected Drivers that land | https://opengameart.org/content/100-cc0-metal-and-wood-sfx<br>https://opengameart.org/content/100-cc0-sfx<br>https://opengameart.org/content/fantozzis-footsteps-grasssand-stone | rubberduck, Fantozzi | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | `Cannon` | Confetti cannons at the finish | https://opengameart.org/content/cannon-fire | Thimras | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |

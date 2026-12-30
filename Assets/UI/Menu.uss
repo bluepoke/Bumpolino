@@ -497,6 +497,13 @@
     background-color: rgba(32, 44, 70, 0.9);
 }
 
+/* Four of them side by side. */
+.four-help-cards > .help-card {
+    width: 24%;
+    margin: 12px 0.5%;
+    padding: 16px;
+}
+
 .help-picture {
     align-items: center;
     justify-content: center;
@@ -544,6 +551,10 @@
 
 .knockout-one-left {
     background-image: url("project://database/Assets/Textures/Help/Knockout%20Winner.png");
+}
+
+.knockout-balloon {
+    background-image: url("project://database/Assets/Textures/Help/Knockout%20Balloon.png");
 }
 
 .help-moment {

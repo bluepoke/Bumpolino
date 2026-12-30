@@ -84,6 +84,20 @@ namespace Bumpolino.Simulation
             return entry.Progress.IsOut ? events & ~RaceEvents.Reset : events;
         }
 
+        /// <summary>Only Players get a Balloon. Whoever is out at the very end needs none any more, and the others do nothing then.</summary>
+        private protected override void Watch(float deltaTime)
+        {
+            if (!IsKnockout) return;
+            foreach (var entry in Entries)
+            {
+                if (!entry.Progress.IsOut || entry.PlayerNumber == null) continue;
+                var balloon = entry.Vehicle.GetComponent<Balloon>();
+                if (!Clock.IsRunning && !balloon.IsThere) continue;
+                var hits = balloon.Step(Clock.IsRunning);
+                if (Clock.IsRunning) entry.Counts.DriversHit += hits;
+            }
+        }
+
         void ThrowOutLast()
         {
             var now = KnockoutRules.ThrowOutLast(HowFar(), Configuration, (float)SecondsSinceGreen);

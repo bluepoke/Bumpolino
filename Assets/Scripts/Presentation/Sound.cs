@@ -19,7 +19,7 @@ namespace Bumpolino.Presentation
         Thud,
         HeadShake,
 
-        /// <summary>Gibberish of a Driver who was Bumped, or whom the bees have reached.</summary>
+        /// <summary>Gibberish of a Driver who was Bumped, or whom the bees or a tomato have reached.</summary>
         Swearing,
 
         /// <summary>A Power-Up out of its crate.</summary>
@@ -54,6 +54,15 @@ namespace Bumpolino.Presentation
         ScareHorn,
 
         /// <summary>Throws somebody out of a Knockout.</summary>
-        EjectorSeat
+        EjectorSeat,
+
+        /// <summary>Opens above whoever was thrown out.</summary>
+        Balloon,
+
+        /// <summary>Is dropped.</summary>
+        Tomato,
+
+        /// <summary>A tomato lands.</summary>
+        Splat
     }
 }

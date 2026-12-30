@@ -10,7 +10,7 @@ namespace Bumpolino.Presentation
     /// Follows all Players on this PC and shows each of them as much of the road ahead as they need to find their way.
     /// Looks across the Track at a flat angle, swings to the side that the road leads to, and rises towards the Full
     /// Track View when the Players are far apart. In an Arena it shows what is all around each of them and does not swing. Those who
-    /// are out of a Knockout no longer count, and when none is left, it follows all others who are still in. In a Half of the Split Screen it follows only the Player there.
+    /// are out of a Knockout no longer count, and when none is left, it follows their Balloons, which are in front of others who are still in. In a Half of the Split Screen it follows only the Player there.
     /// In Autoball the Shared Zoom always shows the Ball as well.
     /// </summary>
     [RequireComponent(typeof(Camera))]
@@ -78,18 +78,25 @@ namespace Bumpolino.Presentation
             }
         }
 
-        /// <summary>The Vehicles of the Players whom it follows.</summary>
+        /// <summary>The Vehicles of the Players whom it follows, or those that their Balloons hover in front of.</summary>
         public IReadOnlyList<Vehicle> Followed
         {
             get
             {
                 var own = Own;
                 if (!own.Any(IsGone)) return own;
-                return own.All(IsGone) ? players.Contest.StillIn.ToArray() : own.Where(vehicle => !IsGone(vehicle)).ToArray();
+                return own.All(IsGone) ? BelowBalloons(own) : own.Where(vehicle => !IsGone(vehicle)).ToArray();
             }
         }
 
         IReadOnlyList<Vehicle> Own => onlyOne ?? players.Vehicles;
+
+        /// <summary>All who are still in if there are no Balloons.</summary>
+        Vehicle[] BelowBalloons(IReadOnlyList<Vehicle> own)
+        {
+            var below = own.Select(vehicle => vehicle.GetComponent<Balloon>().Above).Where(vehicle => vehicle).Distinct().ToArray();
+            return below.Length > 0 ? below : players.Contest.StillIn.ToArray();
+        }
 
         static bool IsGone(Vehicle vehicle) => vehicle.SecondsOut > SecondsToWatchOut;
 
@@ -195,6 +202,8 @@ namespace Bumpolino.Presentation
                 var goal = track.PointBeside(Wrap(looksBack ? nearest - ahead / 2 : nearest + ahead / 2), 0f);
                 direction += Vector3.ProjectOnPlane(goal - place, Vector3.up).normalized;
             }
+            foreach (var vehicle in Own)
+                if (vehicle.GetComponent<EjectorSeat>().Balloon is { IsOpen: true } balloon && followed.Contains(vehicle.GetComponent<Balloon>().Above) && balloon.HasArrived) visibleRoad.Add(balloon.Top);
             return direction / followed.Count;
         }
 

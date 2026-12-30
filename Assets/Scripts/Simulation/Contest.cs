@@ -112,6 +112,13 @@ namespace Bumpolino.Simulation
         /// <summary>The number of the Player Marker that a Vehicle has got.</summary>
         public int MarkerOf(Vehicle vehicle) => EntryOf(vehicle).Marker;
 
+        /// <summary>The one with the Player Marker of this number. None if there is no such Vehicle.</summary>
+        internal Vehicle VehicleWith(int marker) => entries.Find(entry => entry.Marker == marker)?.Vehicle;
+
+        /// <summary>Whether Players on the same PC drive both of them. Only known on the Host.</summary>
+        internal bool AreAtSamePC(Vehicle one, Vehicle other) =>
+            EntryOf(one) is { PlayerNumber: not null, PC: var pc } && EntryOf(other) is { PlayerNumber: not null } second && second.PC == pc;
+
         /// <summary>Counted from 1 through all Players. Null for a Bot.</summary>
         public int? PlayerNumberOf(Vehicle vehicle) => EntryOf(vehicle).PlayerNumber;
 
@@ -145,10 +152,11 @@ namespace Bumpolino.Simulation
         /// <param name="playerNumber">Counted from 1. None for a Bot.</param>
         /// <param name="entrant">Only in a Cup, which also decides where it starts.</param>
         /// <param name="playerName">Empty for a Bot, and for a Player without one.</param>
-        public void Enter(Vehicle vehicle, int? marker = null, int? playerNumber = null, CupEntrant? entrant = null, string playerName = "")
+        /// <param name="pc">The number of the PC on which the Player sits. Always the same one without a network game.</param>
+        public void Enter(Vehicle vehicle, int? marker = null, int? playerNumber = null, CupEntrant? entrant = null, string playerName = "", int pc = 0)
         {
             var free = Enumerable.Range(0, StartPlaces).Except(entries.Select(other => other.Marker)).ToArray();
-            var entry = new RaceEntry(vehicle, marker is { } wanted && free.Contains(wanted) ? wanted : free[0], playerNumber, playerName, entrant?.Racer, entrant?.Points ?? 0);
+            var entry = new RaceEntry(vehicle, marker is { } wanted && free.Contains(wanted) ? wanted : free[0], playerNumber, playerName, entrant?.Racer, entrant?.Points ?? 0, pc);
             entry.Counts = entrant?.Counts ?? default;
             entry.PlaceAt(entrant is { } placed ? StartPose(placed.StartPlace) : PoseWithMostRoom(Enumerable.Range(0, StartPlaces).Select(StartPose), entry));
             PrepareForStart(entry);

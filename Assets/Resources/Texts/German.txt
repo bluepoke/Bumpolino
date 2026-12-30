@@ -146,6 +146,8 @@ help.ejector-seat = Raus!
 help.ejector-seat.about = Sobald alle anderen die Runde geschafft haben, fliegt der Letzte raus. Auch ein Schutzschild hilft da nicht.
 help.one-left = Bis einer übrig ist
 help.one-left.about = Mit jeder Runde ist ein Fahrzeug weniger dabei. Wer am Ende übrig bleibt, gewinnt. Sprit braucht niemand.
+help.balloon = Tomaten!
+help.balloon.about = Wer raus ist, schwebt im Ballon weiter. Lenken bringt dich zu einem anderen Fahrzeug, die Power-Up-Taste wirft eine Tomate ab.
 
 power-up.Turbo = Turbo
 power-up.Turbo.about = Macht dich kurz richtig schnell.
@@ -253,6 +255,7 @@ knockout.restart = Knockout neu starten
 knockout.last = {0} liegt hinten
 knockout.out = Raus
 knockout.you-are-out = Du bist raus!
+knockout.balloon = Tomaten los!
 knockout.out-in-lap = Raus in Runde {0}
 knockout.won = Gewonnen!
 
@@ -288,6 +291,8 @@ award.LostSoul = Geisterfahrer
 award.LostSoul.for = Falsch abgebogen: {0}-mal
 award.CleanDriver = Saubermann
 award.CleanDriver.for = Rempler insgesamt: {0}
+award.TomatoThrower = Tomatenwerfer
+award.TomatoThrower.for = Getroffene Fahrer: {0}
 
 position.1 = 1.
 position.2 = 2.

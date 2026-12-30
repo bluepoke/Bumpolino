@@ -25,6 +25,9 @@ namespace Bumpolino.Simulation
         /// <summary>That of its Player. Empty if they have none, and for a Bot.</summary>
         public readonly string PlayerName;
 
+        /// <summary>The number of the PC on which its Player sits. Only known on the Host, and means nothing for a Bot.</summary>
+        public readonly int PC;
+
         /// <summary>By what a Cup recognises whoever drives it. Null in a single Race, and on a PC that follows the Host.</summary>
         public readonly string Racer;
 
@@ -44,8 +47,9 @@ namespace Bumpolino.Simulation
 
         public Vector3 Place => Body.position;
 
-        public RaceEntry(Vehicle vehicle, int marker, int? playerNumber, string playerName, string racer, int cupPoints)
+        public RaceEntry(Vehicle vehicle, int marker, int? playerNumber, string playerName, string racer, int cupPoints, int pc = 0)
         {
+            PC = pc;
             Racer = racer;
             CupPoints = cupPoints;
             Marker = marker;
