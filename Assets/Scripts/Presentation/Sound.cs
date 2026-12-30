@@ -51,6 +51,9 @@ namespace Bumpolino.Presentation
 
         /// <summary>The bees take off.</summary>
         BeeSwarm,
-        ScareHorn
+        ScareHorn,
+
+        /// <summary>Two Vehicles swap places.</summary>
+        Swap
     }
 }

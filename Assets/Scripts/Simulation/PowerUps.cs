@@ -62,6 +62,9 @@ namespace Bumpolino.Simulation
         /// <summary>The one that the magnet has pulled the Vehicle to in the last step. None most of the time.</summary>
         public Vehicle PulledTo { get; private set; }
 
+        /// <summary>Whether its Player has asked for a Swap in the last step. The contest decides about that, and only on the Host.</summary>
+        public bool WantsToSwap { get; private set; }
+
         /// <summary>Raised when the Player uses a Power-Up. Only where that is decided, so never on a PC that follows the Host.</summary>
         public event Action Used;
 
@@ -97,6 +100,18 @@ namespace Bumpolino.Simulation
             return true;
         }
 
+        /// <summary>The Vehicle has just swapped places as its Player wanted to.</summary>
+        /// <param name="from">Where it was before.</param>
+        internal void UseSwap(Vector3 from)
+        {
+            State = PowerUpRules.Swap(State, isUser: true, from.x, from.y, from.z);
+            Used?.Invoke();
+        }
+
+        /// <summary>Another one has just swapped places with the Vehicle.</summary>
+        /// <param name="from">Where it was before.</param>
+        internal void TakeSwap(Vector3 from) => State = PowerUpRules.Swap(State, isUser: false, from.x, from.y, from.z);
+
         /// <summary>The Vehicle has driven into an oil slick.</summary>
         public void Slip() => State = PowerUpRules.Slip(State);
 
@@ -120,8 +135,11 @@ namespace Bumpolino.Simulation
             {
                 PowerUp.JumpSpring => vehicle.CanPushOffGround,
                 PowerUp.BoxingGlove or PowerUp.Magnet or PowerUp.BeeSwarm => (bool)target,
+                // Is kept until the contest has decided.
+                PowerUp.Swap => false,
                 _ => true
             };
+            WantsToSwap = State.Carried == PowerUp.Swap && isButtonDown && !State.IsButtonDown && canUse;
             PowerUp used;
             (State, used) = PowerUpRules.Step(State, isButtonDown, canUse, deltaTime, isUseful);
             if (used != PowerUp.None && !isDecidedByHost) Used?.Invoke();
@@ -156,6 +174,9 @@ namespace Bumpolino.Simulation
             var first = contest ? contest.First : null;
             return first && first != vehicle && !first.IsDriverless ? first.GetComponent<PowerUps>() : null;
         }
+
+        /// <summary>Whoever it could swap places with right now.</summary>
+        internal Vehicle OneToSwapWith() => contest ? contest.OneToSwapWith(vehicle) : null;
 
         /// <summary>The nearest one in front, unless it is so close that the magnet would let go at once.</summary>
         internal PowerUps VehicleToPullTo() => VehicleAhead(ReachOfMagnet) is { } target && RoomTo(target) > LeastPull ? target : null;

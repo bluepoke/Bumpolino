@@ -33,6 +33,9 @@ namespace Bumpolino.Rules
         public const float SecondsOfHorn = 0.7f;
         public const float SecondsOfScare = 0.5f;
 
+        /// <summary>For how long it is shown that two have swapped places.</summary>
+        public const float SecondsOfSwap = 1f;
+
         // Shorter than a step.
         const float SecondsToNoticeHorn = 0.005f;
 
@@ -46,7 +49,8 @@ namespace Bumpolino.Rules
         {
             (PowerUp.Turbo, true), (PowerUp.GiantCar, true), (PowerUp.BoxingGlove, true),
             (PowerUp.OilSlick, false), (PowerUp.Shield, false), (PowerUp.JumpSpring, false),
-            (PowerUp.Magnet, true), (PowerUp.BeeSwarm, true), (PowerUp.ScareHorn, false)
+            (PowerUp.Magnet, true), (PowerUp.BeeSwarm, true), (PowerUp.ScareHorn, false),
+            (PowerUp.Swap, true)
         };
 
         /// <param name="chance">A random number from 0 to 1.</param>
@@ -103,6 +107,7 @@ namespace Bumpolino.Rules
             state.SecondsLeftOfBees = Math.Max(0f, state.SecondsLeftOfBees - seconds);
             state.SecondsLeftOfHorn = Math.Max(0f, state.SecondsLeftOfHorn - seconds);
             state.SecondsLeftOfScare = Math.Max(0f, state.SecondsLeftOfScare - seconds);
+            state.SecondsLeftOfSwap = Math.Max(0f, state.SecondsLeftOfSwap - seconds);
 
             // They need somebody who drives. The giant car takes a moment to shrink.
             if (!canUse)
@@ -172,6 +177,18 @@ namespace Bumpolino.Rules
             return state;
         }
 
+        /// <summary>The Vehicle has swapped places with another one.</summary>
+        /// <param name="isUser">Whether it was the one that carried the Swap.</param>
+        /// <param name="x">The place in the world where it was before, together with y and z.</param>
+        public static PowerUpState Swap(PowerUpState state, bool isUser, float x, float y, float z)
+        {
+            if (isUser) state.Carried = PowerUp.None;
+            state.Swaps++;
+            state.SecondsLeftOfSwap = SecondsOfSwap;
+            (state.SwapFromX, state.SwapFromY, state.SwapFromZ) = (x, y, z);
+            return state;
+        }
+
         /// <summary>The Vehicle has driven into an oil slick.</summary>
         public static PowerUpState Slip(PowerUpState state)
         {
@@ -184,7 +201,7 @@ namespace Bumpolino.Rules
         {
             state.SecondsLeftOfTurbo = state.SecondsLeftOfSlipping = state.SecondsLeftOfGiant = 0f;
             state.SecondsLeftOfSpring = state.SecondsLeftOfPunch = 0f;
-            state.SecondsLeftOfMagnet = state.SecondsLeftOfBees = state.SecondsLeftOfScare = 0f;
+            state.SecondsLeftOfMagnet = state.SecondsLeftOfBees = state.SecondsLeftOfScare = state.SecondsLeftOfSwap = 0f;
             return state;
         }
 

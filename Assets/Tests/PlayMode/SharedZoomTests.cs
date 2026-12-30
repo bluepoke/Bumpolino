@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using Bumpolino.Presentation;
+using Bumpolino.Rules;
 using Bumpolino.Simulation;
 using NUnit.Framework;
 using UnityEngine;
@@ -132,6 +133,47 @@ namespace Bumpolino.Tests
                     foreach (var vehicle in vehicles) Assert.That(IsSeen(vehicle), $"{vehicle.transform.position} in frame {frame}");
                 }
             }
+        }
+
+        [Test]
+        public void Follows_calmly_to_the_other_place_after_a_Swap([Values] bool isUser, [Values(8f, 38f)] float metres)
+        {
+            // The other one is no Player on this PC, or else the camera would have both in view all the time.
+            var own = TestScene.Join();
+            var other = TestScene.JoinFromElsewhere(race);
+            TestScene.StartRace(race);
+            var (user, ahead) = isUser ? (own, other) : (other, own);
+            TestScene.PlaceOnRoad(track, user, 5f);
+            race.Step(TestScene.DeltaTime);
+            TestScene.PlaceOnRoad(track, ahead, 5f + metres);
+            race.Step(TestScene.DeltaTime);
+            foreach (var vehicle in new[] { user, ahead }) vehicle.GetComponent<Rigidbody>().linearVelocity = vehicle.transform.forward * 20f;
+            var places = new List<Vector3>();
+            var turning = new List<float>();
+            var steps = 0;
+            var secondsOutOfView = 0f;
+            var swaps = 0;
+            user.GetComponent<PowerUps>().Used += () => swaps++;
+            user.GetComponent<PowerUps>().TryCollect(PowerUp.Swap);
+            for (; steps < 200; steps++)
+            {
+                TestScene.Simulate(TestScene.DeltaTime, (user, new VehicleInput { Throttle = 1f, UsePowerUp = steps == 60 }), (ahead, new VehicleInput { Throttle = 1f }));
+                race.Step(TestScene.DeltaTime);
+                var facing = view.transform.rotation;
+                zoom.Follow(TestScene.DeltaTime);
+                places.Add(view.transform.position);
+                turning.Add(Quaternion.Angle(facing, view.transform.rotation) / TestScene.DeltaTime);
+                if (!IsSeen(own)) secondsOutOfView += TestScene.DeltaTime;
+            }
+            Assert.That(swaps, Is.EqualTo(1));
+            var velocities = places.Zip(places.Skip(1), (before, after) => (after - before) / TestScene.DeltaTime).ToArray();
+            var jerks = velocities.Zip(velocities.Skip(1), (before, after) => (after - before).magnitude).ToArray();
+            TestContext.WriteLine($"camera up to {velocities.Skip(20).Max(velocity => velocity.magnitude):F0} m/s, up to {jerks.Skip(20).Max():F1} m/s faster in a frame, {turning.Skip(20).Max():F0} degrees/s, out of view for {secondsOutOfView:F2} s");
+            // It swings around the Players at up to 75 m/s without a Swap.
+            Assert.That(velocities.Skip(20).Max(velocity => velocity.magnitude), Is.LessThan(130f));
+            Assert.That(jerks.Skip(20).Max(), Is.LessThan(20f), "never jumps");
+            Assert.That(turning.Skip(20).Max(), Is.LessThan(45f), "turns gently");
+            Assert.That(secondsOutOfView, Is.LessThan(0.5f), "is soon back in view");
         }
 
         /// <summary>All of its bodywork, not only its middle.</summary>

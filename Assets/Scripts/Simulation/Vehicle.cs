@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using Bumpolino.Rules;
 using UnityEngine;
 
@@ -59,7 +60,12 @@ namespace Bumpolino.Simulation
         const float LevellingStrength = 60f;
         const float LevellingDamping = 9f;
 
+        // m from its middle to its farthest corner, and how far it may reach into something that it only touches.
+        const float Radius = 2.4f;
+        const float DeepestTouch = 0.08f;
+
         static readonly Vector3 CentreOfMass = new Vector3(0f, -0.3f, 0f);
+        static readonly Collider[] Found = new Collider[64];
 
         [SerializeField] VehicleModel model;
         [SerializeField, Tooltip("Suspension mounts: front left, front right, rear left, rear right")]
@@ -69,6 +75,7 @@ namespace Bumpolino.Simulation
         BumpCounter bumps;
         Ejection ejection;
         PowerUps powerUps;
+        Collider[] colliders;
         VehicleStats givenStats;
         Vector3[] wheelContactPoints;
         Vector3 velocityBeforeStep;
@@ -166,6 +173,7 @@ namespace Bumpolino.Simulation
             bumps = GetComponent<BumpCounter>();
             ejection = GetComponent<Ejection>();
             powerUps = GetComponent<PowerUps>();
+            colliders = GetComponents<Collider>();
             body.centerOfMass = CentreOfMass;
             body.linearDamping = 0f;
             body.angularDamping = 0f;
@@ -183,6 +191,54 @@ namespace Bumpolino.Simulation
             ejection.CutShort();
             powerUps.CalmDown();
             TakeOnSize();
+        }
+
+        /// <param name="metres">From middle to middle.</param>
+        internal bool IsWithin(float metres, Vehicle other) => Vector3.Distance(body.position, other.body.position) <= metres;
+
+        /// <summary>Each takes over the place, the direction and the speed of the other. Everything else stays as it is.</summary>
+        internal void SwapPlacesWith(Vehicle other)
+        {
+            var (own, its) = (PoseAtPlaceOf(other), other.PoseAtPlaceOf(this));
+            var (velocity, turning) = (body.linearVelocity, body.angularVelocity);
+            MoveOnFrom(own, other.body.linearVelocity, other.body.angularVelocity);
+            other.MoveOnFrom(its, velocity, turning);
+        }
+
+        void MoveOnFrom(Pose pose, Vector3 velocity, Vector3 turning)
+        {
+            transform.SetPositionAndRotation(pose.position, pose.rotation);
+            body.position = pose.position;
+            body.rotation = pose.rotation;
+            body.linearVelocity = velocityBeforeStep = velocity;
+            body.angularVelocity = turningBeforeStep = turning;
+        }
+
+        /// <summary>The middle of a giant car is higher above the ground.</summary>
+        Pose PoseAtPlaceOf(Vehicle other) =>
+            new Pose(other.body.position + other.body.rotation * Vector3.up * (Contest.RideHeight * (Size - other.Size)), other.body.rotation);
+
+        /// <summary>Whether nothing would be in its way at the place of another one after they have swapped. A giant car needs more room than others.</summary>
+        internal bool HasRoomAtPlaceOf(Vehicle other)
+        {
+            var (own, its) = (PoseAtPlaceOf(other), other.PoseAtPlaceOf(this));
+            if (other.colliders.Any(part => ReachesInto(own, part, its))) return false;
+            var count = Physics.OverlapSphereNonAlloc(own.position, Radius * Size, Found, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+            for (var i = 0; i < count; i++)
+            {
+                if (Found[i].attachedRigidbody is { } thing && (thing == body || thing == other.body)) continue;
+                if (ReachesInto(own, Found[i], new Pose(Found[i].transform.position, Found[i].transform.rotation))) return false;
+            }
+            return true;
+        }
+
+        /// <param name="own">Where the Vehicle would be.</param>
+        /// <param name="its">Where the other thing would be.</param>
+        bool ReachesInto(Pose own, Collider thing, Pose its)
+        {
+            foreach (var part in colliders)
+                if (Physics.ComputePenetration(part, own.position, own.rotation, thing, its.position, its.rotation, out _, out var depth) && depth > DeepestTouch) return true;
+            return false;
         }
 
         /// <summary>A boxing glove throws it off its line.</summary>

@@ -291,3 +291,7 @@ _Avoid_: Bees, wasps, homing missile
 **Scare Horn**:
 A **Power-Up** that pushes everybody close by away and gives them such a fright that they take the foot off the accelerator for a moment. It also chases away the bees of a **Bee Swarm**. It is never a **Bump**.
 _Avoid_: Horn, shock wave
+
+**Swap**:
+A **Power-Up** that lets the **Vehicle** and the one one position ahead swap places. Each goes on with the direction and the speed of the other and has got as far in the **Race**, but keeps its own fuel and **Power-Up**. As long as nobody is ahead, the other one is more than 40 m away or has a **Shield**, or one of them lacks a **Driver**, the ground or room, it is kept. It is only found in a **Race**. It is never a **Bump**.
+_Avoid_: Exchange, teleport, switch

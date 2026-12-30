@@ -77,6 +77,7 @@ namespace Bumpolino.Simulation
         readonly Race race;
         readonly RefuellingPlan refuelling;
         readonly PowerUpSense powerUpSense;
+        readonly PowerUps powerUps;
         readonly Random random;
         readonly float reaction;
         readonly float secondsBetweenBumps;
@@ -97,6 +98,7 @@ namespace Bumpolino.Simulation
         float secondsUntilLettingGo;
         float sideToGoAround;
         bool seesImmovable;
+        int swapsSeen;
 
         /// <param name="seed">Makes Bots of the same level differ a little.</param>
         /// <param name="race">If it takes part in one, so that it leaves out no part of the Track and refuels.</param>
@@ -125,6 +127,8 @@ namespace Bumpolino.Simulation
             if (race && track.RefuellingBays.Count > 0) refuelling = new RefuellingPlan(vehicle, race, random);
             surroundings = new Surroundings(body);
             powerUpSense = new PowerUpSense(vehicle, track, reaction);
+            powerUps = vehicle.GetComponent<PowerUps>();
+            swapsSeen = powerUps.State.Swaps;
             nearest = track.NearestPoint(body.position);
             secondsUntilLettingGo = Patience();
             // Whoever takes over a Vehicle that is already driving is awake.
@@ -137,6 +141,7 @@ namespace Bumpolino.Simulation
         public VehicleInput ReadInput()
         {
             var seconds = Time.fixedDeltaTime;
+            if (swapsSeen != powerUps.State.Swaps) FindBearings();
             nearest = Follow(nearest);
             if (vehicle.IsHeld || vehicle.IsDriverless) return default;
             secondsSinceGreen += seconds;
@@ -159,6 +164,17 @@ namespace Bumpolino.Simulation
             input.UsePowerUp = wayBack == null && !isRefuelling
                 && powerUpSense.WantsToUse(powerUpSense.IsFreeForTurbo(straight), PowerUpSense.IsFreeForMagnet(straight), seconds);
             return input;
+        }
+
+        /// <summary>It has swapped places, so nothing that it was up to makes sense any more. Stays on its side of the road there.</summary>
+        void FindBearings()
+        {
+            swapsSeen = powerUps.State.Swaps;
+            refuelling?.CallOff();
+            wayBackTo = null;
+            nearest = track.NearestPoint(body.position);
+            shift = track.LaneOf(body.position, nearest) - track.LaneOf(track.RacingLine[nearest], nearest);
+            secondsStuck = secondsLeftToBackOut = secondsLeftToGoAround = 0f;
         }
 
         VehicleInput DriveThroughPitLane()

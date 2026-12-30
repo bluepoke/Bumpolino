@@ -396,7 +396,7 @@ namespace Bumpolino.Tests
         {
             yield return OpenHelp();
             yield return Tap(keyboard.dKey);
-            Assert.That(TestScene.AllShown("help-name"), Is.EqualTo(new[] { "Turbo", "Oil Slick", "Shield", "Giant Car", "Jump Spring", "Boxing Glove", "Magnet", "Bee Swarm", "Scare Horn" }));
+            Assert.That(TestScene.AllShown("help-name"), Is.EqualTo(new[] { "Turbo", "Oil Slick", "Shield", "Giant Car", "Jump Spring", "Boxing Glove", "Magnet", "Bee Swarm", "Scare Horn", "Swap" }));
             var symbols = TestScene.Screen.Query("help-symbol").ToList().Select(symbol => symbol.resolvedStyle.backgroundImage.texture).ToArray();
             Assert.That(symbols.Distinct().Count(), Is.EqualTo(System.Enum.GetValues(typeof(PowerUp)).Length - 1));
             Assert.That(symbols, Has.None.Null);
