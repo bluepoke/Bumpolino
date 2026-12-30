@@ -132,6 +132,7 @@ namespace Bumpolino.Presentation
             PowerUp.Magnet => Sound.Magnet,
             PowerUp.BeeSwarm => Sound.BeeSwarm,
             PowerUp.ScareHorn => Sound.ScareHorn,
+            PowerUp.Swap => Sound.Swap,
             _ => Sound.BoxingGlove
         };
 
@@ -230,7 +231,9 @@ namespace Bumpolino.Presentation
             {
                 var now = powerUps.State;
                 var (found, used) = carried.Follow(now.Carried);
-                if (used != PowerUp.None) Play(SoundOf(used));
+                // Is heard from both.
+                if (used != PowerUp.None && used != PowerUp.Swap) Play(SoundOf(used));
+                if (now.Swaps != powers.Swaps) Play(Sound.Swap);
                 if (found != PowerUp.None) Play(Sound.Collect);
                 if (now.IsSlipping && !powers.IsSlipping) Play(Sound.Slip);
                 if (now.HasBees && !powers.HasBees) Say(Sound.Swearing);

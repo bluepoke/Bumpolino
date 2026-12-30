@@ -169,6 +169,8 @@ power-up.BeeSwarm = Bienenschwarm
 power-up.BeeSwarm.about = Schickt wütende Bienen zum Fahrzeug auf Platz eins.
 power-up.ScareHorn = Schreckhupe
 power-up.ScareHorn.about = Verscheucht alle um dich herum, auch Bienen.
+power-up.Swap = Platztausch
+power-up.Swap.about = Lässt dich mit dem Platz vor dir tauschen.
 
 control.space = Leertaste
 control.enter = Enter

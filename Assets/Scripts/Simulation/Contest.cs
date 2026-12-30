@@ -14,7 +14,8 @@ namespace Bumpolino.Simulation
     [DefaultExecutionOrder(-10)]
     public abstract class Contest : MonoBehaviour
     {
-        private protected const float RideHeight = 0.75f;
+        /// <summary>m from the ground to the middle of a Vehicle at rest.</summary>
+        internal const float RideHeight = 0.75f;
 
         /// <summary>As many Vehicles can take part.</summary>
         public const int StartPlaces = 8;
@@ -24,6 +25,9 @@ namespace Bumpolino.Simulation
 
         // Less than the start places are apart, so that they are filled from the front.
         const float RoomForVehicle = 4.2f;
+
+        // m from one Vehicle to the other.
+        const float ReachOfSwap = 40f;
 
         [SerializeField, Tooltip("Set off when the light turns green")] TimedObstacle[] movingObstacles = { };
 
@@ -236,9 +240,46 @@ namespace Bumpolino.Simulation
             foreach (var entry in entries.OrderBy(entry => entry.Observe(Venue)).ToArray())
                 if (StepEntry(entry, deltaTime).HasFlag(RaceEvents.Reset)) entry.PlaceAt(PoseWithMostRoom(ResetPoses(entry), entry));
             foreach (var entry in entries) entry.ShowWhetherOut(SecondsSinceGreen);
-            if (Clock.IsRunning) UpdateStandings();
+            if (Clock.IsRunning)
+            {
+                UpdateStandings();
+                SwapPlaces();
+            }
             if (Clock.Phase == RacePhase.Over && !hasGivenAwards) GiveAwards();
         }
+
+        /// <summary>
+        /// Lets those swap places who want to and can. Here and not in the step of a Vehicle, because all Checkpoints up to now have
+        /// been counted and no forces are at work. Anybody else keeps the Swap, also if one of the two has just swapped in this step:
+        /// two swaps at once would only confuse, or even cancel each other out.
+        /// </summary>
+        void SwapPlaces()
+        {
+            var swapped = new HashSet<Vehicle>();
+            foreach (var entry in entries)
+            {
+                if (!entry.PowerUps.WantsToSwap || swapped.Contains(entry.Vehicle)) continue;
+                if (OneToSwapWith(entry.Vehicle) is not { } other || swapped.Contains(other)) continue;
+                entry.SwapPlacesWith(EntryOf(other));
+                swapped.UnionWith(new[] { entry.Vehicle, other });
+                UpdateStandings();
+            }
+        }
+
+        /// <summary>
+        /// The one that is one position ahead, if a Vehicle could swap places with it right now. Both need a Driver and the ground
+        /// beneath them, and enough room at the place of the other. A Shield protects from it.
+        /// </summary>
+        internal Vehicle OneToSwapWith(Vehicle vehicle)
+        {
+            var position = PositionOf(vehicle);
+            if (!Clock.IsRunning || position < 2 || position > Standings.Count || !CanSwap(vehicle)) return null;
+            var other = Standings[position - 2];
+            return CanSwap(other) && !other.GetComponent<PowerUps>().State.IsShielded && vehicle.IsWithin(ReachOfSwap, other)
+                && vehicle.HasRoomAtPlaceOf(other) && other.HasRoomAtPlaceOf(vehicle) ? other : null;
+        }
+
+        bool CanSwap(Vehicle vehicle) => IsInContention(vehicle) && !vehicle.IsOut && !vehicle.IsDriverless && vehicle.CanPushOffGround;
 
         void GiveAwards()
         {

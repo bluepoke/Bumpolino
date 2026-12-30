@@ -160,6 +160,32 @@ namespace Bumpolino.Tests
         }
 
         [UnityTest]
+        public IEnumerator Vehicles_swap_places_in_a_network_game()
+        {
+            yield return OpenGame();
+            yield return StartRace();
+            var race = Object.FindAnyObjectByType<Race>();
+            yield return WaitUntil(() => race.Clock.IsRunning, 12f);
+            yield return new WaitForSeconds(3f);
+            var powerUps = race.Standings.Select(vehicle => vehicle.GetComponent<PowerUps>()).ToArray();
+            foreach (var one in powerUps) one.Accept(default);
+            // Only one of them, so that there is only one Swap.
+            powerUps.Last().TryCollect(PowerUp.Swap);
+            var last = new Vector3[powerUps.Length];
+            for (var until = Time.time + 10f; Time.time < until && powerUps.All(one => one.State.Swaps == 0);)
+            {
+                for (var i = 0; i < powerUps.Length; i++) last[i] = powerUps[i].transform.position;
+                yield return null;
+            }
+            var swapped = Enumerable.Range(0, powerUps.Length).Where(i => powerUps[i].State.Swaps == 1).ToArray();
+            Assert.That(swapped, Has.Length.EqualTo(2), "a Bot uses it");
+            var (first, other) = (swapped[0], swapped[1]);
+            var atMost = 40f * Time.deltaTime + 1f;
+            Assert.That(Vector3.Distance(powerUps[first].transform.position, last[other]), Is.LessThan(atMost));
+            Assert.That(Vector3.Distance(powerUps[other].transform.position, last[first]), Is.LessThan(atMost));
+        }
+
+        [UnityTest]
         public IEnumerator A_Bot_takes_over_when_nothing_comes_from_a_PC_any_more()
         {
             yield return OpenGame(bots: false);

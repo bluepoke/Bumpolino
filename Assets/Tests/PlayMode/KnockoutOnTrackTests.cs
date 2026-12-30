@@ -119,6 +119,43 @@ namespace Bumpolino.Tests
         }
 
         [UnityTest]
+        public IEnumerator A_Swap_just_before_the_end_of_a_lap_saves_the_last_one()
+        {
+            var (second, last) = DriveLapExceptForTheEnd();
+            last.GetComponent<PowerUps>().TryCollect(PowerUp.Swap);
+            var places = (second.transform.position, last.transform.position);
+            for (var i = 0; i < 120 && race.StillIn.Count() == 3; i++)
+            {
+                TestScene.Simulate(TestScene.DeltaTime, (second, new VehicleInput { Throttle = 1f }), (last, new VehicleInput { Throttle = 1f, UsePowerUp = true }));
+                race.Step(TestScene.DeltaTime);
+                if (i > 0) continue;
+                Assert.That(Vector3.Distance(last.transform.position, places.Item1), Is.LessThan(1f));
+                Assert.That(Vector3.Distance(second.transform.position, places.Item2), Is.LessThan(1f));
+                Assert.That(race.StillIn.Count(), Is.EqualTo(3), "nobody has finished the lap with it");
+            }
+            Assert.That((last.IsOut, second.IsOut), Is.EqualTo((false, true)));
+            Assert.That(race.ProgressOf(last).CheckpointsPassed, Is.EqualTo(track.Checkpoints.Count + 1));
+            Assert.That((race.PositionOf(last), race.PositionOf(second)), Is.EqualTo((2, 3)));
+            yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator A_Swap_comes_too_late_for_whoever_is_out_in_the_same_moment()
+        {
+            var (second, last) = DriveLapExceptForTheEnd();
+            last.GetComponent<PowerUps>().TryCollect(PowerUp.Swap);
+            var place = last.transform.position;
+            last.Step(new VehicleInput { UsePowerUp = true }, TestScene.DeltaTime);
+            TestScene.PlaceOnRoad(track, second, 2f);
+            race.Step(TestScene.DeltaTime);
+            Assert.That((last.IsOut, second.IsOut), Is.EqualTo((true, false)));
+            race.Step(TestScene.DeltaTime);
+            Assert.That(Vector3.Distance(last.transform.position, place), Is.LessThan(0.5f));
+            Assert.That(race.StillIn, Has.No.Member(last));
+            yield return null;
+        }
+
+        [UnityTest]
         public IEnumerator Whoever_has_no_Driver_or_was_just_Reset_is_out_like_anybody_else([Values] bool isReset)
         {
             var vehicles = Enumerable.Range(0, 3).Select(_ => TestScene.Join()).ToArray();
@@ -316,6 +353,22 @@ namespace Bumpolino.Tests
                 Drive(vehicle, -2, track.CentreLine.Count + 3);
                 Assert.That(race.ProgressOf(vehicle).CheckpointsPassed % track.Checkpoints.Count, Is.EqualTo(1), "over the finish line");
             }
+        }
+
+        /// <summary>One has finished the lap. The other two are about to, one behind the other.</summary>
+        (Vehicle second, Vehicle last) DriveLapExceptForTheEnd()
+        {
+            var (first, second, last) = (TestScene.Join(), TestScene.Join(), TestScene.Join());
+            TestScene.StartRace(race);
+            DriveLap(first);
+            TestScene.PlaceOnRoad(track, first, 80f);
+            Drive(second, -2, track.CentreLine.Count - 12);
+            Drive(last, -2, track.CentreLine.Count - 30);
+            // Onto their wheels.
+            TestScene.Simulate(0.3f, (second, default), (last, default));
+            race.Step(TestScene.DeltaTime);
+            Assert.That((race.PositionOf(second), race.PositionOf(last)), Is.EqualTo((2, 3)));
+            return (second, last);
         }
 
         /// <param name="from">Point of the middle of the road.</param>

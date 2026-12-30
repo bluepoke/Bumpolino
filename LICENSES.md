@@ -64,6 +64,7 @@ All were mixed for this game, from the recordings named here and from synthesise
 | `Swearing 1`, `Swearing 2`, `Swearing 3`, `Swearing 4`, `Swearing 5`, `Swearing 6`, `Scream 3`, `Giant Car` | Voices of the Drivers and the Giant Car | https://opengameart.org/content/80-cc0-creature-sfx | rubberduck | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | `Rain` | Falling rain | made for this game | | |
 | `Magnet`, `Bee Swarm`, `Bees`, `Scare Horn` | Magnet, Bee Swarm and Scare Horn | made for this game | | |
+| `Swap` | Swap | made for this game | | |
 | `Cheer 1`, `Cheer 2`, `Loud Cheer 1`, `Loud Cheer 2`, `Funfair Horn` | Spectators and horn of the bumper car rink | made for this game | | |
 | `Ejector Seat` | Ejector seats in a Knockout | made for this game | | |
 | `Balloon`, `Tomato`, `Splat` | Balloons in a Knockout and their tomatoes | made for this game | | |

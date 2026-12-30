@@ -82,6 +82,10 @@ namespace Bumpolino.Networking
         Contest race;
         bool isInRace;
 
+        // Those that the Host has told about. None before it is known here.
+        int? swaps;
+        bool isSwapNew;
+
         /// <summary>One entry for each Player on this PC.</summary>
         public static IReadOnlyList<IVehicleControls> ControlsHere { get; set; } = new IVehicleControls[0];
 
@@ -133,6 +137,7 @@ namespace Bumpolino.Networking
         {
             GetComponent<MarkerBearer>().Wear(Place);
             AcceptBumps();
+            if (!IsServer) Ghost.World.EntityManager.AddComponentData(Ghost.Entity, new SwappedPlaces());
             if (!race) return;
             isInRace = true;
             if (IsServer) return;
@@ -140,9 +145,22 @@ namespace Bumpolino.Networking
             race.Follow(vehicle, Place, playerNumber.Value > 0 ? playerNumber.Value : null, PlayerName.Clean(playerName.Value.ToString()), cupPoints.Value);
             // What has happened to it before this PC came must not look new.
             TakeOver();
+            swaps = powerUps.State.Swaps;
         }
 
         void Update() => AcceptBumps();
+
+        // Any prediction of this frame has been corrected by now.
+        void LateUpdate()
+        {
+            if (isSwapNew) TellWhetherSwapIsNew(false);
+        }
+
+        void TellWhetherSwapIsNew(bool isNew)
+        {
+            isSwapNew = isNew;
+            Ghost.World.EntityManager.SetComponentData(Ghost.Entity, new SwappedPlaces { IsNew = isNew });
+        }
 
         void AcceptBumps()
         {
@@ -230,6 +248,11 @@ namespace Bumpolino.Networking
         {
             ejectionSnapshot.Value.HandTo(ejection);
             powerUpSnapshot.Value.HandTo(powerUps);
+            if (swaps is { } known && known != powerUps.State.Swaps)
+            {
+                swaps = powerUps.State.Swaps;
+                TellWhetherSwapIsNew(true);
+            }
             if (!isInRace) return;
             race.Accept(vehicle, progress.Value, position.Value);
             balloon.Accept(balloonState.Value);

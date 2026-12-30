@@ -247,6 +247,11 @@
     background-image: url("project://database/Assets/Textures/Symbols/Scare%20Horn.png");
 }
 
+.swap {
+    background-color: rgb(14, 146, 146);
+    background-image: url("project://database/Assets/Textures/Symbols/Swap.png");
+}
+
 .messages {
     position: absolute;
     top: 38%;

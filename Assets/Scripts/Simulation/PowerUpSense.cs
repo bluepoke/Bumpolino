@@ -21,6 +21,9 @@ namespace Bumpolino.Simulation
         const float ClosestForMagnet = 10f;
         const float ReachOfHorn = 6.5f;
 
+        // m/s
+        const float SlowestToSwapWith = 5f;
+
         // The part of the flight in which it is high enough.
         const float EarliestOverhead = 0.3f;
         const float LatestOverhead = 0.75f;
@@ -80,6 +83,8 @@ namespace Bumpolino.Simulation
             PowerUp.BoxingGlove => powerUps.VehicleAhead() is { } target && !target.State.IsShielded && OffsetOf(target).z > ClosestForGlove,
             PowerUp.Magnet => isTimeForMagnet && powerUps.VehicleToPullTo() is { } next && OffsetOf(next).z > ClosestForMagnet && Mathf.Abs(OffsetOf(next).x) < WidthOfGiant,
             PowerUp.BeeSwarm => powerUps.FirstOne() is { } first && !first.State.IsShielded,
+            // Not to be stuck itself then, or in a Refuelling Bay.
+            PowerUp.Swap => powerUps.OneToSwapWith() is { } ahead && ahead.ForwardSpeed > SlowestToSwapWith,
             PowerUp.ScareHorn => powerUps.State.AreBeesComing || powerUps.State.HasBees || CanScareSomebody(),
             _ => false
         };

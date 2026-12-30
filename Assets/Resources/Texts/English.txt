@@ -169,6 +169,8 @@ power-up.BeeSwarm = Bee Swarm
 power-up.BeeSwarm.about = Sends angry bees to whoever is first.
 power-up.ScareHorn = Scare Horn
 power-up.ScareHorn.about = Frightens everybody around you away, and bees too.
+power-up.Swap = Swap
+power-up.Swap.about = Swaps you with whoever is one place ahead.
 
 control.space = Space
 control.enter = Enter

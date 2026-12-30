@@ -28,6 +28,9 @@ namespace Bumpolino.Presentation
         const float SpeedToLookBack = 3f;
         const float SpeedToLookAhead = 1f;
 
+        // After a Swap.
+        const float SecondsToGetToOtherPlace = 0.6f;
+
         // For how long it still follows somebody who is thrown out of a Knockout, so that the ejector seat can be seen.
         const float SecondsToWatchOut = 2f;
 
@@ -52,6 +55,7 @@ namespace Bumpolino.Presentation
         [SerializeField, Min(0f), Tooltip("Seconds the camera takes to turn")] float smoothTimeOfTurning = 0.9f;
 
         readonly Dictionary<Vehicle, (int nearest, bool looksBack)> places = new Dictionary<Vehicle, (int, bool)>();
+        readonly Dictionary<Vehicle, Jump> jumps = new Dictionary<Vehicle, Jump>();
         readonly List<Vector3> visibleRoad = new List<Vector3>();
         readonly List<(Vector3 place, Vector3 velocity, float radius)> always = new List<(Vector3, Vector3, float)>();
         Camera view;
@@ -137,7 +141,7 @@ namespace Bumpolino.Presentation
             var timeOfTurning = hasStarted ? smoothTimeOfTurning : 0f;
             hasStarted = true;
 
-            CollectWhatIsAlwaysShown();
+            CollectWhatIsAlwaysShown(deltaTime);
             var between = always.Aggregate(Vector3.zero, (sum, thing) => sum + thing.place) / always.Count;
             // Makes up for what smoothing lags behind.
             var lead = always.Aggregate(Vector3.zero, (sum, thing) => sum + thing.velocity) / always.Count * time;
@@ -158,11 +162,27 @@ namespace Bumpolino.Presentation
         }
 
         /// <summary>The Vehicles of the Players and the Ball.</summary>
-        void CollectWhatIsAlwaysShown()
+        void CollectWhatIsAlwaysShown(float deltaTime)
         {
             always.Clear();
-            foreach (var vehicle in followed) always.Add((vehicle.transform.position, vehicle.GetComponent<Rigidbody>().linearVelocity, VehicleRadius));
+            foreach (var vehicle in followed) always.Add((PlaceToFollow(vehicle, deltaTime), vehicle.GetComponent<Rigidbody>().linearVelocity, VehicleRadius));
             if (FollowedBall is { } ball) always.Add((ball.transform.position, ball.Body.linearVelocity, ball.Radius));
+        }
+
+        /// <summary>Where it is. After a Swap the camera does not jump there with it, but glides.</summary>
+        Vector3 PlaceToFollow(Vehicle vehicle, float deltaTime)
+        {
+            var place = vehicle.transform.position;
+            var swaps = vehicle.GetComponent<PowerUps>().State.Swaps;
+            if (!jumps.TryGetValue(vehicle, out var jump)) jumps[vehicle] = jump = new Jump { Swaps = swaps };
+            if (swaps != jump.Swaps)
+            {
+                (jump.Swaps, jump.Back, jump.SecondsLeft) = (swaps, jump.Followed - place, SecondsToGetToOtherPlace);
+                // It may be anywhere now.
+                places.Remove(vehicle);
+            }
+            else jump.SecondsLeft = Mathf.Max(0f, jump.SecondsLeft - deltaTime);
+            return jump.Followed = place + jump.Back * Mathf.SmoothStep(0f, 1f, jump.SecondsLeft / SecondsToGetToOtherPlace);
         }
 
         /// <summary>With its Goals, if it has any.</summary>
@@ -256,6 +276,20 @@ namespace Bumpolino.Presentation
             var frame = new CameraFrame(view, rotation, shareOfScreen: 1f);
             foreach (var (place, _, radius) in always) frame.Include(place, radius);
             return frame.Adjust(position);
+        }
+
+        /// <summary>What the camera knows about the last Swap of a Vehicle.</summary>
+        sealed class Jump
+        {
+            public int Swaps;
+
+            /// <summary>To where it was before.</summary>
+            public Vector3 Back;
+
+            public float SecondsLeft;
+
+            /// <summary>The place that was followed in the last frame.</summary>
+            public Vector3 Followed;
         }
     }
 }

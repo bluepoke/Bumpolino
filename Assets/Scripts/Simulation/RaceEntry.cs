@@ -15,6 +15,7 @@ namespace Bumpolino.Simulation
 
         public readonly Vehicle Vehicle;
         public readonly Rigidbody Body;
+        public readonly PowerUps PowerUps;
 
         /// <summary>The number of its Player Marker.</summary>
         public readonly int Marker;
@@ -57,6 +58,7 @@ namespace Bumpolino.Simulation
             PlayerName = playerName;
             Vehicle = vehicle;
             Body = vehicle.GetComponent<Rigidbody>();
+            PowerUps = vehicle.GetComponent<PowerUps>();
             vehicle.IsHeld = true;
         }
 
@@ -65,6 +67,16 @@ namespace Bumpolino.Simulation
         {
             Vehicle.PlaceAt(pose.position, pose.rotation);
             lastPosition = pose.position;
+        }
+
+        /// <summary>Each goes on from where the other one is and as far as that has got, without passing anything on the way.</summary>
+        public void SwapPlacesWith(RaceEntry other)
+        {
+            Vehicle.SwapPlacesWith(other.Vehicle);
+            PowerUps.UseSwap(other.Place);
+            other.PowerUps.TakeSwap(Place);
+            (Progress, other.Progress) = RaceRules.SwapPlaces(Progress, other.Progress);
+            foreach (var entry in new[] { this, other }) (entry.lastPosition, entry.placeToGetAwayFrom) = (entry.Place, null);
         }
 
         /// <summary>Settles which Checkpoints it has to pass on the way to the start line, so that it does not miss them there.</summary>

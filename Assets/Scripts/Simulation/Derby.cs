@@ -12,7 +12,12 @@ namespace Bumpolino.Simulation
     {
         [SerializeField] Arena arena;
 
+        // There is no way that anybody could be ahead on.
+        static readonly PowerUp[] OnlyOnRoads = { PowerUp.Swap };
+
         readonly DerbyScores scores = new DerbyScores();
+
+        internal override IReadOnlyCollection<PowerUp> LeftOutPowerUps => OnlyOnRoads;
 
         public Arena Arena => arena;
 

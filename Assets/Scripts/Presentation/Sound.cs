@@ -62,6 +62,9 @@ namespace Bumpolino.Presentation
         /// <summary>A cannonball lands on the road.</summary>
         CannonballImpact,
 
+        /// <summary>Two Vehicles swap places.</summary>
+        Swap,
+
         /// <summary>Opens above whoever was thrown out.</summary>
         Balloon,
 
