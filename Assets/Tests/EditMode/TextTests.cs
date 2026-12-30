@@ -55,6 +55,13 @@ namespace Bumpolino.Tests
         }
 
         [Test]
+        public void Every_kind_of_contest_has_a_name_and_can_be_started()
+        {
+            var kinds = System.Enum.GetNames(typeof(ContestKind));
+            Assert.That(kinds.SelectMany(kind => new[] { $"contest.{kind}", $"contest.{kind}.start" }), Is.SubsetOf(TextsIn("English").Keys));
+        }
+
+        [Test]
         public void Every_Award_has_a_name_and_says_what_it_is_for()
         {
             var awards = System.Enum.GetValues(typeof(Award)).Cast<Award>().Where(award => award != Award.None).ToArray();

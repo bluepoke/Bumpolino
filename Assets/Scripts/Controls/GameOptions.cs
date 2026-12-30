@@ -18,6 +18,8 @@ namespace Bumpolino.Controls
         const string EndOfCodeKey = " to come back";
 
         [SerializeField] bool isCup;
+        [SerializeField] ContestKind contest;
+        // Only in what version 2 has saved, which knew no other kinds of contest.
         [SerializeField] bool isDerby;
         [SerializeField] string track = "";
         [SerializeField] string arena = "";
@@ -47,14 +49,14 @@ namespace Bumpolino.Controls
         /// <summary>The name of its scene. Empty if none was ever chosen.</summary>
         public string Track { get => track; set => track = value; }
 
-        /// <summary>Whether there is a Derby in an Arena instead of a Race on a Track.</summary>
-        public bool IsDerby { get => isDerby; set => isDerby = value; }
+        /// <summary>The way to play. It also decides whether the Track or the Arena counts.</summary>
+        public ContestKind Contest { get => contest; set => contest = value; }
 
         /// <summary>The name of its scene. Empty if none was ever chosen.</summary>
         public string Arena { get => arena; set => arena = value; }
 
         /// <summary>The Track or the Arena, whichever of them counts now.</summary>
-        public string Venue => isDerby ? arena : track;
+        public string Venue => contest == ContestKind.Derby ? arena : track;
 
         public WeatherChoice Weather { get => weather; set => weather = value; }
 
@@ -134,13 +136,18 @@ namespace Bumpolino.Controls
             PlayerPrefs.DeleteKey(Key + EndOfCodeKey);
         }
 
-        public static GameOptions Load() => JsonUtility.FromJson<GameOptions>(PlayerPrefs.GetString(Key, "{}"));
+        public static GameOptions Load()
+        {
+            var options = JsonUtility.FromJson<GameOptions>(PlayerPrefs.GetString(Key, "{}"));
+            if (options.isDerby) (options.contest, options.isDerby) = (ContestKind.Derby, false);
+            return options;
+        }
 
         /// <summary>Takes over what the Race will be like, but nothing that is up to each PC.</summary>
         public void SetRaceLike(GameOptions other)
         {
             IsCup = other.IsCup;
-            IsDerby = other.IsDerby;
+            Contest = other.Contest;
             Track = other.Track;
             Arena = other.Arena;
             Weather = other.Weather;
