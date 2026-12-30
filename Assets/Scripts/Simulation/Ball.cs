@@ -13,6 +13,12 @@ namespace Bumpolino.Simulation
         // rad/s. Unity allows far less, which would let it slide instead of roll.
         const float FastestSpin = 60f;
 
+        // m/s. Vehicles that squeeze it between them would shoot it far away, and on every PC in another direction.
+        const float Fastest = 32f;
+
+        // m/s. Vehicles are lower than its middle and lift it whenever they hit it.
+        const float FastestLift = 8f;
+
         // m that it has to get away from a place, or else it is stuck there.
         const float MetresToGetFree = 1f;
 
@@ -41,6 +47,7 @@ namespace Bumpolino.Simulation
             body = GetComponent<Rigidbody>();
             shape = GetComponent<SphereCollider>();
             body.maxAngularVelocity = FastestSpin;
+            body.maxLinearVelocity = Fastest;
             placeToGetAwayFrom = transform.position;
         }
 
@@ -76,6 +83,8 @@ namespace Bumpolino.Simulation
         {
             if (!collision.rigidbody || !collision.rigidbody.TryGetComponent<Vehicle>(out var vehicle)) return;
             isUntouched = false;
+            var velocity = body.linearVelocity;
+            if (velocity.y > FastestLift) body.linearVelocity = new Vector3(velocity.x, FastestLift, velocity.z);
             Touched?.Invoke(vehicle);
         }
     }
