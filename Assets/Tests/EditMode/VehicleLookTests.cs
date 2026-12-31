@@ -12,7 +12,7 @@ namespace Bumpolino.Tests
     public class VehicleLookTests
     {
         /// <summary>The names of all Vehicle Models.</summary>
-        internal static readonly string[] Models = { "Buggy", "Mini", "Pickup", "Sports Car", "Bumper Car", "Tractor", "Ice Cream Van" };
+        internal static readonly string[] Models = { "Buggy", "Mini", "Pickup", "Sports Car", "Bumper Car", "Tractor", "Ice Cream Van", "Fire Engine" };
 
         readonly string model;
         GameObject vehicle;

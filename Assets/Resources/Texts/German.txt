@@ -192,7 +192,7 @@ vehicle.Buggy.about = Neben der Straße kaum langsamer als darauf.
 vehicle.Mini = Mini
 vehicle.Mini.about = Leicht und flink, aber auch leicht wegzuschieben.
 vehicle.Pickup = Pickup
-vehicle.Pickup.about = Schwer und stark. Kein anderer rempelt so hart.
+vehicle.Pickup.about = Schwer und stark. Nur die Feuerwehr rempelt härter.
 vehicle.Sports Car = Sportwagen
 vehicle.Sports Car.about = Der Schnellste auf der Geraden, aber er rutscht in Kurven.
 vehicle.Bumper Car = Autoscooter
@@ -201,6 +201,8 @@ vehicle.Tractor = Traktor
 vehicle.Tractor.about = Kommt schwer in Fahrt, aber neben der Straße ist keiner schneller.
 vehicle.Ice Cream Van = Eiswagen
 vehicle.Ice Cream Van.about = Leicht und wendig, driftet aber früh und lässt sich leicht wegschubsen.
+vehicle.Fire Engine = Feuerwehr
+vehicle.Fire Engine.about = Schnell und sehr schwer. Niemand rempelt härter, aber Kurven nimmt sie weit.
 
 track.RaceCircuit = Rennstrecke
 track.City = Stadt

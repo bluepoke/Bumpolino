@@ -10,6 +10,7 @@ namespace Bumpolino.Presentation
         [SerializeField, Tooltip("In the same order as in the Vehicle Models")] MeshFilter[] parts;
         [SerializeField, Tooltip("Front left, front right, rear left, rear right")] MeshFilter[] tyres;
         [SerializeField, Tooltip("In the same order")] MeshFilter[] rims;
+        [SerializeField, Tooltip("On the left, on the right")] MeshFilter[] blueLights;
         [SerializeField] Renderer roof;
         [SerializeField] Transform driver;
         [SerializeField, Tooltip("On the roof of the ice cream van")] GameObject iceCreamCone;
@@ -32,6 +33,7 @@ namespace Bumpolino.Presentation
             for (var i = 0; i < parts.Length; i++) parts[i].sharedMesh = model.Parts[i];
             for (var i = 0; i < tyres.Length; i++) tyres[i].sharedMesh = model.TyreOf(i);
             for (var i = 0; i < rims.Length; i++) rims[i].sharedMesh = model.RimOf(i);
+            for (var i = 0; i < blueLights.Length; i++) blueLights[i].sharedMesh = model.BlueLightsOn(i);
             roof.sharedMaterial = model.Roof;
             driver.localPosition = model.DriverPlace;
             iceCreamCone.SetActive(model.HasIceCreamCone);

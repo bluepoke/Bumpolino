@@ -57,7 +57,7 @@ What a **Player** or **Bot** drives in a **Race**, a **Derby** or a **Knockout**
 _Avoid_: Car, kart
 
 **Vehicle Model**:
-One of the kinds of **Vehicle** to choose from: buggy, mini, pickup, sports car, **Bumper Car**, tractor or ice cream van. They differ in shape and handling.
+One of the kinds of **Vehicle** to choose from: buggy, mini, pickup, sports car, **Bumper Car**, tractor, ice cream van or fire engine. They differ in shape and handling.
 _Avoid_: Class, car type
 
 **Bumper Car**:

@@ -19,6 +19,7 @@ namespace Bumpolino.Tests
         const string BumperCar = "Bumper Car";
         const string Tractor = "Tractor";
         const string IceCreamVan = "Ice Cream Van";
+        const string FireEngine = "Fire Engine";
 
         VehicleModels models;
 
@@ -76,6 +77,25 @@ namespace Bumpolino.Tests
         }
 
         [UnityTest]
+        public IEnumerator The_fire_engine_is_the_heaviest_and_turns_in_the_slowest()
+        {
+            yield return TestScene.Load();
+            var vehicle = TestScene.FindVehicle();
+            foreach (var other in models.All.Where(model => model.name != FireEngine))
+                Assert.That(TestScene.ModelNamed(FireEngine).Stats.weight, Is.GreaterThan(1.1f * other.Stats.weight), other.name);
+
+            var turned = Measure(model =>
+            {
+                Prepare(vehicle, model, TestScene.OpenGround, heading: 0f);
+                TestScene.Simulate(0.7f, (vehicle, new VehicleInput { Throttle = 1f }));
+                TestScene.Simulate(0.15f, (vehicle, new VehicleInput { Throttle = 1f, Steer = 1f }));
+                return vehicle.transform.eulerAngles.y;
+            });
+            foreach (var other in turned.Keys.Where(other => other != FireEngine))
+                Assert.That(turned[FireEngine], Is.LessThan(turned[other] / 1.1f), $"against {other}");
+        }
+
+        [UnityTest]
         public IEnumerator The_Bumper_Car_needs_the_least_room_to_turn_around()
         {
             yield return TestScene.Load();
@@ -94,7 +114,7 @@ namespace Bumpolino.Tests
         }
 
         [UnityTest]
-        public IEnumerator The_pickup_Bumps_the_hardest_and_the_Bumper_Car_harder_than_the_mini_and_the_buggy()
+        public IEnumerator The_fire_engine_Bumps_the_hardest_the_pickup_comes_next_and_the_Bumper_Car_harder_than_the_mini_and_the_buggy()
         {
             yield return TestScene.Load();
             var vehicle = TestScene.FindVehicle();
@@ -107,12 +127,14 @@ namespace Bumpolino.Tests
                 TestScene.Simulate(1.2f, (vehicle, new VehicleInput { Throttle = 1f }), (bumped, default));
                 return bumped.transform.position.z - TestScene.OpenGround.z;
             });
+            AssertIsAhead(pushed, FireEngine, by: 1.1f);
+            pushed.Remove(FireEngine);
             AssertIsAhead(pushed, Pickup, by: 1.15f);
             foreach (var other in new[] { Mini, Buggy }) Assert.That(pushed[BumperCar], Is.GreaterThan(pushed[other] * 1.15f), $"against {other}");
         }
 
         [UnityTest]
-        public IEnumerator The_pickup_and_the_tractor_are_harder_to_push_aside_than_the_light_ones_and_the_ice_cream_van_is_the_easiest()
+        public IEnumerator The_fire_engine_the_pickup_and_the_tractor_are_harder_to_push_aside_than_the_light_ones_and_the_ice_cream_van_is_the_easiest()
         {
             yield return TestScene.Load();
             var bumped = TestScene.FindVehicle();
@@ -126,7 +148,7 @@ namespace Bumpolino.Tests
                 TestScene.Simulate(1.2f, (vehicle, new VehicleInput { Throttle = 1f }), (bumped, default));
                 return bumped.transform.position.z - TestScene.OpenGround.z;
             });
-            foreach (var heavy in new[] { Pickup, Tractor })
+            foreach (var heavy in new[] { FireEngine, Pickup, Tractor })
                 foreach (var other in new[] { Mini, Buggy, SportsCar, IceCreamVan })
                     Assert.That(pushed[heavy], Is.LessThan(pushed[other] / 1.15f), $"{heavy} against {other}");
             AssertIsAhead(pushed, IceCreamVan, by: 1.15f);
@@ -149,7 +171,7 @@ namespace Bumpolino.Tests
         }
 
         [UnityTest]
-        public IEnumerator The_sports_car_is_the_fastest_on_a_straight_and_the_Bumper_Car_the_slowest_with_the_tractor_a_little_ahead()
+        public IEnumerator The_sports_car_is_the_fastest_on_a_straight_then_the_fire_engine_and_the_Bumper_Car_the_slowest_with_the_tractor_a_little_ahead()
         {
             yield return TestScene.Load();
             var vehicle = TestScene.FindVehicle();
@@ -161,6 +183,7 @@ namespace Bumpolino.Tests
                 return vehicle.ForwardSpeed;
             });
             AssertIsAhead(speeds, SportsCar, by: 1.05f);
+            Assert.That(speeds.OrderByDescending(entry => entry.Value).Select(entry => entry.Key).ElementAt(1), Is.EqualTo(FireEngine));
             Assert.That(speeds.OrderBy(entry => entry.Value).Select(entry => entry.Key).Take(2), Is.EqualTo(new[] { BumperCar, Tractor }));
             Assert.That(speeds[Tractor] / speeds[BumperCar], Is.InRange(1.01f, 1.05f));
         }

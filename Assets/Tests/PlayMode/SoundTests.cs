@@ -301,6 +301,44 @@ namespace Bumpolino.Tests
         }
 
         [UnityTest]
+        public IEnumerator A_fire_engine_has_a_siren_as_long_as_its_Turbo_lasts_and_eight_are_no_louder_than_one()
+        {
+            var fireEngine = TestScene.ModelNamed("Fire Engine");
+            yield return Load(model: fireEngine);
+            TestScene.PlaceOnRoad(race.Track, vehicle, 50f);
+            yield return Drive(0.6f, FullThrottle);
+            Assert.That(VolumeOf("Siren"), Is.Zero);
+            yield return UseTurbo();
+            var one = VolumeOf("Siren");
+            Assert.That(one, Is.GreaterThan(0.1f));
+            Assert.That(Sources("Siren").Single().time, Is.LessThan(0.6f), "from its first note");
+            yield return Drive(3f, FullThrottle);
+            Assert.That(VolumeOf("Siren"), Is.Zero);
+
+            for (var i = 1; i < Race.StartPlaces; i++)
+            {
+                var other = TestScene.Join();
+                other.Model = fireEngine;
+                TestScene.PlaceOnRoad(race.Track, other, 50f + 8f * i);
+                // It has joined after the start.
+                other.IsHeld = false;
+                other.GetComponent<PowerUps>().TryCollect(PowerUp.Turbo);
+            }
+            TestScene.PlaceOnRoad(race.Track, vehicle, 50f);
+            foreach (var other in race.Standings.Where(each => each != vehicle)) TestScene.Simulate(0.1f, (other, UsesPowerUp));
+            yield return UseTurbo();
+            Assert.That(race.Standings.Count(each => each.GetComponent<PowerUps>().State.HasTurbo), Is.EqualTo(Race.StartPlaces));
+            Assert.That(VolumeOf("Siren"), Is.EqualTo(one).Within(0.01f), "together, and in time with each other");
+
+            IEnumerator UseTurbo()
+            {
+                vehicle.GetComponent<PowerUps>().TryCollect(PowerUp.Turbo);
+                yield return Drive(0.1f, UsesPowerUp);
+                yield return Drive(0.3f, FullThrottle);
+            }
+        }
+
+        [UnityTest]
         public IEnumerator An_engine_turns_faster_when_the_Vehicle_accelerates()
         {
             yield return Load();
