@@ -10,10 +10,6 @@ namespace Bumpolino.Presentation
     /// <summary>Draws what was recorded in the place of the things themselves, which go on unseen, and puts everything back in the end.</summary>
     sealed class HighlightStage
     {
-        // m/s. Whatever was faster has jumped, as in a Reset, a Swap or a kick-off, and must not glide across the picture.
-        const float FastestMove = 90f;
-        const float FarthestShake = 1.5f;
-
         // They were made for a camera that is far away.
         const float SizeOfSigns = 0.55f;
 
@@ -74,7 +70,7 @@ namespace Bumpolino.Presentation
             while (next < moment.Length - 1 && moment[next].Seconds < seconds) next++;
             var (from, to) = (moment[Mathf.Min(next - 1, moment.Length - 1)], moment[Mathf.Min(next, moment.Length - 1)]);
             var share = from == to ? 0f : Mathf.Clamp01(Mathf.InverseLerp(from.Seconds, to.Seconds, seconds));
-            var farthest = FarthestShake + FastestMove * (to.Seconds - from.Seconds);
+            var farthest = HighlightFrame.FarthestMove(to.Seconds - from.Seconds);
             foreach (var text in texts.Values) text.gameObject.SetActive(false);
             Draw(from, to, share, farthest, view.transform.rotation);
             ShowLines(from, to, share, farthest);

@@ -7,6 +7,16 @@ namespace Bumpolino.Presentation
     /// <summary>All that could be seen of the moving things at one moment. Used again and again, so that recording leaves nothing behind.</summary>
     sealed class HighlightFrame
     {
+        // m/s, and m however soon the next frame follows.
+        const float FastestMove = 90f;
+        const float FarthestShake = 1.5f;
+
+        /// <summary>
+        /// m that anything can move in that time. Whatever is farther away in the next frame has jumped there, as in a Reset, a Swap or
+        /// a kick-off, and neither glides across the picture nor pulls the camera along.
+        /// </summary>
+        public static float FarthestMove(float seconds) => FarthestShake + FastestMove * seconds;
+
         /// <summary>On the clock of the recorder.</summary>
         public float Seconds;
 

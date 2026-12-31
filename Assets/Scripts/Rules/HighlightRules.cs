@@ -14,31 +14,29 @@ namespace Bumpolino.Rules
 
         const int Most = 3;
 
+        // Of the contest, whatever kind it is.
+        const float SecondsOfEach = 2f;
+
         // Whoever is ejected by the same collision, or by the next one of a pile-up.
         const float SecondsOfOneMoment = 1.5f;
         const float MetresOfOneMoment = 15f;
 
-        /// <summary>That it begins before the moment itself.</summary>
+        /// <summary>That it begins before the moment itself. The rest comes after it.</summary>
         public static float SecondsBefore(HighlightKind kind) => kind switch
         {
             // The shot is worth more than the cheering.
             HighlightKind.Goal => 1.3f,
+            // Until the Balloon is open or the Driver is gone.
             HighlightKind.EjectorSeat => 0.5f,
             _ => 0.7f
         };
 
         /// <summary>That it goes on after the moment itself.</summary>
-        public static float SecondsAfter(HighlightKind kind) => kind switch
-        {
-            HighlightKind.Goal => 0.7f,
-            // Until the Balloon is open or the Driver is gone.
-            HighlightKind.EjectorSeat => 1.5f,
-            _ => 1.4f
-        };
+        public static float SecondsAfter(HighlightKind kind) => SecondsOfEach - SecondsBefore(kind);
 
         /// <summary>How long all of them take together.</summary>
         /// <param name="count">How many there are.</param>
-        public static float SecondsToShow(int count) => count == 0 ? 0f : count * 2f / Speed + (count + 1) * SecondsBetween;
+        public static float SecondsToShow(int count) => count == 0 ? 0f : count * SecondsOfEach / Speed + (count + 1) * SecondsBetween;
 
         /// <summary>Decides whether another moment is worth more than those chosen so far. To be called with one after the other.</summary>
         /// <returns>Those that are worth it now, in the order in which they are to be shown.</returns>

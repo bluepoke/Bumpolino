@@ -43,10 +43,6 @@ namespace Bumpolino.Presentation
 
         const int Samples = 9;
 
-        // m/s. Whatever was faster has jumped, for example to the kick-off, and the camera stays where it was.
-        const float FastestMove = 90f;
-        const float FarthestShake = 1.5f;
-
         // m to both sides of what matters. That much should be free as well.
         const float RoomInPicture = 1.6f;
 
@@ -151,7 +147,7 @@ namespace Bumpolino.Presentation
 
         static bool HasJumped(Shot shot, Shot other)
         {
-            var farthest = FarthestShake + FastestMove * Mathf.Abs(shot.Seconds - other.Seconds);
+            var farthest = HighlightFrame.FarthestMove(Mathf.Abs(shot.Seconds - other.Seconds));
             return Vector3.Distance(shot.Place, other.Place) > farthest || Vector3.Distance(shot.Driver, other.Driver) > farthest;
         }
 

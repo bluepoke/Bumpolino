@@ -82,6 +82,13 @@ namespace Bumpolino.Tests
             Assert.That(HighlightRules.SecondsToShow(3), Is.InRange(12f, 15f).And.LessThan(15f));
         }
 
+        [Test]
+        public void Each_is_shown_as_long_as_it_lasts([Values] HighlightKind kind)
+        {
+            var secondsOnScreen = HighlightRules.SecondsToShow(1) - 2f * HighlightRules.SecondsBetween;
+            Assert.That((HighlightRules.SecondsBefore(kind) + HighlightRules.SecondsAfter(kind)) / HighlightRules.Speed, Is.EqualTo(secondsOnScreen).Within(0.001f));
+        }
+
         /// <summary>Tells the rules of one after the other, as they happen.</summary>
         static IReadOnlyList<Highlight> ChosenOf(params Highlight[] happened) =>
             happened.Aggregate((IReadOnlyList<Highlight>)new Highlight[0], HighlightRules.Choose);

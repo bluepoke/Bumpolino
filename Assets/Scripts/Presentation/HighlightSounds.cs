@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Bumpolino.Rules;
 using UnityEngine;
 
 namespace Bumpolino.Presentation
@@ -9,7 +10,6 @@ namespace Bumpolino.Presentation
     /// </summary>
     sealed class HighlightSounds
     {
-        const float Pitch = 0.5f;
         const float ShareOfMusic = 0.4f;
 
         // Hz
@@ -72,7 +72,7 @@ namespace Bumpolino.Presentation
             // From where it is to be seen now, and not from where the Player was looking.
             var pan = 0f;
             var heard = sound.Place is { } place ? Loudspeaker.Hear(place, out pan) : 1f;
-            (source.clip, source.volume, source.panStereo, source.pitch) = (sound.Clip, sound.Volume * heard, pan, sound.Pitch * Pitch);
+            (source.clip, source.volume, source.panStereo, source.pitch) = (sound.Clip, sound.Volume * heard, pan, sound.Pitch * HighlightRules.Speed);
             source.Play();
         }
 
@@ -85,7 +85,7 @@ namespace Bumpolino.Presentation
                 (loop.clip, loop.loop, loop.time) = (original.clip, true, original.time);
                 loop.Play();
             }
-            (loop.volume, loop.pitch) = (volume, pitch * Pitch);
+            (loop.volume, loop.pitch) = (volume, pitch * HighlightRules.Speed);
         }
     }
 
