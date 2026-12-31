@@ -18,6 +18,8 @@ namespace Bumpolino.Editor
                 scenes = EditorBuildSettings.scenes.Where(scene => scene.enabled).Select(scene => scene.path).ToArray(),
                 locationPathName = $"{Folder}/Bumpolino.exe",
                 target = BuildTarget.StandaloneWindows64,
+                // Otherwise it is still that of the Server after a build of that.
+                subtarget = (int)StandaloneBuildSubtarget.Player,
                 options = BuildOptions.Development,
                 // Without it Netcode does not simulate a bad connection.
                 extraScriptingDefines = new[] { "NETCODE_DEBUG" }
