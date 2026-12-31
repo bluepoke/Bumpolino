@@ -39,6 +39,9 @@ namespace Bumpolino.Presentation
             ejection = GetComponent<Ejection>();
             vehicle = GetComponent<Vehicle>();
             bubbles.Add(bubble);
+            // Takes so long the first time that the picture would stand still at the first Bump.
+            var text = bubble.GetComponentInChildren<TextMesh>(true);
+            text.font.RequestCharactersInTexture(text.text, text.fontSize, text.fontStyle);
         }
 
         void LateUpdate()
