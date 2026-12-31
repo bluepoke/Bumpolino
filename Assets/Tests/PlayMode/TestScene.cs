@@ -160,6 +160,9 @@ namespace Bumpolino.Tests
             Physics.SyncTransforms();
         }
 
+        /// <summary>Whether this PC remembers what happens for the Highlights. It has its own dust and sparks for them then.</summary>
+        public static bool AreHighlightsRecorded => Object.FindObjectsByType<Transform>(FindObjectsInactive.Include).Any(thing => thing.name == "Particles of Highlights");
+
         /// <summary>Neither it nor anything around it is hidden.</summary>
         public static bool IsShown(VisualElement element)
         {

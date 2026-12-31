@@ -2,6 +2,7 @@ using System.Collections;
 using System.Linq;
 using Bumpolino.Controls;
 using Bumpolino.Presentation;
+using Bumpolino.Rules;
 using Bumpolino.Simulation;
 using NUnit.Framework;
 using UnityEditor;
@@ -58,6 +59,34 @@ namespace Bumpolino.Tests
                     Assert.That(place.x, Is.InRange(0f, 1f));
                     Assert.That(place.y, Is.InRange(0f, 1f));
                 }
+        }
+
+        [UnityTest]
+        public IEnumerator There_are_no_Highlights_of_it_and_nothing_is_recorded_for_them()
+        {
+            yield return StartGame();
+            var race = Object.FindAnyObjectByType<Race>();
+            Assert.That(race.Standings[0].GetComponent<Ejection>().TryBegin(new Impact(20f, 0f, othersShareOfWeight: 1f)), Is.True);
+            for (var end = Time.time + 2f; Time.time < end;)
+            {
+                yield return null;
+                Assert.That(Highlights.AreAwaited, Is.False);
+            }
+            Assert.That(TestScene.AreHighlightsRecorded, Is.False);
+
+            // Even if it had an end.
+            race.enabled = false;
+            race.Laps = 1;
+            TestScene.DriveLap(race, race.Standings[0]);
+            race.Step(TestScene.DeltaTime);
+            race.Step(31f);
+            race.Step(TestScene.DeltaTime);
+            Assert.That(race.Clock.Phase, Is.EqualTo(RacePhase.Over));
+            for (var i = 0; i < 10; i++)
+            {
+                yield return null;
+                Assert.That(Highlights.AreShown, Is.False);
+            }
         }
 
         [UnityTest]

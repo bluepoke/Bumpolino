@@ -70,8 +70,6 @@ namespace Bumpolino.Presentation
         void OnEnable()
         {
             current = this;
-            watcher = new HighlightWatcher(race);
-            recorder = new HighlightRecorder(race);
             var root = GetComponent<UIDocument>().rootVisualElement;
             whole = root.Q("race-display");
             screen = root.Q("highlights");
@@ -82,8 +80,7 @@ namespace Bumpolino.Presentation
         void OnDisable()
         {
             if (isShowing) Finish();
-            watcher.Close();
-            recorder.Close();
+            StopWatching();
             if (current == this) current = null;
         }
 
@@ -106,13 +103,29 @@ namespace Bumpolino.Presentation
 
         void Watch()
         {
+            // Not before, because it remembers whatever happens until it is asked.
+            if (recorder == null) (watcher, recorder) = (new HighlightWatcher(race), new HighlightRecorder(race));
             now += Time.deltaTime;
             recorder.Record(now);
             foreach (var moment in watcher.Watch(now)) chosen = HighlightRules.Choose(chosen, moment);
             KeepMoments();
             if (race.Clock.Phase != RacePhase.Over || SplitScreen.IsFinishShown || chosen.Any(moment => now < EndOf(moment))) return;
-            if (chosen.Count == 0) isDone = true;
-            else Begin();
+            if (chosen.Count > 0)
+            {
+                Begin();
+                return;
+            }
+            isDone = true;
+            StopWatching();
+        }
+
+        /// <summary>From then on nothing is remembered any more.</summary>
+        void StopWatching()
+        {
+            if (recorder == null) return;
+            watcher.Close();
+            recorder.Close();
+            (watcher, recorder) = (null, null);
         }
 
         /// <summary>Only those that are chosen by now, as soon as they are complete.</summary>
@@ -211,7 +224,7 @@ namespace Bumpolino.Presentation
         {
             Leave();
             moments.Clear();
-            recorder.Close();
+            StopWatching();
             isShowing = false;
             isDone = true;
             secondsTaken = race.Clock.SecondsInPhase;

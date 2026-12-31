@@ -95,8 +95,10 @@ namespace Bumpolino.Tests
             new GameOptions { HasHighlights = isWanted }.Save();
             yield return Load();
             if (!isWanted) yield return Crash(vehicle);
+            Assert.That(TestScene.AreHighlightsRecorded, Is.EqualTo(isWanted));
             yield return EndRace();
             Assert.That(AreShown, Is.False);
+            Assert.That(TestScene.AreHighlightsRecorded, Is.False, "nobody needs that any more");
             Assert.That(TestScene.Results().Length, Is.EqualTo(2));
         }
 
