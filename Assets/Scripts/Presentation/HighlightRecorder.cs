@@ -24,6 +24,9 @@ namespace Bumpolino.Presentation
 
         const float SecondsBetweenSearches = 1f;
 
+        // m
+        const float RadiusOfCrate = 1f;
+
         readonly Contest contest;
         readonly Loudspeaker loudspeaker;
         readonly HighlightParticles particles = new HighlightParticles();
@@ -40,6 +43,7 @@ namespace Bumpolino.Presentation
         readonly List<LineRenderer> lines = new List<LineRenderer>();
         readonly List<Light> lights = new List<Light>();
         readonly List<(Transform place, Vector3 middle, float radius)> obstacles = new List<(Transform, Vector3, float)>();
+        PowerUpCrate[] crates = { };
         float last = float.NegativeInfinity;
         float lastSearch = float.NegativeInfinity;
         bool hasGone;
@@ -128,7 +132,7 @@ namespace Bumpolino.Presentation
         {
             var view = SplitScreen.Views[0].Camera;
             frame.View = view ? view.transform.rotation : Quaternion.identity;
-            frame.Ball = contest is Autoball { Ball: { } ball } && ball ? ball.transform.position : (Vector3?)null;
+            frame.Ball = contest is Autoball { Ball: { } ball } && ball ? (ball.transform.position, ball.Radius) : ((Vector3, float)?)null;
             foreach (var (system, how) in letOut)
                 if (system) frame.Particles.Add((particles.CopyOf(system), how));
             letOut.Clear();
@@ -160,6 +164,8 @@ namespace Bumpolino.Presentation
                 if (vehicle) frame.Vehicles.Add(VehicleNow(vehicle));
             foreach (var (place, middle, radius) in obstacles)
                 if (place) frame.Obstacles.Add((place.TransformPoint(middle), radius));
+            foreach (var crate in crates)
+                if (crate && crate.IsThere) frame.Obstacles.Add((crate.transform.position, RadiusOfCrate));
         }
 
         static HighlightFrame.Line LineNow(LineRenderer line)
@@ -202,7 +208,8 @@ namespace Bumpolino.Presentation
                     if (!things.ContainsKey(obstacle.transform)) Measure(obstacle);
                     Look(obstacle);
                 }
-            foreach (var crate in Object.FindObjectsByType<PowerUpCrate>()) Look(crate);
+            crates = Object.FindObjectsByType<PowerUpCrate>();
+            foreach (var crate in crates) Look(crate);
             foreach (var ball in Object.FindObjectsByType<Ball>()) Look(ball);
             foreach (var cannonball in Object.FindObjectsByType<CannonballLook>()) Look(cannonball);
             foreach (var mark in Object.FindObjectsByType<LandingMark>()) Look(mark);

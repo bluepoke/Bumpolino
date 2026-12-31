@@ -246,6 +246,36 @@ namespace Bumpolino.Tests
         }
 
         [UnityTest]
+        public IEnumerator The_game_goes_on_beneath_the_Highlights_and_the_Host_can_skip_them_and_race_again()
+        {
+            yield return OpenGame(laps: 1, bots: false, highlights: true);
+            yield return StartRace();
+            var race = Object.FindAnyObjectByType<Race>();
+            var players = Object.FindAnyObjectByType<LocalPlayers>().Vehicles;
+            yield return WaitUntil(() => race.Clock.IsRunning, 12f);
+            Assert.That(players[0].GetComponent<Ejection>().TryBegin(new Impact(20f, 0f, othersShareOfWeight: 1f)), Is.True);
+            yield return new WaitForSeconds(2.5f);
+            players[0].GetComponent<Ejection>().CutShort();
+            yield return FinishRace(race);
+            yield return WaitUntil(() => Highlights.AreShown, 6f);
+            Assert.That(TestScene.Results(), Is.Empty);
+            var clock = race.Clock.SecondsInPhase;
+            yield return new WaitForSeconds(1.5f);
+            Assert.That(Time.timeScale, Is.EqualTo(1f));
+            Assert.That(race.Clock.SecondsInPhase, Is.EqualTo(clock + 1.5f).Within(0.3f));
+            Assert.That(Highlights.AreShown, Is.True);
+
+            yield return Tap(gamepads[1].buttonSouth);
+            Assert.That(Highlights.AreShown, Is.False);
+            Assert.That(TestScene.Results().Length, Is.EqualTo(2));
+            yield return WaitUntil(() => TestScene.Shown("again") != "" || TestScene.Shown("awards-continue") != "", 12f);
+            if (TestScene.Shown("again") == "") yield return Tap(gamepads[1].buttonSouth);
+            yield return WaitUntil(() => TestScene.Shown("again") != "", 10f);
+            yield return Tap(gamepads[0].buttonSouth);
+            yield return WaitUntil(() => race == null && Object.FindAnyObjectByType<LocalPlayers>() is { } next && next.Vehicles.Count == 2, 15f);
+        }
+
+        [UnityTest]
         public IEnumerator A_Cup_goes_on_from_Track_to_Track()
         {
             yield return OpenGame(laps: 1, bots: false, isCup: true);
@@ -491,9 +521,9 @@ namespace Bumpolino.Tests
             Assert.That(Selected, Is.EqualTo("Open a new game"));
         }
 
-        IEnumerator OpenGame(int laps = 5, bool bots = true, bool isCup = false, bool isNamed = false, ContestKind contest = ContestKind.Race)
+        IEnumerator OpenGame(int laps = 5, bool bots = true, bool isCup = false, bool isNamed = false, ContestKind contest = ContestKind.Race, bool highlights = false)
         {
-            var options = new GameOptions { IsCup = isCup, Contest = contest, Laps = laps, Bots = bots ? BotChoice.Mixed : null };
+            var options = new GameOptions { IsCup = isCup, Contest = contest, Laps = laps, Bots = bots ? BotChoice.Mixed : null, HasHighlights = highlights };
             options.Save();
             yield return SceneManager.LoadSceneAsync("Menu");
             yield return null;

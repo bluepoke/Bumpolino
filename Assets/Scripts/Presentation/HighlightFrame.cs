@@ -13,8 +13,8 @@ namespace Bumpolino.Presentation
         /// <summary>How the camera was turned.</summary>
         public Quaternion View;
 
-        /// <summary>The middle of the Ball, if there is one.</summary>
-        public Vector3? Ball;
+        /// <summary>The Ball, if there is one.</summary>
+        public (Vector3 middle, float radius)? Ball;
 
         /// <summary>Only those that were to be seen, by their numbers.</summary>
         public readonly List<Piece> Pieces = new List<Piece>(1024);
@@ -24,7 +24,7 @@ namespace Bumpolino.Presentation
         public readonly List<Shine> Lights = new List<Shine>();
         public readonly List<RecordedVehicle> Vehicles = new List<RecordedVehicle>();
 
-        /// <summary>The Obstacles, each as a ball of about the same size.</summary>
+        /// <summary>The Obstacles and the Power-Up Crates, each as a ball of about the same size.</summary>
         public readonly List<(Vector3 middle, float radius)> Obstacles = new List<(Vector3, float)>();
 
         /// <summary>That were let out since the frame before. Of a system that is only there for the Highlights.</summary>

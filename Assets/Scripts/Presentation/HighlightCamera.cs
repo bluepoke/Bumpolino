@@ -109,7 +109,7 @@ namespace Bumpolino.Presentation
                         var cost = Mathf.Abs(Mathf.Abs(Mathf.DeltaAngle(angle, 0f)) - BestAngle) / 180f + 0.05f * distance + 0.12f * height;
                         if (highlight.Kind == HighlightKind.Goal && Mathf.Abs(Mathf.DeltaAngle(angle, 0f)) > WidestIntoGoal) cost += 5f;
                         if (cost >= best) continue;
-                        cost += CostOf(place, moment);
+                        cost += CostOf(place, moment, highlight.Kind);
                         if (cost >= best) continue;
                         (best, eye) = (cost, place);
                     }
@@ -180,8 +180,8 @@ namespace Bumpolino.Presentation
             }
             if (highlight.Kind == HighlightKind.Goal && frame.Ball is { } ball)
             {
-                points = new List<Vector3> { ball, Vector3.Lerp(ball, PlaceOf(highlight), 0.5f) };
-                place = driver = ball;
+                points = new List<Vector3> { ball.middle, Vector3.Lerp(ball.middle, PlaceOf(highlight), 0.5f) };
+                place = driver = ball.middle;
             }
             if (points.Count == 0) points.Add(PlaceOf(highlight));
             var middle = points.Aggregate((sum, point) => sum + point) / points.Count;
@@ -208,7 +208,7 @@ namespace Bumpolino.Presentation
         }).ToArray();
 
         /// <summary>The more that something is in the way, the worse is a place.</summary>
-        float CostOf(Vector3 place, HighlightFrame[] moment)
+        float CostOf(Vector3 place, HighlightFrame[] moment, HighlightKind kind)
         {
             if (arena && arena.RoomAt(place) < RoomToEdge || !surroundings.IsRoomAt(place, RoomAroundCamera)) return 100f;
             var cost = 0f;
@@ -218,9 +218,11 @@ namespace Bumpolino.Presentation
                 var way = shots[i].Middle - place;
                 var aside = Vector3.Cross(Vector3.up, way).normalized * RoomInPicture;
                 var half = FieldFor(shots[i].Extent + room, way.magnitude) / 2f;
+                // Otherwise it is what matters.
+                var ball = kind == HighlightKind.Goal ? null : moment[i].Ball;
                 foreach (var point in shots[i].Points)
                 {
-                    if (IsHidden(place, point, moment[i])) cost += 10f / Samples / shots[i].Points.Length;
+                    if (IsHidden(place, point, moment[i]) || ball is var (ballMiddle, ballRadius) && IsBetween(place, point, ballMiddle, ballRadius)) cost += 10f / Samples / shots[i].Points.Length;
                     if (Vector3.Angle(way, point - place) > half) cost += 5f / Samples / shots[i].Points.Length;
                     if (surroundings.IsHidden(place, point + aside)) cost += 2f / Samples / shots[i].Points.Length;
                     if (surroundings.IsHidden(place, point - aside)) cost += 2f / Samples / shots[i].Points.Length;
@@ -235,22 +237,22 @@ namespace Bumpolino.Presentation
 
         bool IsHidden(Vector3 from, Vector3 to, HighlightFrame frame)
         {
-            var way = to - from;
             if (surroundings.IsHidden(from, to)) return true;
             foreach (var (middle, radius) in frame.Obstacles)
-                if (IsBetween(middle, radius)) return true;
+                if (IsBetween(from, to, middle, radius)) return true;
             foreach (var vehicle in frame.Vehicles)
             {
                 if (vehicle.IsOut || Vector3.Distance(vehicle.Place, to) < 2f * RadiusOfVehicle) continue;
-                if (IsBetween(vehicle.Place, RadiusOfVehicle * vehicle.Size)) return true;
+                if (IsBetween(from, to, vehicle.Place, RadiusOfVehicle * vehicle.Size)) return true;
             }
             return false;
+        }
 
-            bool IsBetween(Vector3 middle, float radius)
-            {
-                var along = Mathf.Clamp(Vector3.Dot(middle - from, way.normalized), 0f, way.magnitude);
-                return Vector3.Distance(from + way.normalized * along, middle) < radius;
-            }
+        static bool IsBetween(Vector3 from, Vector3 to, Vector3 middle, float radius)
+        {
+            var way = to - from;
+            var along = Mathf.Clamp(Vector3.Dot(middle - from, way.normalized), 0f, way.magnitude);
+            return Vector3.Distance(from + way.normalized * along, middle) < radius;
         }
 
         struct Shot

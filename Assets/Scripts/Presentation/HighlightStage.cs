@@ -34,7 +34,7 @@ namespace Bumpolino.Presentation
         }
 
         /// <summary>Where a Vehicle is on this stage. Null if it is not to be seen.</summary>
-        public RecordedVehicle? PlaceOf(Vehicle vehicle) => vehicles.TryGetValue(vehicle, out var place) && !place.IsOut ? place : (RecordedVehicle?)null;
+        public RecordedVehicle? PlaceOf(Vehicle vehicle) => vehicles.TryGetValue(vehicle, out var place) ? place : (RecordedVehicle?)null;
 
         /// <summary>To be called in every frame, because others show them again, and new ones come.</summary>
         public void HideThings()

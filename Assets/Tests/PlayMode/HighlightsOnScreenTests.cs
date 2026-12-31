@@ -201,6 +201,88 @@ namespace Bumpolino.Tests
             Assert.That(UnityEngine.SceneManagement.SceneManager.sceneCount, Is.EqualTo(1));
         }
 
+        [UnityTest]
+        public IEnumerator They_come_after_every_Race_of_a_Cup()
+        {
+            var options = new GameOptions { IsCup = true };
+            RaceSetup.Current = new RaceSetup(new PlayerChoice[0], options, RaceSetup.NewCup(options, new[] { "RaceCircuit", "City" }, new string[0]));
+            yield return Load();
+            yield return Crash(vehicle);
+            yield return EndRace();
+            Assert.That(AreShown, Is.True);
+            Assert.That(TestScene.AllShown("points"), Is.Empty);
+            while (AreShown) yield return Drive(TestScene.DeltaTime);
+            yield return Drive(0.1f);
+            Assert.That(TestScene.AllShown("points"), Is.EqualTo(new[] { "10", "8" }));
+        }
+
+        [UnityTest]
+        public IEnumerator A_Knockout_shows_the_ejector_seat_that_has_decided_it_flying_away()
+        {
+            yield return Load(isKnockout: true);
+            var loser = race.Standings.First(other => other != vehicle);
+            for (var i = -1; i <= race.Track.CentreLine.Count + 1; i++)
+            {
+                TestScene.PlaceOnRoad(race.Track, vehicle, (i + race.Track.CentreLine.Count) % race.Track.CentreLine.Count);
+                race.Step(0.0001f);
+            }
+            for (var seconds = 0f; !AreShown && seconds < 5f; seconds += TestScene.DeltaTime) yield return Drive(TestScene.DeltaTime);
+            Assert.That(loser.IsOut, Is.True);
+            Assert.That(AreShown, Is.True);
+            var highest = 0f;
+            var seen = 0;
+            var pictures = 0;
+            var camera = Camera.main;
+            new GameObject("After everything").AddComponent<AfterEverything>().Happens += () =>
+            {
+                if (!AreShown) return;
+                var place = Highlights.PlaceOf(loser);
+                highest = Mathf.Max(highest, place.Driver.y - place.Place.y);
+                pictures++;
+                var inPicture = camera.WorldToViewportPoint(place.Driver);
+                if (inPicture.z > 0f && inPicture.x is > 0f and < 1f && inPicture.y is > 0f and < 1f) seen++;
+            };
+            yield return Drive(3.8f);
+            Assert.That(highest, Is.GreaterThan(4f));
+            Assert.That(seen, Is.GreaterThan(0.85f * pictures), $"of {pictures}");
+        }
+
+        [UnityTest]
+        public IEnumerator Autoball_shows_a_Goal_from_where_one_can_see_it()
+        {
+            yield return TestScene.Load("Stadium");
+            TestScene.LeaveOutPowerUpCrates();
+            var autoball = Object.FindAnyObjectByType<Autoball>();
+            var vehicles = Enumerable.Range(0, 2).Select(_ => TestScene.Join()).ToArray();
+            TestScene.StartRace(autoball);
+            autoball.enabled = false;
+            Time.captureDeltaTime = TestScene.DeltaTime;
+            var scorer = vehicles.First(one => autoball.TeamOf(one) == Team.Dots);
+            for (var seconds = 0f; seconds < 0.5f; seconds += TestScene.DeltaTime) yield return Play();
+            // Whoever scores now has won.
+            autoball.Accept(new AutoballGame { SecondsPlayed = AutoballRules.SecondsOfGame + 5f, GoalsOfStripes = 1, GoalsOfDots = 1 });
+            var goal = autoball.Arena.MiddleOfGoal(-1);
+            autoball.Ball.PlaceAt(goal, 0f);
+            TestScene.Place(scorer, goal + new Vector3(4.6f, TestScene.RideHeight, 0f), -90f);
+            for (var seconds = 0f; !AreShown && seconds < 8f; seconds += TestScene.DeltaTime) yield return Play();
+            Assert.That(autoball.Game.GoalsOfDots, Is.EqualTo(2));
+            Assert.That(AreShown, Is.True);
+            var camera = Camera.main;
+            var inPicture = Vector3.zero;
+            new GameObject("After everything").AddComponent<AfterEverything>().Happens += () => inPicture = camera.WorldToViewportPoint(goal);
+            // The Ball goes in a little later than in the middle.
+            for (var seconds = 0f; seconds < 2.6f; seconds += TestScene.DeltaTime) yield return Play();
+            Assert.That(inPicture.z is > 0f and < 30f && inPicture.x is > 0f and < 1f && inPicture.y is > 0f and < 1f, $"at {inPicture}");
+
+            IEnumerator Play()
+            {
+                autoball.Step(TestScene.DeltaTime);
+                foreach (var one in vehicles) one.Step(one == scorer && autoball.Clock.IsRunning ? new VehicleInput { Throttle = 1f } : default, TestScene.DeltaTime);
+                Physics.Simulate(TestScene.DeltaTime);
+                yield return null;
+            }
+        }
+
         static bool AreShown => TestScene.IsShown(TestScene.Screen.Q("highlights"));
 
         /// <summary>By then the camera is where it takes the picture from.</summary>
@@ -212,12 +294,13 @@ namespace Bumpolino.Tests
             void LateUpdate() => Happens?.Invoke();
         }
 
-        IEnumerator Load(int players = 1)
+        IEnumerator Load(int players = 1, bool isKnockout = false)
         {
             yield return TestScene.Load("RaceCircuit");
             TestScene.LeaveOutPowerUpCrates();
             race = Object.FindAnyObjectByType<Race>();
             race.Laps = 1;
+            race.IsKnockout = isKnockout;
             vehicle = TestScene.Join();
             var other = players == 2 ? TestScene.Join() : TestScene.JoinFromElsewhere(race);
             TestScene.StartRace(race);
