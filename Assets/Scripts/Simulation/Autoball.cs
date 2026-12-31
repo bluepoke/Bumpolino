@@ -15,8 +15,8 @@ namespace Bumpolino.Simulation
         // m. Nobody who stands in the middle is inside of it then.
         const float HeightToDropFrom = 4f;
 
-        // From the middle of the Arena, as shares of its size. Two of a Team start further in front, and the third one between them before the Goal.
-        static readonly Vector2[] StartPlacesOfTeam = { new Vector2(0.25f, 0.24f), new Vector2(0.25f, -0.24f), new Vector2(0.4f, 0f) };
+        // From the middle of the Arena, as shares of its size.
+        static readonly Vector2[] StartPlacesOfTeam = { new Vector2(0.25f, 0.24f), new Vector2(0.25f, -0.24f) };
 
         [SerializeField] Arena arena;
 

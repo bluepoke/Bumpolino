@@ -28,7 +28,7 @@ namespace Bumpolino.Tests
         [UnityTest]
         public IEnumerator Every_Vehicle_has_a_ring_and_a_pennant_of_its_Team_that_can_be_seen_from_afar()
         {
-            yield return Load(6);
+            yield return Load(4);
             var view = Camera.main;
             view.aspect = 16f / 9f;
             view.GetComponent<SharedZoom>().enabled = false;

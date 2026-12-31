@@ -22,7 +22,7 @@ namespace Bumpolino.Simulation
 
         readonly Autoball autoball;
         readonly Dictionary<Vehicle, double> lastDriven = new Dictionary<Vehicle, double>();
-        readonly (Vehicle attacker, Vehicle guard, double sharedAt)[] teams = { (null, null, double.NegativeInfinity), (null, null, double.NegativeInfinity) };
+        readonly (Vehicle attacker, double sharedAt)[] teams = { (null, double.NegativeInfinity), (null, double.NegativeInfinity) };
 
         public AutoballRoles(Autoball autoball) => this.autoball = autoball;
 
@@ -33,24 +33,20 @@ namespace Bumpolino.Simulation
             lastDriven[vehicle] = now;
             var team = autoball.TeamOf(vehicle);
             ref var roles = ref teams[(int)team];
-            if (now - roles.sharedAt >= SecondsBetweenLooks || !IsDriving(roles.attacker, now)) roles = Share(team, roles.attacker, roles.guard, now);
-            return vehicle == roles.attacker ? AutoballRole.Attack : vehicle == roles.guard ? AutoballRole.Guard : AutoballRole.Support;
+            if (now - roles.sharedAt >= SecondsBetweenLooks || !IsDriving(roles.attacker, now)) roles = (AttackerOf(team, roles.attacker, now), now);
+            return vehicle == roles.attacker ? AutoballRole.Attack : AutoballRole.Guard;
         }
 
         bool IsDriving(Vehicle vehicle, double now) => vehicle && lastDriven.TryGetValue(vehicle, out var last) && now - last < SecondsUntilGone;
 
-        (Vehicle, Vehicle, double) Share(Team team, Vehicle attacker, Vehicle guard, double now)
+        Vehicle AttackerOf(Team team, Vehicle before, double now)
         {
             var goal = autoball.GoalOf(team);
             var ball = autoball.Ball ? autoball.Ball.Body.position : autoball.Arena.Middle;
             var behindBall = ball + (goal - ball).normalized * RoomBehindBall;
-            var bots = lastDriven.Keys.Where(vehicle => IsDriving(vehicle, now) && autoball.TeamOf(vehicle) == team).ToArray();
             // Somebody has to go for it, even if nobody stays behind.
-            attacker = Nearest(bots, behindBall, attacker);
-            return (attacker, Nearest(bots.Where(vehicle => vehicle != attacker), goal, guard), now);
+            return lastDriven.Keys.Where(vehicle => IsDriving(vehicle, now) && autoball.TeamOf(vehicle) == team)
+                .OrderBy(vehicle => Vector3.Distance(vehicle.transform.position, behindBall) - (vehicle == before ? MetresToTakeOver : 0f)).FirstOrDefault();
         }
-
-        static Vehicle Nearest(IEnumerable<Vehicle> vehicles, Vector3 place, Vehicle before) =>
-            vehicles.OrderBy(vehicle => Vector3.Distance(vehicle.transform.position, place) - (vehicle == before ? MetresToTakeOver : 0f)).FirstOrDefault();
     }
 }

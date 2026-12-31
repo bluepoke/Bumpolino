@@ -7,7 +7,7 @@ namespace Bumpolino.Rules
     public static class TeamRules
     {
         /// <summary>With more of them there is no way through to the Ball.</summary>
-        public const int MostInTeam = 3;
+        public const int MostInTeam = 2;
 
         /// <summary>In both Teams together.</summary>
         public const int MostVehicles = 2 * MostInTeam;

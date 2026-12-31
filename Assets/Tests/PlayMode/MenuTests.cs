@@ -316,7 +316,7 @@ namespace Bumpolino.Tests
             Assert.That(SceneManager.GetActiveScene().name, Is.EqualTo("Stadium"));
             var autoball = Object.FindAnyObjectByType<Autoball>();
             Assert.That(Players.Count, Is.EqualTo(2));
-            yield return LetBotsIn(6);
+            yield return LetBotsIn(4);
             TestScene.WaitForGreen(autoball);
             autoball.Accept(new AutoballGame { SecondsPlayed = AutoballRules.SecondsOfGame - 0.01f, GoalsOfDots = 2 });
             autoball.Step(TestScene.DeltaTime);
@@ -358,17 +358,17 @@ namespace Bumpolino.Tests
         }
 
         [UnityTest]
-        public IEnumerator Three_Players_of_the_same_Team_play_against_Bots()
+        public IEnumerator Two_Players_of_the_same_Team_play_against_Bots()
         {
-            yield return Tap(gamepads[0].buttonSouth, gamepads[1].buttonSouth, keyboard.spaceKey);
-            yield return Tap(gamepads[0].buttonSouth, gamepads[1].buttonSouth, keyboard.spaceKey);
+            yield return Tap(gamepads[0].buttonSouth, keyboard.spaceKey);
+            yield return Tap(gamepads[0].buttonSouth, keyboard.spaceKey);
             yield return SetUp("Mode", "Autoball");
             yield return SetUp("Team of Player 2", "Stripes");
             yield return StartRace(keyboard.spaceKey);
-            yield return LetBotsIn(6);
+            yield return LetBotsIn(4);
             var autoball = Object.FindAnyObjectByType<Autoball>();
             Assert.That(Players.Select(autoball.TeamOf), Is.All.EqualTo(Team.Stripes));
-            Assert.That(autoball.Standings.Count(vehicle => autoball.TeamOf(vehicle) == Team.Dots), Is.EqualTo(3));
+            Assert.That(autoball.Standings.Count(vehicle => autoball.TeamOf(vehicle) == Team.Dots), Is.EqualTo(2));
         }
 
         [UnityTest]
@@ -377,8 +377,8 @@ namespace Bumpolino.Tests
             var game = PretendedGame.Begin();
             Texts.Language = language;
             UseScreen(screenShape);
-            game.Others = Everybody(4);
-            for (var i = 0; i < 4; i++) game.Others[i].Team = Team.Stripes;
+            game.Others = Everybody(3);
+            for (var i = 0; i < 3; i++) game.Others[i].Team = Team.Stripes;
             game.SetByHost = new GameOptions { Contest = ContestKind.Autoball, Track = "RaceCircuit" };
             game.IsIn = game.IsHere = true;
             yield return null;
@@ -387,11 +387,11 @@ namespace Bumpolino.Tests
             yield return StartInVain();
             yield return AssertReadable(screenShape);
 
-            game.Others[3].Team = Team.Dots;
+            game.Others[2].Team = Team.Dots;
             yield return null;
             Assert.That(TestScene.Shown("notice"), Is.Empty);
             var pennants = TestScene.Screen.Query("team").Where(TestScene.IsShown).ToList();
-            Assert.That(pennants.Select(pennant => pennant.ClassListContains("dots")), Is.EqualTo(new[] { false, false, false, true, true }));
+            Assert.That(pennants.Select(pennant => pennant.ClassListContains("dots")), Is.EqualTo(new[] { false, false, true, true }));
 
             game.Others = Everybody(6);
             for (var i = 0; i < 6; i++) game.Others[i].Team = (Team)(i % 2);

@@ -7,7 +7,7 @@ namespace Bumpolino.Simulation
     /// <summary>
     /// Drives a Vehicle in Autoball with the same input as a Player. Whoever goes for the Ball gets behind it as seen from the
     /// Goal of the others, and then pushes it there. Another one waits in front of the own Goal and only comes out when the
-    /// Ball is near. All others wait beside it for their turn. Collects Power-Ups on the way and uses them.
+    /// Ball is near. Collects Power-Ups on the way and uses them.
     /// </summary>
     sealed class AutoballBot : IVehicleControls
     {
@@ -31,10 +31,6 @@ namespace Bumpolino.Simulation
         // m from the own Goal. The one who guards it stands there, and goes for the Ball if that is closer than the other one.
         const float RoomBeforeGoal = 7f;
         const float ReachOfGuard = 20f;
-
-        // m. Where the others wait: behind the Ball, on the side where there is more room.
-        const float BehindBall = 15f;
-        const float BesideBall = 11f;
 
         // It stands still there, and only turns if it looks elsewhere.
         const float CloseEnough = 3.5f;
@@ -106,10 +102,7 @@ namespace Bumpolino.Simulation
             var own = Flat(autoball.GoalOf(autoball.TeamOf(vehicle)));
             var ball = Flat(autoball.Ball.Body.position);
             var wayOut = ball - own;
-            if (role == AutoballRole.Guard)
-                return wayOut.magnitude < ReachOfGuard || autoball.GoalAhead() == autoball.TeamOf(vehicle) ? (Vector3?)null : own + wayOut.normalized * RoomBeforeGoal;
-            var side = ball.z > autoball.Arena.Middle.z ? -1f : 1f;
-            return Flat(autoball.Arena.Inside(ball - wayOut.normalized * BehindBall + Vector3.forward * (side * BesideBall), RoomToEdge));
+            return wayOut.magnitude < ReachOfGuard || autoball.GoalAhead() == autoball.TeamOf(vehicle) ? (Vector3?)null : own + wayOut.normalized * RoomBeforeGoal;
         }
 
         /// <summary>Stands still and looks towards the Ball. If it does not yet, it backs off in a curve.</summary>

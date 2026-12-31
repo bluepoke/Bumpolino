@@ -109,7 +109,7 @@ A contest of three minutes in the stadium, in which two **Teams** of **Vehicles*
 _Avoid_: Football, soccer, car ball
 
 **Team**:
-One of the two groups of up to three **Vehicles** in **Autoball**, Stripes or Dots. A ring and a pennant with its colour and pattern show which one a **Vehicle** belongs to, beside its **Player Marker**. **Players** choose theirs in the menu or the **Lobby**, and **Bots** fill up both.
+One of the two groups of up to two **Vehicles** in **Autoball**, Stripes or Dots. A ring and a pennant with its colour and pattern show which one a **Vehicle** belongs to, beside its **Player Marker**. **Players** choose theirs in the menu or the **Lobby**, and **Bots** fill up both.
 _Avoid_: Side, squad
 
 **Ball**:

@@ -355,7 +355,7 @@ namespace Bumpolino.Tests
             yield return StartRace();
             Assert.That(SceneManager.GetActiveScene().name, Is.EqualTo("Stadium"));
             var autoball = Object.FindAnyObjectByType<Autoball>();
-            Assert.That(autoball.Standings.Count, Is.EqualTo(6), "Bots fill the free places");
+            Assert.That(autoball.Standings.Count, Is.EqualTo(4), "Bots fill the free places");
             Assert.That(Object.FindObjectsByType<Ball>().Length, Is.EqualTo(1));
             Assert.That(autoball.Ball.GetComponent<GhostObject>(), Is.Not.Null, "it is shared");
             yield return WaitUntil(() => TestScene.Shown("clock").StartsWith("Stripes 0 : 0 Dots"), 14f);

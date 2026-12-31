@@ -7,9 +7,6 @@ namespace Bumpolino.Simulation
         Attack,
 
         /// <summary>Stays between the Ball and the own Goal.</summary>
-        Guard,
-
-        /// <summary>Waits for its turn where the Ball may get to, and collects Power-Ups.</summary>
-        Support
+        Guard
     }
 }
