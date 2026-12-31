@@ -14,8 +14,8 @@ namespace Bumpolino.Tests
         const int Across = 24;
 
         static IEnumerable<string> Shapes() => Directory.GetFiles("Assets/Meshes", "*.asset").Select(Path.GetFileNameWithoutExtension)
-            // They are drawn from both sides.
-            .Where(name => !name.StartsWith("Guide") && !name.StartsWith("Speech"));
+            // They are drawn from both sides, or a hull that is only seen from within is their outline.
+            .Where(name => !name.StartsWith("Guide") && !name.StartsWith("Speech") && name != "Exclamation Mark" && name != "Swap Sign");
 
         bool hitBackfaces;
 
