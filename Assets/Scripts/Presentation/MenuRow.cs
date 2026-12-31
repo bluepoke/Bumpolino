@@ -30,21 +30,11 @@ namespace Bumpolino.Presentation
         }
 
         /// <param name="change">Goes on by so many values.</param>
-        /// <param name="canChange">Whether it is up to the Players here.</param>
-        public MenuRow(VisualElement page, Func<string> name, Func<bool> isOffered, Func<string> value, Action<int> change, Func<bool> canChange)
-            : this(page, name, () => canChange() ? $"< {value()} >" : value(), isOffered, null)
-        {
-            this.change = change;
-            CanChange = canChange;
-        }
-
-        Func<bool> CanChange { get; } = () => false;
-
-        public override bool CanBeSelected => IsOffered && (Do != null || CanChange());
+        public MenuRow(VisualElement page, Func<string> name, Func<bool> isOffered, Func<string> value, Action<int> change) : this(page, name, () => $"< {value()} >", isOffered, null) => this.change = change;
 
         public override bool TryChange(int steps)
         {
-            if (!CanChange()) return false;
+            if (change == null) return false;
             change(steps);
             return true;
         }
@@ -54,7 +44,6 @@ namespace Bumpolino.Presentation
             Show(row, IsOffered);
             row.EnableInClassList("selected", isSelected);
             if (!IsOffered) return;
-            row.EnableInClassList("settled", !CanBeSelected);
             nameLabel.text = name();
             if (value != null) valueLabel.text = value();
         }

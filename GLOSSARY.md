@@ -31,7 +31,7 @@ The computer on the internet that runs several network games at the same time an
 _Avoid_: Host, cloud, backend
 
 **Leader**:
-The **PC** whose **Players** set the options and start the contests in a **Lobby**. On the LAN that is the **Host**, and on the **Server** the one that came first of those who are there, or of those in the contest while there is one.
+The **PC** whose **Players** choose what is played and with which options, and start the contests from the **Lobby**. On the LAN that is the **Host**, and on the **Server** the one that came first of those who are there, or of those in the contest while there is one.
 _Avoid_: Admin, owner, Host
 
 **Player Marker**:
@@ -43,7 +43,7 @@ What a **Player** wants to be called. It is optional; without one a **Player** g
 _Avoid_: Nickname, username, profile, account
 
 **Lobby**:
-Where the **Players** of all **PCs** in a network game come together before and between contests, and choose their **Teams** for **Autoball**.
+Where the **Players** of all **PCs** in a network game come together before and between contests. It shows who is there and what the contest will be like, and everybody chooses their **Teams** for **Autoball** there.
 _Avoid_: Waiting room
 
 **Join Code**:

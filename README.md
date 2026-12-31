@@ -52,7 +52,7 @@ A pause stops everything only on a single PC. A network game goes on meanwhile.
 
 ## Play together
 
-- **On the LAN:** choose the LAN game in the menu. After the choice of the Players one PC opens a game, and the others find it in their list. Windows may ask whether the game may use the network. It needs UDP ports 7978 to 7986.
+- **On the LAN:** choose the LAN game in the menu. After the choice of the Players one PC opens a game, and the others find it in their list. All meet in the Lobby, which shows who is there and what the contest will be like. The PC that opened the game chooses that from there, on the same pages as for a contest on one PC. Windows may ask whether the game may use the network. It needs UDP ports 7978 to 7986.
 - **Over the internet:** the Internet game leads the same way to a list of its own. Games have a name and, if you like, a Join Code. They run on our own server, `bumpolino.schicht8.eu`. [Server/README.md](Server/README.md) explains how to set up another one. Start the game with `-server https://your.address` to use it.
 
 All PCs and the Server need the same version of the game. The title screen shows it.

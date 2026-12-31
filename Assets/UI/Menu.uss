@@ -308,13 +308,21 @@
     padding-bottom: 0;
 }
 
-.crowded .lobby {
+.crowded .lobby, .crowded .summary, .crowded .notice {
     margin-bottom: 4px;
+}
+
+.crowded .summary-contest {
+    font-size: 40px;
+}
+
+.crowded .summary-options {
+    font-size: 30px;
 }
 
 .crowded .lobby-player {
     margin-bottom: 4px;
-    padding: 2px 12px;
+    padding: 2px 8px;
 }
 
 .row > .caption {
@@ -326,10 +334,6 @@
 .row.selected {
     color: rgb(32, 44, 70);
     background-color: rgb(255, 214, 92);
-}
-
-.row.settled {
-    background-color: rgba(32, 44, 70, 0.6);
 }
 
 .notice {
@@ -378,9 +382,9 @@
 }
 
 .lobby-player > .symbol {
-    width: 64px;
-    height: 64px;
-    margin: 0 10px 0 0;
+    width: 56px;
+    height: 56px;
+    margin: 0 8px 0 0;
 }
 
 .lobby-player > .texts {
@@ -401,9 +405,9 @@
 }
 
 .lobby-player > .team {
-    width: 48px;
-    height: 48px;
-    margin: 0 0 0 4px;
+    width: 40px;
+    height: 40px;
+    margin: 0 0 0 2px;
     -unity-background-scale-mode: scale-to-fit;
 }
 

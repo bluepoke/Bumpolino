@@ -1499,6 +1499,124 @@ namespace Bumpolino.Tests
         }
 
         [UnityTest]
+        public IEnumerator The_Leader_sets_up_another_contest_from_the_Lobby_and_everybody_sees_it([Values(0, 1, 2)] int device, [Values] bool isOnServer)
+        {
+            var game = PretendedGame.Begin();
+            var (_, _, _, right, confirm, back) = ButtonsOf(device);
+            game.Others = Everybody(2);
+            game.SetByHost = new GameOptions { Track = "RaceCircuit", Laps = 7 };
+            (game.IsIn, game.IsHere, game.IsServed) = (true, true, isOnServer);
+            yield return null;
+            yield return Tap(confirm, confirm);
+            Assert.That(TestScene.AllShown("caption"), Is.EqualTo(new[] { "Start the Race", "Change the mode", "Change the options", "Preferences", "Help", isOnServer ? "Leave the game" : "Close the LAN game" }));
+            Assert.That(Selected, Is.EqualTo("Start the Race"));
+            Assert.That(TestScene.Shown("summary-contest"), Is.EqualTo("Race"));
+            Assert.That(TestScene.Shown("summary-options"), Does.Contain("Laps: 7"));
+
+            yield return SelectWith(device, "Change the mode");
+            yield return Push(confirm);
+            Assert.That(TestScene.AllShown("caption"), Is.EqualTo(new[] { "Race", "Derby", "Autoball", "Knockout" }), "only the ways to play together");
+            Assert.That((Step, Selected), Is.EqualTo(("4 Lobby", "Race")));
+            yield return Tap(right, back);
+            Assert.That((Selected, game.SetByHost.Contest), Is.EqualTo(("Start the Race", ContestKind.Race)), "back in the Lobby, and nothing has changed");
+
+            yield return SelectWith(device, "Change the mode");
+            yield return Tap(confirm, right, right, right, confirm);
+            Assert.That(game.SetByHost.Contest, Is.EqualTo(ContestKind.Knockout), "at once");
+            Assert.That(TestScene.AllShown("caption"), Is.EqualTo(new[] { "Track", "Weather", "Bots", "Back to the lobby" }));
+            yield return SelectWith(device, "Weather");
+            yield return Push(right);
+            Assert.That(game.SetByHost.Weather, Is.EqualTo(WeatherChoice.Rain));
+            game.Others = Everybody(5);
+            yield return null;
+            Assert.That(Selected, Is.EqualTo("Weather"), "others can join meanwhile");
+            Assert.That(game.Players.All(player => player.IsReady), Is.True, "and nobody has to wait");
+            yield return Push(back);
+            Assert.That(TestScene.AllShown("caption"), Is.EqualTo(new[] { "Race", "Derby", "Autoball", "Knockout" }), "one step");
+            Assert.That(Selected, Is.EqualTo("Knockout"));
+            yield return Push(confirm);
+            Assert.That(Selected, Is.EqualTo("Back to the lobby"));
+            yield return Push(confirm);
+            Assert.That((Step, Selected), Is.EqualTo(("4 Lobby", "Start the Knockout")));
+            Assert.That(TestScene.Shown("summary-options"), Does.Contain("Rain"));
+            Assert.That(TestScene.AllShown("lobby-player-name").Length, Is.EqualTo(6));
+
+            yield return SelectWith(device, "Change the options");
+            yield return Tap(confirm, back);
+            Assert.That(Selected, Is.EqualTo("Start the Knockout"), "back to where they came from");
+            var last = GameOptions.Load();
+            Assert.That((last.Contest, last.Weather), Is.EqualTo((ContestKind.Knockout, WeatherChoice.Rain)), "for the next game that this PC opens");
+            Assert.That(game.IsIn, Is.True);
+            yield return Push(confirm);
+            Assert.That(game.StartedRaces, Is.EqualTo(1));
+        }
+
+        [UnityTest]
+        public IEnumerator A_Leader_who_loses_the_game_while_they_choose_is_told_so([Values("Change the mode", "Change the options")] string page)
+        {
+            var game = PretendedGame.Begin();
+            game.OnServer = new OpenGame[0];
+            yield return LookOnServer(keyboard.spaceKey);
+            game.Create("Kitchen", "", new GameOptions { Track = "RaceCircuit" });
+            yield return null;
+            yield return Select(page);
+            yield return Tap(keyboard.spaceKey);
+            game.Leave();
+            game.End = NetworkGameEnd.ServerLost;
+            yield return null;
+            Assert.That(Step, Is.EqualTo("3 Games"));
+            Assert.That(TestScene.Shown("notice"), Is.EqualTo("The connection to the game is gone"));
+        }
+
+        [UnityTest]
+        public IEnumerator Bots_can_be_let_in_right_in_the_Lobby()
+        {
+            var game = PretendedGame.Begin();
+            game.SetByHost = new GameOptions { Contest = ContestKind.Knockout, Track = "RaceCircuit", Bots = null };
+            game.IsIn = game.IsHere = true;
+            yield return null;
+            yield return JoinAlone();
+            Assert.That(Selected, Is.EqualTo("Let Bots in"));
+            yield return Tap(keyboard.spaceKey);
+            Assert.That(game.SetByHost.Bots, Is.Not.Null);
+            Assert.That((TestScene.Shown("notice"), Selected), Is.EqualTo(("", "Start the Knockout")));
+
+            game.SetByHost.Bots = null;
+            game.IsHere = false;
+            yield return null;
+            Assert.That(TestScene.AllShown("caption"), Has.None.EqualTo("Let Bots in"), "only the Leader decides that");
+        }
+
+        [UnityTest]
+        public IEnumerator A_full_Lobby_with_Teams_can_be_read_from_the_sofa(
+            [Values(16f / 9f, 4f / 3f, 5f / 4f, 21f / 9f)] float screenShape, [Values("English", "German")] string language, [Values] bool isLeader)
+        {
+            new GameOptions { HasSplitScreen = true }.Save();
+            yield return SceneManager.LoadSceneAsync("Menu");
+            yield return null;
+            var game = PretendedGame.Begin();
+            Texts.Language = language;
+            UseScreen(screenShape);
+            game.Others = Everybody(6);
+            for (var i = 0; i < 6; i++) (game.Others[i].Name, game.Others[i].Team) = ("Maximilianos", (Team)(i % 2));
+            game.Create("WWWWWWWWWWWWWWWWWW", "WWWWWWWW", new GameOptions { Contest = ContestKind.Autoball, Track = "RaceCircuit", Weather = WeatherChoice.Random });
+            game.IsHere = isLeader;
+            yield return null;
+            yield return Tap(keyboard.spaceKey, keyboard.enterKey, keyboard.spaceKey, keyboard.enterKey);
+            Assert.That(TestScene.AllShown("lobby-player-name").Length, Is.EqualTo(8));
+            Assert.That(TestScene.AllShown("caption"), Has.Member(Texts.Get("menu.halves")));
+            yield return AssertReadable(screenShape);
+            if (!isLeader) yield break;
+            foreach (var page in new[] { "menu.change-mode", "menu.change-options" })
+            {
+                yield return Select(Texts.Get(page));
+                yield return Tap(keyboard.spaceKey);
+                yield return AssertReadable(screenShape);
+                yield return Tap(keyboard.escapeKey);
+            }
+        }
+
+        [UnityTest]
         public IEnumerator Whoever_takes_the_lead_can_change_the_Race_and_start_it()
         {
             var game = PretendedGame.Begin();
@@ -1513,10 +1631,13 @@ namespace Bumpolino.Tests
 
             game.IsHere = true;
             yield return null;
-            Assert.That(ValueOf("Laps"), Is.EqualTo("< 7 >"), "nothing changes by itself");
+            Assert.That(TestScene.Shown("summary-options"), Does.Contain("Laps: 7"), "nothing changes by itself");
+            yield return Select("Change the options");
+            yield return Tap(keyboard.spaceKey);
             yield return SetUp("Laps", "8");
             Assert.That(game.SetByHost.Laps, Is.EqualTo(8));
-            for (var i = 0; i < 14 && Selected != "Start the Race"; i++) yield return Tap(keyboard.sKey);
+            yield return Tap(keyboard.escapeKey);
+            yield return Select("Start the Race");
             yield return Tap(keyboard.spaceKey);
             Assert.That(game.StartedRaces, Is.EqualTo(1));
         }
@@ -1530,9 +1651,9 @@ namespace Bumpolino.Tests
             game.IsIn = true;
             yield return null;
             yield return Tap(gamepads[0].buttonSouth, gamepads[0].buttonSouth);
-            Assert.That(ValueOf("Laps"), Is.EqualTo("7"));
-            Assert.That(ValueOf("Bots"), Is.EqualTo("None"));
-            Assert.That(TestScene.AllShown("caption"), Has.None.EqualTo("Start the Race"));
+            Assert.That(TestScene.Shown("summary-contest"), Is.EqualTo("Race"));
+            Assert.That(TestScene.Shown("summary-options"), Is.EqualTo("Race circuit  ·  Sun  ·  Laps: 7  ·  Bots: None  ·  Refuelling: On"));
+            Assert.That(TestScene.AllShown("caption"), Is.EqualTo(new[] { "Preferences", "Help", "Leave the LAN game" }));
             Assert.That(TestScene.Shown("notice"), Is.EqualTo("The Host starts the game"));
             Assert.That(Selected, Is.EqualTo("Leave the LAN game"));
             yield return Tap(gamepads[0].dpad.up, gamepads[0].dpad.up);
@@ -1546,7 +1667,9 @@ namespace Bumpolino.Tests
             Assert.That(Selected, Is.EqualTo("Preferences"));
             yield return Tap(gamepads[0].dpad.down, gamepads[0].dpad.down);
             Assert.That(Selected, Is.EqualTo("Leave the LAN game"));
-            Assert.That(ValueOf("Laps"), Is.EqualTo("7"));
+            (game.SetByHost.Contest, game.SetByHost.Arena) = (ContestKind.Derby, "Scrapyard");
+            yield return null;
+            Assert.That((TestScene.Shown("summary-contest"), TestScene.Shown("summary-options")), Is.EqualTo(("Derby", "Scrapyard  ·  Sun  ·  Bots: None")), "sees every change");
             game.IsRaceOn = true;
             yield return null;
             Assert.That(TestScene.Shown("notice"), Does.StartWith("The others are still driving"));
@@ -1787,9 +1910,12 @@ namespace Bumpolino.Tests
             yield return Tap(keyboard.spaceKey);
         }
 
-        IEnumerator Select(string row)
+        IEnumerator Select(string row) => SelectWith(1, row);
+
+        /// <param name="device">See <see cref="ButtonsOf"/>.</param>
+        IEnumerator SelectWith(int device, string row)
         {
-            for (var i = 0; i < 20 && Selected != row; i++) yield return Tap(keyboard.sKey);
+            for (var i = 0; i < 20 && Selected != row; i++) yield return Push(ButtonsOf(device).down);
             Assert.That(Selected, Is.EqualTo(row));
         }
 

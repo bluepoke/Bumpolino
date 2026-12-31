@@ -20,8 +20,6 @@ namespace Bumpolino.Presentation
 
         public bool IsOffered => isOffered();
 
-        public virtual bool CanBeSelected => IsOffered;
-
         /// <returns>False if there is nothing to set.</returns>
         public virtual bool TryChange(int steps) => false;
 
