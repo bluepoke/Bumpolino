@@ -85,7 +85,7 @@ namespace Bumpolino.Tests
             Assert.That(NetworkPlay.Together.IsLeader, Is.True);
             Assert.That(TestScene.AllShown("lobby-player-name"), Is.EqualTo(new[] { "Player 1", "Player 2" }));
             Assert.That(TestScene.AllShown("lobby-player-state"), Is.All.EqualTo("Ready!"));
-            Assert.That(Rows().Select(row => row.Split(':')[0]), Is.EqualTo(new[] { "Mode", "Cup", "Track", "Weather", "Laps", "Bots", "Refuelling", "View", "Screen shake", "Music", "Sounds", "Resolution", "Start the Race", "Help", "Close the LAN game" }));
+            Assert.That(Rows().Select(row => row.Split(':')[0]), Is.EqualTo(new[] { "Mode", "Cup", "Track", "Weather", "Laps", "Bots", "Refuelling", "View", "Screen shake", "Highlights", "Music", "Sounds", "Resolution", "Start the Race", "Help", "Close the LAN game" }));
             Assert.That(Selected, Does.StartWith("Start "));
 
             yield return Tap(gamepads[1].buttonEast);
@@ -154,7 +154,7 @@ namespace Bumpolino.Tests
             Assert.That(NetworkPlay.Current.AreAllReady, Is.False, "everybody can choose something else");
 
             yield return Tap(gamepads[0].buttonSouth, gamepads[1].buttonSouth);
-            yield return Tap(gamepads[0].dpad.up, gamepads[0].dpad.up, gamepads[0].dpad.up, gamepads[0].dpad.up, gamepads[0].dpad.up, gamepads[0].dpad.up, gamepads[0].dpad.up, gamepads[0].dpad.up, gamepads[0].dpad.right);
+            yield return Tap(gamepads[0].dpad.up, gamepads[0].dpad.up, gamepads[0].dpad.up, gamepads[0].dpad.up, gamepads[0].dpad.up, gamepads[0].dpad.up, gamepads[0].dpad.up, gamepads[0].dpad.up, gamepads[0].dpad.up, gamepads[0].dpad.right);
             Assert.That(Rows(), Does.Contain("Laps: < 3 >"));
             Assert.That(NetworkPlay.Current.Options.Laps, Is.EqualTo(3), "still counts for everybody");
         }

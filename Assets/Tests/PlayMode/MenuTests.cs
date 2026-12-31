@@ -230,7 +230,7 @@ namespace Bumpolino.Tests
             yield return Tap(confirm);
 
             var options = TestScene.AllShown("caption");
-            Assert.That(options, Is.EqualTo(new[] { "Mode", "Cup", "Track", "Weather", "Laps", "Bots", "Refuelling", "Screen shake", "Music", "Sounds", "Resolution", "Language", "Start the Race", "LAN game", "Internet game", "Help", "Quit" }));
+            Assert.That(options, Is.EqualTo(new[] { "Mode", "Cup", "Track", "Weather", "Laps", "Bots", "Refuelling", "Screen shake", "Highlights", "Music", "Sounds", "Resolution", "Language", "Start the Race", "LAN game", "Internet game", "Help", "Quit" }));
             Assert.That(Selected, Is.EqualTo("Start the Race"), "one more press is enough");
             yield return Push(down);
             Assert.That(Selected, Is.EqualTo("LAN game"));
@@ -241,7 +241,7 @@ namespace Bumpolino.Tests
                 yield return Push(down);
                 Assert.That(Selected, Is.EqualTo(option));
             }
-            for (var i = 0; i < 12; i++) yield return Push(up);
+            for (var i = 0; i < 13; i++) yield return Push(up);
             Assert.That(Selected, Is.EqualTo("Laps"));
             yield return Push(right);
             Assert.That(ValueOf("Laps"), Is.EqualTo("< 6 >"));
@@ -691,7 +691,7 @@ namespace Bumpolino.Tests
             var english = AllTexts();
             yield return SetUp("Language", "Deutsch");
             var german = AllTexts();
-            Assert.That(german.Intersect(english), Is.SubsetOf(new[] { "Bumpolino", "Cup", "Bots", "< 5 >", "< 8 >", "< 10 >" }));
+            Assert.That(german.Intersect(english), Is.SubsetOf(new[] { "Bumpolino", "Cup", "Bots", "Highlights", "< 5 >", "< 8 >", "< 10 >" }));
 
             yield return StartRace(keyboard.spaceKey);
             Assert.That(TestScene.Shown("lap"), Is.EqualTo("Runde 1/5"));
