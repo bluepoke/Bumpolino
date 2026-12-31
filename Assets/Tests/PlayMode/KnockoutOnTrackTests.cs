@@ -60,6 +60,28 @@ namespace Bumpolino.Tests
         }
 
         [UnityTest]
+        public IEnumerator When_the_last_chance_is_over_only_the_first_one_has_not_been_thrown_out()
+        {
+            var vehicles = Enumerable.Range(0, 4).Select(_ => TestScene.Join()).ToArray();
+            TestScene.StartRace(race);
+            for (var lap = 0; lap < 3; lap++) DriveLap(vehicles[1]);
+            Drive(vehicles[3], -2, 60);
+            Drive(vehicles[0], -2, 40);
+            Drive(vehicles[2], -2, 20);
+            race.Step(TestScene.DeltaTime);
+            Assert.That(race.Clock.Phase, Is.EqualTo(RacePhase.LastChance));
+            race.Step(31f);
+            race.Step(TestScene.DeltaTime);
+            race.Step(TestScene.DeltaTime);
+            Assert.That(race.Clock.Phase, Is.EqualTo(RacePhase.Over));
+            Assert.That(race.StillIn, Is.EqualTo(new[] { vehicles[1] }));
+            Assert.That(race.Standings, Is.EqualTo(new[] { vehicles[1], vehicles[3], vehicles[0], vehicles[2] }));
+            Assert.That(vehicles.Any(vehicle => vehicle.GetComponent<Balloon>().IsThere), Is.False, "there is nobody left to throw at");
+            Assert.That(vehicles.Select(race.AwardOf), Has.None.Null);
+            yield return null;
+        }
+
+        [UnityTest]
         public IEnumerator Whoever_is_out_is_in_nobodys_way_and_goes_nowhere_but_is_still_known()
         {
             var (first, last) = (TestScene.Join("Anna"), TestScene.Join("Ben"));

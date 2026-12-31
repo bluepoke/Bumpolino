@@ -88,6 +88,7 @@ namespace Bumpolino.Simulation
         private protected override void Watch(float deltaTime)
         {
             if (!IsKnockout) return;
+            if (Clock.Phase == RacePhase.Over && Entries.Count(entry => !entry.Progress.IsOut) > 1) EndLastChance();
             foreach (var entry in Entries)
             {
                 if (!entry.Progress.IsOut || entry.PlayerNumber == null) continue;
@@ -98,9 +99,18 @@ namespace Bumpolino.Simulation
             }
         }
 
-        void ThrowOutLast()
+        void ThrowOutLast() => TakeOver(KnockoutRules.ThrowOutLast(HowFar(), Configuration, (float)SecondsSinceGreen));
+
+        /// <summary>The first one was so far ahead that the others could not finish their laps in time.</summary>
+        void EndLastChance()
         {
-            var now = KnockoutRules.ThrowOutLast(HowFar(), Configuration, (float)SecondsSinceGreen);
+            TakeOver(KnockoutRules.ThrowOutAllButFirst(HowFar(), (float)SecondsSinceGreen));
+            UpdateStandings();
+        }
+
+        /// <param name="now">How far each of the entries has got.</param>
+        void TakeOver(IReadOnlyList<RaceProgress> now)
+        {
             for (var i = 0; i < now.Count; i++)
                 if (now[i].IsOut && !Entries[i].Progress.IsOut) Entries[i].Accept(now[i], Clock);
         }

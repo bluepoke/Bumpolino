@@ -28,6 +28,18 @@ namespace Bumpolino.Rules
             return now.Select(vehicle => vehicle.progress).ToArray();
         }
 
+        /// <summary>Throws out everybody who is still in but the first one, because the last chance is over. The order stays.</summary>
+        /// <param name="vehicles">How far each has got, and how many metres of road it has covered since its last Checkpoint.</param>
+        /// <param name="secondsSinceGreen">When that is.</param>
+        /// <returns>How far each has got now, in the same order.</returns>
+        public static IReadOnlyList<RaceProgress> ThrowOutAllButFirst(IReadOnlyList<(RaceProgress progress, float metresPastCheckpoint)> vehicles, float secondsSinceGreen)
+        {
+            var now = vehicles.Select(vehicle => vehicle.progress).ToArray();
+            var stillIn = RaceRules.Order(vehicles).Where(i => !now[i].IsOut).ToArray();
+            for (var position = 2; position <= stillIn.Length; position++) now[stillIn[position - 1]] = ThrowOut(now[stillIn[position - 1]], position, secondsSinceGreen);
+            return now;
+        }
+
         /// <summary>The last one at the moment, from the middle of the lap on. Whoever is first of all has to be there.</summary>
         /// <param name="standings">How far each has got, from the first to the last.</param>
         /// <returns>Which of them it is, counted from 0. Null before the middle, and if nobody can go out any more.</returns>

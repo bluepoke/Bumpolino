@@ -101,6 +101,24 @@ namespace Bumpolino.Tests
         }
 
         [Test]
+        public void When_the_time_is_up_all_but_the_first_are_out_in_their_order()
+        {
+            LineUp(5);
+            foreach (var vehicle in new[] { 0, 1, 2, 3 }) DriveLap(vehicle);
+            Assert.That(Out(), Is.EqualTo(new[] { 4 }));
+            for (var lap = 2; lap <= 4; lap++) DriveLap(0);
+            Pass(3, 1, 2);
+            Pass(1, 1);
+            Assert.That(Out(), Is.EqualTo(new[] { 4 }), "the others can still finish the lap");
+            now = 90f;
+            vehicles = KnockoutRules.ThrowOutAllButFirst(WithMetres(), now).ToArray();
+            Assert.That(vehicles.Select(progress => progress.OutAtPosition), Is.EqualTo(new[] { 0, 3, 4, 2, 5 }));
+            Assert.That(new[] { 1, 2, 3 }.Select(vehicle => vehicles[vehicle].WentOutAt), Is.All.EqualTo(90f));
+            Assert.That(vehicles[4].WentOutAt, Is.Not.EqualTo(90f), "was out before");
+            Assert.That(Order(), Is.EqualTo(new[] { 0, 3, 1, 2, 4 }));
+        }
+
+        [Test]
         public void Whoever_turns_around_behind_the_line_has_finished_the_lap_all_the_same()
         {
             LineUp(3);

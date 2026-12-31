@@ -43,7 +43,8 @@ namespace Bumpolino.Presentation
             now = seconds;
             found.Clear();
             if (contest.Clock.Phase == RacePhase.Over) endedAt ??= now;
-            foreach (var vehicle in contest.Standings)
+            // The best one at the end, so that its ejector seat is shown if several are out at once.
+            foreach (var vehicle in contest.Standings.Reverse())
             {
                 if (!vehicle) continue;
                 if (!watched.TryGetValue(vehicle, out var one)) watched[vehicle] = one = new Watched(vehicle, this);
