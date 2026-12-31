@@ -92,11 +92,13 @@ namespace Bumpolino.Presentation
             var isOver = race.Clock.Phase == RacePhase.Over;
             for (var i = 0; i < progresses.Length; i++)
             {
-                laps[i].text = progresses[i].IsOut ? Texts.Get("knockout.out") : HowFar(players.Vehicles[i]);
+                var isNews = !isOver && progresses[i].IsOut && players.Vehicles[i].SecondsOut < SecondsBalloonIsShown;
+                laps[i].text = progresses[i].IsOut ? Texts.Get(isNews ? NewsFor(players.Vehicles[i]) : "knockout.out") : HowFar(players.Vehicles[i]);
+                laps[i].parent.EnableInClassList("news", isNews);
                 if (race is Autoball teams) ShowTeam(pennants[i], teams.TeamOf(players.Vehicles[i]));
                 ShowPowerUp(powerUps[i], players.Vehicles[i].GetComponent<PowerUps>().State.Carried);
                 ShowTomato(i);
-                Show(personalMessages[i], isOver ? "" : MessageFor(players.Vehicles[i], progresses[i]), around: personalMessages[i].parent);
+                Show(personalMessages[i], isOver ? "" : MessageFor(progresses[i]), around: personalMessages[i].parent);
             }
             ShowLights(race.Clock);
             Show(clock, TextFor(race.Clock));
@@ -303,9 +305,11 @@ namespace Bumpolino.Presentation
         string NameOf(Vehicle vehicle) =>
             race.PlayerNumberOf(vehicle) is { } number ? Texts.NameOf(race.PlayerNameOf(vehicle), number) : Texts.Get("bot");
 
-        static string MessageFor(Vehicle vehicle, RaceProgress progress) => vehicle.SecondsOut < SecondsOutIsShown ? Texts.Get("knockout.you-are-out")
-            : vehicle.SecondsOut < SecondsBalloonIsShown && vehicle.GetComponent<Balloon>().IsThere ? Texts.Get("knockout.balloon")
-            : progress.SecondsLeftOfStartBoost > 0f ? Texts.Get("race.boost") : "";
+        static string MessageFor(RaceProgress progress) => progress.SecondsLeftOfStartBoost > 0f ? Texts.Get("race.boost") : "";
+
+        /// <summary>For a Player who has just been thrown out. In their display, because in the middle it would hide those who are still in.</summary>
+        static string NewsFor(Vehicle vehicle) => vehicle.SecondsOut < SecondsOutIsShown ? "knockout.you-are-out"
+            : vehicle.GetComponent<Balloon>().IsThere ? "knockout.balloon" : "knockout.out";
 
         /// <summary>The lap of a Vehicle, the one after which it was out of a Knockout, its points in a Derby, or its Goals in Autoball.</summary>
         string HowFar(Vehicle vehicle) => race switch

@@ -121,6 +121,11 @@
     font-size: 32px;
 }
 
+/* Its Player has just been thrown out of the Knockout. */
+.news {
+    background-color: rgba(206, 44, 58, 0.9);
+}
+
 .symbol {
     width: 48px;
     height: 48px;

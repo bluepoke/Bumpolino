@@ -253,15 +253,16 @@ namespace Bumpolino.Tests
             race.enabled = false;
             race.Step(0.5f);
             yield return null;
-            Assert.That(TestScene.AllShown("message"), Has.Member("You are out!"));
-            Assert.That(TestScene.AllShown("lap"), Is.EqualTo(new[] { "Lap 2/2", "Lap 2/2", "Out" }));
+            Assert.That(TestScene.AllShown("lap"), Is.EqualTo(new[] { "Lap 2/2", "Lap 2/2", "You are out!" }));
+            Assert.That(TestScene.Screen.Q("messages").Children().Where(TestScene.IsShown), Is.Empty, "nothing hides those who are still in");
             Assert.That(TestScene.Screen.Q("places").Children().Count(TestScene.IsShown), Is.EqualTo(2));
             race.Step(2f);
             yield return null;
-            Assert.That(TestScene.AllShown("message"), Is.EqualTo(new[] { "Tomatoes away!" }));
+            Assert.That(TestScene.AllShown("lap").Last(), Is.EqualTo("Tomatoes away!"));
+            Assert.That(TestScene.Screen.Q("messages").Children().Where(TestScene.IsShown), Is.Empty);
             race.Step(3f);
             yield return null;
-            Assert.That(TestScene.AllShown("message"), Is.Empty);
+            Assert.That(TestScene.AllShown("lap").Last(), Is.EqualTo("Out"));
         }
 
         [UnityTest]
