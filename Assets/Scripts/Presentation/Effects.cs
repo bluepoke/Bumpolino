@@ -35,6 +35,26 @@ namespace Bumpolino.Presentation
             return lines;
         }
 
+        /// <summary>Lets a ring spread over the ground, fast at first. It fades towards the end.</summary>
+        /// <param name="corners">As many as the ring has. Only used meanwhile.</param>
+        /// <param name="from">m from the middle at first.</param>
+        /// <param name="to">m from the middle at the end.</param>
+        /// <param name="share">Of the way from there to there, by time.</param>
+        public static void Spread(LineRenderer ring, Vector3[] corners, Vector3 middle, float from, float to, float width, float share)
+        {
+            Circle(corners, middle, Quaternion.LookRotation(Vector3.up), Mathf.Lerp(from, to, 1f - (1f - share) * (1f - share)));
+            ring.SetPositions(corners);
+            ring.widthMultiplier = width * Mathf.Min(1f, 2f * (1f - share));
+        }
+
+        /// <summary>Turns something flat to the cameras, which all look down from the same side. Upright, it would look too short from up there.</summary>
+        /// <param name="turned">How it is turned in the picture.</param>
+        public static void FaceCamera(Transform sign, Vector3 place, Quaternion turned)
+        {
+            var camera = SplitScreen.Views[0].Camera;
+            sign.SetPositionAndRotation(place, (camera ? camera.transform.rotation : Quaternion.identity) * turned);
+        }
+
         /// <param name="rotation">The circle faces its forward axis.</param>
         public static void Circle(Vector3[] corners, Vector3 middle, Quaternion rotation, float radius)
         {

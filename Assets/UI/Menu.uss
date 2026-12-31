@@ -303,14 +303,6 @@
     -unity-background-scale-mode: scale-to-fit;
 }
 
-.stripes {
-    background-image: url("project://database/Assets/Textures/Symbols/Pennant%20Stripes.png");
-}
-
-.dots {
-    background-image: url("project://database/Assets/Textures/Symbols/Pennant%20Dots.png");
-}
-
 .lobby-player.is-ready .lobby-player-state {
     color: rgb(110, 214, 96);
 }

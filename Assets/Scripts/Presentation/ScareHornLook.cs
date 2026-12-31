@@ -75,12 +75,7 @@ namespace Bumpolino.Presentation
             {
                 var share = (passed - i * SecondsBetweenRings) / SecondsToSpread;
                 shown[i].enabled = isSounding && share is > 0f and < 1f;
-                if (!shown[i].enabled) continue;
-                // Fast at first.
-                var radius = PowerUps.ReachOfHorn * (1f - (1f - share) * (1f - share));
-                Effects.Circle(corners, transform.position + Vector3.up * HeightOfRings, Quaternion.LookRotation(Vector3.up), radius);
-                shown[i].SetPositions(corners);
-                shown[i].widthMultiplier = Width * Mathf.Min(1f, 2f * (1f - share));
+                if (shown[i].enabled) Effects.Spread(shown[i], corners, transform.position + Vector3.up * HeightOfRings, 0f, PowerUps.ReachOfHorn, Width, share);
             }
         }
 
@@ -92,9 +87,7 @@ namespace Bumpolino.Presentation
             mark.gameObject.SetActive(secondsLeftOfMark > 0f);
             if (secondsLeftOfMark == 0f) return;
             var size = Mathf.Clamp01(Mathf.Min(SecondsOfMark - secondsLeftOfMark, secondsLeftOfMark) / SecondsToPop);
-            // All cameras look down from the same side. Upright, it would look too short from up there.
-            var camera = SplitScreen.Views[0].Camera;
-            mark.SetPositionAndRotation(transform.position + Vector3.up * (HeightOfMark * vehicle.Size), camera ? camera.transform.rotation : Quaternion.identity);
+            Effects.FaceCamera(mark, transform.position + Vector3.up * (HeightOfMark * vehicle.Size), Quaternion.identity);
             mark.localScale = Vector3.one * Mathf.SmoothStep(0f, 1f, size);
         }
     }

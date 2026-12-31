@@ -70,7 +70,8 @@ namespace Bumpolino.Presentation
             stripe.enabled = isShown && passed < SecondsOfStripe;
             ring.enabled = isShown && passed < SecondsToSpread;
             if (stripe.enabled) ShowStripe(new Vector3(state.SwapFromX, state.SwapFromY, state.SwapFromZ), passed);
-            if (ring.enabled) ShowRing(passed / SecondsToSpread);
+            if (ring.enabled)
+                Effects.Spread(ring, corners, transform.position + Vector3.up * HeightOfRing, SmallestRing * vehicle.Size, LargestRing * vehicle.Size, WidthOfRing, passed / SecondsToSpread);
             if (isShown) ShowSign(passed, state.SecondsLeftOfSwap);
         }
 
@@ -103,21 +104,10 @@ namespace Bumpolino.Presentation
             stripe.widthMultiplier = WidthOfStripe;
         }
 
-        void ShowRing(float share)
-        {
-            // Fast at first.
-            var radius = Mathf.Lerp(SmallestRing, LargestRing, 1f - (1f - share) * (1f - share)) * vehicle.Size;
-            Effects.Circle(corners, transform.position + Vector3.up * HeightOfRing, Quaternion.LookRotation(Vector3.up), radius);
-            ring.SetPositions(corners);
-            ring.widthMultiplier = WidthOfRing * Mathf.Min(1f, 2f * (1f - share));
-        }
-
         void ShowSign(float passed, float left)
         {
-            // All cameras look down from the same side. Upright, it would look too short from up there.
-            var camera = SplitScreen.Views[0].Camera;
             var turned = Quaternion.Euler(0f, 0f, DegreesToTurn * (1f - Mathf.SmoothStep(0f, 1f, passed / SecondsToTurn)));
-            sign.SetPositionAndRotation(transform.position + Vector3.up * (HeightOfSign * vehicle.Size), (camera ? camera.transform.rotation : Quaternion.identity) * turned);
+            Effects.FaceCamera(sign, transform.position + Vector3.up * (HeightOfSign * vehicle.Size), turned);
             sign.localScale = Vector3.one * Mathf.SmoothStep(0f, 1f, Mathf.Min(passed, left) / SecondsToPop);
         }
     }
