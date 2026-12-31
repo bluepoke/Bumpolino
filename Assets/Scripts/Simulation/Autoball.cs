@@ -76,6 +76,12 @@ namespace Bumpolino.Simulation
         /// <summary>-1 on the left, 1 on the right.</summary>
         static int SideOf(Team team) => team == Team.Stripes ? -1 : 1;
 
+        /// <summary>The Team that defends the Goal on that side.</summary>
+        static Team TeamOn(float side) => side < 0f == SideOf(Team.Stripes) < 0 ? Team.Stripes : Team.Dots;
+
+        /// <summary>The Team that scores if the Ball is in the Goal at this place.</summary>
+        public Team ScoringAt(Vector3 place) => TeamRules.Other(TeamOn(place.x - arena.Middle.x));
+
         /// <summary>Takes over what the Host has counted for a Vehicle.</summary>
         public void Accept(Vehicle vehicle, AutoballScore score)
         {
@@ -140,10 +146,9 @@ namespace Bumpolino.Simulation
             if (!Clock.IsRunning || game.Stage != AutoballStage.Playing) return;
             Ball.Step(deltaTime);
             CountStops(deltaTime);
-            var side = arena.GoalAround(Ball.Body.position, Ball.Radius);
-            if (side != 0)
+            if (arena.GoalAround(Ball.Body.position, Ball.Radius) != 0)
             {
-                goal = SideOf(Team.Stripes) == side ? Team.Dots : Team.Stripes;
+                goal = ScoringAt(Ball.Body.position);
                 scores.CountGoal(goal.Value, game.SecondsPlayed);
                 for (var i = 0; i < Entries.Count; i++) (Entries[i].Counts.Goals, Entries[i].Counts.OwnGoals) = (scores[i].Goals, scores[i].OwnGoals);
                 stops.Forget();
@@ -168,7 +173,7 @@ namespace Bumpolino.Simulation
         {
             var velocity = Ball.Body.linearVelocity;
             if (Mathf.Abs(velocity.x) < SlowestShot) return null;
-            var team = SideOf(Team.Stripes) == (int)Mathf.Sign(velocity.x) ? Team.Stripes : Team.Dots;
+            var team = TeamOn(velocity.x);
             var way = GoalOf(team) - Ball.Body.position;
             var seconds = Mathf.Abs(way.x / velocity.x);
             return Mathf.Abs(way.x) < arena.Size.x / 2f && Mathf.Abs(way.z - velocity.z * seconds) < arena.Goals.x / 2f ? team : (Team?)null;

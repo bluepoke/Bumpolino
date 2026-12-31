@@ -189,7 +189,7 @@ namespace Bumpolino.Presentation
             for (var i = 0; i < shown.Count; i++)
             {
                 var (from, to) = (shown[i], shown[(i + 1) % shown.Count]);
-                var isAtEnd = Mathf.Abs(from.x - to.x) < 0.01f && Vector3.Distance(from, to) > arena.Goals.x;
+                var isAtEnd = arena.IsGoalBetween(from, to);
                 var isLong = Vector3.Distance(from, to) > arena.Goals.x && !isAtEnd;
                 var ofTeam = (from.x + to.x) / 2f < arena.Middle.x ? Part.BoardsOfStripes : Part.BoardsOfDots;
                 if (isAtEnd)

@@ -263,7 +263,7 @@ namespace Bumpolino.Presentation
                     Add(goals, new Label(HowFar(vehicle)), "lap");
                     if (OwnGoalsOf(vehicle) is var own and not "") Add(goals, new Label(own), "own-goals");
                 }
-                var others = team == Team.Stripes ? Team.Dots : Team.Stripes;
+                var others = TeamRules.Other(team);
                 var given = race.Standings.Where(vehicle => autoball.TeamOf(vehicle) == others).Sum(vehicle => autoball.ScoreOf(vehicle).OwnGoals);
                 if (given > 0) Add(column, new Label(Texts.Get("autoball.own-goals-of", NameOf(others), given)), "plate").AddToClassList("given-goals");
             }

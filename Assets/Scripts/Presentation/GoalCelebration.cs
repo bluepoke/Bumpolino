@@ -50,7 +50,7 @@ namespace Bumpolino.Presentation
         IEnumerator ThrowConfetti(Team team)
         {
             var colour = (team == Team.Stripes ? stripes : dots).color;
-            var line = autoball.GoalOf(team == Team.Stripes ? Team.Dots : Team.Stripes);
+            var line = autoball.GoalOf(TeamRules.Other(team));
             var toPost = Vector3.forward * (autoball.Arena.Goals.x / 2f + OutsideOfPosts);
             for (var volley = 0; volley < Volleys; volley++)
             {

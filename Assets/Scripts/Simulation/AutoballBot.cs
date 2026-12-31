@@ -89,12 +89,12 @@ namespace Bumpolino.Simulation
             if (driving.IsGettingAway(seconds, out var away, out _)) return away;
 
             var pushes = false;
-            var goal = place ?? PlaceToDriveTo(out pushes);
-            if (!pushes && driving.DistanceTo(goal) > (place == null ? ClosestForCrate : CloseEnough) && driving.CrateOnTheWay() is { } crate) (goal, place) = (crate.transform.position, null);
-            var input = driving.DriveTowards(goal);
+            var destination = place ?? PlaceToDriveTo(out pushes);
+            if (!pushes && driving.DistanceTo(destination) > (place == null ? ClosestForCrate : CloseEnough) && driving.CrateOnTheWay() is { } crate) (destination, place) = (crate.transform.position, null);
+            var input = driving.DriveTowards(destination);
             // So that it does not drive past it.
-            if (place != null) input.Throttle = Mathf.Min(input.Throttle, Mathf.Clamp((driving.DistanceTo(goal) + PaceToTurn - vehicle.ForwardSpeed) / 2f, -1f, 1f));
-            var isTimeForTurbo = pushes && driving.DistanceTo(goal) > ClosestForTurbo && Mathf.Abs(driving.AngleTo(goal)) < WidestForTurbo;
+            if (place != null) input.Throttle = Mathf.Min(input.Throttle, Mathf.Clamp((driving.DistanceTo(destination) + PaceToTurn - vehicle.ForwardSpeed) / 2f, -1f, 1f));
+            var isTimeForTurbo = pushes && driving.DistanceTo(destination) > ClosestForTurbo && Mathf.Abs(driving.AngleTo(destination)) < WidestForTurbo;
             input.UsePowerUp = powerUpSense.WantsToUse(isTimeForTurbo, isTimeForMagnet: false, seconds);
             return input;
         }
@@ -127,8 +127,7 @@ namespace Bumpolino.Simulation
             if (!autoball.Ball) return autoball.Arena.Middle;
             var here = Flat(body.position);
             var ball = PlaceOfBall(here);
-            var other = autoball.TeamOf(vehicle) == Team.Stripes ? Team.Dots : Team.Stripes;
-            var wayToGoal = (Flat(autoball.GoalOf(other)) - ball).normalized;
+            var wayToGoal = (Flat(autoball.GoalOf(TeamRules.Other(autoball.TeamOf(vehicle)))) - ball).normalized;
             var wayToBall = ball - here;
             var beside = Vector3.Cross(Vector3.up, wayToGoal);
             pushes = Vector3.Angle(wayToBall, wayToGoal) < WidestToPush;

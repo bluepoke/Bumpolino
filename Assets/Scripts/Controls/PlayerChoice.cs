@@ -29,7 +29,7 @@ namespace Bumpolino.Controls
 
         public bool IsReady { get; internal set; }
 
-        public void ChangeTeam() => WantedTeam = Team = Team == Team.Stripes ? Team.Dots : Team.Stripes;
+        public void ChangeTeam() => WantedTeam = Team = TeamRules.Other(Team);
 
         /// <summary>The same Player before the next Race, not ready yet.</summary>
         internal PlayerChoice Again() => new PlayerChoice(Share) { Model = Model, Marker = Marker, Name = Name, Team = Team, WantedTeam = WantedTeam };

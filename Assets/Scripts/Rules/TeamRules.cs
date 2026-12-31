@@ -12,6 +12,8 @@ namespace Bumpolino.Rules
         /// <summary>In both Teams together.</summary>
         public const int MostVehicles = 2 * MostInTeam;
 
+        public static Team Other(Team team) => team == Team.Stripes ? Team.Dots : Team.Stripes;
+
         /// <summary>The one that the next one joins who has no wish.</summary>
         /// <param name="teams">Those of everybody who is there already.</param>
         public static Team Smaller(IEnumerable<Team> teams) => teams.Sum(team => team == Team.Stripes ? 1 : -1) > 0 ? Team.Dots : Team.Stripes;

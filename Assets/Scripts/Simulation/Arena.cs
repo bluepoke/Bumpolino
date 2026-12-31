@@ -87,8 +87,8 @@ namespace Bumpolino.Simulation
             AddBox("Wall", middle, along, new Vector3(ThicknessOfWalls, upper - lower, Vector3.Distance(from, to))).GetComponent<Collider>().sharedMaterial = edge;
         }
 
-        /// <summary>Only the straight ones at the short sides are that long.</summary>
-        bool IsGoalBetween(Vector3 from, Vector3 to) => HasGoals && Mathf.Abs(from.x - to.x) < 0.01f && Vector3.Distance(from, to) > goals.x;
+        /// <summary>Whether there is a Goal in this part of the edge. Only the straight ones at the short sides are that long.</summary>
+        public bool IsGoalBetween(Vector3 from, Vector3 to) => HasGoals && Mathf.Abs(from.x - to.x) < 0.01f && Vector3.Distance(from, to) > goals.x;
 
         /// <summary>Leaves the Goal open, which has walls and a roof of its own.</summary>
         void AddWallWithGoal(Vector3 from, Vector3 to)

@@ -193,7 +193,7 @@ namespace Bumpolino.Presentation
         {
             cheeredFor = number;
             var spectators = FindAnyObjectByType<Spectators>();
-            if (spectators && race is Autoball autoball) spectators.CheerAtGoal(goal.Place.x > autoball.Arena.Middle.x == autoball.GoalOf(Team.Dots).x > autoball.Arena.Middle.x ? Team.Stripes : Team.Dots);
+            if (spectators && race is Autoball autoball) spectators.CheerAtGoal(autoball.ScoringAt(new Vector3(goal.Place.x, goal.Place.y, goal.Place.z)));
         }
 
         /// <summary>Everything is as it was before, and the contest is to be seen again.</summary>
