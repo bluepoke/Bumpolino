@@ -45,7 +45,6 @@ namespace Bumpolino.Controls
         /// <returns>False if somebody goes back.</returns>
         public bool Update(bool canGoBack)
         {
-
             // Whoever joins now begins to choose in the next frame.
             var before = players.ToArray();
             if (canGoBack && before.Length == 0 && DeviceShare.Connected().Any(share => share.Pressed(MenuButton.Back))) return false;

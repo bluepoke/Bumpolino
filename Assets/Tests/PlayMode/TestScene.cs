@@ -177,6 +177,9 @@ namespace Bumpolino.Tests
         public static string[] AllShown(string label) =>
             Screen.Query<Label>(label).Where(IsShown).ToList().Select(shown => shown.text).ToArray();
 
+        /// <summary>The caption of the tile or the line of the menu that is selected. Null if none is.</summary>
+        public static string Selected => Screen.Query(className: "selected").Where(entry => IsShown(entry) && entry.Q<Label>("caption") != null).First()?.Q<Label>("caption").text;
+
         /// <summary>The rows of the result list.</summary>
         public static string[] Results() =>
             Screen.Query("result").ToList().Select(row => string.Join(", ", row.Query<Label>().ToList().Select(part => part.text))).ToArray();

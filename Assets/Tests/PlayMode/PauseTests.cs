@@ -239,11 +239,11 @@ namespace Bumpolino.Tests
 
             game.IsHere = true;
             yield return null;
-            Assert.That(Options, Is.EqualTo(new[] { "Continue", "Back to the lobby", "Close the LAN game" }));
+            Assert.That(Options, Is.EqualTo(new[] { "Continue", "Back to the Lobby", "Close the LAN game" }));
             game.IsServed = true;
             yield return Tap(gamepad.dpad.down);
-            Assert.That(Options, Is.EqualTo(new[] { "Continue", "Back to the lobby", "Leave the game" }));
-            Assert.That(Selected, Is.EqualTo("Back to the lobby"));
+            Assert.That(Options, Is.EqualTo(new[] { "Continue", "Back to the Lobby", "Leave the game" }));
+            Assert.That(Selected, Is.EqualTo("Back to the Lobby"));
             game.IsHere = false;
             yield return null;
             Assert.That(Selected, Is.EqualTo("Continue"), "somebody else has the lead now");

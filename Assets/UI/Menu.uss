@@ -294,7 +294,7 @@
     background-color: rgba(32, 44, 70, 0.9);
 }
 
-/* There are many options, and the lobby may be above them. */
+/* In the Lobby, where the Players of all PCs are above the list. */
 .crowded .row {
     margin-bottom: 3px;
     padding: 1px 40px;

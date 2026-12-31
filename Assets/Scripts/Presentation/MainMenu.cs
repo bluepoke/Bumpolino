@@ -86,6 +86,8 @@ namespace Bumpolino.Presentation
 
         // Where the options of the contest were opened.
         Page beforeOptions;
+
+        // In the frame before. Otherwise a network game has just begun or ended.
         bool wasAlone = true;
 
         // Of a new game on the Server.
@@ -190,8 +192,13 @@ namespace Bumpolino.Presentation
             }
             GameResolution.Follow(options);
             choices.LeaveOutDisconnected();
-            if (page != Page.Players) SetUpRace();
-            else if (!choices.Update(canGoBack: IsAlone)) page = PlayedOn == PlayedOn.ThisPC ? Page.Options : Page.WaysToPlay;
+            if (page != Page.Players) ReadDevices();
+            else if (!choices.Update(canGoBack: IsAlone))
+            {
+                page = PlayedOn == PlayedOn.ThisPC ? Page.Options : Page.WaysToPlay;
+                // Otherwise this page would be left out if only those who are ready stay.
+                choices.ThinkAgain();
+            }
             // On the way to the Track already, or closed.
             if (!enabled) return;
             if (Play) Play.Share(choices);
@@ -221,11 +228,12 @@ namespace Bumpolino.Presentation
             }
         }
 
-        /// <summary>What was chosen the last time, or what is most likely wanted on a page. In the lobby that is to start, or to leave if that is up to somebody else.</summary>
+        /// <summary>What was chosen the last time, or what is most likely wanted on a page. In the Lobby that is to start, or to leave if that is up to somebody else.</summary>
         MenuEntry FirstSelected => page switch
         {
-            Page.WaysToPlay => IsAlone && PlayedOn == PlayedOn.Lan ? lanTile : IsAlone && PlayedOn == PlayedOn.Server ? serverTile
-                : contestTiles[Array.FindIndex(Contests, contest => contest.kind == Settled.Contest)],
+            Page.WaysToPlay when IsAlone && PlayedOn == PlayedOn.Lan => lanTile,
+            Page.WaysToPlay when IsAlone && PlayedOn == PlayedOn.Server => serverTile,
+            Page.WaysToPlay => contestTiles[Array.FindIndex(Contests, contest => contest.kind == Settled.Contest)],
             Page.Options => goOn,
             Page.Start or Page.Lobby when letBotsIn.IsOffered => letBotsIn,
             Page.Start => start,
@@ -244,14 +252,16 @@ namespace Bumpolino.Presentation
 
         void AddTiles()
         {
+            // The Leader of a network game only chooses the contest there.
+            bool AreAllOffered() => page == Page.WaysToPlay && IsAlone;
             var big = Elements.Add(tiles, new VisualElement(), "tile-line");
             foreach (var (kind, picture) in Contests) contestTiles.Add(new MenuTile(big, $"contest.{kind}", () => page == Page.WaysToPlay, () => Choose(kind), picture, $"contest.{kind}.about"));
             var small = Elements.Add(tiles, new VisualElement(), "tile-line");
-            smallTiles.Add(lanTile = new MenuTile(small, "menu.lan", () => page == Page.WaysToPlay && IsAlone && Play, () => Choose(PlayedOn.Lan)));
-            smallTiles.Add(serverTile = new MenuTile(small, "menu.online", () => page == Page.WaysToPlay && IsAlone && Play, () => Choose(PlayedOn.Server)));
-            smallTiles.Add(preferencesTile = new MenuTile(small, "menu.preferences", () => page == Page.WaysToPlay && IsAlone, () => Open(Page.Preferences)));
-            smallTiles.Add(helpTile = new MenuTile(small, "menu.help", () => page == Page.WaysToPlay && IsAlone, () => Open(Page.Help)));
-            smallTiles.Add(new MenuTile(small, "menu.quit", () => page == Page.WaysToPlay && IsAlone, () => Quit()));
+            smallTiles.Add(lanTile = new MenuTile(small, "menu.lan", () => AreAllOffered() && Play, () => Choose(PlayedOn.Lan)));
+            smallTiles.Add(serverTile = new MenuTile(small, "menu.online", () => AreAllOffered() && Play, () => Choose(PlayedOn.Server)));
+            smallTiles.Add(preferencesTile = new MenuTile(small, "menu.preferences", AreAllOffered, () => Open(Page.Preferences)));
+            smallTiles.Add(helpTile = new MenuTile(small, "menu.help", AreAllOffered, () => Open(Page.Help)));
+            smallTiles.Add(new MenuTile(small, "menu.quit", AreAllOffered, () => Quit()));
         }
 
         void AddRows()
@@ -362,7 +372,7 @@ namespace Bumpolino.Presentation
         {
             Settled.Contest = contest;
             if (IsAlone) options.PlayedOn = PlayedOn.ThisPC;
-            Save();
+            SaveContest();
             OpenOptions();
             // They don't care any more why the last network game has ended.
             if (Play && IsAlone) Play.Leave();
@@ -384,7 +394,7 @@ namespace Bumpolino.Presentation
         void LetBotsIn()
         {
             Settled.LetBotsIn();
-            Save();
+            SaveContest();
         }
 
         /// <summary>The Preferences or the help, only on this PC. Whatever goes on in a network game goes on.</summary>
@@ -397,8 +407,13 @@ namespace Bumpolino.Presentation
 
         void CloseAgain()
         {
-            var isInLobby = opener == Page.Lobby;
-            selected = page == Page.Help ? isInLobby ? helpRow : helpTile : isInLobby ? preferencesRow : preferencesTile;
+            selected = (page, opener) switch
+            {
+                (Page.Help, Page.Lobby) => helpRow,
+                (Page.Help, _) => helpTile,
+                (_, Page.Lobby) => preferencesRow,
+                _ => preferencesTile
+            };
             page = opener;
         }
 
@@ -540,6 +555,8 @@ namespace Bumpolino.Presentation
                     break;
                 default:
                     if (IsLookingForGames) Play.Leave();
+                    // Others may come back.
+                    isTooFull = false;
                     choices.ThinkAgain();
                     break;
             }
@@ -548,7 +565,8 @@ namespace Bumpolino.Presentation
         /// <summary>The one so many further on, over the end to the beginning and the other way round.</summary>
         static T Next<T>(IReadOnlyList<T> all, T now, int steps) => all[(all.ToList().IndexOf(now) + steps + all.Count) % all.Count];
 
-        void SetUpRace()
+        /// <summary>Does what was pressed in this frame, on every page but that of the Players.</summary>
+        void ReadDevices()
         {
             if (entry != null)
             {
@@ -618,13 +636,20 @@ namespace Bumpolino.Presentation
 
         void Change(int steps)
         {
-            if (selected.TryChange(steps)) Save();
+            if (!selected.TryChange(steps)) return;
+            if (ShowsOptions) SaveContest();
+            else Save();
+        }
+
+        /// <summary>The next game of this PC starts with the same. Whoever only takes over the lead keeps what they have chosen themselves.</summary>
+        void SaveContest()
+        {
+            options.SetRaceLike(Settled);
+            Save();
         }
 
         void Save()
         {
-            // The next game of this PC starts with the same.
-            if (!IsGuest) options.SetRaceLike(Settled);
             options.Save();
             Volumes.Set(options);
         }
@@ -689,7 +714,8 @@ namespace Bumpolino.Presentation
         {
             var isChoosing = page == Page.WaysToPlay && IsAlone;
             var isNetworkGame = isChoosing ? selected == lanTile || selected == serverTile : !IsAlone || PlayedOn != PlayedOn.ThisPC;
-            var way = isChoosing ? Texts.Get("menu.contest") : !isNetworkGame ? Texts.Get($"contest.{options.Contest}") : Texts.Get(!IsAlone && Play.IsOnServer || IsAlone && PlayedOn == PlayedOn.Server ? "menu.online" : "menu.lan");
+            var isOnServer = IsAlone ? PlayedOn == PlayedOn.Server : Play.IsOnServer;
+            var way = Texts.Get(isChoosing ? "menu.contest" : !isNetworkGame ? $"contest.{options.Contest}" : isOnServer ? "menu.online" : "menu.lan");
             var names = isNetworkGame ? new[] { way, Texts.Get("menu.step-players"), Texts.Get("menu.step-games"), Texts.Get("menu.step-lobby") }
                 : new[] { way, Texts.Get("menu.step-options"), Texts.Get("menu.step-players"), Texts.Get("menu.step-start") };
             var here = page switch

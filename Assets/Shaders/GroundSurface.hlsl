@@ -23,8 +23,8 @@ float Hash(float2 cell)
 
 #include "Wetness.hlsl"
 
-// To compute the noise takes most of the time of a picture. A weak PC reads it from a texture instead, which looks a little
-// different in detail. Graphics Levels says which. Red is the fractal noise, green the plain one.
+// To compute the noise takes most of the time of a picture. Below High it is read from a texture instead, which looks a
+// little different in detail. Graphics Levels says which. Red is the fractal noise, green the plain one.
 half _ReadsNoise;
 TEXTURE2D(_NoiseMap); SAMPLER(sampler_NoiseMap);
 static const float UnitsOfNoiseMap = 32;

@@ -558,12 +558,7 @@ namespace Bumpolino.Tests
         [UnityTest]
         public IEnumerator The_help_can_be_read_with_every_device([Values(0, 1, 2)] int device)
         {
-            var (left, right, down, confirm, back) = new (ButtonControl, ButtonControl, ButtonControl, ButtonControl, ButtonControl)[]
-            {
-                (gamepads[0].dpad.left, gamepads[0].dpad.right, gamepads[0].dpad.down, gamepads[0].buttonSouth, gamepads[0].buttonEast),
-                (keyboard.aKey, keyboard.dKey, keyboard.sKey, keyboard.spaceKey, keyboard.escapeKey),
-                (keyboard.leftArrowKey, keyboard.rightArrowKey, keyboard.downArrowKey, keyboard.enterKey, keyboard.backspaceKey)
-            }[device];
+            var (_, down, left, right, confirm, back) = ButtonsOf(device);
             yield return Push(down);
             for (var i = 0; i < 5 && Selected != "Help"; i++) yield return Push(right);
             var before = JsonUtility.ToJson(GameOptions.Load());
@@ -1524,7 +1519,7 @@ namespace Bumpolino.Tests
             yield return SelectWith(device, "Change the mode");
             yield return Tap(confirm, right, right, right, confirm);
             Assert.That(game.SetByHost.Contest, Is.EqualTo(ContestKind.Knockout), "at once");
-            Assert.That(TestScene.AllShown("caption"), Is.EqualTo(new[] { "Track", "Weather", "Bots", "Back to the lobby" }));
+            Assert.That(TestScene.AllShown("caption"), Is.EqualTo(new[] { "Track", "Weather", "Bots", "Back to the Lobby" }));
             yield return SelectWith(device, "Weather");
             yield return Push(right);
             Assert.That(game.SetByHost.Weather, Is.EqualTo(WeatherChoice.Rain));
@@ -1536,7 +1531,7 @@ namespace Bumpolino.Tests
             Assert.That(TestScene.AllShown("caption"), Is.EqualTo(new[] { "Race", "Derby", "Autoball", "Knockout" }), "one step");
             Assert.That(Selected, Is.EqualTo("Knockout"));
             yield return Push(confirm);
-            Assert.That(Selected, Is.EqualTo("Back to the lobby"));
+            Assert.That(Selected, Is.EqualTo("Back to the Lobby"));
             yield return Push(confirm);
             Assert.That((Step, Selected), Is.EqualTo(("4 Lobby", "Start the Knockout")));
             Assert.That(TestScene.Shown("summary-options"), Does.Contain("Rain"));
@@ -1761,6 +1756,53 @@ namespace Bumpolino.Tests
             yield return SceneManager.LoadSceneAsync("Menu");
             yield return null;
             Assert.That(Selected, Is.EqualTo(tile), "remembered");
+        }
+
+        [UnityTest]
+        public IEnumerator That_a_game_was_too_full_is_forgotten_once_somebody_has_left()
+        {
+            var game = PretendedGame.Begin();
+            game.Games = new[] { new OpenGame("Kitchen", "", 7979, 7, false) };
+            yield return SelectTile("LAN game");
+            yield return Tap(keyboard.spaceKey, keyboard.spaceKey, gamepads[0].buttonSouth, keyboard.spaceKey, gamepads[0].buttonSouth);
+            yield return Select("Kitchen");
+            yield return Tap(keyboard.spaceKey);
+            Assert.That(TestScene.Shown("notice"), Is.EqualTo("This game has no room for 2 Players"));
+            yield return Tap(keyboard.escapeKey, gamepads[0].buttonEast, keyboard.spaceKey);
+            Assert.That(Step, Is.EqualTo("3 Games"));
+            Assert.That(TestScene.Shown("notice"), Is.EqualTo("These games are open on the LAN"));
+        }
+
+        [UnityTest]
+        public IEnumerator Those_who_stay_still_see_the_page_of_the_Players_after_the_first_one_has_left()
+        {
+            yield return Choose("Race");
+            yield return Tap(keyboard.spaceKey, gamepads[0].buttonSouth, gamepads[0].buttonSouth);
+            yield return Tap(keyboard.escapeKey, keyboard.escapeKey, keyboard.escapeKey);
+            Assert.That(Step, Is.EqualTo("1 Mode"));
+            yield return Tap(gamepads[0].buttonSouth, gamepads[0].buttonSouth);
+            Assert.That((Step, Joined), Is.EqualTo(("3 Players", 1)));
+        }
+
+        [UnityTest]
+        public IEnumerator Whoever_takes_over_the_lead_keeps_their_own_last_contest_until_they_choose_another_one()
+        {
+            var own = new GameOptions { Contest = ContestKind.Derby, Track = "RaceCircuit", Arena = "Scrapyard" };
+            own.Save();
+            yield return SceneManager.LoadSceneAsync("Menu");
+            var game = PretendedGame.Begin();
+            game.Others = Everybody(2);
+            game.SetByHost = new GameOptions { Contest = ContestKind.Knockout, Track = "RaceCircuit", Arena = "Scrapyard" };
+            (game.IsIn, game.IsHere, game.IsServed) = (true, true, true);
+            yield return null;
+            yield return Tap(keyboard.spaceKey, keyboard.spaceKey);
+            yield return Select("Preferences");
+            yield return Tap(keyboard.spaceKey, keyboard.dKey, keyboard.escapeKey);
+            Assert.That(GameOptions.Load().Contest, Is.EqualTo(ContestKind.Derby));
+            yield return Select("Change the options");
+            yield return Tap(keyboard.spaceKey);
+            yield return SetUp("Weather", "Rain");
+            Assert.That(GameOptions.Load().Contest, Is.EqualTo(ContestKind.Knockout));
         }
 
         [UnityTest]
@@ -2037,8 +2079,7 @@ namespace Bumpolino.Tests
 
         static (VehicleModel model, PlayerMarker marker) LookOf(Vehicle vehicle) => (vehicle.Model, vehicle.GetComponent<MarkerBearer>().Marker);
 
-        /// <summary>The tile or the line of the menu.</summary>
-        static string Selected => TestScene.Screen.Query(className: "selected").Where(entry => TestScene.IsShown(entry) && entry.Q<Label>("caption") != null).First()?.Q<Label>("caption").text;
+        static string Selected => TestScene.Selected;
 
         /// <summary>Which page of the menu this is.</summary>
         static string Step => TestScene.Screen.Query<Label>("step").Where(step => TestScene.IsShown(step) && step.ClassListContains("here")).First()?.text;

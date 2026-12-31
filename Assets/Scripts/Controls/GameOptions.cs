@@ -87,7 +87,7 @@ namespace Bumpolino.Controls
         /// <summary>Lets Bots in again, as strong as they were the last time.</summary>
         public void LetBotsIn() => hasBots = true;
 
-        /// <summary>Whether this PC goes on to a network game after the choice of the Players.</summary>
+        /// <summary>Where this PC goes on after the choice of the Players.</summary>
         public PlayedOn PlayedOn { get => playedOn; set => playedOn = value; }
 
         public bool HasRefuelling { get => hasRefuelling; set => hasRefuelling = value; }

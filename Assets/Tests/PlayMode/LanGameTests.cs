@@ -236,7 +236,7 @@ namespace Bumpolino.Tests
             yield return Tap(gamepads[1].buttonSouth);
             yield return WaitUntil(() => TestScene.Shown("again") != "", 10f);
             Assert.That(TestScene.Results(), Is.EqualTo(new[] { "1st, A, Finished!", "2nd, Player 2, Finished!" }));
-            Assert.That(TestScene.Shown("menu"), Is.EqualTo("Back to the lobby"));
+            Assert.That(TestScene.Shown("menu"), Is.EqualTo("Back to the Lobby"));
 
             yield return Tap(gamepads[0].buttonSouth);
             yield return WaitUntil(() => race == null && Object.FindAnyObjectByType<LocalPlayers>() is { } players && players.Vehicles.Count == 2, 15f);
@@ -499,7 +499,7 @@ namespace Bumpolino.Tests
             yield return new WaitForSeconds(1.5f);
             Assert.That(race.Clock.SecondsInPhase, Is.GreaterThan(clock + 1f), "the Race goes on");
             Assert.That(players[1].ForwardSpeed, Is.LessThan(speed), "nobody here accelerates");
-            Assert.That(TestScene.AllShown("pause-option"), Is.EqualTo(new[] { "Continue", "Back to the lobby", "Close the LAN game" }));
+            Assert.That(TestScene.AllShown("pause-option"), Is.EqualTo(new[] { "Continue", "Back to the Lobby", "Close the LAN game" }));
 
             yield return Tap(gamepads[0].dpad.down);
             if (endsGame) yield return Tap(gamepads[0].dpad.down);
@@ -590,7 +590,7 @@ namespace Bumpolino.Tests
             }
         }
 
-        static string Selected => TestScene.Screen.Query(className: "selected").Where(entry => TestScene.IsShown(entry) && entry.Q<Label>("caption") != null).First()?.Q<Label>("caption").text;
+        static string Selected => TestScene.Selected;
 
         static string[] Rows() => TestScene.Screen.Query("row").Where(TestScene.IsShown).ToList()
             .Select(row => string.Join(": ", row.Query<Label>().ToList().Select(part => part.text))).ToArray();

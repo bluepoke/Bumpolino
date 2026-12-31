@@ -15,7 +15,7 @@ A cute arcade racing game in a toy world. Up to eight Vehicles race on compact T
 - **Ten Power-Ups:** Turbo, Oil Slick, Shield, Giant Car, Jump Spring, Boxing Glove, Magnet, Bee Swarm, Scare Horn and Swap.
 - **Awards:** after a Race, a Derby, a Knockout, Autoball or a Cup every Player gets a funny title, from Battering Ram to Clean Driver, so that whoever came last has something to laugh about too.
 - **Highlights:** at the end of every contest the best moments are shown again in slow motion and from close by: the Goals, the last ejector seat or the most violent Crashes. Anyone can skip them, on their own PC only, and the Preferences switch them off.
-- **Preferences** on a page of their own: music, sounds, language, resolution, Graphics Quality, screen shake and Highlights. They apply to one PC only and can be changed in the Lobby of a network game too.
+- **Preferences** on a page of their own: music, sounds, language, resolution, Graphics Quality, screen shake and Highlights. They apply to one PC only. All but the language can be changed in the Lobby of a network game too.
 - **Graphics Quality** High, Medium or Low. On Low the game also runs smoothly on a PC without a graphics card of its own.
 - **Refuelling:** whoever runs out of fuel can only crawl to the Pit Lane. It can be switched off.
 - **Up to four Players on one PC,** with a shared picture, or a split screen for two.
@@ -31,7 +31,7 @@ A cute arcade racing game in a toy world. Up to eight Vehicles race on compact T
 
 ## Controls
 
-The menu asks for one thing after the other: the way to play, what the contest is like, who plays with which Vehicle, and at last what depends on the Players, such as the Teams in Autoball. It remembers everything, so whoever wants the same again only has to confirm. Every device can operate the first two pages. On the third one everybody joins with the device they want to drive with. Two Players can share a keyboard.
+The menu asks for one thing after the other: the way to play, what the contest is like, who plays with which Vehicle, and at last what depends on the Players, such as the Teams in Autoball. It remembers everything, so whoever wants the same again only has to confirm. Every device can operate it. Only on the page of the Players everybody joins with the device they want to drive with, and from then on it is up to them. Two Players can share a keyboard.
 
 | | Keyboard, left | Keyboard, right | Gamepad |
 | --- | --- | --- | --- |

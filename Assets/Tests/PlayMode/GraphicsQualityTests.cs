@@ -23,6 +23,7 @@ namespace Bumpolino.Tests
 
         Contest contest;
         Camera camera;
+        Color[] picture;
 
         [TearDown]
         public void Restore()
@@ -36,12 +37,17 @@ namespace Bumpolino.Tests
         public IEnumerator Player_Markers_can_be_told_apart([Values(WeatherChoice.Sun, WeatherChoice.Night)] WeatherChoice weather)
         {
             yield return Load("Forest", weather);
-            var vehicles = Enumerable.Range(0, 2).Select(_ => TestScene.Join()).ToArray();
-            yield return AssertIsSeen(vehicles[0].transform.position, 15f, vehicles.SelectMany(vehicle => vehicle.GetComponentsInChildren<Renderer>()));
+            var bearer = TestScene.Join().GetComponent<MarkerBearer>();
+            var place = bearer.transform.position;
+            yield return AssertIsSeen(place, 10f, isShown => bearer.Wear(isShown ? 0 : 1));
+
+            bearer.Wear(0);
+            var bodywork = bearer.GetComponentsInChildren<Renderer>().Select(part => part.sharedMaterial).First(paint => paint && paint.HasProperty("_SymbolMap") && paint.GetTexture("_SymbolMap") == bearer.Marker.Symbol);
+            yield return AssertIsSeen(place, 10f, isShown => bodywork.SetTexture("_SymbolMap", isShown ? bearer.Marker.Symbol : Texture2D.blackTexture));
         }
 
         [UnityTest]
-        public IEnumerator A_Vehicle_beneath_a_Bridge_shows_through()
+        public IEnumerator A_Vehicle_shows_through_the_Bridge_above_it()
         {
             yield return Load("BridgeTest");
             var track = (Track)contest.Venue;
@@ -52,18 +58,20 @@ namespace Bumpolino.Tests
         }
 
         [UnityTest]
-        public IEnumerator The_rings_of_the_Teams()
+        public IEnumerator The_rings_and_the_pennants_of_the_Teams_are_seen()
         {
             yield return Load("Stadium");
             var vehicle = TestScene.Join();
             TestScene.Join();
             yield return null;
             yield return null;
-            yield return AssertIsSeen(vehicle.transform.position, 20f, Object.FindAnyObjectByType<TeamRings>().GetComponentsInChildren<Renderer>());
+            var signs = Object.FindAnyObjectByType<TeamRings>().GetComponentsInChildren<Renderer>();
+            yield return AssertIsSeen(vehicle.transform.position, 20f, signs.Where(sign => sign.GetComponent<FuelRing>()));
+            yield return AssertIsSeen(vehicle.transform.position, 20f, signs.Where(sign => !sign.GetComponent<FuelRing>()));
         }
 
         [UnityTest]
-        public IEnumerator Obstacles([Values(WeatherChoice.Sun, WeatherChoice.Night, WeatherChoice.Rain)] WeatherChoice weather)
+        public IEnumerator Obstacles_are_seen([Values(WeatherChoice.Sun, WeatherChoice.Night, WeatherChoice.Rain)] WeatherChoice weather)
         {
             yield return Load("Forest", weather);
             var obstacle = GameObject.Find("Obstacles").GetComponentsInChildren<MeshRenderer>().First(part => part.enabled);
@@ -71,7 +79,7 @@ namespace Bumpolino.Tests
         }
 
         [UnityTest]
-        public IEnumerator Puddles_and_the_rain()
+        public IEnumerator Puddles_and_the_rain_are_seen()
         {
             yield return Load("RaceCircuit", WeatherChoice.Rain);
             var puddles = Resources.FindObjectsOfTypeAll<MeshRenderer>().Where(part => part.sharedMaterial && part.sharedMaterial.shader.name == "Bumpolino/Puddle" && part.gameObject.scene.isLoaded).ToArray();
@@ -80,7 +88,7 @@ namespace Bumpolino.Tests
         }
 
         [UnityTest]
-        public IEnumerator An_Oil_Slick([Values(WeatherChoice.Sun, WeatherChoice.Night, WeatherChoice.Rain)] WeatherChoice weather)
+        public IEnumerator An_Oil_Slick_is_seen([Values(WeatherChoice.Sun, WeatherChoice.Night, WeatherChoice.Rain)] WeatherChoice weather)
         {
             yield return Load("Forest", weather);
             var slick = Object.Instantiate(AssetDatabase.LoadAssetAtPath<OilSlick>("Assets/Prefabs/Oil Slick.prefab"), OnTheRoad, Quaternion.identity);
@@ -89,7 +97,7 @@ namespace Bumpolino.Tests
         }
 
         [UnityTest]
-        public IEnumerator The_shadow_of_a_tomato([Values(WeatherChoice.Sun, WeatherChoice.Night, WeatherChoice.Rain)] WeatherChoice weather)
+        public IEnumerator The_shadow_of_a_tomato_is_seen([Values(WeatherChoice.Sun, WeatherChoice.Night, WeatherChoice.Rain)] WeatherChoice weather)
         {
             yield return Load("Forest", weather);
             var vehicle = TestScene.Join();
@@ -101,7 +109,7 @@ namespace Bumpolino.Tests
         }
 
         [UnityTest]
-        public IEnumerator A_Landing_Mark([Values(WeatherChoice.Sun, WeatherChoice.Night, WeatherChoice.Rain)] WeatherChoice weather)
+        public IEnumerator A_Landing_Mark_is_seen([Values(WeatherChoice.Sun, WeatherChoice.Night, WeatherChoice.Rain)] WeatherChoice weather)
         {
             yield return Load("PirateHarbour", weather);
             TestScene.Join();
@@ -132,10 +140,18 @@ namespace Bumpolino.Tests
             foreach (var part in camera.GetComponents<MonoBehaviour>()) if (part is SharedZoom or FinishView) part.enabled = false;
         }
 
-        /// <summary>It stands out from its surroundings as clearly as on High. A hard shadow covers less of the picture than a soft one.</summary>
         IEnumerator AssertIsSeen(Vector3 place, float metresAway, IEnumerable<Renderer> things)
         {
             var parts = things.ToArray();
+            return AssertIsSeen(place, metresAway, isShown =>
+            {
+                foreach (var part in parts) part.forceRenderingOff = !isShown;
+            });
+        }
+
+        /// <summary>It stands out from its surroundings as clearly as on High. A hard shadow covers less of the picture than a soft one.</summary>
+        IEnumerator AssertIsSeen(Vector3 place, float metresAway, System.Action<bool> show)
+        {
             // Nothing moves on, so that only the things themselves make a difference.
             Time.timeScale = 0f;
             camera.targetTexture = new RenderTexture(Size, Size, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
@@ -148,9 +164,9 @@ namespace Bumpolino.Tests
                 GraphicsLevels.Set(new GameOptions { GraphicsQuality = quality });
                 yield return Picture();
                 var with = picture;
-                foreach (var part in parts) part.forceRenderingOff = true;
+                show(false);
                 yield return Picture();
-                foreach (var part in parts) part.forceRenderingOff = false;
+                show(true);
                 var apart = with.Zip(picture, (one, other) => ((Vector4)(one - other)).magnitude).Where(difference => difference > ClearlyApart).ToArray();
                 Assert.That(apart, Has.Length.GreaterThan(100), $"{quality}");
                 TestContext.WriteLine($"{quality}: {apart.Length} pixels, {apart.Average():F3} apart");
@@ -160,8 +176,6 @@ namespace Bumpolino.Tests
             }
             Time.timeScale = 1f;
         }
-
-        Color[] picture;
 
         IEnumerator Picture()
         {
