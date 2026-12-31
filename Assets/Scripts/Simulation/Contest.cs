@@ -60,6 +60,13 @@ namespace Bumpolino.Simulation
         /// <summary>The Power-Ups that are never in a crate here, because they make no sense in this kind of contest.</summary>
         internal virtual IReadOnlyCollection<PowerUp> LeftOutPowerUps => Array.Empty<PowerUp>();
 
+        /// <summary>How much somebody needs a good Power-Up, from 0 for the first one to 1 for the last one. In between if they are alone.</summary>
+        internal virtual float NeedOfHelp(Vehicle vehicle)
+        {
+            var vehicles = StillIn.Count();
+            return vehicles < 2 ? 0.5f : Mathf.Clamp01((PositionOf(vehicle) - 1f) / (vehicles - 1f));
+        }
+
         /// <summary>A Vehicle takes part now, with the Player Marker of this number.</summary>
         public event Action<Vehicle, int> Entered;
 

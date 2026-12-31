@@ -35,6 +35,9 @@ namespace Bumpolino.Simulation
 
         internal override IReadOnlyCollection<PowerUp> LeftOutPowerUps => NotForTeams;
 
+        // The positions follow from the Teams, and also differ in a draw.
+        internal override float NeedOfHelp(Vehicle vehicle) => 0.5f;
+
         public Arena Arena => arena;
 
         /// <summary>What each Bot does for its Team.</summary>

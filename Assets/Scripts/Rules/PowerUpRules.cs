@@ -54,7 +54,7 @@ namespace Bumpolino.Rules
         };
 
         /// <param name="chance">A random number from 0 to 1.</param>
-        /// <param name="howFarBack">From 0 for the first one in the Race to 1 for the last one.</param>
+        /// <param name="howFarBack">From 0 for the first one to 1 for the last one. In the middle where everybody is treated alike.</param>
         /// <param name="leftOut">Those that make no sense in this contest. Never all of them.</param>
         public static PowerUp Draw(float chance, float howFarBack, IReadOnlyCollection<PowerUp> leftOut = null)
         {

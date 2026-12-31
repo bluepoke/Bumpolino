@@ -66,6 +66,21 @@ namespace Bumpolino.Tests
         }
 
         [Test]
+        public void The_crates_treat_everybody_alike_whichever_Team_leads([Values(0, 2)] int goalsOfDots)
+        {
+            Join(4);
+            TestScene.StartRace(autoball);
+            autoball.Accept(new AutoballGame { GoalsOfDots = goalsOfDots });
+            autoball.Step(TestScene.DeltaTime);
+            var crate = Object.FindAnyObjectByType<PowerUpCrate>();
+            Random.InitState(1);
+            var goodOnes = new[] { autoball.Standings[0], autoball.Standings[3] }
+                .Select(vehicle => TestScene.FoundIn(crate, vehicle, 300).Count(found => found is PowerUp.Turbo or PowerUp.GiantCar or PowerUp.BoxingGlove)).ToArray();
+            TestContext.WriteLine($"{goodOnes[0]} for the first and {goodOnes[1]} for the last one of 300");
+            Assert.That(goodOnes[1], Is.EqualTo(goodOnes[0]).Within(45));
+        }
+
+        [Test]
         public void A_single_Vehicle_can_shoot_the_Ball_across_half_the_field_and_that_is_neither_a_Bump_nor_a_Crash()
         {
             var vehicle = Join(1)[0];
