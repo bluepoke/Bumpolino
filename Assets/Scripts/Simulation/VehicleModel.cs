@@ -11,6 +11,7 @@ namespace Bumpolino.Simulation
         [SerializeField, Tooltip("In the order of the parts in the Vehicle prefab. None where it lacks a part")] Mesh[] parts;
         [SerializeField, Tooltip("Says where on the bodywork the symbol is")] Material paint;
         [SerializeField] Material roof;
+        [SerializeField, Tooltip("White lines and seats, which don't shine at night as the lamps do. None for most")] Mesh whiteParts;
         [SerializeField] Mesh tyre;
         [SerializeField] Mesh rim;
         [SerializeField, Tooltip("m"), Min(0.1f)] float wheelRadius = 0.45f;
@@ -39,6 +40,9 @@ namespace Bumpolino.Simulation
         public Material Paint => paint;
 
         public Material Roof => roof;
+
+        /// <summary>White lines and seats, which don't shine at night as the lamps do. Null for most.</summary>
+        public Mesh WhiteParts => whiteParts;
 
         public Mesh Tyre => tyre;
 

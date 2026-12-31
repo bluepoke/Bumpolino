@@ -25,8 +25,12 @@ MonoBehaviour:
   - {fileID: -3539655384880592257, guid: b6b88f16f708c084aa343ad3e7d5ff56, type: 2}
   paint: {fileID: 2100000, guid: 71abdc8f9dcfdc14cb1d984d995832b1, type: 2}
   roof: {fileID: 2100000, guid: 78167dc00ec36d94a8c96d33197488a0, type: 2}
+  whiteParts: {fileID: -5232872661837949088, guid: b6b88f16f708c084aa343ad3e7d5ff56, type: 2}
   tyre: {fileID: -573656083192419622, guid: b6b88f16f708c084aa343ad3e7d5ff56, type: 2}
   rim: {fileID: -7839450276265960212, guid: b6b88f16f708c084aa343ad3e7d5ff56, type: 2}
   wheelRadius: 0.55
   driverPlace: {x: -0.3, y: 0.3, z: 0.02}
   enginePitch: 1.12
+  engineSound: {fileID: 0}
+  isElectric: 0
+  poleTip: {x: 0, y: 0, z: 0}
