@@ -75,7 +75,7 @@ namespace Bumpolino.Simulation
 
         private protected override RaceClock NextClock(RaceFacts facts, float deltaTime) => RaceRules.StepClock(Clock, facts, deltaTime);
 
-        private protected override RaceEvents StepEntry(RaceEntry entry, float deltaTime) 
+        private protected override RaceEvents StepEntry(RaceEntry entry, float deltaTime)
         {
             var events = entry.Step(Configuration, Clock, Finished, deltaTime);
             if (!IsKnockout || (events & (RaceEvents.LapStarted | RaceEvents.Finished)) == 0) return events;

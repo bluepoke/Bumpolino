@@ -22,7 +22,7 @@ namespace Bumpolino.Presentation
         {
             var share = fort.SecondsSinceShot(shot, race.SecondsSinceGreen) / fort.SecondsOfFlight;
             renderer.enabled = share is > 0f and < 1f;
-            if (renderer.enabled) transform.position = fort.PlaceOfBall(shot, share);
+            if (renderer.enabled) transform.position = fort.PlaceOfCannonball(shot, share);
         }
     }
 }

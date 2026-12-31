@@ -53,7 +53,7 @@ namespace Bumpolino.Tests
             var vehicle = TestScene.Join();
             var from = track.PoseAt(Ship.stretch.from + 1f, beside);
             TestScene.Place(vehicle, from.position + Vector3.up * TestScene.RideHeight, from.rotation.eulerAngles.y);
-            vehicle.Model = UnityEditor.AssetDatabase.LoadAssetAtPath<VehicleModel>($"Assets/Vehicles/{model}.asset");
+            vehicle.Model = TestScene.ModelNamed(model);
             TestScene.StartRace(race);
             var body = vehicle.GetComponent<Rigidbody>();
             body.linearVelocity = vehicle.transform.forward * vehicle.Stats.topSpeed;
@@ -94,15 +94,15 @@ namespace Bumpolino.Tests
         }
 
         static Fort Fort => Object.FindAnyObjectByType<Fort>();
-        static Cannonball[] Balls => Object.FindObjectsByType<Cannonball>().OrderBy(ball => ball.Shot).ToArray();
+        static Cannonball[] Cannonballs => Object.FindObjectsByType<Cannonball>().OrderBy(ball => ball.Shot).ToArray();
         static KrakenArm Kraken => Object.FindAnyObjectByType<KrakenArm>();
 
         [Test]
         public void Every_cannonball_lands_on_the_road_in_a_fixed_rhythm_but_not_where_Vehicles_land()
         {
-            Assert.That(Balls.Select(ball => ball.Shot), Is.EqualTo(Enumerable.Range(0, Fort.ShotCount)));
+            Assert.That(Cannonballs.Select(ball => ball.Shot), Is.EqualTo(Enumerable.Range(0, Fort.ShotCount)));
             Assert.That(Fort.ShotCount, Is.GreaterThanOrEqualTo(3));
-            foreach (var ball in Balls)
+            foreach (var ball in Cannonballs)
             {
                 var target = Fort.TargetOf(ball.Shot).position;
                 var point = track.NearestPoint(target);
@@ -127,7 +127,7 @@ namespace Bumpolino.Tests
             Time.captureDeltaTime = 0.05f;
             var marks = Object.FindObjectsByType<LandingMark>();
             var shown = Object.FindObjectsByType<CannonballLook>().OrderBy(ball => ball.Shot).ToArray();
-            Assert.That(marks.Select(mark => mark.Shot), Is.EquivalentTo(Balls.Select(ball => ball.Shot)));
+            Assert.That(marks.Select(mark => mark.Shot), Is.EquivalentTo(Cannonballs.Select(ball => ball.Shot)));
             var seen = marks.ToDictionary(mark => mark, _ => new List<float>());
             var landed = new HashSet<LandingMark>();
             for (var seconds = 0f; landed.Count < marks.Length; seconds += Time.deltaTime)
@@ -168,7 +168,7 @@ namespace Bumpolino.Tests
 
             foreach (var late in new[] { fired, landed })
             {
-                Assert.That(late.Count, Is.EqualTo(Balls.Length).Within(1), "in one round");
+                Assert.That(late.Count, Is.EqualTo(Cannonballs.Length).Within(1), "in one round");
                 Assert.That(late, Is.All.LessThan(0.11f));
             }
         }
@@ -293,9 +293,9 @@ namespace Bumpolino.Tests
             // Everybody passes all of them in every lap.
             var passed = bots.Vehicles.Count * race.Configuration.Laps;
             var byKraken = hits.Count(hit => hit.by == Kraken.name);
-            TestContext.WriteLine($"{level}: {byKraken} hits by the kraken in {passed}, {hits.Count - byKraken} by balls in {passed * Balls.Length}");
+            TestContext.WriteLine($"{level}: {byKraken} hits by the kraken in {passed}, {hits.Count - byKraken} by balls in {passed * Cannonballs.Length}");
             Assert.That(byKraken, Is.LessThan(passed / 4f));
-            Assert.That(hits.Count - byKraken, Is.LessThan(passed * Balls.Length / 20f));
+            Assert.That(hits.Count - byKraken, Is.LessThan(passed * Cannonballs.Length / 20f));
         }
 
         void Step(params (Vehicle, VehicleInput)[] driven)

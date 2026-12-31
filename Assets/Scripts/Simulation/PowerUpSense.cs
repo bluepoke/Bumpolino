@@ -19,7 +19,7 @@ namespace Bumpolino.Simulation
         const float ClosestForGlove = 4f;
         const int StraightForMagnet = 45;
         const float ClosestForMagnet = 10f;
-        const float ReachOfHorn = 6.5f;
+        const float CloseEnoughForHorn = 6.5f;
 
         // m/s
         const float SlowestToSwapWith = 5f;
@@ -99,7 +99,7 @@ namespace Bumpolino.Simulation
             foreach (var other in PowerUps.All)
             {
                 var way = other.transform.position - body.position;
-                if (other != powerUps && !IsFriend(other) && !other.State.IsShielded && way.magnitude < ReachOfHorn && !Bridge.IsBetweenLevels(way)) return true;
+                if (other != powerUps && !IsFriend(other) && !other.State.IsShielded && way.magnitude < CloseEnoughForHorn && !Bridge.IsBetweenLevels(way)) return true;
             }
             return false;
         }

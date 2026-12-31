@@ -32,24 +32,21 @@ namespace Bumpolino.Rules
         {
             var stillIn = standings.Count(progress => !progress.IsOut);
             if (stillIn < 2) return null;
-            var middle = (LapOf(standings.Count, stillIn) - 1) * configuration.Checkpoints + 1 + configuration.Checkpoints / 2;
+            var middle = (LapOfGoingOut(standings.Count, stillIn) - 1) * configuration.Checkpoints + 1 + configuration.Checkpoints / 2;
             return standings.Any(progress => !progress.IsOut && progress.CheckpointsPassed >= middle) ? stillIn - 1 : (int?)null;
         }
 
-        /// <summary>The lap after which somebody was out.</summary>
+        /// <summary>The lap after which somebody is out.</summary>
         /// <param name="vehicles">How many there were in the beginning.</param>
-        /// <param name="position">The one of whoever is out.</param>
-        public static int LapOfGoingOut(int vehicles, int position) => LapOf(vehicles, position);
-
-        /// <summary>The lap that decides who goes next as long as so many are still in.</summary>
-        static int LapOf(int vehicles, int stillIn) => vehicles - stillIn + 1;
+        /// <param name="position">The one of whoever is out. For the next one, how many are still in.</param>
+        public static int LapOfGoingOut(int vehicles, int position) => vehicles - position + 1;
 
         static int? WhoIsOut(IReadOnlyList<(RaceProgress progress, float metresPastCheckpoint)> vehicles, RaceConfiguration configuration)
         {
             // Those who are out are at the end.
             var stillIn = RaceRules.Order(vehicles).Where(i => !vehicles[i].progress.IsOut).ToArray();
             if (stillIn.Length < 2) return null;
-            var checkpoints = LapOf(vehicles.Count, stillIn.Length) * configuration.Checkpoints + 1;
+            var checkpoints = LapOfGoingOut(vehicles.Count, stillIn.Length) * configuration.Checkpoints + 1;
             var late = stillIn.Where(i => vehicles[i].progress.CheckpointsPassed < checkpoints).ToArray();
             return late.Length switch
             {

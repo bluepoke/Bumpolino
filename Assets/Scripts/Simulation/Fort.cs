@@ -25,7 +25,7 @@ namespace Bumpolino.Simulation
         /// <summary>The place on the road that a shot is aimed at.</summary>
         public Pose TargetOf(int shot) => track.PoseAt(shots[shot].metres, shots[shot].beside);
 
-        /// <summary>Where the ball leaves the cannon.</summary>
+        /// <summary>Where a Cannonball leaves the cannon.</summary>
         public Vector3 MuzzleOf(int shot) => shots[shot].muzzle.position;
 
         /// <summary>Since the cannon has fired last, negative before its first shot.</summary>
@@ -36,8 +36,8 @@ namespace Bumpolino.Simulation
             return (float)(passed < 0d ? passed : passed % secondsOfRound);
         }
 
-        /// <summary>Where the ball is on its way, from 0 at the cannon to 1 on the road.</summary>
-        public Vector3 PlaceOfBall(int shot, float share) =>
+        /// <summary>Where a Cannonball is on its way, from 0 at the cannon to 1 on the road.</summary>
+        public Vector3 PlaceOfCannonball(int shot, float share) =>
             Vector3.Lerp(MuzzleOf(shot), TargetOf(shot).position, 1f - Mathf.Pow(1f - share, Slowing)) + Vector3.up * (4f * heightOfFlight * share * (1f - share));
 
         [Serializable]

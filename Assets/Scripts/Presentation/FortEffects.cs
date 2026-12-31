@@ -47,7 +47,7 @@ namespace Bumpolino.Presentation
 
         void Fire(int shot)
         {
-            var (from, to) = (fort.PlaceOfBall(shot, 0f), fort.PlaceOfBall(shot, 0.06f));
+            var (from, to) = (fort.PlaceOfCannonball(shot, 0f), fort.PlaceOfCannonball(shot, 0.06f));
             var way = (to - from).normalized;
             for (var i = 0; i < PuffsOfSmoke; i++) Puff(to, way * Random.Range(1f, 9f) + Random.insideUnitSphere * 1.6f, Random.Range(1.8f, 3.4f), Smoke);
             if (loudspeaker) loudspeaker.PlayAt(Sound.FortCannon, from, Random.Range(1f - DifferenceInPitch, 1f + DifferenceInPitch));
