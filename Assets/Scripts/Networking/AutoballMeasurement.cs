@@ -127,7 +127,7 @@ namespace Bumpolino.Networking
             var game = autoball.Game;
             var size = ReadSnapshotSize(ref metricsEntity);
             WriteLine(file, Time.realtimeSinceStartup, tick, ticksInFrame, correction, place.x, place.y, place.z, shown.x, shown.y, shown.z, velocity.x, velocity.y, velocity.z,
-                wasTouched ? 1f : 0f, (float)game.Stage, game.SecondsPlayed, game.GoalsOfStripes, game.GoalsOfDots, cost.Milliseconds, Netcode.IsServerRole ? 0f : Netcode.LocalConnection.RTT, size.SnapshotTick, size.TotalSizeInBits, autoball.Clock.IsRunning ? 1f : 0f);
+                wasTouched ? 1f : 0f, (float)game.Stage, game.SecondsPlayed, game.GoalsOfStripes, game.GoalsOfDots, cost.Milliseconds, Netcode.IsServerRole ? 0f : Netcode.LocalConnection.RTT, size.tick, size.bits, autoball.Clock.IsRunning ? 1f : 0f);
             (lastTick, ticksInFrame, correction, wasTouched) = (tick, 0, 0f, false);
             // Or else the same tick would not count when it is the first one that is repeated.
             tick = 0;

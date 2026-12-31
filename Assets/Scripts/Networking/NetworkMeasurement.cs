@@ -139,19 +139,23 @@ namespace Bumpolino.Networking
         void RecordFrame()
         {
             var size = ReadSnapshotSize(ref metricsEntity);
-            WriteLine(frameFile, Time.realtimeSinceStartup, cost.Milliseconds, ticksInFrame,
-                size.SnapshotTick, size.TotalSizeInBits, size.TotalGhostCount);
+            WriteLine(frameFile, Time.realtimeSinceStartup, cost.Milliseconds, ticksInFrame, size.tick, size.bits, size.ghosts);
             ticksInFrame = lastSteps.Values.Select(step => step.CountInFrame).DefaultIfEmpty().Max();
         }
 
-        /// <summary>What the last snapshot from the Host took. Only known on a joining PC.</summary>
-        internal static SnapshotMetrics ReadSnapshotSize(ref Entity metricsEntity)
+        /// <summary>What the last snapshot from the Host took. Only known on a joining PC, and only in a build for measuring or in the Editor.</summary>
+        internal static (uint tick, uint bits, uint ghosts) ReadSnapshotSize(ref Entity metricsEntity)
         {
+#if UNITY_EDITOR || NETCODE_DEBUG
             var world = ClientServerBootstrap.ClientWorld;
             if (Netcode.IsServerRole || world == null) return default;
             if (metricsEntity == Entity.Null)
                 metricsEntity = world.EntityManager.CreateEntity(typeof(GhostMetricsMonitor), typeof(SnapshotMetrics), typeof(GhostMetrics));
-            return world.EntityManager.GetComponentData<SnapshotMetrics>(metricsEntity);
+            var metrics = world.EntityManager.GetComponentData<SnapshotMetrics>(metricsEntity);
+            return (metrics.SnapshotTick, metrics.TotalSizeInBits, metrics.TotalGhostCount);
+#else
+            return default;
+#endif
         }
 
         void RecordObstacles()
