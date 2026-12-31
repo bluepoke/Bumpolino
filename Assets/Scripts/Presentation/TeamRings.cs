@@ -26,6 +26,9 @@ namespace Bumpolino.Presentation
 
         readonly Dictionary<Vehicle, (FuelRing ring, TeamPennant pennant)> signs = new Dictionary<Vehicle, (FuelRing, TeamPennant)>();
 
+        // m
+        const float NearestPennant = 11f;
+
         void LateUpdate()
         {
             if (!Camera.main) return;
@@ -34,8 +37,10 @@ namespace Bumpolino.Presentation
                 if (!vehicle) continue;
                 if (!signs.TryGetValue(vehicle, out var sign)) signs[vehicle] = sign = (Instantiate(ringPrefab, transform), new TeamPennant(transform));
                 var team = autoball.TeamOf(vehicle) == Team.Stripes ? stripes : dots;
-                ShowRing(sign.ring, vehicle, team);
-                sign.pennant.Show(vehicle, team, Camera.main);
+                var place = Highlights.PlaceOf(vehicle);
+                ShowRing(sign.ring, place, team);
+                if (Highlights.AreShown && Vector3.Distance(place.Place, Camera.main.transform.position) < NearestPennant) sign.pennant.Hide();
+                else sign.pennant.Show(place, team, Camera.main);
             }
         }
 
@@ -44,10 +49,10 @@ namespace Bumpolino.Presentation
             foreach (var (_, pennant) in signs.Values) pennant.Remove();
         }
 
-        static void ShowRing(FuelRing ring, Vehicle vehicle, Material team)
+        static void ShowRing(FuelRing ring, RecordedVehicle vehicle, Material team)
         {
             var radius = FuelRing.Radius * vehicle.Size;
-            ring.Lay(vehicle.transform.position, Vector3.forward, radius);
+            ring.Lay(vehicle.Place, Vector3.forward, radius);
             var length = 2f * Mathf.PI * radius;
             // The pattern has to fit all the way round.
             var look = new MaterialPropertyBlock();

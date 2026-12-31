@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Bumpolino.Simulation;
 using UnityEngine;
 
@@ -8,7 +9,7 @@ namespace Bumpolino.Presentation
     /// of the ball, which fills the ring when it lands.
     /// </summary>
     [RequireComponent(typeof(MeshFilter), typeof(MeshRenderer))]
-    public sealed class LandingMark : MonoBehaviour
+    public sealed class LandingMark : MonoBehaviour, IRepaints
     {
         const float SecondsToFade = 0.4f;
 
@@ -29,6 +30,8 @@ namespace Bumpolino.Presentation
 
         /// <summary>From 0 when the cannon fires to 1 when the ball lands. Null while nothing is to be seen.</summary>
         public float? Near { get; private set; }
+
+        IEnumerable<Renderer> IRepaints.Repainted => new[] { renderer };
 
         void Awake()
         {

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Bumpolino.Simulation;
 using UnityEngine;
 
@@ -5,7 +6,7 @@ namespace Bumpolino.Presentation
 {
     /// <summary>Spreads the oil over the ground below it, whatever shape that has, and lets it fade before it is gone.</summary>
     [RequireComponent(typeof(OilSlick), typeof(MeshFilter), typeof(MeshRenderer))]
-    public sealed class OilSlickLook : MonoBehaviour
+    public sealed class OilSlickLook : MonoBehaviour, IRepaints
     {
         const float SecondsToSpread = 0.35f;
         const float SecondsToFade = 1.5f;
@@ -18,6 +19,8 @@ namespace Bumpolino.Presentation
         MaterialPropertyBlock properties;
         Mesh mesh;
         float spread;
+
+        IEnumerable<Renderer> IRepaints.Repainted => new[] { renderer };
 
         void Awake()
         {

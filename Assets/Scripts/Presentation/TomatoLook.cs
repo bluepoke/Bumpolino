@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using Bumpolino.Rules;
 using Bumpolino.Simulation;
@@ -7,7 +8,7 @@ namespace Bumpolino.Presentation
 {
     /// <summary>Lets a tomato fall out of its Balloon onto the shadow that grows where it is going to land, and burst there.</summary>
     [RequireComponent(typeof(Tomato))]
-    public sealed class TomatoLook : MonoBehaviour
+    public sealed class TomatoLook : MonoBehaviour, IRepaints
     {
         const float SmallestShadow = 0.35f;
         const float FaintestShadow = 0.6f;
@@ -35,6 +36,8 @@ namespace Bumpolino.Presentation
         MaterialPropertyBlock properties;
         Vector3? start;
         bool hasBurst;
+
+        IEnumerable<Renderer> IRepaints.Repainted => new Renderer[] { shadow, patch };
 
         void Awake()
         {
@@ -101,14 +104,14 @@ namespace Bumpolino.Presentation
             {
                 var way = Random.insideUnitSphere;
                 way.y = Mathf.Abs(way.y) + 0.3f;
-                drops.Emit(new ParticleSystem.EmitParams
+                drops.LetOutOne(new ParticleSystem.EmitParams
                 {
                     position = transform.position + Vector3.up * 0.3f,
                     velocity = way * Random.Range(4f, 9f),
                     startLifetime = Random.Range(0.45f, 0.8f),
                     startSize = Random.Range(0.25f, 0.7f),
                     startColor = WeatherLook.InThisLight(Color.Lerp(new Color(0.75f, 0.06f, 0.04f), new Color(1f, 0.32f, 0.16f), Random.value))
-                }, 1);
+                });
             }
         }
     }

@@ -23,7 +23,9 @@ namespace Bumpolino.Presentation
         readonly List<Highlight> found = new List<Highlight>();
         float now;
         float? endedAt;
-        int goals;
+
+        // Those that there were before this PC has joined are not remembered as new.
+        int? goals;
         (float seconds, Vector3 place)? goal;
 
         public HighlightWatcher(Contest contest) => this.contest = contest;
@@ -61,8 +63,9 @@ namespace Bumpolino.Presentation
         void WatchGoals(Autoball autoball)
         {
             var count = autoball.Game.GoalsOf(Team.Stripes) + autoball.Game.GoalsOf(Team.Dots);
+            goals ??= count;
             if (count > goals && autoball.Ball) goal = (now, autoball.Ball.transform.position);
-            goals = Mathf.Max(goals, count);
+            goals = Mathf.Max(goals.Value, count);
             var hasTurnedOut = false;
             var isOfPlayer = false;
             foreach (var one in watched.Values) hasTurnedOut |= one.HasScored(autoball, ref isOfPlayer);
@@ -90,6 +93,7 @@ namespace Bumpolino.Presentation
                 bumps = vehicle.GetComponent<BumpCounter>();
                 ejection = vehicle.GetComponent<Ejection>();
                 (wasFlying, wasOut) = (IsFlying, vehicle.IsOut);
+                if (watcher.contest is Autoball autoball) goals = GoalsOf(autoball);
                 bumps.HitSomething += Remember;
             }
 

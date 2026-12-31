@@ -64,14 +64,18 @@ namespace Bumpolino.Presentation
             clothRenderer.SetPropertyBlock(waving);
         }
 
-        public void Show(Vehicle vehicle, Material team, Camera view)
+        /// <summary>For a camera that is so close that it would hide everything else.</summary>
+        public void Hide() => pole.gameObject.SetActive(false);
+
+        public void Show(RecordedVehicle vehicle, Material team, Camera view)
         {
-            var toTheRight = Vector3.Dot(vehicle.GetComponent<Rigidbody>().linearVelocity, view.transform.right);
+            pole.gameObject.SetActive(true);
+            var toTheRight = Vector3.Dot(vehicle.Velocity, view.transform.right);
             if (Mathf.Abs(toTheRight) > SlowestToTurn) wantedSide = -Mathf.Sign(toTheRight);
             side = Mathf.MoveTowards(side, wantedSide, 2f * TurnsPerSecond * Time.deltaTime);
 
             var size = vehicle.Size;
-            var foot = FootOf(vehicle);
+            var foot = FootOf(vehicle.Place, vehicle.Rotation, size);
             var up = UpFor(view);
             pole.SetPositionAndRotation(foot + up * (HeightOfPole * size / 2f), Quaternion.LookRotation(Vector3.Cross(view.transform.right, up), up));
             pole.localScale = new Vector3(WidthOfPole, HeightOfPole, 1f) * size;
@@ -81,9 +85,9 @@ namespace Bumpolino.Presentation
         }
 
         /// <summary>The upper end of the pole.</summary>
-        public static Vector3 TopOf(Vehicle vehicle, Camera view) => FootOf(vehicle) + UpFor(view) * (HeightOfPole * vehicle.Size);
+        public static Vector3 TopOf(Vehicle vehicle, Camera view) => FootOf(vehicle.transform.position, vehicle.transform.rotation, vehicle.Size) + UpFor(view) * (HeightOfPole * vehicle.Size);
 
-        static Vector3 FootOf(Vehicle vehicle) => vehicle.transform.TransformPoint(FootOfPole * vehicle.Size);
+        static Vector3 FootOf(Vector3 place, Quaternion rotation, float size) => place + rotation * FootOfPole * (size * size);
 
         /// <summary>Upright, but leaning back a little for a camera that looks down on it.</summary>
         static Vector3 UpFor(Camera view) => (Vector3.up + view.transform.up).normalized;

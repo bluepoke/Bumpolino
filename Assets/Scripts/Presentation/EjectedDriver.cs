@@ -59,6 +59,9 @@ namespace Bumpolino.Presentation
         Vector3 aside;
         float secondsSinceJump;
 
+        /// <summary>Wherever they are, also if they sit in the Vehicle.</summary>
+        public Vector3 Place => driver.position;
+
         public bool IsShakingHead =>
             ejection.State.Phase == EjectionPhase.GettingUp && ejection.State.SecondsInPhase >= ShareOfGettingUp * EjectionRules.SecondsToGetUp;
 

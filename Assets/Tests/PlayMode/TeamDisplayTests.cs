@@ -79,6 +79,7 @@ namespace Bumpolino.Tests
         [UnityTest]
         public IEnumerator The_results_name_all_Goals_of_a_Team_and_give_no_places()
         {
+            new GameOptions { HasHighlights = false }.Save();
             yield return Load(4);
             TestScene.WaitForGreen(autoball);
             autoball.Accept(vehicles[1], new AutoballScore { Team = Team.Dots, Goals = 1, OwnGoals = 2 });

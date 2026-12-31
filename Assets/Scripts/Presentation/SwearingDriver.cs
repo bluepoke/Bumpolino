@@ -6,7 +6,7 @@ namespace Bumpolino.Presentation
 {
     /// <summary>Lets the Driver shake a fist out of the side window and swear whenever the Vehicle is Bumped or a tomato has hit the Driver.</summary>
     [RequireComponent(typeof(BumpCounter), typeof(Ejection), typeof(Vehicle))]
-    public sealed class SwearingDriver : MonoBehaviour
+    public sealed class SwearingDriver : MonoBehaviour, ITurnsToCamera
     {
         const float SecondsOfSwearing = 1.6f;
         const float SecondsToRaiseArm = 0.15f;
@@ -30,6 +30,8 @@ namespace Bumpolino.Presentation
         float secondsLeft;
 
         public bool IsSwearing => secondsLeft > 0f;
+
+        IEnumerable<(Transform, float)> ITurnsToCamera.Signs => bubbles.ConvertAll(shown => (shown, BubbleAbove));
 
         void Awake()
         {

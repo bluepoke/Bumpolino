@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using System.Linq;
 using Bumpolino.Controls;
 using Bumpolino.Presentation;
@@ -99,16 +100,126 @@ namespace Bumpolino.Tests
             Assert.That(TestScene.Results().Length, Is.EqualTo(2));
         }
 
+        [UnityTest]
+        public IEnumerator They_show_at_half_speed_and_from_close_by_where_everything_was_and_then_all_is_as_before()
+        {
+            yield return Load();
+            var way = new List<Vector3>();
+            var camera = Camera.main;
+            var before = (camera.transform.rotation, camera.fieldOfView, camera.nearClipPlane);
+            Assert.That(vehicle.GetComponent<Ejection>().TryBegin(new Impact(20f, 0f, othersShareOfWeight: 1f)), Is.True);
+            vehicle.GetComponent<Rigidbody>().linearVelocity = vehicle.transform.forward * 12f;
+            yield return Drive(2f, () => way.Add(vehicle.transform.position));
+            vehicle.GetComponent<Ejection>().CutShort();
+            yield return EndRace();
+            var body = vehicle.GetComponentsInChildren<MeshRenderer>().First(part => part.enabled);
+            var loudspeaker = Object.FindAnyObjectByType<Loudspeaker>();
+
+            var shown = new List<Vector3>();
+            var last = new GameObject("After everything").AddComponent<AfterEverything>();
+            var seen = Vector3.zero;
+            last.Happens += () => seen = camera.WorldToViewportPoint(Highlights.PlaceOf(vehicle).Place);
+            while (AreShown)
+            {
+                yield return Drive(TestScene.DeltaTime);
+                if (!AreShown) break;
+                // At the end the contest itself is faded in again.
+                if (shown.Count * TestScene.DeltaTime > 4.2f) continue;
+                shown.Add(Highlights.PlaceOf(vehicle).Place);
+                if (shown.Count * TestScene.DeltaTime < 0.4f) continue;
+                Assert.That(body.forceRenderingOff, Is.True, "it is somewhere else by now");
+                Assert.That(loudspeaker.GetComponents<AudioSource>(), Has.All.Matches<AudioSource>(source => source.mute));
+                Assert.That(seen.z is > 0f and < 25f && seen.x is > 0f and < 1f && seen.y is > 0f and < 1f, $"loses sight of it at {seen} after {shown.Count * TestScene.DeltaTime:F2} s");
+            }
+            Assert.That(Vector3.Distance(shown[^1], vehicle.transform.position), Is.GreaterThan(1f));
+            // Half a second of the contest takes a whole one.
+            var (from, to) = (way.FindIndex(place => Vector3.Distance(place, way[0]) > 2f), way.FindIndex(place => Vector3.Distance(place, way[0]) > 7f));
+            var (shownFrom, shownTo) = (shown.FindIndex(place => Passed(place) > 2f), shown.FindIndex(place => Passed(place) > 7f));
+            Assert.That(shownTo - shownFrom, Is.EqualTo(2 * (to - from)).Within(3));
+            float Passed(Vector3 place) => Vector3.Dot(place - way[0], (way[to] - way[0]).normalized);
+
+            yield return Drive(TestScene.DeltaTime);
+            Assert.That(body.forceRenderingOff, Is.False);
+            Assert.That(loudspeaker.GetComponents<AudioSource>(), Has.None.Matches<AudioSource>(source => source.mute));
+            Assert.That((camera.fieldOfView, camera.nearClipPlane), Is.EqualTo((before.fieldOfView, before.nearClipPlane)));
+            Assert.That(camera.transform.position.y, Is.GreaterThan(20f));
+            Assert.That(Quaternion.Angle(camera.transform.rotation, before.rotation), Is.LessThan(10f));
+        }
+
+        [UnityTest]
+        public IEnumerator Whatever_has_jumped_does_not_glide_across_the_picture()
+        {
+            yield return Load();
+            Assert.That(vehicle.GetComponent<Ejection>().TryBegin(new Impact(20f, 0f, othersShareOfWeight: 1f)), Is.True);
+            yield return Drive(0.7f);
+            var before = vehicle.transform.position;
+            TestScene.PlaceOnRoad(race.Track, vehicle, 200f);
+            var after = vehicle.transform.position;
+            yield return Drive(1.3f);
+            vehicle.GetComponent<Ejection>().CutShort();
+            yield return EndRace();
+            yield return Drive(0.3f);
+            var isThere = false;
+            for (var seconds = 0.4f; seconds < 4.2f; seconds += TestScene.DeltaTime)
+            {
+                var place = Highlights.PlaceOf(vehicle).Place;
+                Assert.That(Mathf.Min(Vector3.Distance(place, before), Vector3.Distance(place, after)), Is.LessThan(5f));
+                isThere |= Vector3.Distance(place, before) < 5f;
+                yield return Drive(TestScene.DeltaTime);
+            }
+            Assert.That(isThere, Is.True);
+        }
+
+        [UnityTest]
+        public IEnumerator Both_Halves_make_room_for_them_and_come_back()
+        {
+            new GameOptions { HasSplitScreen = true }.Save();
+            yield return Load(players: 2);
+            yield return Crash(vehicle);
+            Assert.That(SplitScreen.Views.Count, Is.EqualTo(2));
+            yield return EndRace();
+            yield return Drive(0.5f);
+            Assert.That(AreShown, Is.True);
+            Assert.That(SplitScreen.Views.Count, Is.EqualTo(1));
+            Assert.That(Camera.main.rect, Is.EqualTo(new Rect(0f, 0f, 1f, 1f)));
+            while (AreShown) yield return Drive(TestScene.DeltaTime);
+            yield return Drive(0.1f);
+            Assert.That(TestScene.Results().Length, Is.EqualTo(2));
+        }
+
+        [UnityTest]
+        public IEnumerator The_next_contest_can_begin_in_the_middle_of_them()
+        {
+            yield return Load();
+            yield return Crash(vehicle);
+            yield return EndRace();
+            yield return Drive(1f);
+            Assert.That(AreShown, Is.True);
+            yield return Load();
+            Assert.That(AreShown, Is.False);
+            Assert.That(Object.FindAnyObjectByType<Loudspeaker>().GetComponents<AudioSource>(), Has.None.Matches<AudioSource>(source => source.mute));
+            Assert.That(UnityEngine.SceneManagement.SceneManager.sceneCount, Is.EqualTo(1));
+        }
+
         static bool AreShown => TestScene.IsShown(TestScene.Screen.Q("highlights"));
 
-        IEnumerator Load()
+        /// <summary>By then the camera is where it takes the picture from.</summary>
+        [DefaultExecutionOrder(1000)]
+        sealed class AfterEverything : MonoBehaviour
+        {
+            public event System.Action Happens;
+
+            void LateUpdate() => Happens?.Invoke();
+        }
+
+        IEnumerator Load(int players = 1)
         {
             yield return TestScene.Load("RaceCircuit");
             TestScene.LeaveOutPowerUpCrates();
             race = Object.FindAnyObjectByType<Race>();
             race.Laps = 1;
             vehicle = TestScene.Join();
-            var other = TestScene.JoinFromElsewhere(race);
+            var other = players == 2 ? TestScene.Join() : TestScene.JoinFromElsewhere(race);
             TestScene.StartRace(race);
             TestScene.PlaceOnRoad(race.Track, vehicle, 60f);
             TestScene.PlaceOnRoad(race.Track, other, 100f);
@@ -142,13 +253,14 @@ namespace Bumpolino.Tests
             yield return Drive(0.1f);
         }
 
-        IEnumerator Drive(float seconds)
+        IEnumerator Drive(float seconds, System.Action afterStep = null)
         {
             for (var time = 0f; time < seconds - 0.001f; time += TestScene.DeltaTime)
             {
                 race.Step(TestScene.DeltaTime);
                 foreach (var one in race.Standings) one.Step(default, TestScene.DeltaTime);
                 Physics.Simulate(TestScene.DeltaTime);
+                afterStep?.Invoke();
                 yield return null;
             }
         }

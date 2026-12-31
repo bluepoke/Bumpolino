@@ -143,7 +143,7 @@ namespace Bumpolino.Presentation
             size *= Random.Range(0.8f, 1.25f);
             colour *= Random.Range(0.92f, 1.08f);
             colour.a = (IsRaining ? ThickestSpray : ThickestDust) * thickness;
-            puffs.Emit(new ParticleSystem.EmitParams
+            puffs.LetOutOne(new ParticleSystem.EmitParams
             {
                 // So that the ground doesn't cut off its lower half.
                 position = place + Vector3.up * (size * ShareAboveGround),
@@ -151,7 +151,7 @@ namespace Bumpolino.Presentation
                 startLifetime = Random.Range(0.7f, 1.3f),
                 startSize = size,
                 startColor = WeatherLook.InThisLight(colour)
-            }, 1);
+            });
         }
 
         sealed class Flight

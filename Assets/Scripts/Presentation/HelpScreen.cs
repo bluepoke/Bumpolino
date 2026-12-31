@@ -104,24 +104,26 @@ namespace Bumpolino.Presentation
 
         static void AddGoodToKnow(VisualElement page)
         {
-            page.AddToClassList("help-cards");
-            page.AddToClassList("four");
-            var refuelling = Card(page, "refuelling");
+            var cards = Add(page, new VisualElement(), "help-cards");
+            cards.AddToClassList("four");
+            cards.AddToClassList("noted");
+            var refuelling = Card(cards, "refuelling");
             Picture(refuelling, "fuel-ring");
             Picture(refuelling, "refuelling-bay");
             AddTexts(refuelling, "help.refuelling");
-            var boost = Card(page, "start-boost");
+            var boost = Card(cards, "start-boost");
             AddLights(boost, "red", "help.wait");
             AddLights(boost, "green", "help.now");
             AddTexts(boost, "help.start-boost");
-            var guide = Card(page, "checkpoint-guide");
+            var guide = Card(cards, "checkpoint-guide");
             Picture(guide, "guide-arrow");
             Picture(guide, "guide-arch");
             AddTexts(guide, "help.checkpoint-guide");
-            var harbour = Card(page, "cannonballs");
+            var harbour = Card(cards, "cannonballs");
             Picture(harbour, "landing-mark");
             Picture(harbour, "kraken");
             AddTexts(harbour, "help.cannonballs");
+            Label(Card(page, "note"), "help-about", Texts.Get("help.highlights"));
         }
 
         static void AddDerby(VisualElement page) => AddPictures(page, "derby", "bump", "crash", "three-minutes");

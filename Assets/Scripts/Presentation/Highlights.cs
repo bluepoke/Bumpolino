@@ -32,6 +32,15 @@ namespace Bumpolino.Presentation
         VisualElement curtain;
         Label skip;
         HighlightWatcher watcher;
+        HighlightRecorder recorder;
+        HighlightStage stage;
+        HighlightSurroundings surroundings;
+        HighlightCamera view;
+        HighlightSounds sounds;
+        readonly Dictionary<Highlight, HighlightFrame[]> moments = new Dictionary<Highlight, HighlightFrame[]>();
+        int? shown;
+        int? cheeredFor;
+        float begin;
         IReadOnlyList<Highlight> chosen = new Highlight[0];
         bool isWanted;
         bool isShowing;
@@ -62,6 +71,7 @@ namespace Bumpolino.Presentation
         {
             current = this;
             watcher = new HighlightWatcher(race);
+            recorder = new HighlightRecorder(race);
             var root = GetComponent<UIDocument>().rootVisualElement;
             whole = root.Q("race-display");
             screen = root.Q("highlights");
@@ -73,7 +83,17 @@ namespace Bumpolino.Presentation
         {
             if (isShowing) Finish();
             watcher.Close();
+            recorder.Close();
             if (current == this) current = null;
+        }
+
+        /// <summary>Where a Vehicle is to be seen now, also if that was some time ago.</summary>
+        public static RecordedVehicle PlaceOf(Vehicle vehicle) =>
+            (AreShown && current.stage != null ? current.stage.PlaceOf(vehicle) : null) ?? HighlightRecorder.VehicleNow(vehicle);
+
+        void Update()
+        {
+            if (view != null) view.PutBack();
         }
 
         void LateUpdate()
@@ -87,10 +107,24 @@ namespace Bumpolino.Presentation
         void Watch()
         {
             now += Time.deltaTime;
+            recorder.Record(now);
             foreach (var moment in watcher.Watch(now)) chosen = HighlightRules.Choose(chosen, moment);
+            KeepMoments();
             if (race.Clock.Phase != RacePhase.Over || SplitScreen.IsFinishShown || chosen.Any(moment => now < EndOf(moment))) return;
             if (chosen.Count == 0) isDone = true;
             else Begin();
+        }
+
+        /// <summary>Only those that are chosen by now, as soon as they are complete.</summary>
+        void KeepMoments()
+        {
+            foreach (var gone in moments.Keys.Except(chosen).ToArray())
+            {
+                recorder.Drop(moments[gone]);
+                moments.Remove(gone);
+            }
+            foreach (var moment in chosen)
+                if (!moments.ContainsKey(moment) && now >= EndOf(moment)) moments[moment] = recorder.Keep(moment);
         }
 
         static float EndOf(Highlight moment) => moment.Seconds + HighlightRules.SecondsAfter(moment.Kind);
@@ -98,6 +132,13 @@ namespace Bumpolino.Presentation
         void Begin()
         {
             isShowing = true;
+            recorder.Stop();
+            SplitScreen.Interrupt(true);
+            stage = new HighlightStage(recorder);
+            surroundings = new HighlightSurroundings(race.Venue, recorder.Renderers);
+            foreach (var moment in chosen) surroundings.LookAt(new Vector3(moment.Place.x, moment.Place.y, moment.Place.z));
+            view = new HighlightCamera(Camera.main, surroundings, race.Venue);
+            if (recorder.Loudspeaker) sounds = new HighlightSounds(recorder.Loudspeaker);
             screen.Q<Label>("highlights-heading").text = Texts.Get("highlights.heading");
             whole.AddToClassList("shows-highlights");
             Show(skip, "");
@@ -107,12 +148,70 @@ namespace Bumpolino.Presentation
         void GoOn()
         {
             secondsShown += Time.deltaTime;
+            Play();
             if (secondsShown >= SecondsToLetGo) Show(skip, Texts.Get("highlights.skip"));
             if (secondsShown >= HighlightRules.SecondsToShow(chosen.Count) || secondsShown >= SecondsToLetGo && DeviceShare.Connected().Any(share => share.Pressed(MenuButton.Confirm))) Finish();
         }
 
+        /// <summary>The picture for this frame. Between two moments it is dark for an instant.</summary>
+        void Play()
+        {
+            const float Dark = HighlightRules.SecondsBetween;
+            var length = HighlightRules.SecondsToShow(chosen.Count);
+            var ofEach = (length - Dark) / chosen.Count;
+            var number = Mathf.FloorToInt((secondsShown - Dark / 2f) / ofEach);
+            var sinceCut = Mathf.Min(Mathf.Repeat(secondsShown - Dark / 2f, ofEach), ofEach - Mathf.Repeat(secondsShown - Dark / 2f, ofEach));
+            curtain.style.opacity = 1f - Mathf.Clamp01(sinceCut / (Dark / 2f));
+            if (number < 0) return;
+            if (number >= chosen.Count)
+            {
+                Leave();
+                return;
+            }
+            stage.HideThings();
+            var moment = chosen[number];
+            var frames = moments[moment];
+            var passed = (secondsShown - Dark - number * ofEach) * HighlightRules.Speed;
+            if (shown != number)
+            {
+                shown = number;
+                begin = view.Prepare(moment, frames);
+                recorder.Particles.Begin(frames, begin + passed);
+                if (sounds != null) sounds.Begin(begin + passed);
+            }
+            var seconds = begin + passed;
+            if (moment.Kind == HighlightKind.Goal && seconds >= moment.Seconds && cheeredFor != number) CheerAgain(moment, number);
+            var camera = Camera.main;
+            view.Follow(seconds);
+            stage.Show(frames, seconds, camera);
+            recorder.Particles.MoveOn(frames, seconds);
+            if (sounds != null) sounds.MoveOn(frames, seconds);
+        }
+
+        /// <summary>The Spectators are not recorded, but they know when to cheer.</summary>
+        void CheerAgain(Highlight goal, int number)
+        {
+            cheeredFor = number;
+            var spectators = FindAnyObjectByType<Spectators>();
+            if (spectators && race is Autoball autoball) spectators.CheerAtGoal(goal.Place.x > autoball.Arena.Middle.x == autoball.GoalOf(Team.Dots).x > autoball.Arena.Middle.x ? Team.Stripes : Team.Dots);
+        }
+
+        /// <summary>Everything is as it was before, and the contest is to be seen again.</summary>
+        void Leave()
+        {
+            if (stage != null) stage.Leave();
+            if (view != null) view.PutBack();
+            if (surroundings != null) surroundings.Close();
+            if (sounds != null) sounds.Leave();
+            (stage, view, surroundings, sounds) = (null, null, null, null);
+            SplitScreen.Interrupt(false);
+        }
+
         void Finish()
         {
+            Leave();
+            moments.Clear();
+            recorder.Close();
             isShowing = false;
             isDone = true;
             secondsTaken = race.Clock.SecondsInPhase;

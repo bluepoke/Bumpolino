@@ -142,6 +142,7 @@ help.checkpoint-guide = Falsch abgebogen?
 help.checkpoint-guide.about = Ein Pfeil über deinem Fahrzeug heißt: Du hast ein Stück der Strecke ausgelassen. Folge ihm zurück zum Bogen mit deinem Symbol.
 help.cannonballs = Piratenhafen
 help.cannonballs.about = Achte auf die roten Ringe: Dort schlägt gleich eine Kanonenkugel ein. Und komm dem Arm des Kraken nicht in die Quere!
+help.highlights = Am Ende siehst du die besten Momente noch einmal in Zeitlupe. Eine Option schaltet sie aus.
 help.bump = Rempler: 1 Punkt
 help.bump.about = Hier gibt es keine Runden. Ramm die anderen, jeder Rempler bringt dir einen Punkt.
 help.crash = Crash: 3 Punkte

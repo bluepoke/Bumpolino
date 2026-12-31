@@ -142,6 +142,7 @@ help.checkpoint-guide = Lost your way?
 help.checkpoint-guide.about = An arrow above your Vehicle means that you have left out a part of the Track. Follow it back to the arch with your symbol.
 help.cannonballs = Pirate harbour
 help.cannonballs.about = Watch out for the red rings: a cannonball is about to land there. And keep clear of the arm of the kraken!
+help.highlights = At the end you see the best moments once more in slow motion. An option switches them off.
 help.bump = Bump: 1 point
 help.bump.about = There are no laps here. Ram the others, and every Bump gives you a point.
 help.crash = Crash: 3 points

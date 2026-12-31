@@ -68,7 +68,7 @@ namespace Bumpolino.Presentation
         {
             var light = WeatherLook.InThisLight(colour);
             light.a = colour.a;
-            puffs.Emit(new ParticleSystem.EmitParams { position = place, velocity = velocity, startLifetime = Random.Range(0.8f, 1.6f), startSize = size, startColor = light }, 1);
+            puffs.LetOutOne(new ParticleSystem.EmitParams { position = place, velocity = velocity, startLifetime = Random.Range(0.8f, 1.6f), startSize = size, startColor = light });
         }
     }
 }

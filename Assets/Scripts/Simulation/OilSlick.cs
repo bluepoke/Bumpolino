@@ -10,9 +10,11 @@ namespace Bumpolino.Simulation
         /// <summary>m</summary>
         public const float Radius = 2.2f;
 
-        static readonly List<OilSlick> All = new List<OilSlick>();
+        static readonly List<OilSlick> AllThere = new List<OilSlick>();
 
         bool isDecidedByHost;
+
+        public static IReadOnlyList<OilSlick> All => AllThere;
 
         /// <summary>Seconds since it was dropped.</summary>
         public float Age { get; private set; }
@@ -22,18 +24,18 @@ namespace Bumpolino.Simulation
         /// <summary>Whether a place on the ground is covered by one.</summary>
         public static bool IsAt(Vector3 place)
         {
-            foreach (var slick in All)
+            foreach (var slick in AllThere)
                 if (Vector3.Distance(slick.transform.position, place) < Radius) return true;
             return false;
         }
 
         // The Editor keeps it from one start of the game to the next.
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void Forget() => All.Clear();
+        static void Forget() => AllThere.Clear();
 
-        void OnEnable() => All.Add(this);
+        void OnEnable() => AllThere.Add(this);
 
-        void OnDisable() => All.Remove(this);
+        void OnDisable() => AllThere.Remove(this);
 
         /// <summary>Takes over what the Host knows. From then on only the Host lets it dry up.</summary>
         public void Accept(float age)

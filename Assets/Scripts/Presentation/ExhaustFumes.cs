@@ -94,26 +94,26 @@ namespace Bumpolino.Presentation
             due[vehicle] = count;
         }
 
-        void EmitSmoke(Vector3 place, Vector3 velocity, float seconds, float size, float grey) => puffs.Emit(new ParticleSystem.EmitParams
+        void EmitSmoke(Vector3 place, Vector3 velocity, float seconds, float size, float grey) => puffs.LetOutOne(new ParticleSystem.EmitParams
         {
             position = place,
             velocity = velocity,
             startLifetime = seconds,
             startSize = size,
             startColor = WeatherLook.InThisLight(new Color(grey, grey, grey, 0.85f))
-        }, 1);
+        });
 
         void Emit(Transform vehicle, Vector3 exhaust, Vector3 velocity, bool isAccelerating)
         {
             var grey = Random.Range(0.55f, 0.8f);
-            puffs.Emit(new ParticleSystem.EmitParams
+            puffs.LetOutOne(new ParticleSystem.EmitParams
             {
                 position = vehicle.TransformPoint(exhaust) - velocity * (Random.value * Time.deltaTime),
                 velocity = velocity * ShareOfSpeedKept - vehicle.forward * Random.Range(0.8f, 1.8f) + Vector3.up * Random.Range(0.3f, 0.9f),
                 startLifetime = Random.Range(0.8f, 1.4f),
                 startSize = Random.Range(0.9f, 1.4f) * (isAccelerating ? 1.5f : 1f),
                 startColor = WeatherLook.InThisLight(new Color(grey, grey, grey, isAccelerating ? 0.6f : 0.45f))
-            }, 1);
+            });
         }
     }
 }

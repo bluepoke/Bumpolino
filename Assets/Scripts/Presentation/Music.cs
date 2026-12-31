@@ -11,6 +11,9 @@ namespace Bumpolino.Presentation
 
         AudioSource source;
 
+        /// <summary>Of its volume, for as long as something else matters more.</summary>
+        internal float Share { get; set; } = 1f;
+
         void Awake()
         {
             source = GetComponent<AudioSource>();
@@ -21,6 +24,6 @@ namespace Bumpolino.Presentation
             Update();
         }
 
-        void Update() => source.volume = volume * Volumes.Music;
+        void Update() => source.volume = volume * Volumes.Music * Share;
     }
 }

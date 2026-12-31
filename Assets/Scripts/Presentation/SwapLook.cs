@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Bumpolino.Rules;
 using Bumpolino.Simulation;
 using UnityEngine;
@@ -10,7 +11,7 @@ namespace Bumpolino.Presentation
     /// way round.
     /// </summary>
     [RequireComponent(typeof(PowerUps), typeof(Vehicle), typeof(MarkerBearer))]
-    public sealed class SwapLook : MonoBehaviour
+    public sealed class SwapLook : MonoBehaviour, ITurnsToCamera
     {
         const float SecondsToPop = 0.12f;
         const float DegreesToTurn = 180f;
@@ -47,6 +48,8 @@ namespace Bumpolino.Presentation
         MarkerBearer bearer;
         LineRenderer stripe;
         LineRenderer ring;
+
+        IEnumerable<(Transform, float)> ITurnsToCamera.Signs => new[] { (sign, 0f) };
 
         void Awake()
         {

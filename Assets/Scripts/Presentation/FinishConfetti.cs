@@ -71,7 +71,7 @@ namespace Bumpolino.Presentation
         void Throw(int count, Vector3 place, Vector3 velocity, float spread, Color colour)
         {
             for (var i = 0; i < count; i++)
-                pieces.Emit(new ParticleSystem.EmitParams
+                pieces.LetOutOne(new ParticleSystem.EmitParams
                 {
                     position = place,
                     velocity = velocity * Random.Range(0.5f, 1.15f) + Random.insideUnitSphere * spread,
@@ -80,7 +80,7 @@ namespace Bumpolino.Presentation
                     startLifetime = Random.Range(2f, 3.6f),
                     startSize3D = new Vector3(Random.Range(0.22f, 0.34f), Random.Range(0.32f, 0.5f), 1f),
                     startColor = Random.value < ShareInOwnColour ? colour : OtherColours[Random.Range(0, OtherColours.Length)]
-                }, 1);
+                });
         }
     }
 }

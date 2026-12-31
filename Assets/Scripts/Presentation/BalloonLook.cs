@@ -139,7 +139,7 @@ namespace Bumpolino.Presentation
                 Quaternion.Slerp(seat.rotation, transform.rotation * Quaternion.Euler(0f, 180f, 0f), (seconds - SecondsInSeat) / SecondsToTurnUpright));
             ShowTomato();
             ShowShadow();
-            var wanted = IsInFrontOfAnyone() ? LeastOpacity : 1f;
+            var wanted = !Highlights.AreShown && IsInFrontOfAnyone() ? LeastOpacity : 1f;
             Opacity = Mathf.MoveTowards(Opacity, wanted, (1f - LeastOpacity) * Time.deltaTime / SecondsToFade);
             foreach (var material in materials) material.SetFloat(OpacityId, Opacity);
         }

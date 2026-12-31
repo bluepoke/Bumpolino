@@ -28,11 +28,30 @@ namespace Bumpolino.Presentation
         [SerializeField] LocalPlayers players;
 
         readonly AudioSource[] sources = new AudioSource[MostAtOnce];
+        readonly List<AudioSource> loops = new List<AudioSource>();
         readonly float[] startedAt = new float[MostAtOnce];
         readonly Dictionary<(Sound, Vehicle), float> lastTimes = new Dictionary<(Sound, Vehicle), float>();
+        bool isMuted;
 
         /// <summary>Raised for each sound that is heard once. Without a Vehicle if it is for everybody.</summary>
         public event Action<Sound, Vehicle> Played;
+
+        /// <summary>Raised for each sound that is played once, with all that it takes to play it again.</summary>
+        internal event Action<HeardSound> Heard;
+
+        /// <summary>Whether it goes on without being heard.</summary>
+        internal bool IsMuted
+        {
+            get => isMuted;
+            set
+            {
+                isMuted = value;
+                foreach (var source in GetComponents<AudioSource>()) source.mute = value;
+            }
+        }
+
+        /// <summary>Those that go on.</summary>
+        internal IReadOnlyList<AudioSource> Loops => loops;
 
         /// <summary>Unless it was only just heard.</summary>
         /// <param name="vehicle">Where it comes from. None if it is for everybody.</param>
@@ -48,26 +67,28 @@ namespace Bumpolino.Presentation
         {
             var pan = 0f;
             var heard = vehicle ? Hear(vehicle, out pan) : 1f;
-            Play(sound, volume * heard, pan, pitch);
+            Play(sound, volume, heard, pan, pitch, vehicle ? vehicle.transform.position : (Vector3?)null);
             Played?.Invoke(sound, vehicle);
         }
 
         /// <summary>From a place where no Vehicle is.</summary>
         public void PlayAt(Sound sound, Vector3 place, float pitch = 1f)
         {
-            var volume = Hear(place, _ => true, out var pan);
-            Play(sound, volume, pan, pitch);
+            var heard = Hear(place, out var pan);
+            Play(sound, 1f, heard, pan, pitch, place);
             Played?.Invoke(sound, null);
         }
 
-        void Play(Sound sound, float volume, float pan, float pitch)
+        /// <param name="heard">Share of the volume that is left at the screen.</param>
+        void Play(Sound sound, float volume, float heard, float pan, float pitch, Vector3? place)
         {
             var source = NextSource();
             source.clip = sounds.Choose(sound, out var usual);
-            source.volume = volume * usual;
+            source.volume = volume * heard * usual;
             source.panStereo = pan;
             source.pitch = pitch;
             source.Play();
+            Heard?.Invoke(new HeardSound { Clip = source.clip, Volume = volume * usual, Pitch = pitch, Place = place });
         }
 
         /// <param name="pan">From -1 on the left to 1 on the right.</param>
@@ -78,6 +99,9 @@ namespace Bumpolino.Presentation
             // Those who sit in front of the other Half must not hear it from there.
             return (isOwn ? 1f : VolumeOfOthers) * Hear(vehicle.transform.position, owner => owner == vehicle || !isOwn || !owner, out pan);
         }
+
+        /// <summary>From a place where no Vehicle is.</summary>
+        internal static float Hear(Vector3 place, out float pan) => Hear(place, _ => true, out pan);
 
         /// <param name="isHeardBy">Says for the owner of a view whether it is heard from there.</param>
         static float Hear(Vector3 place, Func<Vehicle, bool> isHeardBy, out float pan)
@@ -116,6 +140,8 @@ namespace Bumpolino.Presentation
             source.clip = clip;
             source.loop = true;
             source.volume = 0f;
+            source.mute = isMuted;
+            loops.Add(source);
             // Several of the same must not start together, which would sound like a single louder one.
             source.time = SoundSet.Chance * clip.length * 0.99f;
             source.Play();
@@ -136,7 +162,11 @@ namespace Bumpolino.Presentation
             var next = 0;
             for (var i = 0; i < MostAtOnce; i++)
             {
-                if (!sources[i]) sources[i] = gameObject.AddComponent<AudioSource>();
+                if (!sources[i])
+                {
+                    sources[i] = gameObject.AddComponent<AudioSource>();
+                    sources[i].mute = isMuted;
+                }
                 if (!sources[i].isPlaying)
                 {
                     next = i;

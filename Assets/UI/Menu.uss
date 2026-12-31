@@ -527,6 +527,12 @@
     width: 23.6%;
 }
 
+/* Something to add to all of them, below. */
+.help-card.note {
+    width: 98.7%;
+    align-self: center;
+}
+
 .help-picture {
     align-items: center;
     justify-content: center;
@@ -534,6 +540,10 @@
     margin-bottom: 14px;
     border-radius: 14px;
     -unity-background-scale-mode: scale-and-crop;
+}
+
+.help-cards.noted .help-picture {
+    height: 165px;
 }
 
 .fuel-ring {

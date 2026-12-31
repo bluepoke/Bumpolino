@@ -136,6 +136,10 @@ _Avoid_: Tournament, championship, season
 The funny title that every **Player** gets after a **Race**, a **Derby**, a **Knockout** or **Autoball**, or after the last one of a **Cup** for all of them, with the number it was given for. Each is given once, only several can be a Clean Driver. **Bots** get none.
 _Avoid_: Prize, achievement, trophy
 
+**Highlights**:
+The best moments of a contest, up to three, shown again in slow motion at its end and before the results: first the **Goals** in **Autoball** and the last ejector seat in a **Knockout**, then the most violent **Crashes**, those with a **Player** before those of **Bots** only. Every PC shows what it has recorded itself.
+_Avoid_: Replay, instant replay
+
 **Checkpoint**:
 An invisible mark across the **Track** that must be passed in the right order for a lap to count. A single one may be left out, but not two in a row. On the way back to a missed one it counts in either direction.
 _Avoid_: Waypoint, gate

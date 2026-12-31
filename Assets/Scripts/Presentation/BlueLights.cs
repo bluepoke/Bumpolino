@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Bumpolino.Simulation;
 using UnityEngine;
 
@@ -8,7 +9,7 @@ namespace Bumpolino.Presentation
     /// out while the other lights up, so that together they always shine alike and the picture never flickers.
     /// </summary>
     [RequireComponent(typeof(Vehicle), typeof(PowerUps))]
-    public sealed class BlueLights : MonoBehaviour
+    public sealed class BlueLights : MonoBehaviour, IRepaints
     {
         // Of each side. More than three flashes a second can cause seizures.
         const float FlashesPerSecond = 1.2f;
@@ -25,6 +26,8 @@ namespace Bumpolino.Presentation
         Color brightest;
         Color darkest;
         float seconds;
+
+        IEnumerable<Renderer> IRepaints.Repainted => sides;
 
         void Awake()
         {

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Bumpolino.Rules;
 using Bumpolino.Simulation;
 using UnityEngine;
@@ -9,7 +10,7 @@ namespace Bumpolino.Presentation
     /// others. An exclamation mark jumps out of whoever has taken fright.
     /// </summary>
     [RequireComponent(typeof(PowerUps), typeof(Vehicle))]
-    public sealed class ScareHornLook : MonoBehaviour
+    public sealed class ScareHornLook : MonoBehaviour, ITurnsToCamera
     {
         const float ShareToAppear = 0.12f;
         const float ShareToDisappear = 0.2f;
@@ -40,6 +41,8 @@ namespace Bumpolino.Presentation
         LineRenderer[] shown;
         bool wasScared;
         float secondsLeftOfMark;
+
+        IEnumerable<(Transform, float)> ITurnsToCamera.Signs => new[] { (mark, 0f) };
 
         void Awake()
         {

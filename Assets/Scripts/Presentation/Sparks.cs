@@ -56,14 +56,14 @@ namespace Bumpolino.Presentation
             var count = Mathf.RoundToInt(Mathf.Lerp(Fewest, Most, force) * (isVehicle ? 0.5f : 1f));
             var along = Vector3.ProjectOnPlane(body.linearVelocity, hit.Normal) * ShareOfSpeedKept;
             for (var i = 0; i < count; i++)
-                sparks.Emit(new ParticleSystem.EmitParams
+                sparks.LetOutOne(new ParticleSystem.EmitParams
                 {
                     position = hit.Point,
                     velocity = along + hit.Normal * Random.Range(1f, 4f) + Vector3.up * Random.Range(2f, 8f) + Random.insideUnitSphere * Mathf.Lerp(6f, 11f, force),
                     startLifetime = Random.Range(0.3f, 0.7f),
                     startSize = Random.Range(0.14f, 0.28f),
                     startColor = Color.Lerp(new Color(1f, 0.5f, 0.1f), new Color(1f, 0.95f, 0.6f), Random.value)
-                }, 1);
+                });
         }
     }
 }

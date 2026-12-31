@@ -40,6 +40,7 @@ namespace Bumpolino.Presentation
         GameOptions options;
         int everything;
         bool isUnited;
+        bool isInterrupted;
 
         /// <summary>One, or the left and the right Half. Always the same list as long as nothing changes.</summary>
         public static IReadOnlyList<PlayerView> Views => current && current.halves != null ? current.halves : Whole;
@@ -64,6 +65,14 @@ namespace Bumpolino.Presentation
             current.ShowWhole();
         }
 
+        /// <summary>Gives the whole screen to the main camera for some time, and then back to the Halves if there were any.</summary>
+        public static void Interrupt(bool isInterrupted)
+        {
+            if (!current) return;
+            current.isInterrupted = isInterrupted;
+            if (isInterrupted) current.ShowWhole();
+        }
+
         void Awake()
         {
             // Not those of the Race, which are the ones of the Host in a network game.
@@ -81,7 +90,7 @@ namespace Bumpolino.Presentation
         void Update()
         {
             var isSplit = halves != null;
-            var isWanted = options.HasSplitScreen && !isUnited && players.Vehicles.Count == Halves && !IsAnyoneMissing;
+            var isWanted = options.HasSplitScreen && !isUnited && !isInterrupted && players.Vehicles.Count == Halves && !IsAnyoneMissing;
             if (isSplit == isWanted) return;
             if (isSplit) ShowWhole();
             else Split();

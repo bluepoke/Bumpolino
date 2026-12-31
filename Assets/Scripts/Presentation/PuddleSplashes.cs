@@ -94,7 +94,7 @@ namespace Bumpolino.Presentation
             var upwards = Random.Range(1.5f, 3f + 5.5f * force) * (isMist ? 0.7f : 1f);
             var flight = outwards * Random.Range(0.5f, 2f + 7f * force) + velocity * Random.Range(0.05f, 0.4f) + Vector3.up * upwards;
             var gravity = -Physics.gravity.y * drops.main.gravityModifierMultiplier;
-            drops.Emit(new ParticleSystem.EmitParams
+            drops.LetOutOne(new ParticleSystem.EmitParams
             {
                 position = place + Vector3.up * 0.1f,
                 velocity = flight,
@@ -102,7 +102,7 @@ namespace Bumpolino.Presentation
                 startLifetime = 2f * upwards / gravity,
                 startSize = isMist ? Random.Range(0.7f, 1.3f) : Random.Range(0.12f, 0.34f),
                 startColor = WeatherLook.InThisLight(isMist ? new Color(1f, 1f, 1f, 0.22f) : Color.Lerp(new Color(0.62f, 0.86f, 1f, 0.9f), Color.white, Random.value))
-            }, 1);
+            });
         }
 
         sealed class Wheel

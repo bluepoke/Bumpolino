@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 namespace Bumpolino.Presentation
@@ -5,6 +6,16 @@ namespace Bumpolino.Presentation
     /// <summary>What several effects in the world are drawn with.</summary>
     static class Effects
     {
+        /// <summary>Raised for every single particle.</summary>
+        public static event Action<ParticleSystem, ParticleSystem.EmitParams> LetOut;
+
+        /// <summary>A single particle, which the Highlights hear of.</summary>
+        public static void LetOutOne(this ParticleSystem system, ParticleSystem.EmitParams how)
+        {
+            system.Emit(how, 1);
+            LetOut?.Invoke(system, how);
+        }
+
         /// <summary>Closed lines in the world that are hidden at first.</summary>
         public static LineRenderer[] CreateLines(Transform parent, string name, int count, int corners, Material material)
         {
