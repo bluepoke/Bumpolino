@@ -51,8 +51,12 @@ The short code that whoever creates a game on the **Server** can choose, so that
 _Avoid_: Lobby ID, password
 
 **Preferences**:
-What a **PC** decides for itself whatever is played: music, sounds, language, resolution, screen shake and **Highlights**. They are not sent to the other **PCs**.
+What a **PC** decides for itself whatever is played: music, sounds, language, resolution, **Graphics Quality**, screen shake and **Highlights**. They are not sent to the other **PCs**.
 _Avoid_: Settings, options, configuration
+
+**Graphics Quality**:
+How much a **PC** draws: High, Medium or Low. Whatever a **Player** has to react to is seen on every level, and nothing drives differently.
+_Avoid_: Quality level, detail level, graphics settings
 
 ### World
 

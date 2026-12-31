@@ -35,6 +35,7 @@ namespace Bumpolino.Controls
         [SerializeField] string language = "";
         [SerializeField] int screenWidth;
         [SerializeField] int screenHeight;
+        [SerializeField] GraphicsQuality graphicsQuality;
         [SerializeField] bool hasSplitScreen;
         [SerializeField] bool areHalvesSwapped;
         [SerializeField] bool hasScreenShake = true;
@@ -108,6 +109,8 @@ namespace Bumpolino.Controls
             get => screenHeight > 0 ? new ScreenSize(screenWidth, screenHeight) : (ScreenSize?)null;
             set => (screenWidth, screenHeight) = (value?.Width ?? 0, value?.Height ?? 0);
         }
+
+        public GraphicsQuality GraphicsQuality { get => graphicsQuality; set => graphicsQuality = value; }
 
         /// <summary>Whether two Players on this PC get a Half of the screen each. Means nothing for any other number of them.</summary>
         public bool HasSplitScreen { get => hasSplitScreen; set => hasSplitScreen = value; }

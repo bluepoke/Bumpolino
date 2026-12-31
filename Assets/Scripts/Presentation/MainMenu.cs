@@ -28,6 +28,7 @@ namespace Bumpolino.Presentation
             (ContestKind.Race, "race-in-bend"), (ContestKind.Derby, "derby-crash"), (ContestKind.Autoball, "autoball-goal"), (ContestKind.Knockout, "knockout-ejector-seat")
         };
 
+        static readonly GraphicsQuality[] GraphicsQualities = { GraphicsQuality.High, GraphicsQuality.Medium, GraphicsQuality.Low };
         static readonly WeatherChoice[] WeatherChoices = { WeatherChoice.Sun, WeatherChoice.Rain, WeatherChoice.Night, WeatherChoice.Random };
 
         /// <summary>Closes the game. Tests, which would end with it, put something else here.</summary>
@@ -278,6 +279,7 @@ namespace Bumpolino.Presentation
             AddOption("sounds", () => ShowsPreferences, () => TextForVolume(options.SoundVolume), ChangeSoundVolume);
             AddOption("language", () => ShowsPreferences && IsAlone, () => Texts.Get("language"), steps => Texts.Language = options.Language = Next(Texts.Languages, Texts.Language, steps));
             AddOption("resolution", () => ShowsPreferences, TextForResolution, ChangeResolution);
+            AddOption("graphics", () => ShowsPreferences, () => Texts.Get($"graphics.{options.GraphicsQuality}"), ChangeGraphicsQuality);
             AddOption("screen-shake", () => ShowsPreferences, () => Texts.Get(options.HasScreenShake ? "menu.on" : "menu.off"), _ => options.HasScreenShake = !options.HasScreenShake);
             AddOption("highlights", () => ShowsPreferences, () => Texts.Get(options.HasHighlights ? "menu.on" : "menu.off"), _ => options.HasHighlights = !options.HasHighlights);
             rows.Add(start = new MenuRow(list, () => Texts.Get($"contest.{Settled.Contest}.start"), null, () => page == Page.Start || page == Page.Lobby && !IsGuest, StartRace));
@@ -331,6 +333,12 @@ namespace Bumpolino.Presentation
         }
 
         void ChangeResolution(int steps) => GameResolution.Choose(options, Next(GameResolution.Offered, GameResolution.Of(options), steps));
+
+        void ChangeGraphicsQuality(int steps)
+        {
+            options.GraphicsQuality = Next(GraphicsQualities, options.GraphicsQuality, steps);
+            GraphicsLevels.Set(options);
+        }
 
         void ChangeSoundVolume(int steps)
         {

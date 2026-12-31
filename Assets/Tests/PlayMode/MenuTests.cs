@@ -9,6 +9,7 @@ using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.Controls;
+using UnityEngine.Rendering;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 using UnityEngine.UIElements;
@@ -331,7 +332,7 @@ namespace Bumpolino.Tests
             yield return Push(down);
             for (var i = 0; i < 5 && Selected != "Preferences"; i++) yield return Push(right);
             yield return Push(confirm);
-            Assert.That(TestScene.AllShown("caption"), Is.EqualTo(new[] { "Music", "Sounds", "Language", "Resolution", "Screen shake", "Highlights", "Back" }));
+            Assert.That(TestScene.AllShown("caption"), Is.EqualTo(new[] { "Music", "Sounds", "Language", "Resolution", "Graphics quality", "Screen shake", "Highlights", "Back" }));
             foreach (var preference in TestScene.AllShown("caption").SkipLast(1))
             {
                 Assert.That(Selected, Is.EqualTo(preference));
@@ -713,7 +714,7 @@ namespace Bumpolino.Tests
             Assert.That(LookOf(Vehicles()[0]), Is.EqualTo(chosen));
             yield return Tap(keyboard.escapeKey, keyboard.escapeKey);
             yield return OpenPreferences();
-            Assert.That(TestScene.AllShown("value"), Is.EqualTo(new[] { "< 4 >", "< 9 >", "< Deutsch >", "< 1280 × 720 >", "< Aus >", "< Aus >" }));
+            Assert.That(TestScene.AllShown("value"), Is.EqualTo(new[] { "< 4 >", "< 9 >", "< Deutsch >", "< 1280 × 720 >", "< Hoch >", "< Aus >", "< Aus >" }));
         }
 
         [UnityTest]
@@ -1659,8 +1660,8 @@ namespace Bumpolino.Tests
             yield return Tap(gamepads[0].dpad.up, gamepads[0].dpad.up);
             Assert.That(Selected, Is.EqualTo("Preferences"));
             yield return Tap(gamepads[0].buttonSouth, gamepads[0].dpad.left);
-            foreach (var _ in new[] { "Sounds", "Resolution", "Screen shake", "Highlights" }) yield return Tap(gamepads[0].dpad.down, gamepads[0].dpad.right);
-            Assert.That(new[] { "Music", "Sounds", "Resolution", "Screen shake", "Highlights" }.Select(ValueOf), Is.EqualTo(new[] { "< 7 >", "< Off >", "< 1280 × 720 >", "< Off >", "< Off >" }));
+            foreach (var _ in new[] { "Sounds", "Resolution", "Graphics quality", "Screen shake", "Highlights" }) yield return Tap(gamepads[0].dpad.down, gamepads[0].dpad.right);
+            Assert.That(new[] { "Music", "Sounds", "Resolution", "Graphics quality", "Screen shake", "Highlights" }.Select(ValueOf), Is.EqualTo(new[] { "< 7 >", "< Off >", "< 1280 × 720 >", "< Medium >", "< Off >", "< Off >" }));
             Assert.That(NetworkPlay.Together, Is.Not.Null, "it goes on meanwhile");
             Assert.That(game.Players.All(player => player.IsReady), Is.True, "nobody has to wait for them");
             yield return Tap(gamepads[0].buttonEast);
@@ -1719,6 +1720,22 @@ namespace Bumpolino.Tests
             yield return null;
             Assert.That(monitor.Shown, Is.EqualTo(monitor.Own), "on another screen");
             Assert.That(ValueOf("Resolution"), Is.EqualTo("< 1920 × 1200 (screen) >"));
+        }
+
+        [UnityTest]
+        public IEnumerator The_Graphics_Quality_takes_effect_at_once_and_is_remembered()
+        {
+            var usual = GraphicsSettings.currentRenderPipeline;
+            yield return OpenPreferences();
+            Assert.That(ValueOf("Graphics quality"), Is.EqualTo("< High >"), "as long as nobody has chosen another one");
+            foreach (var (level, quality) in new[] { ("Medium", GraphicsQuality.Medium), ("Low", GraphicsQuality.Low) })
+            {
+                yield return SetUp("Graphics quality", level);
+                Assert.That(GraphicsSettings.currentRenderPipeline, Is.Not.EqualTo(usual));
+                Assert.That(GameOptions.Load().GraphicsQuality, Is.EqualTo(quality));
+            }
+            yield return SetUp("Graphics quality", "High");
+            Assert.That(GraphicsSettings.currentRenderPipeline, Is.EqualTo(usual));
         }
 
         [UnityTest]

@@ -39,6 +39,7 @@ namespace Bumpolino.Tests
             RaceSetup.Current = new RaceSetup(new PlayerChoice[0], new GameOptions());
             Texts.Language = "English";
             GameResolution.Monitor = new PretendedMonitor();
+            GraphicsLevels.Set(new GameOptions());
         }
     }
 }

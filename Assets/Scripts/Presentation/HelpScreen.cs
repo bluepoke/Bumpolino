@@ -123,7 +123,7 @@ namespace Bumpolino.Presentation
             Picture(harbour, "landing-mark");
             Picture(harbour, "kraken");
             AddTexts(harbour, "help.cannonballs");
-            Label(Card(page, "note"), "help-about", Texts.Get("help.highlights"));
+            Label(Card(page, "note"), "help-about", Texts.Get("help.preferences"));
         }
 
         static void AddDerby(VisualElement page) => AddPictures(page, "derby", "bump", "crash", "three-minutes");

@@ -23,9 +23,16 @@ float Hash(float2 cell)
 
 #include "Wetness.hlsl"
 
+// To compute the noise takes most of the time of a picture. A weak PC reads it from a texture instead, which looks a little
+// different in detail. Graphics Levels says which. Red is the fractal noise, green the plain one.
+half _ReadsNoise;
+TEXTURE2D(_NoiseMap); SAMPLER(sampler_NoiseMap);
+static const float UnitsOfNoiseMap = 32;
+
 // Smooth random values between 0 and 1, one per unit.
 float Noise(float2 place)
 {
+    UNITY_BRANCH if (_ReadsNoise > 0) return SAMPLE_TEXTURE2D(_NoiseMap, sampler_NoiseMap, place / UnitsOfNoiseMap).g;
     float2 cell = floor(place);
     float2 share = place - cell;
     share = share * share * share * (share * (share * 6 - 15) + 10);
@@ -37,6 +44,7 @@ float Noise(float2 place)
 // Large shapes with ever smaller ones on top. Turned each time, so that no grid shows.
 float FractalNoise(float2 place)
 {
+    UNITY_BRANCH if (_ReadsNoise > 0) return SAMPLE_TEXTURE2D(_NoiseMap, sampler_NoiseMap, place / UnitsOfNoiseMap).r;
     const float2x2 turn = float2x2(0.8, 0.6, -0.6, 0.8);
     float sum = 0;
     float weight = 0.5;
