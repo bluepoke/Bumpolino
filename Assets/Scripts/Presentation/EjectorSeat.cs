@@ -83,6 +83,8 @@ namespace Bumpolino.Presentation
                 Balloon = Instantiate(balloonLook);
                 Balloon.Open(vehicle, driver);
             }
+            // Whose PC has left is gone like a Bot.
+            if (!balloon.IsThere) Close();
             Hide(seconds >= SecondsToSeeVehicle, !IsFlying && !Balloon);
             seat.SetActive(IsFlying);
             if (!IsFlying && !Balloon) return;

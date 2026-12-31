@@ -29,6 +29,9 @@ namespace Bumpolino.Simulation
         /// <summary>The number of the PC on which its Player sits. Only known on the Host, and means nothing for a Bot.</summary>
         public readonly int PC;
 
+        /// <summary>Whether that PC is gone for good, so that a Bot drives on in the place of the Player. Only known on the Host.</summary>
+        public bool HasLeft { get; set; }
+
         /// <summary>By what a Cup recognises whoever drives it. Null in a single Race, and on a PC that follows the Host.</summary>
         public readonly string Racer;
 

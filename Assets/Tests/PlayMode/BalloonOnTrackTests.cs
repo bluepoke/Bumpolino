@@ -58,6 +58,34 @@ namespace Bumpolino.Tests
         }
 
         [UnityTest]
+        public IEnumerator Nobody_hovers_any_more_whose_PC_has_left([Values] bool isInBalloonAlready)
+        {
+            var (anna, ben, bot) = (TestScene.Join("Anna"), TestScene.Join("Ben"), TestScene.JoinFromElsewhere(race));
+            var (lost, staying) = (TestScene.JoinFromElsewhere(race, playerNumber: 3, pc: 7), TestScene.JoinFromElsewhere(race, playerNumber: 4, pc: 8));
+            var balloon = lost.GetComponent<Balloon>();
+            var seat = lost.GetComponent<EjectorSeat>();
+            TestScene.StartRace(race);
+            race.enabled = false;
+            if (!isInBalloonAlready) race.Leave(7);
+            DriveLap(anna, ben, bot, staying);
+            Assert.That(lost.IsOut, Is.True);
+            race.Step(BalloonRules.SecondsToOpen + 1f);
+            yield return null;
+            Assert.That(balloon.IsThere, Is.EqualTo(isInBalloonAlready));
+            Assert.That(seat.Balloon ? 1 : 0, Is.EqualTo(isInBalloonAlready ? 1 : 0));
+            if (isInBalloonAlready) race.Leave(7);
+            race.Step(TestScene.DeltaTime);
+            for (var i = 0; i < 2; i++) yield return null;
+            Assert.That(balloon.IsThere, Is.False);
+            Assert.That(seat.Balloon ? 1 : 0, Is.Zero);
+            Assert.That(lost.GetComponentsInChildren<Renderer>().All(part => part.forceRenderingOff), Is.True, "nor is the Driver to be seen");
+
+            DriveLap(anna, ben, bot);
+            race.Step(TestScene.DeltaTime);
+            Assert.That(staying.GetComponent<Balloon>().IsThere, Is.True, "another PC is still there");
+        }
+
+        [UnityTest]
         public IEnumerator Steering_takes_it_to_another_Vehicle_and_it_hovers_a_little_in_front_of_that()
         {
             var (anna, ben, carl) = (TestScene.Join("Anna"), TestScene.Join("Ben"), TestScene.Join("Carl"));

@@ -204,6 +204,13 @@ namespace Bumpolino.Simulation
             };
         }
 
+        /// <summary>A PC is gone and can't come back into this contest. Its Vehicles stay. Only for the Host.</summary>
+        public void Leave(int pc)
+        {
+            foreach (var entry in entries)
+                if (entry.PlayerNumber != null && entry.PC == pc) entry.HasLeft = true;
+        }
+
         /// <summary>Takes note of a Vehicle that takes part on the Host, who has placed it already.</summary>
         /// <param name="cupPoints">Those from before in a Cup.</param>
         public void Follow(Vehicle vehicle, int marker, int? playerNumber, string playerName = "", int cupPoints = 0) => Add(new RaceEntry(vehicle, marker, playerNumber, playerName, null, cupPoints));

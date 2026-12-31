@@ -640,6 +640,7 @@ namespace Bumpolino.Networking
                 racing.Remove(pc);
                 onTrack.Remove(pc);
                 idsOfPCs.Remove(pc);
+                if (FindAnyObjectByType<Contest>() is { } contest) contest.Leave(pc);
                 if (isServer && !IsRaceRunning && cup != null) InterruptCup();
             }
         }

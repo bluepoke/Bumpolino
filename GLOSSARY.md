@@ -121,7 +121,7 @@ What the **Ball** has to get into, and what a **Team** is given for it. It belon
 _Avoid_: Net, score
 
 **Knockout**:
-A contest on a **Track** in which the last **Vehicle** of every lap is out. When all others have finished the lap, an ejector seat takes its **Driver** away, and the **Vehicle** is gone, which is no **Crash**. The last one left wins. If others are still in when the last chance after its finish is over, they are all out then, in their order. It needs at least two **Vehicles** and has one lap less than there are, no refuelling and no **Cup**. **Players** who are out go on in a **Balloon**, **Bots** are gone.
+A contest on a **Track** in which the last **Vehicle** of every lap is out. When all others have finished the lap, an ejector seat takes its **Driver** away, and the **Vehicle** is gone, which is no **Crash**. The last one left wins. If others are still in when the last chance after its finish is over, they are all out then, in their order. It needs at least two **Vehicles** and has one lap less than there are, no refuelling and no **Cup**. **Players** who are out go on in a **Balloon**. **Bots** are gone, and so is whoever has lost the connection.
 _Avoid_: Elimination, last man standing
 
 **Balloon**:
