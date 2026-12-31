@@ -25,6 +25,7 @@ namespace Bumpolino.Presentation
         readonly Dictionary<LineRenderer, LineRenderer> lines = new Dictionary<LineRenderer, LineRenderer>();
         readonly Dictionary<HighlightPiece, TextMesh> texts = new Dictionary<HighlightPiece, TextMesh>();
         readonly Dictionary<Vehicle, RecordedVehicle> vehicles = new Dictionary<Vehicle, RecordedVehicle>();
+        Material letters;
 
         public HighlightStage(HighlightRecorder recorder)
         {
@@ -60,6 +61,7 @@ namespace Bumpolino.Presentation
                 if (part) part.forceRenderingOff = before;
             foreach (var (light, before) in dark)
                 if (light) light.enabled = before;
+            if (letters) Object.Destroy(letters);
             // Not if the whole scene is going.
             if (root) Object.Destroy(root.gameObject);
         }
@@ -154,6 +156,9 @@ namespace Bumpolino.Presentation
                 texts[piece.What] = text = Object.Instantiate(piece.What.Renderer, root).GetComponent<TextMesh>();
                 text.GetComponent<Renderer>().forceRenderingOff = false;
                 text.gameObject.layer = 0;
+                if (!letters) letters = new Material(Resources.Load<Shader>("Shaders/Letters"));
+                letters.mainTexture = piece.What.Renderer.sharedMaterial.mainTexture;
+                text.GetComponent<Renderer>().sharedMaterial = letters;
             }
             text.gameObject.SetActive(true);
             text.text = piece.Look.Text;

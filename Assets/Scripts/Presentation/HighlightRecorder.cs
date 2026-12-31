@@ -39,6 +39,7 @@ namespace Bumpolino.Presentation
         readonly List<HighlightSign> signs = new List<HighlightSign>();
         readonly List<LineRenderer> lines = new List<LineRenderer>();
         readonly List<Light> lights = new List<Light>();
+        readonly List<(Transform place, Vector3 middle, float radius)> obstacles = new List<(Transform, Vector3, float)>();
         float last = float.NegativeInfinity;
         float lastSearch = float.NegativeInfinity;
         bool hasGone;
@@ -157,6 +158,8 @@ namespace Bumpolino.Presentation
                     frame.Lights.Add(new HighlightFrame.Shine { What = light, Place = light.transform.position, Rotation = light.transform.rotation, Intensity = light.intensity });
             foreach (var vehicle in contest.Standings)
                 if (vehicle) frame.Vehicles.Add(VehicleNow(vehicle));
+            foreach (var (place, middle, radius) in obstacles)
+                if (place) frame.Obstacles.Add((place.TransformPoint(middle), radius));
         }
 
         static HighlightFrame.Line LineNow(LineRenderer line)
@@ -194,13 +197,30 @@ namespace Bumpolino.Presentation
             lastSearch = now;
             // In a network game others take their places.
             foreach (var obstacle in Object.FindObjectsByType<Obstacle>())
-                if (obstacle is not FixedObstacle) Look(obstacle);
+                if (obstacle is not FixedObstacle)
+                {
+                    if (!things.ContainsKey(obstacle.transform)) Measure(obstacle);
+                    Look(obstacle);
+                }
             foreach (var crate in Object.FindObjectsByType<PowerUpCrate>()) Look(crate);
             foreach (var ball in Object.FindObjectsByType<Ball>()) Look(ball);
             foreach (var cannonball in Object.FindObjectsByType<CannonballLook>()) Look(cannonball);
             foreach (var mark in Object.FindObjectsByType<LandingMark>()) Look(mark);
             foreach (var kraken in Object.FindObjectsByType<KrakenLook>()) Look(kraken);
             foreach (var gone in things.Keys.Where(root => !root).ToArray()) things.Remove(gone);
+        }
+
+        void Measure(Obstacle obstacle)
+        {
+            Bounds? whole = null;
+            foreach (var part in obstacle.GetComponentsInChildren<MeshRenderer>())
+            {
+                var bounds = part.bounds;
+                if (whole is { } others) bounds.Encapsulate(others);
+                whole = bounds;
+            }
+            if (whole is not { } size) return;
+            obstacles.Add((obstacle.transform, obstacle.transform.InverseTransformPoint(size.center), (size.extents.x + size.extents.y + size.extents.z) / 3f));
         }
 
         /// <summary>Takes note of all parts that it has not had before.</summary>

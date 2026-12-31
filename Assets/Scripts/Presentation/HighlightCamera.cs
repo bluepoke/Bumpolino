@@ -17,17 +17,19 @@ namespace Bumpolino.Presentation
         // m from what matters, and above the ground there.
         static readonly float[] Distances = { 7f, 9.5f, 13f, 18f };
         static readonly float[] DistancesToGoal = { 13f, 16f, 20f };
+        static readonly float[] DistancesToSeat = { 13f, 18f, 24f };
         static readonly float[] Heights = { 1.4f, 2.6f, 4.5f, 8f };
 
         // m
         const float NearPlane = 0.3f;
         const float RoomAroundCamera = 0.8f;
-        const float RoomToVehicles = 3.5f;
+        const float RoomToVehicles = 4.5f;
+        const float RoomToObstacles = 2.5f;
         const float RadiusOfVehicle = 1.7f;
         const float RoomBeside = 2.4f;
         const float RoomBesideBall = 4f;
 
-        const float NarrowestView = 26f;
+        const float NarrowestView = 17f;
         const float WidestView = 58f;
 
         // From the way that the Vehicle drives, so that it comes closer and is seen from the side as well.
@@ -46,7 +48,7 @@ namespace Bumpolino.Presentation
         const float FarthestShake = 1.5f;
 
         // m to both sides of what matters. That much should be free as well.
-        const float RoomInPicture = 2f;
+        const float RoomInPicture = 1.6f;
 
         // m to the edge of an Arena, inside of it.
         const float RoomToEdge = 1.2f;
@@ -87,7 +89,7 @@ namespace Bumpolino.Presentation
             shots = moment.Select(frame => ShotOf(highlight, moment, frame)).ToArray();
             var end = StayAtJumps(NearestTo(highlight.Seconds));
             var length = HighlightRules.SecondsBefore(highlight.Kind) + HighlightRules.SecondsAfter(highlight.Kind);
-            begin = Mathf.Max(moment[0].Seconds, Mathf.Min(begin, end - length));
+            begin = Mathf.Max(moment[0].Seconds + SecondsToEvenOut, Mathf.Min(begin, end - length));
             var seen = Enumerable.Range(0, moment.Length).Where(i => moment[i].Seconds >= begin - SecondsToEvenOut && moment[i].Seconds <= begin + length).ToArray();
             moment = seen.Select(i => moment[i]).ToArray();
             shots = EvenOut(seen.Select(i => shots[i]).ToArray());
@@ -97,7 +99,7 @@ namespace Bumpolino.Presentation
             if (highlight.Kind == HighlightKind.Goal && arena) heading = Quaternion.LookRotation(Vector3.right * Mathf.Sign(arena.Middle.x - highlight.Place.x));
             var best = float.PositiveInfinity;
             for (var direction = 0; direction < Directions; direction++)
-                foreach (var distance in highlight.Kind == HighlightKind.Goal ? DistancesToGoal : Distances)
+                foreach (var distance in highlight.Kind switch { HighlightKind.Goal => DistancesToGoal, HighlightKind.EjectorSeat => DistancesToSeat, _ => Distances })
                     foreach (var height in Heights)
                     {
                         var angle = direction * 360f / Directions;
@@ -150,7 +152,7 @@ namespace Bumpolino.Presentation
         static bool HasJumped(Shot shot, Shot other)
         {
             var farthest = FarthestShake + FastestMove * Mathf.Abs(shot.Seconds - other.Seconds);
-            return shot.Points.Length != other.Points.Length || shot.Points.Where((point, i) => Vector3.Distance(point, other.Points[i]) > farthest).Any();
+            return Vector3.Distance(shot.Place, other.Place) > farthest || Vector3.Distance(shot.Driver, other.Driver) > farthest;
         }
 
         int NearestTo(float seconds)
@@ -168,16 +170,22 @@ namespace Bumpolino.Presentation
         {
             var points = new List<Vector3>();
             var vehicle = VehicleOf(highlight, moment);
+            var (place, driver) = (Vector3.zero, Vector3.zero);
             foreach (var recorded in frame.Vehicles)
             {
                 if (recorded.Vehicle != vehicle) continue;
                 if (!recorded.IsOut || highlight.Kind != HighlightKind.EjectorSeat) points.Add(recorded.Place);
                 points.Add(recorded.Driver);
+                (place, driver) = (recorded.Place, recorded.Driver);
             }
-            if (highlight.Kind == HighlightKind.Goal && frame.Ball is { } ball) points = new List<Vector3> { ball, Vector3.Lerp(ball, PlaceOf(highlight), 0.5f) };
+            if (highlight.Kind == HighlightKind.Goal && frame.Ball is { } ball)
+            {
+                points = new List<Vector3> { ball, Vector3.Lerp(ball, PlaceOf(highlight), 0.5f) };
+                place = driver = ball;
+            }
             if (points.Count == 0) points.Add(PlaceOf(highlight));
             var middle = points.Aggregate((sum, point) => sum + point) / points.Count;
-            return new Shot { Seconds = frame.Seconds, Middle = middle, Extent = points.Max(point => Vector3.Distance(point, middle)), Points = points.ToArray() };
+            return new Shot { Seconds = frame.Seconds, Middle = middle, Extent = points.Max(point => Vector3.Distance(point, middle)), Points = points.ToArray(), Place = place, Driver = driver };
         }
 
         static Vector3 PlaceOf(Highlight highlight) => new Vector3(highlight.Place.x, highlight.Place.y, highlight.Place.z);
@@ -191,7 +199,9 @@ namespace Bumpolino.Presentation
 
         static Shot[] EvenOut(Shot[] shots) => shots.Select(shot =>
         {
-            var around = shots.Where(other => Mathf.Abs(other.Seconds - shot.Seconds) <= SecondsToEvenOut).ToArray();
+            // The same to both sides, so that it stays in the middle also at the beginning and at the end.
+            var reach = Mathf.Min(SecondsToEvenOut, shot.Seconds - shots[0].Seconds, shots[^1].Seconds - shot.Seconds) + 0.001f;
+            var around = shots.Where(other => Mathf.Abs(other.Seconds - shot.Seconds) <= reach).ToArray();
             shot.Middle = around.Aggregate(Vector3.zero, (sum, other) => sum + other.Middle) / around.Length;
             shot.Extent = around.Average(other => other.Extent);
             return shot;
@@ -212,11 +222,13 @@ namespace Bumpolino.Presentation
                 {
                     if (IsHidden(place, point, moment[i])) cost += 10f / Samples / shots[i].Points.Length;
                     if (Vector3.Angle(way, point - place) > half) cost += 5f / Samples / shots[i].Points.Length;
+                    if (surroundings.IsHidden(place, point + aside)) cost += 2f / Samples / shots[i].Points.Length;
+                    if (surroundings.IsHidden(place, point - aside)) cost += 2f / Samples / shots[i].Points.Length;
                 }
-                foreach (var beside in new[] { aside, -aside })
-                    if (surroundings.IsHidden(place, shots[i].Middle + beside)) cost += 1.5f / Samples;
                 foreach (var vehicle in moment[i].Vehicles)
                     if (!vehicle.IsOut && Vector3.Distance(vehicle.Place, place) < RoomToVehicles) cost += 3f;
+                foreach (var (middle, radius) in moment[i].Obstacles)
+                    if (Vector3.Distance(middle, place) < radius + RoomToObstacles) cost += 3f;
             }
             return cost;
         }
@@ -225,13 +237,20 @@ namespace Bumpolino.Presentation
         {
             var way = to - from;
             if (surroundings.IsHidden(from, to)) return true;
+            foreach (var (middle, radius) in frame.Obstacles)
+                if (IsBetween(middle, radius)) return true;
             foreach (var vehicle in frame.Vehicles)
             {
                 if (vehicle.IsOut || Vector3.Distance(vehicle.Place, to) < 2f * RadiusOfVehicle) continue;
-                var along = Mathf.Clamp(Vector3.Dot(vehicle.Place - from, way.normalized), 0f, way.magnitude);
-                if (Vector3.Distance(from + way.normalized * along, vehicle.Place) < RadiusOfVehicle * vehicle.Size) return true;
+                if (IsBetween(vehicle.Place, RadiusOfVehicle * vehicle.Size)) return true;
             }
             return false;
+
+            bool IsBetween(Vector3 middle, float radius)
+            {
+                var along = Mathf.Clamp(Vector3.Dot(middle - from, way.normalized), 0f, way.magnitude);
+                return Vector3.Distance(from + way.normalized * along, middle) < radius;
+            }
         }
 
         struct Shot
@@ -245,6 +264,9 @@ namespace Bumpolino.Presentation
             public float Extent;
 
             public Vector3[] Points;
+
+            /// <summary>Of the Vehicle and its Driver, or both times that of the Ball.</summary>
+            public Vector3 Place, Driver;
         }
     }
 }

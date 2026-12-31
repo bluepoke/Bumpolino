@@ -24,6 +24,9 @@ namespace Bumpolino.Presentation
         public readonly List<Shine> Lights = new List<Shine>();
         public readonly List<RecordedVehicle> Vehicles = new List<RecordedVehicle>();
 
+        /// <summary>The Obstacles, each as a ball of about the same size.</summary>
+        public readonly List<(Vector3 middle, float radius)> Obstacles = new List<(Vector3, float)>();
+
         /// <summary>That were let out since the frame before. Of a system that is only there for the Highlights.</summary>
         public readonly List<(ParticleSystem what, ParticleSystem.EmitParams how)> Particles = new List<(ParticleSystem, ParticleSystem.EmitParams)>();
 
@@ -42,6 +45,7 @@ namespace Bumpolino.Presentation
             Lines.Clear();
             Lights.Clear();
             Vehicles.Clear();
+            Obstacles.Clear();
             Particles.Clear();
             Sounds.Clear();
             Loops.Clear();

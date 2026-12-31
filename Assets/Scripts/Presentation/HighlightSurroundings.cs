@@ -53,7 +53,7 @@ namespace Bumpolino.Presentation
                 if (known.Contains(shown) || !shown.enabled || !shown.bounds.Intersects(near) || Mathf.Max(shown.bounds.size.x, shown.bounds.size.z) > LargestThing) continue;
                 if (!shown.TryGetComponent<MeshFilter>(out var filter) || filter.sharedMesh is not { isReadable: true } mesh || mesh.vertexCount == 0) continue;
                 known.Add(shown);
-                if (shown.sharedMaterials.All(material => !material || material.renderQueue >= FirstTransparentQueue)) continue;
+                if (!shown.GetComponentInParent<RoofLook>() && shown.sharedMaterials.All(material => !material || material.renderQueue >= FirstTransparentQueue)) continue;
                 var copy = new GameObject(shown.name);
                 SceneManager.MoveGameObjectToScene(copy, scene);
                 copy.transform.SetPositionAndRotation(shown.transform.position, shown.transform.rotation);
