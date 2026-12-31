@@ -41,7 +41,7 @@ namespace Bumpolino.Tests
             Object.FindAnyObjectByType<LocalPlayers>().Join(new ScriptedControls());
 
             var (limped, refuelled, resets) = (new HashSet<Vehicle>(), new HashSet<Vehicle>(), 0);
-            var places = new Dictionary<Vehicle, Vector3>();
+            var places = new Dictionary<Vehicle, (Vector3 place, int swaps)>();
             var movedAt = new Dictionary<Vehicle, (Vector3 place, float time)>();
             var longestStop = 0f;
             var start = 0f;
@@ -56,13 +56,14 @@ namespace Bumpolino.Tests
                 {
                     if (race.ProgressOf(vehicle).IsLimping) limped.Add(vehicle);
                     if (track.IsInRefuellingBay(vehicle.transform.position)) refuelled.Add(vehicle);
-                    // Farther than it can drive in that time.
-                    if (places.TryGetValue(vehicle, out var last) && Vector3.Distance(last, vehicle.transform.position) > 12f)
+                    // Farther than it can drive in that time. A Swap takes it as far.
+                    var swaps = vehicle.GetComponent<PowerUps>().State.Swaps;
+                    if (places.TryGetValue(vehicle, out var last) && last.swaps == swaps && Vector3.Distance(last.place, vehicle.transform.position) > 12f)
                     {
                         resets++;
-                        TestContext.WriteLine($"Reset from {track.NearestPoint(last)} m, {last}");
+                        TestContext.WriteLine($"Reset from {track.NearestPoint(last.place)} m, {last.place}");
                     }
-                    places[vehicle] = vehicle.transform.position;
+                    places[vehicle] = (vehicle.transform.position, swaps);
                     if (!race.Clock.IsRunning || !movedAt.TryGetValue(vehicle, out var moved) || Vector3.Distance(moved.place, vehicle.transform.position) > 5f)
                         movedAt[vehicle] = (vehicle.transform.position, Time.time);
                     else longestStop = Mathf.Max(longestStop, Time.time - moved.time);
