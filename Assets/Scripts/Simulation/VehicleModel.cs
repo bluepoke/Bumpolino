@@ -30,7 +30,8 @@ namespace Bumpolino.Simulation
         [SerializeField, Tooltip("m from the middle of the Vehicle. Only if it has a chimney")] Vector3 chimneyTip;
         [SerializeField, Tooltip("Goes round and round as long as it has a Turbo. None for most")] AudioClip turboSound;
         [SerializeField, Tooltip("A huge ice cream cone wobbles on its roof")] bool hasIceCreamCone;
-        [SerializeField, Tooltip("Those on the left and those on the right, which flash in turn during a Turbo. None for no blue lights")] Mesh[] blueLights = { };
+        [SerializeField, Tooltip("Those on the left and those on the right, which flash in turn. None for no blue lights")] Mesh[] blueLights = { };
+        [SerializeField, Tooltip("Those of each colour, which swell and fade in turn. None for no coloured lights")] Mesh[] colouredLights = { };
 
         public VehicleStats Stats => stats;
 
@@ -58,7 +59,7 @@ namespace Bumpolino.Simulation
         /// <summary>A huge ice cream cone wobbles on its roof.</summary>
         public bool HasIceCreamCone => hasIceCreamCone;
 
-        /// <summary>Has some that flash during a Turbo.</summary>
+        /// <summary>Has some that flash.</summary>
         public bool HasBlueLights => blueLights.Length > 0;
 
         public IReadOnlyList<Mesh> Parts => parts;
@@ -66,6 +67,13 @@ namespace Bumpolino.Simulation
         /// <param name="side">0 for those on the left, 1 for those on the right.</param>
         /// <returns>Null if it has none.</returns>
         public Mesh BlueLightsOn(int side) => HasBlueLights ? blueLights[side] : null;
+
+        /// <summary>Has some that swell and fade.</summary>
+        public bool HasColouredLights => colouredLights.Length > 0;
+
+        /// <param name="colour">From 0, in the order of the Vehicle prefab.</param>
+        /// <returns>Null if it has none.</returns>
+        public Mesh ColouredLightsOf(int colour) => HasColouredLights ? colouredLights[colour] : null;
 
         public Material Paint => paint;
 

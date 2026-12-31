@@ -25,6 +25,7 @@ MonoBehaviour:
   - {fileID: 6260056643149591426, guid: 0b73cb7a2bcfd294b9b7b783756dc365, type: 2}
   paint: {fileID: 2100000, guid: e7df7bd6294860c408b1b40bf1c74ec0, type: 2}
   roof: {fileID: 2100000, guid: f964fa289f1091d4b90cea74f5b7fccb, type: 2}
+  whiteParts: {fileID: 0}
   tyre: {fileID: -1320170084340178217, guid: 0b73cb7a2bcfd294b9b7b783756dc365, type: 2}
   rim: {fileID: -9061181598748077154, guid: 0b73cb7a2bcfd294b9b7b783756dc365, type: 2}
   wheelRadius: 0.45
@@ -40,3 +41,8 @@ MonoBehaviour:
   chimneyTip: {x: 0, y: 0, z: 0}
   turboSound: {fileID: 8300000, guid: 355c9e0ce6d24eb4931b260cce6b6663, type: 3}
   hasIceCreamCone: 1
+  blueLights: []
+  colouredLights:
+  - {fileID: 1149721968781010016, guid: 0b73cb7a2bcfd294b9b7b783756dc365, type: 2}
+  - {fileID: 7329436825733327354, guid: 0b73cb7a2bcfd294b9b7b783756dc365, type: 2}
+  - {fileID: 6412700322305678125, guid: 0b73cb7a2bcfd294b9b7b783756dc365, type: 2}
