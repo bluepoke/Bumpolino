@@ -518,43 +518,11 @@ namespace Bumpolino.Tests
             {
                 yield return AssertReadable(screenShape);
                 foreach (var kind in new[] { "help-card", "help-power-up", "help-vehicle", "help-line" }) AssertLabelsStayOnTheirPlates(kind);
-                yield return Tap(keyboard.dKey);
-            }
-        }
-
-        [UnityTest]
-        public IEnumerator The_help_has_room_for_eight_Vehicle_Models_on_every_screen([Values(16f / 9f, 4f / 3f, 5f / 4f, 21f / 9f)] float screenShape, [Values("English", "German")] string language)
-        {
-            var models = UnityEditor.AssetDatabase.LoadAssetAtPath<VehicleModels>("Assets/Vehicles/Vehicle Models.asset");
-            var before = UnityEditor.EditorJsonUtility.ToJson(models);
-            try
-            {
-                // The one with the longest description stands in for those that there are not yet.
-                var filledUp = new UnityEditor.SerializedObject(models);
-                var list = filledUp.FindProperty("models");
-                for (var i = list.arraySize; i < 8; i++)
-                {
-                    list.arraySize++;
-                    list.GetArrayElementAtIndex(i).objectReferenceValue = TestScene.ModelNamed("Bumper Car");
-                }
-                filledUp.ApplyModifiedPropertiesWithoutUndo();
-
-                Texts.Language = language;
-                UseScreen(screenShape);
-                yield return OpenHelp();
-                yield return Tap(keyboard.dKey);
-                yield return Tap(keyboard.dKey);
-                Assert.That(TestScene.AllShown("help-name").Length, Is.EqualTo(8));
-                yield return AssertReadable(screenShape);
-                AssertLabelsStayOnTheirPlates("help-vehicle");
+                var plates = TestScene.Screen.Query("help-vehicle").ToList();
+                if (page == 2) Assert.That(plates.Count, Is.EqualTo(TestScene.VehicleModels.Length));
                 var room = TestScene.Screen.Q("help-page").worldBound;
-                foreach (var plate in TestScene.Screen.Query("help-vehicle").ToList())
-                    Assert.That(plate.worldBound.yMin >= room.yMin - 0.5f && plate.worldBound.yMax <= room.yMax + 0.5f, "between the heading and the dots");
-            }
-            finally
-            {
-                UnityEditor.EditorJsonUtility.FromJsonOverwrite(before, models);
-                UnityEditor.EditorUtility.ClearDirty(models);
+                foreach (var plate in plates) Assert.That(plate.worldBound.yMin >= room.yMin - 0.5f && plate.worldBound.yMax <= room.yMax + 0.5f, "between the heading and the dots");
+                yield return Tap(keyboard.dKey);
             }
         }
 

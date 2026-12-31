@@ -244,19 +244,8 @@ namespace Bumpolino.Tests
         {
             yield return TestScene.Load(scene);
             var vehicle = TestScene.Join();
-            var powerUps = vehicle.GetComponent<PowerUps>();
-            var crate = Object.FindAnyObjectByType<PowerUpCrate>();
             Random.InitState(1);
-            var found = new HashSet<PowerUp>();
-            for (var i = 0; i < 150; i++)
-            {
-                for (var seconds = 0f; !crate.IsThere && seconds < 20f; seconds += TestScene.DeltaTime) crate.Step(TestScene.DeltaTime);
-                crate.Step(TestScene.DeltaTime);
-                powerUps.Accept(default);
-                TestScene.Place(vehicle, crate.transform.position, heading: 0f);
-                crate.Step(TestScene.DeltaTime);
-                found.Add(powerUps.State.Carried);
-            }
+            var found = TestScene.FoundIn(Object.FindAnyObjectByType<PowerUpCrate>(), vehicle, 150).Distinct();
             var expected = System.Enum.GetValues(typeof(PowerUp)).Cast<PowerUp>().Where(kind => kind != PowerUp.None && (kind != PowerUp.Swap || scene == "RaceCircuit"));
             Assert.That(found, Is.EquivalentTo(expected));
         }

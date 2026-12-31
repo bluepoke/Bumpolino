@@ -1,7 +1,10 @@
 using System.Collections;
+using System.Collections.Generic;
 using System.Linq;
 using Bumpolino.Controls;
+using Bumpolino.Rules;
 using Bumpolino.Simulation;
+using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -96,6 +99,51 @@ namespace Bumpolino.Tests
         {
             var pose = track.PoseAt(metres, 0f);
             Place(vehicle, pose.position + Vector3.up * (RideHeight + height), pose.rotation.eulerAngles.y + turnedBy);
+        }
+
+        /// <summary>
+        /// Carries them along the middle of the road to the finish line, one after the other, and a little beyond it. Hardly any
+        /// time passes meanwhile.
+        /// </summary>
+        public static void DriveLap(Race race, params Vehicle[] vehicles)
+        {
+            foreach (var vehicle in vehicles)
+            {
+                Drive(race, vehicle, -2, race.Track.CentreLine.Count + 3);
+                Assert.That(race.ProgressOf(vehicle).CheckpointsPassed % race.Track.Checkpoints.Count, Is.EqualTo(1), "over the finish line");
+            }
+        }
+
+        /// <summary>Carries it along the middle of the road.</summary>
+        /// <param name="from">Point of the middle of the road. Negative before the start line.</param>
+        public static void Drive(Race race, Vehicle vehicle, int from, int to)
+        {
+            var count = race.Track.CentreLine.Count;
+            for (var i = from; i <= to; i += 2)
+            {
+                PlaceOnRoad(race.Track, vehicle, (i + count) % count);
+                race.Step(0.0001f);
+            }
+        }
+
+        /// <summary>Puts a Vehicle into a crate over and over again.</summary>
+        /// <returns>What it has found, one after the other.</returns>
+        public static IReadOnlyList<PowerUp> FoundIn(PowerUpCrate crate, Vehicle vehicle, int times)
+        {
+            var powerUps = vehicle.GetComponent<PowerUps>();
+            var found = new List<PowerUp>();
+            for (var i = 0; i < times; i++)
+            {
+                for (var seconds = 0f; !crate.IsThere && seconds < 20f; seconds += DeltaTime) crate.Step(DeltaTime);
+                // Finds its first place.
+                crate.Step(DeltaTime);
+                powerUps.Accept(default);
+                Place(vehicle, crate.transform.position, heading: 0f);
+                crate.Step(DeltaTime);
+                Assert.That(powerUps.State.Carried, Is.Not.EqualTo(PowerUp.None));
+                found.Add(powerUps.State.Carried);
+            }
+            return found;
         }
 
         /// <summary>Puts it there at rest.</summary>

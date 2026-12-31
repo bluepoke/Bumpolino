@@ -378,16 +378,6 @@ namespace Bumpolino.Tests
             for (var i = 0; i < Mathf.RoundToInt(seconds / TestScene.DeltaTime); i++) Step(vehicle, default);
         }
 
-        /// <summary>Carries them along the middle of the road to the finish line, one after the other, and a little beyond it.</summary>
-        void DriveLap(params Vehicle[] vehicles)
-        {
-            var count = track.CentreLine.Count;
-            foreach (var vehicle in vehicles)
-                for (var i = -2; i <= count + 3; i += 2)
-                {
-                    TestScene.PlaceOnRoad(track, vehicle, (i + count) % count);
-                    race.Step(0.0001f);
-                }
-        }
+        void DriveLap(params Vehicle[] vehicles) => TestScene.DriveLap(race, vehicles);
     }
 }

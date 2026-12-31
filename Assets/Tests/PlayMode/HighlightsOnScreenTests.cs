@@ -221,11 +221,7 @@ namespace Bumpolino.Tests
         {
             yield return Load(isKnockout: true);
             var loser = race.Standings.First(other => other != vehicle);
-            for (var i = -1; i <= race.Track.CentreLine.Count + 1; i++)
-            {
-                TestScene.PlaceOnRoad(race.Track, vehicle, (i + race.Track.CentreLine.Count) % race.Track.CentreLine.Count);
-                race.Step(0.0001f);
-            }
+            TestScene.DriveLap(race, vehicle);
             for (var seconds = 0f; !AreShown && seconds < 5f; seconds += TestScene.DeltaTime) yield return Drive(TestScene.DeltaTime);
             Assert.That(loser.IsOut, Is.True);
             Assert.That(AreShown, Is.True);
@@ -323,12 +319,7 @@ namespace Bumpolino.Tests
         /// <summary>Carries the first one over the line. The other one doesn't get there in time.</summary>
         IEnumerator EndRace()
         {
-            var (track, winner) = (race.Track, race.Standings[0]);
-            for (var i = -1; i <= track.CentreLine.Count + 1; i++)
-            {
-                TestScene.PlaceOnRoad(track, winner, (i + track.CentreLine.Count) % track.CentreLine.Count);
-                race.Step(0.0001f);
-            }
+            TestScene.DriveLap(race, race.Standings[0]);
             race.Step(TestScene.DeltaTime);
             race.Step(31f);
             race.Step(TestScene.DeltaTime);

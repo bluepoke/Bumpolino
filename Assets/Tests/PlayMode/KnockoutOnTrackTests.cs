@@ -345,15 +345,7 @@ namespace Bumpolino.Tests
 
         static string TextOfLast => TestScene.Screen.Q("last") is { } sign && TestScene.IsShown(sign) ? sign.Q<Label>().text : "";
 
-        /// <summary>Carries them along the middle of the road to the finish line, one after the other, and a little beyond it.</summary>
-        void DriveLap(params Vehicle[] vehicles)
-        {
-            foreach (var vehicle in vehicles)
-            {
-                Drive(vehicle, -2, track.CentreLine.Count + 3);
-                Assert.That(race.ProgressOf(vehicle).CheckpointsPassed % track.Checkpoints.Count, Is.EqualTo(1), "over the finish line");
-            }
-        }
+        void DriveLap(params Vehicle[] vehicles) => TestScene.DriveLap(race, vehicles);
 
         /// <summary>One has finished the lap. The other two are about to, one behind the other.</summary>
         (Vehicle second, Vehicle last) DriveLapExceptForTheEnd()
@@ -371,15 +363,6 @@ namespace Bumpolino.Tests
             return (second, last);
         }
 
-        /// <param name="from">Point of the middle of the road.</param>
-        void Drive(Vehicle vehicle, int from, int to)
-        {
-            var count = track.CentreLine.Count;
-            for (var i = from; i <= to; i += 2)
-            {
-                TestScene.PlaceOnRoad(track, vehicle, (i + count) % count);
-                race.Step(0.0001f);
-            }
-        }
+        void Drive(Vehicle vehicle, int from, int to) => TestScene.Drive(race, vehicle, from, to);
     }
 }

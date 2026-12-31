@@ -74,14 +74,7 @@ namespace Bumpolino.Tests
         /// <summary>How many out of 200 crates.</summary>
         int GoodOnes()
         {
-            var count = 0;
-            for (var i = 0; i < 200; i++)
-            {
-                Take();
-                SecondsUntilBack();
-                if (vehicle.GetComponent<PowerUps>().State.Carried is PowerUp.Turbo or PowerUp.GiantCar or PowerUp.BoxingGlove or PowerUp.Magnet or PowerUp.BeeSwarm or PowerUp.Swap) count++;
-            }
-            return count;
+            return TestScene.FoundIn(crate, vehicle, 200).Count(found => found is PowerUp.Turbo or PowerUp.GiantCar or PowerUp.BoxingGlove or PowerUp.Magnet or PowerUp.BeeSwarm or PowerUp.Swap);
         }
 
         void Take()

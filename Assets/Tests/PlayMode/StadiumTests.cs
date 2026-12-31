@@ -60,19 +60,8 @@ namespace Bumpolino.Tests
         public void No_crate_has_a_Magnet_a_Bee_Swarm_or_a_Swap_but_all_the_others_are_there()
         {
             var vehicle = Join(1)[0];
-            var powerUps = vehicle.GetComponent<PowerUps>();
-            var crate = Object.FindAnyObjectByType<PowerUpCrate>();
             Random.InitState(1);
-            var found = new HashSet<PowerUp>();
-            for (var i = 0; i < 120; i++)
-            {
-                for (var seconds = 0f; !crate.IsThere && seconds < 20f; seconds += TestScene.DeltaTime) crate.Step(TestScene.DeltaTime);
-                crate.Step(TestScene.DeltaTime);
-                powerUps.Accept(default);
-                TestScene.Place(vehicle, crate.transform.position, heading: 0f);
-                crate.Step(TestScene.DeltaTime);
-                found.Add(powerUps.State.Carried);
-            }
+            var found = TestScene.FoundIn(Object.FindAnyObjectByType<PowerUpCrate>(), vehicle, 120).Distinct();
             Assert.That(found, Is.EquivalentTo(new[] { PowerUp.Turbo, PowerUp.OilSlick, PowerUp.Shield, PowerUp.GiantCar, PowerUp.JumpSpring, PowerUp.BoxingGlove, PowerUp.ScareHorn }));
         }
 
