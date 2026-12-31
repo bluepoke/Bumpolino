@@ -182,11 +182,11 @@ namespace Bumpolino.Simulation
             }
         }
 
-        /// <summary>Whoever the bees would fly to. None if that is the Vehicle itself, or if nobody drives there.</summary>
+        /// <summary>Whoever the bees would fly to. None if that is the Vehicle itself, if nobody drives there, or as long as others are on their way there.</summary>
         internal PowerUps FirstOne()
         {
             var first = contest ? contest.First : null;
-            return first && first != vehicle && !first.IsDriverless ? first.GetComponent<PowerUps>() : null;
+            return first && first != vehicle && !first.IsDriverless && first.GetComponent<PowerUps>() is var one && !one.State.AreBeesComing ? one : null;
         }
 
         /// <summary>Whoever it could swap places with right now.</summary>

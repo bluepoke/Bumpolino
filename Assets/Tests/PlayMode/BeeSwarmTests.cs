@@ -49,6 +49,22 @@ namespace Bumpolino.Tests
         }
 
         [UnityTest]
+        public IEnumerator A_second_Bee_Swarm_is_kept_until_the_bees_of_the_first_one_have_arrived()
+        {
+            yield return LoadRace();
+            Use(vehicles[2]);
+            Use(vehicles[1]);
+            Assert.That(StateOf(vehicles[1]).Carried, Is.EqualTo(PowerUp.BeeSwarm));
+            Simulate(1.5f);
+            Assert.That(StateOf(vehicles[0]).HasBees, Is.True);
+            Simulate(2f);
+            Use(vehicles[1]);
+            Assert.That(StateOf(vehicles[1]).Carried, Is.EqualTo(PowerUp.None), "is used");
+            Simulate(2.5f);
+            Assert.That(StateOf(vehicles[0]).HasBees, Is.True, "for longer");
+        }
+
+        [UnityTest]
         public IEnumerator A_shield_that_is_still_there_when_the_bees_arrive_keeps_them_away()
         {
             yield return LoadRace();

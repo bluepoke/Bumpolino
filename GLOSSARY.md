@@ -305,7 +305,7 @@ A **Power-Up** that pulls the **Vehicle** up to the nearest one in front for a s
 _Avoid_: Tractor beam, grappling hook
 
 **Bee Swarm**:
-A **Power-Up** whose bees fly to whoever is first, or in a **Derby** to whoever has the most **Points**, and make the **Driver** wave both arms and steer restlessly for a while. A **Shield** keeps them away and a **Scare Horn** chases them off. Whoever is first keeps it. It is never a **Bump**.
+A **Power-Up** whose bees fly to whoever is first, or in a **Derby** to whoever has the most **Points**, and make the **Driver** wave both arms and steer restlessly for a while. A **Shield** keeps them away and a **Scare Horn** chases them off. Whoever is first keeps it, and so does everybody else while other bees are still on their way. It is never a **Bump**.
 _Avoid_: Bees, wasps, homing missile
 
 **Scare Horn**:
