@@ -7,7 +7,7 @@ using UnityEngine;
 
 namespace Bumpolino.Tests
 {
-    /// <summary>The shapes of everything that stands beside the road or lies on it.</summary>
+    /// <summary>The shapes of everything on the road and beside it.</summary>
     public class SceneryLookTests
     {
         // Lines of sight across a shape in each direction.
@@ -64,6 +64,15 @@ namespace Bumpolino.Tests
             {
                 foreach (var part in parts) Object.DestroyImmediate(part.gameObject);
             }
+        }
+
+        /// <summary>Without one nobody can say how bright it is there, and it flashes through the glow of the picture.</summary>
+        [Test]
+        public void Every_corner_of_a_shape_has_a_normal()
+        {
+            foreach (var file in Directory.GetFiles("Assets/Meshes", "*.asset"))
+                foreach (var mesh in AssetDatabase.LoadAllAssetsAtPath(file).OfType<Mesh>())
+                    Assert.That(mesh.normals.Count(normal => !(normal.sqrMagnitude > 0.5f)), Is.Zero, $"{mesh.name} in {file}");
         }
 
         static bool See(Vector3 from, Quaternion view, bool alsoBacks, out float distance)
