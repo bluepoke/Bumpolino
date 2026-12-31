@@ -775,6 +775,34 @@
     background-image: url("project://database/Assets/Textures/Awards/Own%20Goal%20Hero.png");
 }
 
+/* Instead of everything else. The picture stays free. */
+.highlights {
+    display: none;
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    align-items: center;
+    justify-content: space-between;
+    padding: 28px 0 20px 0;
+}
+
+.shows-highlights > .player-displays, .shows-highlights > .places, .shows-highlights > .start, .shows-highlights > .messages, .shows-highlights > .results {
+    opacity: 0;
+}
+
+/* Hides the cuts. */
+.highlights-curtain {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    opacity: 0;
+    background-color: black;
+}
+
 .what-next {
     position: absolute;
     bottom: 20px;

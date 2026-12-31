@@ -35,7 +35,7 @@ namespace Bumpolino.Presentation
         VisualElement list;
         Label goOn;
 
-        // On the clock of the Race, which goes on after its end.
+        // As long as the results could have been seen by then.
         float? ceremonySince;
         float shownSince;
         bool isDone;
@@ -62,7 +62,7 @@ namespace Bumpolino.Presentation
         void Update()
         {
             if (!IsAwaited || !SplitScreen.AreResultsDue(race)) return;
-            var now = race.Clock.SecondsInPhase;
+            var now = SplitScreen.SecondsOfResults(race);
             if (!IsShowing)
             {
                 if (!IsTimeToBegin(now)) return;

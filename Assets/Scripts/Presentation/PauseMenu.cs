@@ -66,8 +66,8 @@ namespace Bumpolino.Presentation
             if (isOpen && !isLeaving) Display();
         }
 
-        /// <summary>From the moment that everybody is on the Track until the results are there.</summary>
-        bool CanBeOpen => RaceSetup.Current is { IsForShow: false } && NetworkPlay.Together is not { IsTravelling: true } && !SplitScreen.AreResultsDue(race);
+        /// <summary>From the moment that everybody is on the Track until the Highlights or the results are there.</summary>
+        bool CanBeOpen => RaceSetup.Current is { IsForShow: false } && NetworkPlay.Together is not { IsTravelling: true } && !Highlights.AreShown && !SplitScreen.AreResultsDue(race);
 
         void Open()
         {

@@ -599,6 +599,7 @@ namespace Bumpolino.Tests
             yield return SetUp("Bots", "None");
             yield return SetUp("Refuelling", "Off");
             yield return SetUp("Screen shake", "Off");
+            yield return SetUp("Highlights", "Off");
             yield return SetUp("Music", "4");
             yield return SetUp("Sounds", "9");
             yield return SetUp("Resolution", "1280 × 720");
@@ -615,7 +616,7 @@ namespace Bumpolino.Tests
             yield return Tap(keyboard.spaceKey);
             Assert.That(LookOf(Vehicles()[0]), Is.EqualTo(chosen));
             yield return Tap(keyboard.spaceKey);
-            Assert.That(TestScene.AllShown("value"), Is.EqualTo(new[] { "< Rennen >", "< Aus >", "< Rennstrecke >", "< Zufällig >", "< 7 >", "< Keine >", "< Aus >", "< Aus >", "< 4 >", "< 9 >", "< 1280 × 720 >", "< Deutsch >" }));
+            Assert.That(TestScene.AllShown("value"), Is.EqualTo(new[] { "< Rennen >", "< Aus >", "< Rennstrecke >", "< Zufällig >", "< 7 >", "< Keine >", "< Aus >", "< Aus >", "< Aus >", "< 4 >", "< 9 >", "< 1280 × 720 >", "< Deutsch >" }));
         }
 
         [UnityTest]
@@ -1362,6 +1363,8 @@ namespace Bumpolino.Tests
             Assert.That(Selected, Is.EqualTo("Leave the LAN game"));
             yield return Tap(gamepads[0].dpad.up, gamepads[0].dpad.up, gamepads[0].dpad.right, gamepads[0].dpad.up, gamepads[0].dpad.right, gamepads[0].dpad.up, gamepads[0].dpad.left);
             Assert.That((ValueOf("Resolution"), ValueOf("Sounds"), ValueOf("Music")), Is.EqualTo(("< 1280 × 720 >", "< Off >", "< 7 >")));
+            yield return Tap(gamepads[0].dpad.up, gamepads[0].dpad.right);
+            Assert.That(ValueOf("Highlights"), Is.EqualTo("< Off >"));
             yield return Tap(gamepads[0].dpad.up, gamepads[0].dpad.right);
             Assert.That(ValueOf("Screen shake"), Is.EqualTo("< Off >"));
             yield return Tap(gamepads[0].dpad.up);

@@ -33,6 +33,7 @@ menu.shared-zoom = Gemeinsamer Zoom
 menu.split-screen = Geteilter Bildschirm
 menu.halves = Linke | rechte Hälfte
 menu.screen-shake = Bildschirmwackeln
+menu.highlights = Highlights
 menu.music = Musik
 menu.sounds = Geräusche
 menu.resolution = Auflösung
@@ -290,6 +291,9 @@ cup.winner = {0} gewinnt den Cup!
 cup.next = Nächstes Rennen
 cup.next-derby = Nächstes Derby
 cup.again = Neuer Cup
+
+highlights.heading = Highlights
+highlights.skip = Überspringen
 
 award.heading = Auszeichnungen
 award.continue = Weiter

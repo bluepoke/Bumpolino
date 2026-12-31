@@ -28,6 +28,11 @@
             <ui:VisualElement name="awards-list" class="awards-list" picking-mode="Ignore" />
             <ui:Label name="awards-continue" class="plate option" picking-mode="Ignore" />
         </ui:VisualElement>
+        <ui:VisualElement name="highlights" class="highlights" picking-mode="Ignore">
+            <ui:VisualElement name="highlights-curtain" class="highlights-curtain" picking-mode="Ignore" />
+            <ui:Label name="highlights-heading" class="heading" picking-mode="Ignore" />
+            <ui:Label name="highlights-skip" class="plate option selected" picking-mode="Ignore" />
+        </ui:VisualElement>
         <ui:VisualElement name="what-next" class="what-next" picking-mode="Ignore">
             <ui:Label name="again" class="plate option" picking-mode="Ignore" />
             <ui:Label name="menu" class="plate option" picking-mode="Ignore" />

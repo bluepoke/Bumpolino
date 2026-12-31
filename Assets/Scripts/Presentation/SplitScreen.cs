@@ -47,8 +47,11 @@ namespace Bumpolino.Presentation
         /// <summary>Whether any of the views shows from the front how somebody wins.</summary>
         public static bool IsFinishShown => Views.Any(view => view.Camera && view.Camera.TryGetComponent<FinishView>(out var finish) && finish.IsShowing);
 
-        /// <summary>Whether it is time for the results: the Race is over, and nobody sees the finish any more.</summary>
-        public static bool AreResultsDue(Contest race) => race.Clock.Phase == RacePhase.Over && !IsFinishShown;
+        /// <summary>Whether it is time for the results: the Race is over, and nobody sees the finish or the Highlights any more.</summary>
+        public static bool AreResultsDue(Contest race) => race.Clock.Phase == RacePhase.Over && !IsFinishShown && !Highlights.AreAwaited;
+
+        /// <summary>For how long the results could have been seen by now, on the clock of the Race. Means nothing before they are due.</summary>
+        public static float SecondsOfResults(Contest race) => race.Clock.SecondsInPhase - Highlights.SecondsTaken;
 
         /// <summary>Where a Player on this PC looks.</summary>
         public static PlayerView ViewOf(Vehicle own) => Views.FirstOrDefault(view => view.Owner == own) ?? Views[0];
