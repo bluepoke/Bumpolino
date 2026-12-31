@@ -371,8 +371,13 @@ namespace Bumpolino.Tests
             Assert.That((autoball.TeamOf(players[1]), autoball.PlayerNumberOf(players[1])), Is.EqualTo((Team.Stripes, (int?)2)));
             // Nothing is in its way.
             players[0].PlaceAt(autoball.Arena.Inside(autoball.Arena.Middle + new Vector3(-99f, 0.75f, -99f), 3f), Quaternion.identity);
-            yield return WaitUntil(() => autoball.Game.GoalsOfStripes == 1, 60f);
-            Assert.That(autoball.ScoreOf(players[1]).Goals, Is.EqualTo(1), "for its own Team, and nobody defends the other Goal");
+            // A clear shot, as a Bot alone can take minutes for a Goal from anywhere.
+            var toGoal = Vector3.ProjectOnPlane(autoball.GoalOf(Team.Dots) - autoball.Arena.Middle, Vector3.up).normalized;
+            var shot = autoball.GoalOf(Team.Dots) - toGoal * 12f;
+            autoball.Ball.PlaceAt(shot, 0f);
+            players[1].PlaceAt(new Vector3(shot.x, autoball.Arena.Middle.y + 0.75f, shot.z) - toGoal * 12f, Quaternion.LookRotation(toGoal));
+            yield return WaitUntil(() => autoball.Game.GoalsOfStripes == 1, 10f);
+            Assert.That(autoball.ScoreOf(players[1]).Goals, Is.EqualTo(1), "for its own Team");
 
             IEnumerator ChangeTeamOf(int player)
             {
