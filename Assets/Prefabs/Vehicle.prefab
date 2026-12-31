@@ -4718,7 +4718,6 @@ GameObject:
   - component: {fileID: 7077246966600909152}
   - component: {fileID: 5963544355070279295}
   - component: {fileID: 1130196334853967162}
-  - component: {fileID: 4729715496452319005}
   - component: {fileID: 3203957870692769005}
   - component: {fileID: 5668663108179660624}
   - component: {fileID: 62863104164820116}
@@ -4973,18 +4972,6 @@ MonoBehaviour:
   driver: {fileID: 3622650549165747239}
   iceCreamCone: {fileID: 6027967876244859459}
 --- !u!114 &1130196334853967162
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7074496503779627857}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 1bc776441191be44aaa70b423c86dcbf, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Bumpolino.Simulation::Bumpolino.Simulation.Ejection
---- !u!114 &4729715496452319005
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
