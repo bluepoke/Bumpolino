@@ -317,7 +317,7 @@ namespace Bumpolino.Tests
             bots.Choice = (BotChoice)level;
             while (autoball.HasRoom) bots.TakePlaces(1);
             Assert.That(bots.Vehicles.Count, Is.EqualTo(6));
-            var (crashes, longestRest, movedAt, place) = (0, 0f, 0f, Vector3.zero);
+            var (crashes, longestRest) = (0, 0f);
             foreach (var vehicle in bots.Vehicles) vehicle.GetComponent<BumpCounter>().Crashed += _ => crashes++;
 
             // Steps are as long as ever, but many of them make up a frame.
@@ -326,15 +326,14 @@ namespace Bumpolino.Tests
             {
                 Assert.That(Time.time, Is.LessThan(giveUp), "takes too long");
                 yield return null;
-                var now = autoball.Ball.Body.position;
-                if (Vector3.Distance(now, place) > 1f || autoball.Game.Stage != AutoballStage.Playing || !autoball.Clock.IsRunning) (place, movedAt) = (now, Time.time);
-                longestRest = Mathf.Max(longestRest, Time.time - movedAt);
+                // As the rule measures it, which only counts once somebody has touched the Ball.
+                longestRest = Mathf.Max(longestRest, autoball.Ball.SecondsStanding);
             }
             var game = autoball.Game;
             TestContext.WriteLine($"{level}: {game.GoalsOfStripes} : {game.GoalsOfDots} in {game.SecondsPlayed:F0} s, own Goals {autoball.Standings.Sum(vehicle => autoball.ScoreOf(vehicle).OwnGoals)}, {crashes} Crashes, longest rest {longestRest:F1} s");
             Assert.That(game.GoalsOfStripes + game.GoalsOfDots, Is.GreaterThan(0));
             Assert.That(autoball.Standings.Sum(vehicle => autoball.ScoreOf(vehicle).Goals + autoball.ScoreOf(vehicle).OwnGoals), Is.EqualTo(game.GoalsOfStripes + game.GoalsOfDots), "each of them belongs to somebody");
-            Assert.That(longestRest, Is.LessThan(5.5f));
+            Assert.That(longestRest, Is.LessThan(5.1f), "it comes back to the middle then");
         }
 
         float MetresToBall(Vehicle vehicle) => Vector3.Distance(vehicle.transform.position, ball.transform.position);
