@@ -105,7 +105,7 @@ namespace Bumpolino.Tests
             if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null) Assert.Ignore("Nothing is drawn without a graphics card.");
             yield return Load(WeatherChoice.Night);
             // Two rows across the start, so that all of them are in the picture.
-            for (var i = 0; i < Contest.StartPlaces; i++) TestScene.JoinFromElsewhere(contest);
+            while (contest.HasRoom) TestScene.JoinFromElsewhere(contest);
             yield return null;
             foreach (var lamp in Object.FindObjectsByType<Light>().Where(light => light.type != LightType.Directional)) lamp.gameObject.SetActive(false);
 
