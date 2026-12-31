@@ -105,7 +105,7 @@ Shader "Bumpolino/Sea"
                 if (_Flow > 0) place = 1.5 * float2(input.course.x, 0.55 * (input.course.y - _Flow * _Time.y));
                 float height = Height(place);
                 float2 slope = float2(Height(place + float2(0.3, 0)), Height(place + float2(0, 0.3))) - height;
-                if (_Wetness > 0) slope += 0.12 * (SlopeOfDrops(input.positionWS.xz, 0.9) + SlopeOfDrops(input.positionWS.xz + 31.7, 1.3));
+                if (_Wetness > 0) slope += 0.12 * SlopeOfRain(input.positionWS.xz, 0.9);
                 half3 normal = normalize(half3(-slope.x, _WaveSteepness > 0 ? 0.3 / (_WaveSteepness * 4) : 1, -slope.y));
                 half3 view = GetWorldSpaceNormalizeViewDir(input.positionWS);
 

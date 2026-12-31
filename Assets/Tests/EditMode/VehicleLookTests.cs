@@ -50,6 +50,15 @@ namespace Bumpolino.Tests
         }
 
         [Test]
+        public void Only_what_is_at_the_front_or_the_rear_shines_at_night()
+        {
+            var lamps = vehicle.transform.Find("Look/Lamps").GetComponent<MeshFilter>().sharedMesh;
+            // The sports car has none.
+            if (!lamps) return;
+            Assert.That(lamps.vertices.Min(corner => Mathf.Abs(corner.z)), Is.GreaterThan(0.5f));
+        }
+
+        [Test]
         public void The_roof_is_open_above_the_Driver()
         {
             var driver = vehicle.transform.Find("Look/Driver");

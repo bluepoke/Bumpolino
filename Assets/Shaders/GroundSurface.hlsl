@@ -15,7 +15,8 @@ struct Varyings
 
 float Hash(float2 cell)
 {
-    float3 p = frac(float3(cell.xyx) * 0.1031);
+    // Otherwise the same corner of two squares can differ in the last digit, and a hard edge shows between them.
+    precise float3 p = frac(float3(cell.xyx) * 0.1031);
     p += dot(p, p.yzx + 33.33);
     return frac((p.x + p.y) * p.z);
 }
@@ -84,12 +85,15 @@ Varyings Vertex(Attributes input)
 half3 Shining(half3 colour, Varyings input, half3 normal, half3 view)
 {
     float2 place = input.positionWS.xz;
-    float2 drops = SlopeOfDrops(place, 0.9) + SlopeOfDrops(place + 31.7, 1.3);
-    half film = _ShineInRain * _Wetness * lerp(0.3, 1, smoothstep(0.35, 0.65, FractalNoise(place / 6 + 9.1))) * smoothstep(0.7, 0.9, normal.y);
+    float2 drops = SlopeOfRain(place, 0.8);
+    half film = _ShineInRain * _Wetness * lerp(0.15, 1, smoothstep(0.32, 0.68, FractalNoise(place / 5 + 9.1))) * smoothstep(0.7, 0.9, normal.y);
     // As if all of it was level. The normals of the road have a step where its slope changes, and so would the mirrored sky.
     half3 level = normalize(half3(-drops.x * 0.35, 1, -drops.y * 0.35));
     half3 mirrored = reflect(-view, level);
-    half clouds = smoothstep(0.42, 0.7, Noise(mirrored.xz / max(mirrored.y, 0.2) * 5 + place * 0.05));
+    // Noise bends the clouds and frays them, otherwise they would look like rows of rectangles.
+    float2 above = mirrored.xz / max(mirrored.y, 0.2) * 3 + place * 0.05;
+    above += 0.5 * float2(Noise(above * 1.3 + 4.7), Noise(above * 1.3 + 23.1));
+    half clouds = smoothstep(0.36, 0.68, FractalNoise(above));
     half glancing = pow(1 - saturate(dot(level, view)), 4);
     return lerp(colour, lerp(RainySky, RainyClouds, clouds), film * saturate(0.1 + 0.22 * clouds + 0.7 * glancing));
 }

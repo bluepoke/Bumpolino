@@ -108,7 +108,7 @@ Shader "Bumpolino/Puddle"
                     float height = wave.w * _WaveHeight * exp(-1.1 * wave.z) * exp(-beyondCrest * beyondCrest * 9);
                     slope += away / max(distance, 0.05) * height * sin(beyondCrest * 14);
                 }
-                if (_Wetness > 0) slope += 0.5 * (SlopeOfDrops(place, 0.7) + SlopeOfDrops(place + 31.7, 1.1));
+                if (_Wetness > 0) slope += 0.5 * SlopeOfRain(place, 0.7);
                 return slope;
             }
 
