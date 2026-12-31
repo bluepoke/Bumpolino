@@ -1,0 +1,42 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 75de513b8b6b241428a49b02f0fb2ae9, type: 3}
+  m_Name: Ice Cream Van
+  m_EditorClassIdentifier: Bumpolino.Simulation::Bumpolino.Simulation.VehicleModel
+  stats: {fileID: 11400000, guid: 0f8b61cadbda70d4097791205774b4ed, type: 2}
+  parts:
+  - {fileID: 4300000, guid: 0b73cb7a2bcfd294b9b7b783756dc365, type: 2}
+  - {fileID: -4535874473627226936, guid: 0b73cb7a2bcfd294b9b7b783756dc365, type: 2}
+  - {fileID: 873748520996779732, guid: 0b73cb7a2bcfd294b9b7b783756dc365, type: 2}
+  - {fileID: 8774362431186758326, guid: 0b73cb7a2bcfd294b9b7b783756dc365, type: 2}
+  - {fileID: 159942274989215893, guid: 0b73cb7a2bcfd294b9b7b783756dc365, type: 2}
+  - {fileID: -5350567289991088699, guid: 0b73cb7a2bcfd294b9b7b783756dc365, type: 2}
+  - {fileID: 2905487071702908277, guid: 0b73cb7a2bcfd294b9b7b783756dc365, type: 2}
+  - {fileID: -8875104788351366960, guid: 0b73cb7a2bcfd294b9b7b783756dc365, type: 2}
+  - {fileID: 6260056643149591426, guid: 0b73cb7a2bcfd294b9b7b783756dc365, type: 2}
+  paint: {fileID: 2100000, guid: e7df7bd6294860c408b1b40bf1c74ec0, type: 2}
+  roof: {fileID: 2100000, guid: f964fa289f1091d4b90cea74f5b7fccb, type: 2}
+  tyre: {fileID: -1320170084340178217, guid: 0b73cb7a2bcfd294b9b7b783756dc365, type: 2}
+  rim: {fileID: -9061181598748077154, guid: 0b73cb7a2bcfd294b9b7b783756dc365, type: 2}
+  wheelRadius: 0.45
+  rearTyre: {fileID: 0}
+  rearRim: {fileID: 0}
+  rearWheelRadius: 0.45
+  driverPlace: {x: -0.32, y: 0.42, z: 0.1}
+  enginePitch: 1.15
+  engineSound: {fileID: 0}
+  isElectric: 0
+  poleTip: {x: 0, y: 0, z: 0}
+  hasChimney: 0
+  chimneyTip: {x: 0, y: 0, z: 0}
+  turboSound: {fileID: 8300000, guid: 355c9e0ce6d24eb4931b260cce6b6663, type: 3}
+  hasIceCreamCone: 1

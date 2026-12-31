@@ -13,6 +13,7 @@ namespace Bumpolino.Presentation
         [SerializeField, Tooltip("On the left, on the right")] MeshFilter[] blueLights;
         [SerializeField] Renderer roof;
         [SerializeField] Transform driver;
+        [SerializeField, Tooltip("On the roof of the ice cream van")] GameObject iceCreamCone;
 
         Vehicle vehicle;
 
@@ -35,6 +36,7 @@ namespace Bumpolino.Presentation
             for (var i = 0; i < blueLights.Length; i++) blueLights[i].sharedMesh = model.BlueLightsOn(i);
             roof.sharedMaterial = model.Roof;
             driver.localPosition = model.DriverPlace;
+            iceCreamCone.SetActive(model.HasIceCreamCone);
             GetComponent<MarkerBearer>().Paint = model.Paint;
         }
     }
