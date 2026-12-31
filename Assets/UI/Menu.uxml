@@ -4,10 +4,16 @@
     <ui:VisualElement class="screen" picking-mode="Ignore">
         <ui:Label text="Bumpolino" name="title" class="title" picking-mode="Ignore" />
         <ui:Label name="game-title" class="title game-title" picking-mode="Ignore" />
+        <ui:VisualElement name="steps" class="steps" picking-mode="Ignore" />
+        <ui:VisualElement name="tiles" class="tiles" picking-mode="Ignore" />
         <ui:VisualElement name="player-page" class="player-page" picking-mode="Ignore" />
         <ui:VisualElement name="race-page" class="race-page" picking-mode="Ignore">
             <ui:Label name="notice" class="plate notice" picking-mode="Ignore" />
             <ui:VisualElement name="lobby" class="lobby" picking-mode="Ignore" />
+            <ui:VisualElement class="plate summary" picking-mode="Ignore">
+                <ui:Label name="summary-contest" class="summary-contest" picking-mode="Ignore" />
+                <ui:Label name="summary-options" class="summary-options" picking-mode="Ignore" />
+            </ui:VisualElement>
             <ui:VisualElement name="rows" class="rows" picking-mode="Ignore" />
         </ui:VisualElement>
         <ui:VisualElement name="help" class="help" picking-mode="Ignore" />

@@ -41,15 +41,26 @@ namespace Bumpolino.Controls
         }
 
         /// <summary>Does what was pressed in this frame.</summary>
-        public void Update()
+        /// <param name="canGoBack">Whether there is something to do before they choose. Then the first one goes back to it instead of leaving, and so does anybody as long as nobody plays yet.</param>
+        /// <returns>False if somebody goes back.</returns>
+        public bool Update(bool canGoBack)
         {
+
             // Whoever joins now begins to choose in the next frame.
             var before = players.ToArray();
+            if (canGoBack && before.Length == 0 && DeviceShare.Connected().Any(share => share.Pressed(MenuButton.Back))) return false;
             LetOthersJoin();
             // Until the end of this frame, so that the key that ends the name does nothing else.
             var typist = Typist;
             foreach (var player in before)
-                if (typist == null || player == typist || player.Share.Device != typist.Share.Device) Continue(player);
+            {
+                if (typist != null && player != typist && player.Share.Device == typist.Share.Device) continue;
+                var goesBack = canGoBack && player == before[0] && !player.IsReady && player.Naming == null && player.Share.Pressed(MenuButton.Back);
+                if (!goesBack) Continue(player);
+                // Somebody who is just entering a name can finish that first.
+                else if (players.All(other => other.Naming == null)) return false;
+            }
+            return true;
         }
 
         /// <summary>Whoever does not play yet joins by pressing a button.</summary>
@@ -67,6 +78,9 @@ namespace Bumpolino.Controls
             foreach (var player in players) player.IsReady = true;
         }
 #endif
+
+        /// <summary>Whoever plays with it does so no more.</summary>
+        public void Leave(DeviceShare share) => players.RemoveAll(player => player.Share.Equals(share));
 
         public void ThinkAgain()
         {

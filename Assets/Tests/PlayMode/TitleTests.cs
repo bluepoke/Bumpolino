@@ -116,7 +116,7 @@ namespace Bumpolino.Tests
             Assert.That(Object.FindObjectsByType<Race>(), Is.Empty);
             Assert.That(RaceSetup.Current, Is.Null);
             Assert.That(Object.FindObjectsByType<Vehicle>(), Is.Empty, "nobody has joined");
-            Assert.That(TestScene.AllShown("caption"), Is.Empty);
+            Assert.That(TestScene.AllShown("caption"), Has.Member("Race").And.Member("Quit"), "still on the first page");
             Assert.That(JsonUtility.ToJson(GameOptions.Load()), Is.EqualTo(before));
         }
 

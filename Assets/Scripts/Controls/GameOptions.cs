@@ -29,6 +29,7 @@ namespace Bumpolino.Controls
         // Named as in the options that are already saved.
         [SerializeField] BotChoice botLevel = BotChoice.Medium;
         [SerializeField] bool hasRefuelling = true;
+        [SerializeField] PlayedOn playedOn;
         [SerializeField] int musicVolume = 8;
         [SerializeField] int soundVolume = LoudestVolume;
         [SerializeField] string language = "";
@@ -81,6 +82,12 @@ namespace Bumpolino.Controls
             get => hasBots ? botLevel : (BotChoice?)null;
             set => (hasBots, botLevel) = (value != null, value ?? botLevel);
         }
+
+        /// <summary>Lets Bots in again, as strong as they were the last time.</summary>
+        public void LetBotsIn() => hasBots = true;
+
+        /// <summary>Whether this PC goes on to a network game after the choice of the Players.</summary>
+        public PlayedOn PlayedOn { get => playedOn; set => playedOn = value; }
 
         public bool HasRefuelling { get => hasRefuelling; set => hasRefuelling = value; }
 

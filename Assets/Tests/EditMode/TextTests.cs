@@ -58,7 +58,7 @@ namespace Bumpolino.Tests
         public void Every_kind_of_contest_has_a_name_and_can_be_started()
         {
             var kinds = System.Enum.GetNames(typeof(ContestKind));
-            Assert.That(kinds.SelectMany(kind => new[] { $"contest.{kind}", $"contest.{kind}.start", $"{kind.ToLowerInvariant()}.starts-in", $"{kind.ToLowerInvariant()}.again", $"{kind.ToLowerInvariant()}.restart" }), Is.SubsetOf(TextsIn("English").Keys));
+            Assert.That(kinds.SelectMany(kind => new[] { $"contest.{kind}", $"contest.{kind}.about", $"contest.{kind}.start", $"{kind.ToLowerInvariant()}.starts-in", $"{kind.ToLowerInvariant()}.again", $"{kind.ToLowerInvariant()}.restart" }), Is.SubsetOf(TextsIn("English").Keys));
         }
 
         [Test]

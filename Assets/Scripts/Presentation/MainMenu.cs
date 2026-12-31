@@ -22,6 +22,12 @@ namespace Bumpolino.Presentation
 
         static readonly BotChoice?[] BotChoices = { null, BotChoice.Easy, BotChoice.Medium, BotChoice.Hard, BotChoice.Mixed };
 
+        // With the picture of its tile.
+        static readonly (ContestKind kind, string picture)[] Contests =
+        {
+            (ContestKind.Race, "race-in-bend"), (ContestKind.Derby, "derby-crash"), (ContestKind.Autoball, "autoball-goal"), (ContestKind.Knockout, "knockout-ejector-seat")
+        };
+
         static readonly ContestKind[] ContestKinds = { ContestKind.Race, ContestKind.Derby, ContestKind.Autoball, ContestKind.Knockout };
         static readonly WeatherChoice[] WeatherChoices = { WeatherChoice.Sun, WeatherChoice.Rain, WeatherChoice.Night, WeatherChoice.Random };
 
@@ -38,11 +44,17 @@ namespace Bumpolino.Presentation
 
         readonly List<PlayerCard> cards = new List<PlayerCard>();
         readonly List<MenuRow> rows = new List<MenuRow>();
+        readonly List<MenuTile> contestTiles = new List<MenuTile>();
+        readonly List<MenuTile> smallTiles = new List<MenuTile>();
         readonly List<MenuRow> gameRows = new List<MenuRow>();
         GameOptions options;
         PlayerChoices choices;
         VisualElement playerPage;
         VisualElement racePage;
+        VisualElement tiles;
+        StepBar steps;
+        Label summary;
+        Label summaryOptions;
         Label title;
         Label gameTitle;
         Label hint;
@@ -50,6 +62,12 @@ namespace Bumpolino.Presentation
         Label end;
         LobbyDisplay lobby;
         HelpScreen help;
+        MenuTile lanTile;
+        MenuTile serverTile;
+        MenuTile preferencesTile;
+        MenuTile helpTile;
+        MenuRow goOn;
+        MenuRow letBotsIn;
         MenuRow start;
         MenuRow preferencesRow;
         MenuRow helpRow;
@@ -58,11 +76,13 @@ namespace Bumpolino.Presentation
         MenuRow gameName;
         MenuRow joinCode;
         MenuRow confirmGame;
-        MenuRow selected;
+        MenuEntry selected;
         OpenGame selectedGame;
-        bool isSettingUpRace;
         bool isTooFull;
         Page page;
+
+        // Where the Preferences or the help were opened.
+        Page opener;
 
         // Of a new game on the Server.
         string newName = "";
@@ -84,15 +104,35 @@ namespace Bumpolino.Presentation
         GameOptions Settled => NetworkPlay.Together?.Options ?? options;
 
         /// <summary>Whether the Players here can choose to have a Half of the screen each.</summary>
-        bool CanSplitScreen => ShowsOptions && choices.Players.Count == SplitScreen.Halves;
+        bool CanSplitScreen => page is Page.Start or Page.Lobby && choices.Players.Count == SplitScreen.Halves;
 
         /// <summary>Why the contest can't be started with those who are here. Null if it can.</summary>
-        StartProblem? StartProblem => ContestRules.ProblemWith(Settled.Contest,
-            NetworkPlay.Together is { } together ? together.Players.Select(player => player.Team ?? default).ToArray() : choices.Players.Select(player => player.Team).ToArray(), Settled.Bots != null);
+        StartProblem? StartProblem => ContestRules.ProblemWith(Settled.Contest, TeamsHere, Settled.Bots != null);
 
-        bool ShowsOptions => page == Page.Options;
+        /// <summary>Of all who are going to take part, on every PC.</summary>
+        Team[] TeamsHere => NetworkPlay.Together is { } together ? together.Players.Select(player => player.Team ?? default).ToArray() : choices.Players.Select(player => player.Team).ToArray();
+
+        /// <summary>What the contest will be like. In a network game everybody sees that.</summary>
+        bool ShowsOptions => page is Page.Options or Page.Lobby;
 
         bool ShowsPreferences => page == Page.Preferences;
+
+        /// <summary>Nobody has to play yet to do something there, and nobody joins by it.</summary>
+        bool IsForEverybody => page is Page.WaysToPlay or Page.Options or Page.Preferences or Page.Help;
+
+        /// <summary>What was chosen on the first page.</summary>
+        PlayedOn PlayedOn => Play ? options.PlayedOn : PlayedOn.ThisPC;
+
+        /// <summary>Where this PC goes on once everybody here is ready.</summary>
+        Page AfterPlayers => !IsAlone ? Page.Lobby : PlayedOn switch
+        {
+            PlayedOn.Lan => Page.LanGames,
+            PlayedOn.Server => Page.ServerGames,
+            _ => Page.Start
+        };
+
+        /// <summary>Whether only Bots are missing for the contest.</summary>
+        bool WouldBotsHelp => StartProblem != null && Settled.Bots == null && ContestRules.ProblemWith(Settled.Contest, TeamsHere, hasBots: true) == null;
 
         bool IsLookingForGames => page is Page.LanGames or Page.ServerGames;
 
@@ -115,6 +155,10 @@ namespace Bumpolino.Presentation
             var root = GetComponent<UIDocument>().rootVisualElement;
             playerPage = root.Q("player-page");
             racePage = root.Q("race-page");
+            tiles = root.Q("tiles");
+            steps = new StepBar(root.Q("steps"));
+            summary = root.Q<Label>("summary-contest");
+            summaryOptions = root.Q<Label>("summary-options");
             title = root.Q<Label>("title");
             gameTitle = root.Q<Label>("game-title");
             hint = root.Q<Label>("hint");
@@ -123,7 +167,11 @@ namespace Bumpolino.Presentation
             lobby = new LobbyDisplay(root.Q("lobby"), markers);
             help = new HelpScreen(root.Q("help"), actions, models);
             for (var i = 0; i < LocalPlayers.MostPlayers; i++) cards.Add(new PlayerCard(playerPage));
+            AddTiles();
             AddRows();
+            // Whoever comes from a network game stays in it, or is told why it has ended.
+            page = !IsAlone || Play && Play.LastEnd != null ? Page.Players : Page.WaysToPlay;
+            selected = FirstSelected;
         }
 
         void Update()
@@ -132,34 +180,48 @@ namespace Bumpolino.Presentation
             if (Play && Play.IsTravelling)
             {
                 // With the Player Markers that they have got in the end, in case they have to join again.
-                if (isSettingUpRace) Remember();
-                isSettingUpRace = false;
+                if (choices.AreAllReady && page != Page.Players) Remember();
+                page = Page.Players;
                 return;
             }
             GameResolution.Follow(options);
             choices.LeaveOutDisconnected();
-            if (isSettingUpRace) SetUpRace();
-            else choices.Update();
+            if (page != Page.Players) SetUpRace();
+            else if (!choices.Update(canGoBack: IsAlone)) page = PlayedOn == PlayedOn.ThisPC ? Page.Options : Page.WaysToPlay;
             // On the way to the Track already, or closed.
             if (!enabled) return;
             if (Play) Play.Share(choices);
-            // Whoever sets up the Race does it from the next frame on, because they have just pressed something.
-            if (choices.AreAllReady && !isSettingUpRace)
-            {
-                selected = start;
-                Remember();
-            }
-            isSettingUpRace = choices.AreAllReady;
-            if (!isSettingUpRace || !IsAlone && page is not (Page.Help or Page.Preferences)) page = Page.Options;
+            Follow();
             if (page != Page.NewGame && page != Page.JoinCode) StopWriting();
             if (IsLookingForGames) LookForGames();
-            if (page != Page.Help && !selected.CanBeSelected) selected = FirstSelected;
+            if (page is not (Page.Help or Page.Players) && !selected.CanBeSelected) selected = FirstSelected;
             Display();
         }
 
-        /// <summary>What is most likely wanted on a page. Of the options that is to start, or to leave if that is up to somebody else.</summary>
-        MenuRow FirstSelected => page switch
+        /// <summary>Goes to another page if somebody has joined or thinks again, or if this PC has got into a network game or out of it.</summary>
+        void Follow()
         {
+            // Whatever has happened meanwhile counts when they are closed.
+            if (page is Page.Preferences or Page.Help) return;
+            if (IsAlone && page == Page.Lobby) page = AfterPlayers;
+            else if (!IsAlone && page != Page.Players && (page is not (Page.WaysToPlay or Page.Options) || IsGuest)) page = Page.Lobby;
+            var isBeforePlayers = IsAlone && page is Page.WaysToPlay or Page.Options;
+            if (!choices.AreAllReady && !isBeforePlayers) page = Page.Players;
+            else if (choices.AreAllReady && page == Page.Players)
+            {
+                page = AfterPlayers;
+                selected = FirstSelected;
+                Remember();
+            }
+        }
+
+        /// <summary>What was chosen the last time, or what is most likely wanted on a page. In the lobby that is to start, or to leave if that is up to somebody else.</summary>
+        MenuEntry FirstSelected => page switch
+        {
+            Page.WaysToPlay => IsAlone && PlayedOn == PlayedOn.Lan ? lanTile : IsAlone && PlayedOn == PlayedOn.Server ? serverTile
+                : contestTiles[Array.FindIndex(Contests, contest => contest.kind == Settled.Contest)],
+            Page.Options => goOn,
+            Page.Start => letBotsIn.CanBeSelected ? letBotsIn : start,
             Page.LanGames => open,
             Page.NewGame => confirmGame,
             Page.JoinCode => joinCode,
@@ -173,10 +235,22 @@ namespace Bumpolino.Presentation
             options.Save();
         }
 
+        void AddTiles()
+        {
+            var big = Elements.Add(tiles, new VisualElement(), "tile-line");
+            foreach (var (kind, picture) in Contests) contestTiles.Add(new MenuTile(big, $"contest.{kind}", () => page == Page.WaysToPlay, () => Choose(kind), picture, $"contest.{kind}.about"));
+            var small = Elements.Add(tiles, new VisualElement(), "tile-line");
+            smallTiles.Add(lanTile = new MenuTile(small, "menu.lan", () => page == Page.WaysToPlay && Play, () => Choose(PlayedOn.Lan)));
+            smallTiles.Add(serverTile = new MenuTile(small, "menu.online", () => page == Page.WaysToPlay && Play, () => Choose(PlayedOn.Server)));
+            smallTiles.Add(preferencesTile = new MenuTile(small, "menu.preferences", () => page == Page.WaysToPlay, () => Open(Page.Preferences)));
+            smallTiles.Add(helpTile = new MenuTile(small, "menu.help", () => page == Page.WaysToPlay, () => Open(Page.Help)));
+            smallTiles.Add(new MenuTile(small, "menu.quit", () => page == Page.WaysToPlay, () => Quit()));
+        }
+
         void AddRows()
         {
             var list = racePage.Q("rows");
-            AddOption("contest", () => ShowsOptions, () => Texts.Get($"contest.{Settled.Contest}"), steps => Settled.Contest = Next(ContestKinds, Settled.Contest, steps));
+            AddOption("contest", () => page == Page.Lobby, () => Texts.Get($"contest.{Settled.Contest}"), steps => Settled.Contest = Next(ContestKinds, Settled.Contest, steps));
             AddOption("cup", () => ShowsOptions && GameOptions.HasCup(Settled.Contest), () => Texts.Get(Settled.IsCup ? "menu.on" : "menu.off"), _ => Settled.IsCup = !Settled.IsCup);
             AddOption("track", () => ShowsOptions && !Settled.IsCup && Settled.Contest is ContestKind.Race or ContestKind.Knockout, () => Texts.Get($"track.{Settled.Track}"), steps => Settled.Track = Next(tracks, Settled.Track, steps));
             AddOption("arena", () => ShowsOptions && !Settled.IsCup && Settled.Contest == ContestKind.Derby, () => Texts.Get($"arena.{Settled.Arena}"), steps => Settled.Arena = Next(arenas, Settled.Arena, steps));
@@ -184,11 +258,13 @@ namespace Bumpolino.Presentation
             AddOption("laps", () => ShowsOptions && Settled.Contest == ContestKind.Race, () => Settled.Laps.ToString(), steps => Settled.Laps += steps);
             AddOption("bots", () => ShowsOptions, () => Texts.Get($"bots.{Settled.Bots?.ToString() ?? "none"}"), steps => Settled.Bots = Next(BotChoices, Settled.Bots, steps));
             AddOption("refuelling", () => ShowsOptions && Settled.Contest == ContestKind.Race, () => Texts.Get(Settled.HasRefuelling ? "menu.on" : "menu.off"), _ => Settled.HasRefuelling = !Settled.HasRefuelling);
+            rows.Add(goOn = new MenuRow(list, "go-on", () => page == Page.Options, () => page = Page.Players));
+            rows.Add(letBotsIn = new MenuRow(list, "let-bots-in", () => page == Page.Start && WouldBotsHelp, LetBotsIn));
             // Those are up to each PC.
             for (var i = 0; i < LocalPlayers.MostPlayers; i++)
             {
                 var number = i;
-                rows.Add(new MenuRow(list, () => Texts.Get("menu.team", NameOf(number)), () => ShowsOptions && Settled.Contest == ContestKind.Autoball && number < choices.Players.Count,
+                rows.Add(new MenuRow(list, () => Texts.Get("menu.team", NameOf(number)), () => page is Page.Start or Page.Lobby && Settled.Contest == ContestKind.Autoball && number < choices.Players.Count,
                     () => Texts.Get($"team.{choices.Players[number].Team}"), _ => choices.Players[number].ChangeTeam(), () => true));
             }
             AddOption("view", () => CanSplitScreen, () => Texts.Get(options.HasSplitScreen ? "menu.split-screen" : "menu.shared-zoom"), _ => options.HasSplitScreen = !options.HasSplitScreen, isShared: false);
@@ -199,15 +275,12 @@ namespace Bumpolino.Presentation
             AddOption("resolution", () => ShowsPreferences, TextForResolution, ChangeResolution, isShared: false);
             AddOption("screen-shake", () => ShowsPreferences, () => Texts.Get(options.HasScreenShake ? "menu.on" : "menu.off"), _ => options.HasScreenShake = !options.HasScreenShake, isShared: false);
             AddOption("highlights", () => ShowsPreferences, () => Texts.Get(options.HasHighlights ? "menu.on" : "menu.off"), _ => options.HasHighlights = !options.HasHighlights, isShared: false);
-            rows.Add(start = new MenuRow(list, () => Texts.Get($"contest.{Settled.Contest}.start"), null, () => ShowsOptions && !IsGuest, StartRace));
-            rows.Add(new MenuRow(list, "lan", () => ShowsOptions && IsAlone && Play, () => GoTo(Page.LanGames)));
-            rows.Add(new MenuRow(list, "online", () => ShowsOptions && IsAlone && Play, () => GoTo(Page.ServerGames)));
-            rows.Add(preferencesRow = new MenuRow(list, "preferences", () => ShowsOptions, () => page = Page.Preferences));
-            rows.Add(helpRow = new MenuRow(list, "help", () => ShowsOptions, OpenHelp));
-            rows.Add(new MenuRow(list, "quit", () => ShowsOptions && IsAlone, () => Quit()));
-            rows.Add(new MenuRow(list, "close-game", () => ShowsOptions && !IsAlone && !IsGuest && !Play.IsOnServer, () => Play.Leave()));
-            rows.Add(new MenuRow(list, "leave-game", () => ShowsOptions && IsGuest && !Play.IsOnServer, () => Play.Leave()));
-            rows.Add(new MenuRow(list, "leave-online", () => ShowsOptions && NetworkPlay.Together is { IsOnServer: true }, () => Play.Leave()));
+            rows.Add(start = new MenuRow(list, () => Texts.Get($"contest.{Settled.Contest}.start"), null, () => page == Page.Start || page == Page.Lobby && !IsGuest, StartRace));
+            rows.Add(preferencesRow = new MenuRow(list, "preferences", () => page == Page.Lobby, () => Open(Page.Preferences)));
+            rows.Add(helpRow = new MenuRow(list, "help", () => page == Page.Lobby, () => Open(Page.Help)));
+            rows.Add(new MenuRow(list, "close-game", () => page == Page.Lobby && !IsAlone && !IsGuest && !Play.IsOnServer, () => Play.Leave()));
+            rows.Add(new MenuRow(list, "leave-game", () => page == Page.Lobby && IsGuest && !Play.IsOnServer, () => Play.Leave()));
+            rows.Add(new MenuRow(list, "leave-online", () => page == Page.Lobby && NetworkPlay.Together is { IsOnServer: true }, () => Play.Leave()));
 
             for (var i = 0; i < MostGamesShown; i++)
             {
@@ -221,8 +294,7 @@ namespace Bumpolino.Presentation
             rows.Add(joinCode = new MenuRow(list, () => Texts.Get("menu.join-code"), () => TextFor(joinCode, page == Page.JoinCode ? "" : newCode == "" ? Texts.Get("menu.no-code") : newCode),
                 () => page is Page.NewGame or Page.JoinCode, WriteCode));
             rows.Add(confirmGame = new MenuRow(list, "create", () => page == Page.NewGame, () => Play.Create(newName, newCode, options)));
-            rows.Add(new MenuRow(list, "back", () => !ShowsOptions, GoBack));
-            selected = start;
+            rows.Add(new MenuRow(list, "back", () => IsLookingForGames || page is Page.NewGame or Page.JoinCode or Page.Preferences, () => GoBack(writer)));
 
             void AddOption(string what, Func<bool> isOffered, Func<string> value, Action<int> change, bool isShared = true) =>
                 rows.Add(new MenuRow(list, () => Texts.Get($"menu.{what}"), isOffered, value, change, () => !isShared || !IsGuest));
@@ -270,36 +342,60 @@ namespace Bumpolino.Presentation
             Play.Leave();
         }
 
-        /// <summary>Only on this PC. Whatever goes on in a network game goes on.</summary>
-        void OpenHelp()
+        /// <summary>Goes on with a contest on this PC, or in the network game that it is in.</summary>
+        void Choose(ContestKind contest)
         {
-            page = Page.Help;
-            help.GoToFirstPage();
+            Settled.Contest = contest;
+            if (IsAlone) options.PlayedOn = PlayedOn.ThisPC;
+            Save();
+            GoOnTo(Page.Options);
         }
 
-        void CloseHelp()
+        void Choose(PlayedOn game)
         {
-            page = Page.Options;
-            selected = helpRow;
+            options.PlayedOn = game;
+            Save();
+            GoOnTo(Page.Players);
         }
 
-        /// <summary>As with the help, a network game goes on.</summary>
-        void ClosePreferences()
+        void GoOnTo(Page next)
         {
-            page = Page.Options;
-            selected = preferencesRow;
+            page = next;
+            // They don't care any more why the last network game has ended.
+            if (Play && IsAlone) Play.Leave();
+        }
+
+        void LetBotsIn()
+        {
+            Settled.LetBotsIn();
+            Save();
+        }
+
+        /// <summary>The Preferences or the help, only on this PC. Whatever goes on in a network game goes on.</summary>
+        void Open(Page next)
+        {
+            opener = page;
+            page = next;
+            if (next == Page.Help) help.GoToFirstPage();
+        }
+
+        void CloseAgain()
+        {
+            var isInLobby = opener == Page.Lobby;
+            selected = page == Page.Help ? isInLobby ? helpRow : helpTile : isInLobby ? preferencesRow : preferencesTile;
+            page = opener;
         }
 
         void ReadHelp()
         {
-            foreach (var share in choices.Players.Select(player => player.Share))
+            foreach (var share in DeviceShare.Connected())
             {
                 if (share.Pressed(MenuButton.Left)) help.Turn(-1);
                 if (share.Pressed(MenuButton.Right)) help.Turn(1);
                 var goesOn = share.Pressed(MenuButton.Confirm);
                 if (share.Pressed(MenuButton.Back) || goesOn && help.IsOnLastPage)
                 {
-                    CloseHelp();
+                    CloseAgain();
                     return;
                 }
                 if (goesOn) help.Turn(1);
@@ -358,7 +454,7 @@ namespace Bumpolino.Presentation
             if (isDone) takeText(text);
             // Without keys there is always a letter to confirm, so this is how to do without a Join Code.
             else if (page == Page.NewGame && selected == joinCode && !hadKeys && text == "") newCode = "";
-            else if (page == Page.JoinCode) GoBack();
+            else if (page == Page.JoinCode) GoBack(writer);
         }
 
         void StopWriting()
@@ -400,13 +496,34 @@ namespace Bumpolino.Presentation
         }
 
         /// <summary>One step, whatever is on the screen.</summary>
-        void GoBack()
+        /// <param name="share">Of the one who wants to.</param>
+        void GoBack(DeviceShare share)
         {
-            if (ShowsPreferences) ClosePreferences();
-            else if (Play && Play.IsJoining) Play.Leave();
-            else if (IsLookingForGames) GoTo(Page.Options);
-            else if (!ShowsOptions) GoTo(Page.ServerGames);
-            else choices.ThinkAgain();
+            if (Play && Play.IsJoining)
+            {
+                Play.Leave();
+                return;
+            }
+            switch (page)
+            {
+                case Page.Preferences or Page.Help:
+                    CloseAgain();
+                    break;
+                case Page.WaysToPlay:
+                    // There is nothing before that, so this is how the first one can leave.
+                    choices.Leave(share);
+                    break;
+                case Page.Options:
+                    page = Page.WaysToPlay;
+                    break;
+                case Page.NewGame or Page.JoinCode:
+                    GoTo(Page.ServerGames);
+                    break;
+                default:
+                    if (IsLookingForGames) Play.Leave();
+                    choices.ThinkAgain();
+                    break;
+            }
         }
 
         /// <summary>The one so many further on, over the end to the beginning and the other way round.</summary>
@@ -424,25 +541,29 @@ namespace Bumpolino.Presentation
                 ReadHelp();
                 return;
             }
-            if (!ShowsPreferences)
+            if (!IsForEverybody)
             {
                 // Then all go back, because the new Player still has to choose.
                 choices.LetOthersJoin();
                 if (!choices.AreAllReady) return;
             }
 
-            foreach (var share in choices.Players.Select(player => player.Share))
+            foreach (var share in (IsForEverybody ? DeviceShare.Connected() : choices.Players.Select(player => player.Share)).ToArray())
             {
                 if (share.Pressed(MenuButton.Back))
                 {
-                    GoBack();
+                    GoBack(share);
                     return;
                 }
                 if (Play && Play.IsJoining) continue;
-                if (share.Pressed(MenuButton.Up)) Select(-1);
-                if (share.Pressed(MenuButton.Down)) Select(1);
-                if (share.Pressed(MenuButton.Left)) Change(-1);
-                if (share.Pressed(MenuButton.Right)) Change(1);
+                if (page == Page.WaysToPlay) SelectTile(share);
+                else
+                {
+                    if (share.Pressed(MenuButton.Up)) Select(-1);
+                    if (share.Pressed(MenuButton.Down)) Select(1);
+                    if (share.Pressed(MenuButton.Left)) Change(-1);
+                    if (share.Pressed(MenuButton.Right)) Change(1);
+                }
                 if (!share.Pressed(MenuButton.Confirm)) continue;
                 if (selected.Do == null) Change(1);
                 else
@@ -457,13 +578,32 @@ namespace Bumpolino.Presentation
         void Select(int steps)
         {
             var offered = rows.Where(row => row.CanBeSelected).ToArray();
-            selected = Next(offered, selected, steps);
-            if (gameRows.Contains(selected)) selectedGame = Games[gameRows.IndexOf(selected)];
+            selected = Next<MenuEntry>(offered, selected, steps);
+            if (selected is MenuRow row && gameRows.Contains(row)) selectedGame = Games[gameRows.IndexOf(row)];
+        }
+
+        /// <summary>The next tile in the direction that is pressed. Up and down that is the one nearest to it in the other line.</summary>
+        void SelectTile(DeviceShare share)
+        {
+            var lines = new[] { contestTiles, smallTiles }.Select(line => line.Where(tile => tile.CanBeSelected).ToArray()).Where(line => line.Length > 0).ToArray();
+            var here = Array.FindIndex(lines, line => line.Contains(selected));
+            var place = Array.IndexOf(lines[here], selected);
+            if (share.Pressed(MenuButton.Left)) selected = Next(lines[here], lines[here][place], -1);
+            else if (share.Pressed(MenuButton.Right)) selected = Next(lines[here], lines[here][place], 1);
+            else if (share.Pressed(MenuButton.Up) || share.Pressed(MenuButton.Down))
+            {
+                var other = lines[(here + 1) % lines.Length];
+                selected = other[Mathf.FloorToInt((place + 0.5f) / lines[here].Length * other.Length)];
+            }
         }
 
         void Change(int steps)
         {
-            if (!selected.TryChange(steps)) return;
+            if (selected.TryChange(steps)) Save();
+        }
+
+        void Save()
+        {
             // The next game of this PC starts with the same.
             if (!IsGuest) options.SetRaceLike(Settled);
             options.Save();
@@ -496,22 +636,68 @@ namespace Bumpolino.Presentation
 
         void Display()
         {
-            Show(playerPage, !isSettingUpRace);
             var isReading = page == Page.Help;
-            Show(racePage, isSettingUpRace && !isReading);
+            Show(playerPage, page == Page.Players);
+            Show(tiles, page == Page.WaysToPlay);
+            Show(racePage, page is not (Page.Players or Page.WaysToPlay or Page.Help));
             help.Display(isReading);
-            racePage.EnableInClassList("crowded", ShowsOptions);
+            racePage.EnableInClassList("crowded", page == Page.Lobby);
+            DisplaySteps();
+            foreach (var tile in contestTiles.Concat(smallTiles)) tile.Display(tile == selected);
+            Show(summary, page == Page.Start ? Texts.Get($"contest.{options.Contest}") : "", summary.parent);
+            summaryOptions.text = TextForOptions();
             for (var i = 0; i < cards.Count; i++) cards[i].Display(i, i < choices.Players.Count ? choices.Players[i] : null, choices.HasRoom, markers);
             for (var i = 0; i < rows.Count; i++) rows[i].Display(rows[i] == selected);
             show.Display(choices.Players);
-            lobby.Display(ShowsPreferences ? null : NetworkPlay.Together?.Players, Settled.Contest == ContestKind.Autoball);
+            lobby.Display(page == Page.Lobby ? NetworkPlay.Together?.Players : null, Settled.Contest == ContestKind.Autoball);
             var isOnServer = NetworkPlay.Together is { IsOnServer: true };
             Show(title, !isOnServer && !isReading);
             Show(gameTitle, isOnServer && !isReading ? TitleOfGame() : "");
             Show(notice, Notice());
-            Show(end, isSettingUpRace || !IsAlone ? "" : WhyEnded());
+            Show(end, page == Page.Players && IsAlone ? WhyEnded() : "");
             hint.text = entry != null ? entry.IsTyped ? Texts.Get("menu.how-to-type") : Texts.Get("menu.how-to-spell", NamePanel.KeyFor(writer, MenuButton.Confirm))
-                : Texts.Get(isReading ? "menu.how-to-read" : isSettingUpRace ? "menu.how-to-set" : choices.Players.Count > 0 ? "menu.how-to-choose" : "menu.how-to-join");
+                : Texts.Get(page switch
+                {
+                    Page.Help => "menu.how-to-read",
+                    Page.WaysToPlay => choices.Players.Count > 0 ? "menu.how-to-leave" : "menu.how-to-select",
+                    Page.Players => choices.Players.Count > 0 ? "menu.how-to-choose" : "menu.how-to-join",
+                    _ => "menu.how-to-set"
+                });
+        }
+
+        /// <summary>The pages one after the other, on the way that was chosen or is just selected.</summary>
+        void DisplaySteps()
+        {
+            var isChoosing = page == Page.WaysToPlay;
+            var isNetworkGame = isChoosing ? selected == lanTile || selected == serverTile : !IsAlone || PlayedOn != PlayedOn.ThisPC;
+            var way = isChoosing ? Texts.Get("menu.contest") : !isNetworkGame ? Texts.Get($"contest.{options.Contest}") : Texts.Get(!IsAlone && Play.IsOnServer || IsAlone && PlayedOn == PlayedOn.Server ? "menu.online" : "menu.lan");
+            var names = isNetworkGame ? new[] { way, Texts.Get("menu.step-players"), Texts.Get("menu.step-games"), Texts.Get("menu.step-lobby") }
+                : new[] { way, Texts.Get("menu.step-options"), Texts.Get("menu.step-players"), Texts.Get("menu.step-start") };
+            var here = page switch
+            {
+                Page.WaysToPlay => 0,
+                Page.Options => 1,
+                Page.Players => isNetworkGame ? 1 : 2,
+                Page.Start or Page.Lobby => 3,
+                Page.LanGames or Page.ServerGames or Page.NewGame or Page.JoinCode => 2,
+                _ => -1
+            };
+            steps.Display(here < 0 ? new string[0] : names, here);
+        }
+
+        /// <summary>What the contest will be like, in short.</summary>
+        string TextForOptions()
+        {
+            var isRace = Settled.Contest == ContestKind.Race;
+            var parts = new List<string>();
+            if (Settled.IsCup) parts.Add(Texts.Get("menu.cup"));
+            else if (Settled.Contest == ContestKind.Derby) parts.Add(Texts.Get($"arena.{Settled.Arena}"));
+            else if (Settled.Contest != ContestKind.Autoball) parts.Add(Texts.Get($"track.{Settled.Track}"));
+            parts.Add(Texts.Get($"weather.{Settled.Weather}"));
+            if (isRace) parts.Add($"{Texts.Get("menu.laps")}: {Settled.Laps}");
+            parts.Add($"{Texts.Get("menu.bots")}: {Texts.Get($"bots.{Settled.Bots?.ToString() ?? "none"}")}");
+            if (isRace) parts.Add($"{Texts.Get("menu.refuelling")}: {Texts.Get(Settled.HasRefuelling ? "menu.on" : "menu.off")}");
+            return string.Join("  ·  ", parts);
         }
 
         /// <summary>With the Join Code for those who still want to come.</summary>
@@ -520,7 +706,7 @@ namespace Bumpolino.Presentation
         /// <summary>What everybody is waiting for, or why something did not work. Empty if there is nothing to say.</summary>
         string Notice()
         {
-            var startProblem = StartProblem is { } wrong && ShowsOptions && (isSettingUpRace || !IsAlone) ? Texts.Get($"menu.problem.{wrong}") : "";
+            var startProblem = StartProblem is { } wrong && page is Page.Start or Page.Lobby ? Texts.Get($"menu.problem.{wrong}") : "";
             if (!Play) return startProblem;
             if (Play.IsJoining) return Texts.Get(page == Page.LanGames ? "menu.joining" : page == Page.NewGame ? "menu.creating" : "menu.joining-online");
             if (NetworkPlay.Together is { } together)
@@ -546,10 +732,23 @@ namespace Bumpolino.Presentation
         string WhyEnded() => !Play || Play.LastEnd is not { } reason ? ""
             : reason == NetworkGameEnd.NoRoom ? Texts.Get("menu.no-room", choices.Players.Count) : Texts.Get($"menu.end.{reason}");
 
-        /// <summary>What is on the screen once everybody here is ready.</summary>
         enum Page
         {
+            /// <summary>The tiles, from which everything begins.</summary>
+            WaysToPlay,
+
+            /// <summary>What the contest will be like.</summary>
             Options,
+
+            /// <summary>Who plays on this PC, and with what.</summary>
+            Players,
+
+            /// <summary>What depends on the Players, and the start on this PC alone.</summary>
+            Start,
+
+            /// <summary>In a network game, together with those on the other PCs.</summary>
+            Lobby,
+
             LanGames,
             ServerGames,
 

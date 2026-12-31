@@ -1,8 +1,8 @@
 .title {
     position: absolute;
-    top: 16px;
+    top: 6px;
     align-self: center;
-    font-size: 120px;
+    font-size: 100px;
     -unity-font-style: bold;
     color: rgb(255, 214, 92);
     -unity-text-outline-width: 3px;
@@ -11,9 +11,91 @@
 
 /* Two lines in place of the one above. */
 .game-title {
-    height: 160px;
-    font-size: 60px;
+    height: 122px;
+    margin: 0;
+    padding: 0;
+    font-size: 46px;
     -unity-text-align: middle-center;
+}
+
+/* Which page this is, and which ones come before and after it. */
+.steps {
+    position: absolute;
+    top: 134px;
+    align-self: center;
+    flex-direction: row;
+}
+
+.step {
+    margin: 0 6px;
+    padding: 2px 22px;
+    font-size: 28px;
+    color: rgb(190, 205, 235);
+}
+
+.step.here {
+    color: rgb(32, 44, 70);
+    background-color: rgb(255, 214, 92);
+}
+
+/* The ways to play in one line, and everything else below them. */
+.tiles {
+    position: absolute;
+    top: 190px;
+    bottom: 120px;
+    align-self: center;
+    justify-content: center;
+    width: 97%;
+    max-width: 1720px;
+}
+
+.tile-line {
+    flex-direction: row;
+    margin-bottom: 16px;
+}
+
+.tile {
+    flex-grow: 1;
+    flex-basis: 0;
+    min-height: 400px;
+    margin: 0 8px;
+    padding: 12px 12px 20px 12px;
+    background-color: rgba(32, 44, 70, 0.9);
+}
+
+.tile.small {
+    min-height: 110px;
+    padding: 0;
+    justify-content: center;
+}
+
+.tile.selected {
+    color: rgb(32, 44, 70);
+    background-color: rgb(255, 214, 92);
+}
+
+.tile-picture {
+    height: 250px;
+    border-radius: 12px;
+    -unity-background-scale-mode: scale-and-crop;
+}
+
+.tile > .caption {
+    margin: 6px 0 0 0;
+    padding: 0;
+    font-size: 48px;
+}
+
+.tile.small > .caption {
+    margin: 0;
+    font-size: 32px;
+}
+
+.tile > .about {
+    margin: 0;
+    padding: 0;
+    white-space: normal;
+    font-size: 30px;
 }
 
 /* Four columns, as VehicleShow puts up the Vehicles. */
@@ -254,6 +336,28 @@
     max-width: 96%;
     margin-bottom: 14px;
     font-size: 36px;
+}
+
+/* What the contest will be like, in short. */
+.summary {
+    align-items: center;
+    background-color: rgba(32, 44, 70, 0.9);
+    max-width: 96%;
+    margin-bottom: 14px;
+}
+
+.summary-contest {
+    margin: 0;
+    padding: 0;
+    font-size: 56px;
+    color: rgb(255, 214, 92);
+}
+
+.summary-options {
+    margin: 0;
+    padding: 0;
+    white-space: normal;
+    font-size: 32px;
 }
 
 .lobby {
@@ -560,6 +664,10 @@
 
 .kraken {
     background-image: url("project://database/Assets/Textures/Help/Kraken.png");
+}
+
+.race-in-bend {
+    background-image: url("project://database/Assets/Textures/Help/Race.png");
 }
 
 .derby-bump {

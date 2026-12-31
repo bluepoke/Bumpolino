@@ -30,7 +30,7 @@ A cute arcade racing game in a toy world. Up to eight Vehicles race on compact T
 
 ## Controls
 
-Everybody joins in the menu with the device they want to drive with. Two Players can share a keyboard.
+The menu asks for one thing after the other: the way to play, what the contest is like, who plays with which Vehicle, and at last what depends on the Players, such as the Teams in Autoball. It remembers everything, so whoever wants the same again only has to confirm. Every device can operate the first two pages. On the third one everybody joins with the device they want to drive with. Two Players can share a keyboard.
 
 | | Keyboard, left | Keyboard, right | Gamepad |
 | --- | --- | --- | --- |
@@ -52,8 +52,8 @@ A pause stops everything only on a single PC. A network game goes on meanwhile.
 
 ## Play together
 
-- **On the LAN:** one PC opens a LAN game in the menu, and the others find it in their list. Windows may ask whether the game may use the network. It needs UDP ports 7978 to 7986.
-- **Over the internet:** games have a name and, if you like, a Join Code. They run on our own server, `bumpolino.schicht8.eu`. [Server/README.md](Server/README.md) explains how to set up another one. Start the game with `-server https://your.address` to use it.
+- **On the LAN:** choose the LAN game in the menu. After the choice of the Players one PC opens a game, and the others find it in their list. Windows may ask whether the game may use the network. It needs UDP ports 7978 to 7986.
+- **Over the internet:** the Internet game leads the same way to a list of its own. Games have a name and, if you like, a Join Code. They run on our own server, `bumpolino.schicht8.eu`. [Server/README.md](Server/README.md) explains how to set up another one. Start the game with `-server https://your.address` to use it.
 
 All PCs and the Server need the same version of the game. The title screen shows it.
 

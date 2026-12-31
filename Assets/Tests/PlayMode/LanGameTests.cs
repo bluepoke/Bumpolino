@@ -96,7 +96,7 @@ namespace Bumpolino.Tests
             yield return Tap(gamepads[0].buttonSouth, gamepads[1].buttonSouth);
             yield return Tap(gamepads[0].dpad.down, gamepads[0].dpad.down, gamepads[0].dpad.down, gamepads[0].buttonSouth);
             Assert.That(NetworkPlay.Together, Is.Null);
-            Assert.That(Rows().Last(), Is.EqualTo("Quit"));
+            Assert.That(Rows(), Is.EqualTo(new[] { "Open a new game", "Back" }));
         }
 
         [UnityTest]
@@ -513,17 +513,17 @@ namespace Bumpolino.Tests
         /// <param name="isNamed">Whether the first Player is called "A".</param>
         IEnumerator LookForGames(bool isNamed = false)
         {
+            for (var i = 0; i < 6 && Selected != "LAN game"; i++) yield return Tap(i == 0 ? gamepads[0].dpad.down : gamepads[0].dpad.right);
+            yield return Tap(gamepads[0].buttonSouth);
             yield return Tap(gamepads[0].buttonSouth, gamepads[1].buttonSouth);
             if (isNamed) yield return Tap(gamepads[0].buttonNorth, gamepads[0].buttonSouth, gamepads[0].dpad.down, gamepads[0].buttonSouth);
             yield return Tap(gamepads[0].buttonSouth, gamepads[1].buttonSouth);
-            Assert.That(Selected, Does.StartWith("Start "));
-            yield return Tap(gamepads[0].dpad.down, gamepads[0].buttonSouth);
             Assert.That(Selected, Is.EqualTo("Open a new game"));
         }
 
         IEnumerator OpenGame(int laps = 5, bool bots = true, bool isCup = false, bool isNamed = false, ContestKind contest = ContestKind.Race, bool highlights = false)
         {
-            var options = new GameOptions { IsCup = isCup, Contest = contest, Laps = laps, Bots = bots ? BotChoice.Mixed : null, HasHighlights = highlights };
+            var options = new GameOptions { PlayedOn = PlayedOn.Lan, IsCup = isCup, Contest = contest, Laps = laps, Bots = bots ? BotChoice.Mixed : null, HasHighlights = highlights };
             options.Save();
             yield return SceneManager.LoadSceneAsync("Menu");
             yield return null;
@@ -589,7 +589,7 @@ namespace Bumpolino.Tests
             }
         }
 
-        static string Selected => TestScene.Screen.Query("row").Where(row => TestScene.IsShown(row) && row.ClassListContains("selected")).First()?.Q<Label>("caption").text;
+        static string Selected => TestScene.Screen.Query(className: "selected").Where(entry => TestScene.IsShown(entry) && entry.Q<Label>("caption") != null).First()?.Q<Label>("caption").text;
 
         static string[] Rows() => TestScene.Screen.Query("row").Where(TestScene.IsShown).ToList()
             .Select(row => string.Join(": ", row.Query<Label>().ToList().Select(part => part.text))).ToArray();
