@@ -31,7 +31,7 @@ namespace Bumpolino.Rules
         public static float SecondsAfter(HighlightKind kind) => kind switch
         {
             HighlightKind.Goal => 0.7f,
-            // Until the parachute is open or the Driver has landed.
+            // Until the Balloon is open or the Driver is gone.
             HighlightKind.EjectorSeat => 1.5f,
             _ => 1.4f
         };

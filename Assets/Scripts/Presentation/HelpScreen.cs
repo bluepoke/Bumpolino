@@ -10,7 +10,7 @@ using static Bumpolino.Presentation.Elements;
 
 namespace Bumpolino.Presentation
 {
-    /// <summary>Explains on several pages how to drive, what the Power-Ups do, how the Vehicle Models differ, what else to know before the first Race and what a Derby and a Knockout are.</summary>
+    /// <summary>Explains on several pages how to drive, what the Power-Ups do, how the Vehicle Models differ, what else to know before the first Race and what a Derby, a Knockout and Autoball are.</summary>
     sealed class HelpScreen
     {
         const int LampsOfLights = 3;

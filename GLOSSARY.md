@@ -23,15 +23,15 @@ A computer with its screen, shared by one to four **Players**.
 _Avoid_: Client, machine, station
 
 **Host**:
-The **PC** that opens a network game on the LAN and decides what happens in the **Race**, **Derby** or **Knockout**. A game on the **Server** has none.
+The **PC** that opens a network game on the LAN and decides what happens in the **Race**, **Derby**, **Knockout** or **Autoball**. A game on the **Server** has none.
 _Avoid_: Server
 
 **Server**:
-The computer on the internet that runs several network games at the same time and decides what happens in their **Races** and **Derbies**. No **Player** sits at it.
+The computer on the internet that runs several network games at the same time and decides what happens in their contests. No **Player** sits at it.
 _Avoid_: Host, cloud, backend
 
 **Leader**:
-The **PC** whose **Players** set the options and start the **Races** and **Derbies** in a **Lobby**. On the LAN that is the **Host**, and on the **Server** the one that came first of those who are there, or of those in the **Race** while there is one.
+The **PC** whose **Players** set the options and start the contests in a **Lobby**. On the LAN that is the **Host**, and on the **Server** the one that came first of those who are there, or of those in the contest while there is one.
 _Avoid_: Admin, owner, Host
 
 **Player Marker**:
@@ -43,7 +43,7 @@ What a **Player** wants to be called. It is optional; without one a **Player** g
 _Avoid_: Nickname, username, profile, account
 
 **Lobby**:
-Where the **Players** of all **PCs** in a network game come together before and between **Races** and **Derbies**.
+Where the **Players** of all **PCs** in a network game come together before and between contests, and choose their **Teams** for **Autoball**.
 _Avoid_: Waiting room
 
 **Join Code**:
@@ -253,7 +253,7 @@ A wet place on the road that is slippery and slows a **Vehicle** down a little. 
 _Avoid_: Water, wet patch
 
 **Weather**:
-Whether the sun shines, it rains or it is night during a **Race**, a **Derby** or a **Knockout**. It is an option like the number of laps, can be drawn at random, and does not change before the end. In the rain **Vehicles** have less grip. The night is only for the eye: it is bright, and **Vehicles** drive as in the sun. In an **Arena** with a roof it never rains.
+Whether the sun shines, it rains or it is night during a **Race**, a **Derby**, a **Knockout** or **Autoball**. It is an option like the number of laps, can be drawn at random, and does not change before the end. In the rain **Vehicles** have less grip. The night is only for the eye: it is bright, and **Vehicles** drive as in the sun. In an **Arena** with a roof it never rains.
 _Avoid_: Time of day, condition
 
 **Scenery**:
