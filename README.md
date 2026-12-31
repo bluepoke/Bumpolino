@@ -14,7 +14,8 @@ A cute arcade racing game in a toy world. Up to eight Vehicles race on compact T
 - **Eight Vehicle Models:** buggy, mini, pickup, sports car, Bumper Car, tractor, ice cream van and fire engine, which differ in shape and handling.
 - **Ten Power-Ups:** Turbo, Oil Slick, Shield, Giant Car, Jump Spring, Boxing Glove, Magnet, Bee Swarm, Scare Horn and Swap.
 - **Awards:** after a Race, a Derby, a Knockout, Autoball or a Cup every Player gets a funny title, from Battering Ram to Clean Driver, so that whoever came last has something to laugh about too.
-- **Highlights:** at the end of every contest the best moments are shown again in slow motion and from close by: the Goals, the last ejector seat or the most violent Crashes. Anyone can skip them, on their own PC only, and an option switches them off.
+- **Highlights:** at the end of every contest the best moments are shown again in slow motion and from close by: the Goals, the last ejector seat or the most violent Crashes. Anyone can skip them, on their own PC only, and the Preferences switch them off.
+- **Preferences** on a page of their own: music, sounds, language, resolution, screen shake and Highlights. They apply to one PC only and can be changed in the Lobby of a network game too.
 - **Refuelling:** whoever runs out of fuel can only crawl to the Pit Lane. It can be switched off.
 - **Up to four Players on one PC,** with a shared picture, or a split screen for two.
 - **Up to eight Vehicles in a network game** of several PCs, on the LAN or over the internet.

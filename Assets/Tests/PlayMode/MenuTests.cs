@@ -230,24 +230,88 @@ namespace Bumpolino.Tests
             yield return Tap(confirm);
 
             var options = TestScene.AllShown("caption");
-            Assert.That(options, Is.EqualTo(new[] { "Mode", "Cup", "Track", "Weather", "Laps", "Bots", "Refuelling", "Screen shake", "Highlights", "Music", "Sounds", "Resolution", "Language", "Start the Race", "LAN game", "Internet game", "Help", "Quit" }));
+            Assert.That(options, Is.EqualTo(new[] { "Mode", "Cup", "Track", "Weather", "Laps", "Bots", "Refuelling", "Start the Race", "LAN game", "Internet game", "Preferences", "Help", "Quit" }));
             Assert.That(Selected, Is.EqualTo("Start the Race"), "one more press is enough");
             yield return Push(down);
             Assert.That(Selected, Is.EqualTo("LAN game"));
-            for (var i = 0; i < 3; i++) yield return Push(down);
+            for (var i = 0; i < 4; i++) yield return Push(down);
             Assert.That(Selected, Is.EqualTo("Quit"));
             foreach (var option in options)
             {
                 yield return Push(down);
                 Assert.That(Selected, Is.EqualTo(option));
             }
-            for (var i = 0; i < 13; i++) yield return Push(up);
+            for (var i = 0; i < 8; i++) yield return Push(up);
             Assert.That(Selected, Is.EqualTo("Laps"));
             yield return Push(right);
             Assert.That(ValueOf("Laps"), Is.EqualTo("< 6 >"));
             yield return Push(left);
             yield return Push(left);
             Assert.That(ValueOf("Laps"), Is.EqualTo("< 4 >"));
+        }
+
+        [UnityTest]
+        public IEnumerator Everything_that_is_up_to_the_PC_is_on_a_page_of_its_own_that_every_device_reaches([Values(0, 1, 2)] int device)
+        {
+            var (down, right, confirm, back) = new (ButtonControl, ButtonControl, ButtonControl, ButtonControl)[]
+            {
+                (gamepads[0].leftStick.down, gamepads[0].leftStick.right, gamepads[0].buttonSouth, gamepads[0].buttonEast),
+                (keyboard.sKey, keyboard.dKey, keyboard.spaceKey, keyboard.escapeKey),
+                (keyboard.downArrowKey, keyboard.rightArrowKey, keyboard.enterKey, keyboard.backspaceKey)
+            }[device];
+            yield return Tap(confirm);
+            yield return Tap(confirm);
+            for (var i = 0; i < 20 && Selected != "Preferences"; i++) yield return Push(down);
+            yield return Push(confirm);
+            Assert.That(TestScene.AllShown("caption"), Is.EqualTo(new[] { "Music", "Sounds", "Language", "Resolution", "Screen shake", "Highlights", "Back" }));
+            foreach (var preference in TestScene.AllShown("caption").SkipLast(1))
+            {
+                Assert.That(Selected, Is.EqualTo(preference));
+                yield return Push(down);
+            }
+            yield return Push(down);
+            Assert.That(Selected, Is.EqualTo("Music"));
+            yield return Push(right);
+            Assert.That(ValueOf("Music"), Is.EqualTo("< 9 >"));
+            Assert.That(GameOptions.Load().MusicVolume, Is.EqualTo(9), "at once");
+
+            yield return Push(back);
+            Assert.That(Selected, Is.EqualTo("Preferences"));
+            yield return Push(confirm);
+            for (var i = 0; i < 20 && Selected != "Back"; i++) yield return Push(down);
+            yield return Push(confirm);
+            Assert.That(Selected, Is.EqualTo("Preferences"));
+            Assert.That(Vehicles().Length, Is.EqualTo(1));
+        }
+
+        [UnityTest]
+        public IEnumerator Nobody_joins_while_somebody_changes_the_Preferences()
+        {
+            yield return JoinAlone();
+            yield return OpenPreferences();
+            yield return Tap(gamepads[0].buttonSouth);
+            Assert.That(Selected, Is.EqualTo("Music"));
+            Assert.That(Vehicles().Length, Is.EqualTo(1));
+        }
+
+        [UnityTest]
+        public IEnumerator The_Preferences_can_be_read_from_the_sofa(
+            [Values(16f / 9f, 4f / 3f, 5f / 4f, 21f / 9f)] float screenShape, [Values("English", "German")] string language, [Values] bool isInLobby)
+        {
+            var game = PretendedGame.Begin();
+            Texts.Language = language;
+            UseScreen(screenShape);
+            if (isInLobby)
+            {
+                game.Others = Everybody(7);
+                game.SetByHost = new GameOptions { Track = "RaceCircuit" };
+                game.IsIn = true;
+                yield return null;
+            }
+            yield return JoinAlone();
+            yield return OpenPreferences();
+            Assert.That(TestScene.AllShown("caption").Contains(Texts.Get("menu.language")), Is.EqualTo(!isInLobby), "the same for a network game as long as it lasts");
+            yield return AssertReadable(screenShape);
         }
 
         [UnityTest]
@@ -566,12 +630,14 @@ namespace Bumpolino.Tests
             yield return SetUp("Laps", "7");
             yield return SetUp("Bots", "None");
             yield return SetUp("Refuelling", "Off");
+            yield return OpenPreferences();
             yield return SetUp("Screen shake", "Off");
             yield return SetUp("Highlights", "Off");
             yield return SetUp("Music", "4");
             yield return SetUp("Sounds", "9");
             yield return SetUp("Resolution", "1280 × 720");
             yield return SetUp("Language", "Deutsch");
+            yield return Tap(keyboard.escapeKey);
             yield return StartRace(keyboard.spaceKey);
 
             // What a new start of the game knows nothing of any more.
@@ -584,7 +650,9 @@ namespace Bumpolino.Tests
             yield return Tap(keyboard.spaceKey);
             Assert.That(LookOf(Vehicles()[0]), Is.EqualTo(chosen));
             yield return Tap(keyboard.spaceKey);
-            Assert.That(TestScene.AllShown("value"), Is.EqualTo(new[] { "< Rennen >", "< Aus >", "< Rennstrecke >", "< Zufällig >", "< 7 >", "< Keine >", "< Aus >", "< Aus >", "< Aus >", "< 4 >", "< 9 >", "< 1280 × 720 >", "< Deutsch >" }));
+            Assert.That(TestScene.AllShown("value"), Is.EqualTo(new[] { "< Rennen >", "< Aus >", "< Rennstrecke >", "< Zufällig >", "< 7 >", "< Keine >", "< Aus >" }));
+            yield return OpenPreferences();
+            Assert.That(TestScene.AllShown("value"), Is.EqualTo(new[] { "< 4 >", "< 9 >", "< Deutsch >", "< 1280 × 720 >", "< Aus >", "< Aus >" }));
         }
 
         [UnityTest]
@@ -657,9 +725,12 @@ namespace Bumpolino.Tests
         {
             yield return JoinAlone();
             var english = AllTexts();
+            yield return OpenPreferences();
+            english = english.Concat(AllTexts()).ToArray();
             yield return SetUp("Language", "Deutsch");
             var german = AllTexts();
-            Assert.That(german.Intersect(english), Is.SubsetOf(new[] { "Bumpolino", "Cup", "Bots", "Highlights", "< 5 >", "< 8 >", "< 10 >" }));
+            yield return Tap(keyboard.escapeKey);
+            Assert.That(german.Concat(AllTexts()).Intersect(english), Is.SubsetOf(new[] { "Bumpolino", "Cup", "Bots", "Highlights", "< 5 >", "< 8 >", "< 10 >" }));
 
             yield return StartRace(keyboard.spaceKey);
             Assert.That(TestScene.Shown("lap"), Is.EqualTo("Runde 1/5"));
@@ -1369,13 +1440,16 @@ namespace Bumpolino.Tests
             Assert.That(TestScene.AllShown("caption"), Has.None.EqualTo("Start the Race"));
             Assert.That(TestScene.Shown("notice"), Is.EqualTo("The Host starts the game"));
             Assert.That(Selected, Is.EqualTo("Leave the LAN game"));
-            yield return Tap(gamepads[0].dpad.up, gamepads[0].dpad.up, gamepads[0].dpad.right, gamepads[0].dpad.up, gamepads[0].dpad.right, gamepads[0].dpad.up, gamepads[0].dpad.left);
-            Assert.That((ValueOf("Resolution"), ValueOf("Sounds"), ValueOf("Music")), Is.EqualTo(("< 1280 × 720 >", "< Off >", "< 7 >")));
-            yield return Tap(gamepads[0].dpad.up, gamepads[0].dpad.right);
-            Assert.That(ValueOf("Highlights"), Is.EqualTo("< Off >"));
-            yield return Tap(gamepads[0].dpad.up, gamepads[0].dpad.right);
-            Assert.That(ValueOf("Screen shake"), Is.EqualTo("< Off >"));
-            yield return Tap(gamepads[0].dpad.up);
+            yield return Tap(gamepads[0].dpad.up, gamepads[0].dpad.up);
+            Assert.That(Selected, Is.EqualTo("Preferences"));
+            yield return Tap(gamepads[0].buttonSouth, gamepads[0].dpad.left);
+            foreach (var _ in new[] { "Sounds", "Resolution", "Screen shake", "Highlights" }) yield return Tap(gamepads[0].dpad.down, gamepads[0].dpad.right);
+            Assert.That(new[] { "Music", "Sounds", "Resolution", "Screen shake", "Highlights" }.Select(ValueOf), Is.EqualTo(new[] { "< 7 >", "< Off >", "< 1280 × 720 >", "< Off >", "< Off >" }));
+            Assert.That(NetworkPlay.Together, Is.Not.Null, "it goes on meanwhile");
+            Assert.That(game.Players.All(player => player.IsReady), Is.True, "nobody has to wait for them");
+            yield return Tap(gamepads[0].buttonEast);
+            Assert.That(Selected, Is.EqualTo("Preferences"));
+            yield return Tap(gamepads[0].dpad.down, gamepads[0].dpad.down);
             Assert.That(Selected, Is.EqualTo("Leave the LAN game"));
             Assert.That(ValueOf("Laps"), Is.EqualTo("7"));
             game.IsRaceOn = true;
@@ -1392,6 +1466,7 @@ namespace Bumpolino.Tests
             var music = Object.FindAnyObjectByType<Music>().GetComponent<AudioSource>();
             var before = music.volume;
             yield return Tap(keyboard.spaceKey, keyboard.spaceKey);
+            yield return OpenPreferences();
             yield return SetUp("Sounds", "3");
             Assert.That(Volumes.Sounds, Is.InRange(0.01f, 0.5f));
             Assert.That(music.volume, Is.EqualTo(before));
@@ -1413,6 +1488,7 @@ namespace Bumpolino.Tests
             var monitor = new PretendedMonitor();
             GameResolution.Monitor = monitor;
             yield return JoinAlone();
+            yield return OpenPreferences();
             yield return SetUp("Resolution", "1920 × 1080 (screen)");
             foreach (var (shown, drawn) in new[] { ("1280 × 720", new ScreenSize(1280, 720)), ("1366 × 768", new ScreenSize(1365, 768)), ("1920 × 1080 (screen)", monitor.Own), ("1280 × 720", new ScreenSize(1280, 720)) })
             {
@@ -1688,6 +1764,12 @@ namespace Bumpolino.Tests
         {
             yield return JoinAlone();
             yield return Select(Texts.Get("menu.help"));
+            yield return Tap(keyboard.spaceKey);
+        }
+
+        IEnumerator OpenPreferences()
+        {
+            yield return Select(Texts.Get("menu.preferences"));
             yield return Tap(keyboard.spaceKey);
         }
 

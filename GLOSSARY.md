@@ -50,6 +50,10 @@ _Avoid_: Waiting room
 The short code that whoever creates a game on the **Server** can choose, so that only those who know it can join.
 _Avoid_: Lobby ID, password
 
+**Preferences**:
+What a **PC** decides for itself whatever is played: music, sounds, language, resolution, screen shake and **Highlights**. They are not sent to the other **PCs**.
+_Avoid_: Settings, options, configuration
+
 ### World
 
 **Vehicle**:

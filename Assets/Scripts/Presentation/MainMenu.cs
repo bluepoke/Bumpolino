@@ -51,6 +51,7 @@ namespace Bumpolino.Presentation
         LobbyDisplay lobby;
         HelpScreen help;
         MenuRow start;
+        MenuRow preferencesRow;
         MenuRow helpRow;
         MenuRow open;
         MenuRow create;
@@ -90,6 +91,8 @@ namespace Bumpolino.Presentation
             NetworkPlay.Together is { } together ? together.Players.Select(player => player.Team ?? default).ToArray() : choices.Players.Select(player => player.Team).ToArray(), Settled.Bots != null);
 
         bool ShowsOptions => page == Page.Options;
+
+        bool ShowsPreferences => page == Page.Preferences;
 
         bool IsLookingForGames => page is Page.LanGames or Page.ServerGames;
 
@@ -147,12 +150,22 @@ namespace Bumpolino.Presentation
                 Remember();
             }
             isSettingUpRace = choices.AreAllReady;
-            if (!isSettingUpRace || !IsAlone && page != Page.Help) page = Page.Options;
+            if (!isSettingUpRace || !IsAlone && page is not (Page.Help or Page.Preferences)) page = Page.Options;
             if (page != Page.NewGame && page != Page.JoinCode) StopWriting();
             if (IsLookingForGames) LookForGames();
-            if (page != Page.Help && !selected.CanBeSelected) selected = page == Page.LanGames ? open : page == Page.NewGame ? confirmGame : page == Page.JoinCode ? joinCode : create.CanBeSelected ? create : start.CanBeSelected ? start : rows.Find(row => row.CanBeSelected && row.Do != null && row != helpRow);
+            if (page != Page.Help && !selected.CanBeSelected) selected = FirstSelected;
             Display();
         }
+
+        /// <summary>What is most likely wanted on a page. Of the options that is to start, or to leave if that is up to somebody else.</summary>
+        MenuRow FirstSelected => page switch
+        {
+            Page.LanGames => open,
+            Page.NewGame => confirmGame,
+            Page.JoinCode => joinCode,
+            Page.Preferences => rows.Find(row => row.CanBeSelected),
+            _ => create.CanBeSelected ? create : start.CanBeSelected ? start : rows.Find(row => row.CanBeSelected && row.Do != null && row != preferencesRow && row != helpRow)
+        };
 
         void Remember()
         {
@@ -180,20 +193,21 @@ namespace Bumpolino.Presentation
             }
             AddOption("view", () => CanSplitScreen, () => Texts.Get(options.HasSplitScreen ? "menu.split-screen" : "menu.shared-zoom"), _ => options.HasSplitScreen = !options.HasSplitScreen, isShared: false);
             AddOption("halves", () => CanSplitScreen && options.HasSplitScreen, TextForHalves, _ => options.AreHalvesSwapped = !options.AreHalvesSwapped, isShared: false);
-            AddOption("screen-shake", () => ShowsOptions, () => Texts.Get(options.HasScreenShake ? "menu.on" : "menu.off"), _ => options.HasScreenShake = !options.HasScreenShake, isShared: false);
-            AddOption("highlights", () => ShowsOptions, () => Texts.Get(options.HasHighlights ? "menu.on" : "menu.off"), _ => options.HasHighlights = !options.HasHighlights, isShared: false);
-            AddOption("music", () => ShowsOptions, () => TextForVolume(options.MusicVolume), steps => options.MusicVolume += steps, isShared: false);
-            AddOption("sounds", () => ShowsOptions, () => TextForVolume(options.SoundVolume), ChangeSoundVolume, isShared: false);
-            AddOption("resolution", () => ShowsOptions, TextForResolution, ChangeResolution, isShared: false);
-            AddOption("language", () => ShowsOptions && IsAlone, () => Texts.Get("language"), steps => Texts.Language = options.Language = Next(Texts.Languages, Texts.Language, steps));
+            AddOption("music", () => ShowsPreferences, () => TextForVolume(options.MusicVolume), steps => options.MusicVolume += steps, isShared: false);
+            AddOption("sounds", () => ShowsPreferences, () => TextForVolume(options.SoundVolume), ChangeSoundVolume, isShared: false);
+            AddOption("language", () => ShowsPreferences && IsAlone, () => Texts.Get("language"), steps => Texts.Language = options.Language = Next(Texts.Languages, Texts.Language, steps), isShared: false);
+            AddOption("resolution", () => ShowsPreferences, TextForResolution, ChangeResolution, isShared: false);
+            AddOption("screen-shake", () => ShowsPreferences, () => Texts.Get(options.HasScreenShake ? "menu.on" : "menu.off"), _ => options.HasScreenShake = !options.HasScreenShake, isShared: false);
+            AddOption("highlights", () => ShowsPreferences, () => Texts.Get(options.HasHighlights ? "menu.on" : "menu.off"), _ => options.HasHighlights = !options.HasHighlights, isShared: false);
             rows.Add(start = new MenuRow(list, () => Texts.Get($"contest.{Settled.Contest}.start"), null, () => ShowsOptions && !IsGuest, StartRace));
             rows.Add(new MenuRow(list, "lan", () => ShowsOptions && IsAlone && Play, () => GoTo(Page.LanGames)));
             rows.Add(new MenuRow(list, "online", () => ShowsOptions && IsAlone && Play, () => GoTo(Page.ServerGames)));
+            rows.Add(preferencesRow = new MenuRow(list, "preferences", () => ShowsOptions, () => page = Page.Preferences));
             rows.Add(helpRow = new MenuRow(list, "help", () => ShowsOptions, OpenHelp));
             rows.Add(new MenuRow(list, "quit", () => ShowsOptions && IsAlone, () => Quit()));
-            rows.Add(new MenuRow(list, "close-game", () => !IsAlone && !IsGuest && !Play.IsOnServer, () => Play.Leave()));
-            rows.Add(new MenuRow(list, "leave-game", () => IsGuest && !Play.IsOnServer, () => Play.Leave()));
-            rows.Add(new MenuRow(list, "leave-online", () => NetworkPlay.Together is { IsOnServer: true }, () => Play.Leave()));
+            rows.Add(new MenuRow(list, "close-game", () => ShowsOptions && !IsAlone && !IsGuest && !Play.IsOnServer, () => Play.Leave()));
+            rows.Add(new MenuRow(list, "leave-game", () => ShowsOptions && IsGuest && !Play.IsOnServer, () => Play.Leave()));
+            rows.Add(new MenuRow(list, "leave-online", () => ShowsOptions && NetworkPlay.Together is { IsOnServer: true }, () => Play.Leave()));
 
             for (var i = 0; i < MostGamesShown; i++)
             {
@@ -267,6 +281,13 @@ namespace Bumpolino.Presentation
         {
             page = Page.Options;
             selected = helpRow;
+        }
+
+        /// <summary>As with the help, a network game goes on.</summary>
+        void ClosePreferences()
+        {
+            page = Page.Options;
+            selected = preferencesRow;
         }
 
         void ReadHelp()
@@ -381,7 +402,8 @@ namespace Bumpolino.Presentation
         /// <summary>One step, whatever is on the screen.</summary>
         void GoBack()
         {
-            if (Play && Play.IsJoining) Play.Leave();
+            if (ShowsPreferences) ClosePreferences();
+            else if (Play && Play.IsJoining) Play.Leave();
             else if (IsLookingForGames) GoTo(Page.Options);
             else if (!ShowsOptions) GoTo(Page.ServerGames);
             else choices.ThinkAgain();
@@ -402,9 +424,12 @@ namespace Bumpolino.Presentation
                 ReadHelp();
                 return;
             }
-            // Then all go back, because the new Player still has to choose.
-            choices.LetOthersJoin();
-            if (!choices.AreAllReady) return;
+            if (!ShowsPreferences)
+            {
+                // Then all go back, because the new Player still has to choose.
+                choices.LetOthersJoin();
+                if (!choices.AreAllReady) return;
+            }
 
             foreach (var share in choices.Players.Select(player => player.Share))
             {
@@ -479,7 +504,7 @@ namespace Bumpolino.Presentation
             for (var i = 0; i < cards.Count; i++) cards[i].Display(i, i < choices.Players.Count ? choices.Players[i] : null, choices.HasRoom, markers);
             for (var i = 0; i < rows.Count; i++) rows[i].Display(rows[i] == selected);
             show.Display(choices.Players);
-            lobby.Display(NetworkPlay.Together?.Players, Settled.Contest == ContestKind.Autoball);
+            lobby.Display(ShowsPreferences ? null : NetworkPlay.Together?.Players, Settled.Contest == ContestKind.Autoball);
             var isOnServer = NetworkPlay.Together is { IsOnServer: true };
             Show(title, !isOnServer && !isReading);
             Show(gameTitle, isOnServer && !isReading ? TitleOfGame() : "");
@@ -533,6 +558,9 @@ namespace Bumpolino.Presentation
 
             /// <summary>Asks for the one of the selected game.</summary>
             JoinCode,
+
+            /// <summary>What this PC decides for itself, whatever is played.</summary>
+            Preferences,
 
             /// <summary>How to play.</summary>
             Help
