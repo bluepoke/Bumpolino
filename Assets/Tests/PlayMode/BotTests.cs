@@ -128,6 +128,20 @@ namespace Bumpolino.Tests
             Assert.That(stopped, Is.False);
         }
 
+        [Test]
+        public void A_Bot_that_was_pushed_against_the_end_of_the_Pit_Wall_goes_on_past_it_on_the_road([Values(62f, 84f, 95f)] float heading, [Values(0, 2)] int seed)
+        {
+            var vehicle = DriveAlone(BotLevel.Medium, out var bot, seed: seed);
+            TestScene.Place(vehicle, new Vector3(heading > 90f ? -35.4f : -34.9f, 0.75f, -31.5f), heading);
+            var point = track.NearestPoint(vehicle.transform.position);
+            for (var seconds = 0f; seconds < 12f; seconds += TestScene.DeltaTime)
+            {
+                Drive(vehicle, bot, TestScene.DeltaTime);
+                Assert.That(track.IsInRefuellingBay(vehicle.transform.position), Is.False, $"after {seconds:F1} s");
+            }
+            Assert.That(track.NearestPoint(vehicle.transform.position) - point, Is.GreaterThan(60).Or.Negative, "doesn't stay there");
+        }
+
         IEnumerator RaceToTheEnd(System.Action observe)
         {
             players.Join(new ScriptedControls());
@@ -632,14 +646,14 @@ namespace Bumpolino.Tests
             }
         }
 
-        Vehicle DriveAlone(BotLevel level, out Bot bot, bool hasRefuelling = false)
+        Vehicle DriveAlone(BotLevel level, out Bot bot, bool hasRefuelling = false, int seed = 0)
         {
             Physics.simulationMode = SimulationMode.Script;
             TestScene.LeaveOutPowerUpCrates();
             race.HasRefuelling = hasRefuelling;
             var vehicle = TestScene.Join();
             TestScene.StartRace(race);
-            bot = new Bot(vehicle, track, level, 0, race);
+            bot = new Bot(vehicle, track, level, seed, race);
             return vehicle;
         }
 

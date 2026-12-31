@@ -325,7 +325,18 @@ namespace Bumpolino.Simulation
                 var isEntranceNearer = nearest < (entrance + exit) / 2;
                 return track.PointBeside(Wrap(isEntranceNearer ? entrance - MetresClearOfEntrance : exit + MetresClearOfExit), beside);
             }
-            return null;
+            return BesidePitWall(lane, edge);
+        }
+
+        /// <summary>The same in front of the end of the Pit Wall, so that nobody drives through the Refuelling Bays who doesn't want to refuel.</summary>
+        Vector3? BesidePitWall(float lane, float edge)
+        {
+            var (begin, points) = track.PitLaneStretch;
+            if (points == 0) return null;
+            var wall = begin + Mathf.RoundToInt(PitLane.MetresToLeadOff / Track.MetresBetweenPoints);
+            var metresBefore = Wrap(wall - nearest) * Track.MetresBetweenPoints;
+            var isBeside = metresBefore <= MetresToSeeWall && -lane > edge - RoomToEdge / 2f + SteepestWayIn * metresBefore;
+            return isBeside ? track.CentreLine[Wrap(wall - MetresBeforeEntrance)] : (Vector3?)null;
         }
 
         bool IsBackingOut(float seconds)

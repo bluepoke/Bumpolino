@@ -27,8 +27,7 @@ namespace Bumpolino.Simulation
         const float RoomBehind = 9f;
         const float Patience = 4f;
 
-        // m before the wall and m beside the road.
-        const float RoomToGetAroundWall = 8f;
+        // m
         const float BesideRoad = 1f;
 
         // m past its bay.
@@ -143,8 +142,8 @@ namespace Bumpolino.Simulation
             return fuel >= race.Configuration.MetresPerTank * 0.999f || fuel >= race.MetresToFinish(vehicle) * (1f + 2f * ShareInReserve);
         }
 
-        /// <summary>Between the walls or right before them, where the straight way back to the Racing Line leads into a wall.</summary>
-        bool WasPushedInside() => metres > PitLane.MetresToLeadOff - RoomToGetAroundWall && metres < length - PitLane.MetresToLeadOff
+        /// <summary>Between the walls. Right before them it still gets back onto the road.</summary>
+        bool WasPushedInside() => metres > PitLane.MetresToLeadOff && metres < length - PitLane.MetresToLeadOff
             && track.IsInPitLane(body.position) && Lane < -track.RoadWidth / 2f - BesideRoad;
 
         /// <summary>There is no way in any more.</summary>
