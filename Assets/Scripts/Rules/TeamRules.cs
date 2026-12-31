@@ -21,13 +21,13 @@ namespace Bumpolino.Rules
         /// <summary>Null if nothing is wrong.</summary>
         /// <param name="players">The Teams of all Players.</param>
         /// <param name="hasBots">Whether Bots fill up both of them.</param>
-        public static TeamProblem? ProblemWith(IReadOnlyCollection<Team> players, bool hasBots)
+        public static StartProblem? ProblemWith(IReadOnlyCollection<Team> players, bool hasBots)
         {
             var stripes = players.Count(team => team == Team.Stripes);
             var dots = players.Count - stripes;
-            if (players.Count > MostVehicles) return TeamProblem.TooManyPlayers;
-            if (stripes > MostInTeam || dots > MostInTeam) return TeamProblem.TooManyInTeam;
-            return !hasBots && (stripes == 0 || dots == 0) ? TeamProblem.EmptyTeam : null;
+            if (players.Count > MostVehicles) return StartProblem.TooManyPlayers;
+            if (stripes > MostInTeam || dots > MostInTeam) return StartProblem.TooManyInTeam;
+            return !hasBots && (stripes == 0 || dots == 0) ? StartProblem.EmptyTeam : null;
         }
     }
 }

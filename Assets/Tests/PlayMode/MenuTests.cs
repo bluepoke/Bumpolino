@@ -383,7 +383,7 @@ namespace Bumpolino.Tests
             game.IsIn = game.IsHere = true;
             yield return null;
             yield return Tap(keyboard.spaceKey, keyboard.spaceKey);
-            Assert.That(TestScene.Shown("notice"), Is.EqualTo(Texts.Get("menu.teams.TooManyInTeam")));
+            Assert.That(TestScene.Shown("notice"), Is.EqualTo(Texts.Get("menu.problem.TooManyInTeam")));
             yield return StartInVain();
             yield return AssertReadable(screenShape);
 
@@ -396,7 +396,7 @@ namespace Bumpolino.Tests
             game.Others = Everybody(6);
             for (var i = 0; i < 6; i++) game.Others[i].Team = (Team)(i % 2);
             yield return null;
-            Assert.That(TestScene.Shown("notice"), Is.EqualTo(Texts.Get("menu.teams.TooManyPlayers")));
+            Assert.That(TestScene.Shown("notice"), Is.EqualTo(Texts.Get("menu.problem.TooManyPlayers")));
             yield return StartInVain();
             yield return AssertReadable(screenShape);
             game.SetByHost.Contest = ContestKind.Race;
@@ -837,6 +837,46 @@ namespace Bumpolino.Tests
             Assert.That((SceneManager.GetActiveScene().name, race.Kind, race.Laps, race.HasRefuelling), Is.EqualTo(("City", ContestKind.Knockout, 7, false)));
             Assert.That(race.Venue.Weather, Is.EqualTo(Weather.Rain));
             Assert.That(RaceSetup.Current.Stage, Is.Null);
+        }
+
+        [UnityTest]
+        public IEnumerator Nobody_can_start_a_Knockout_alone_and_without_Bots()
+        {
+            yield return JoinAlone();
+            yield return SetUp("Mode", "Knockout");
+            Assert.That(TestScene.Shown("notice"), Is.Empty);
+            yield return SetUp("Bots", "None");
+            Assert.That(TestScene.Shown("notice"), Is.EqualTo("A Knockout needs at least two Vehicles. Let Bots in"));
+            yield return Select("Start the Knockout");
+            yield return Tap(keyboard.spaceKey);
+            yield return null;
+            Assert.That(SceneManager.GetActiveScene().name, Is.EqualTo("Menu"));
+            yield return SetUp("Mode", "Race");
+            Assert.That(TestScene.Shown("notice"), Is.Empty);
+        }
+
+        [UnityTest]
+        public IEnumerator The_Lobby_says_why_a_Knockout_can_not_be_started([Values(16f / 9f, 4f / 3f)] float screenShape, [Values("English", "German")] string language)
+        {
+            var game = PretendedGame.Begin();
+            Texts.Language = language;
+            UseScreen(screenShape);
+            game.SetByHost = new GameOptions { Contest = ContestKind.Knockout, Track = "RaceCircuit", Bots = null };
+            game.IsIn = game.IsHere = true;
+            yield return null;
+            yield return Tap(keyboard.spaceKey);
+            yield return Tap(keyboard.spaceKey);
+            Assert.That(TestScene.Shown("notice"), Is.EqualTo(Texts.Get("menu.problem.TooFewVehicles")));
+            yield return Select(Texts.Get("contest.Knockout.start"));
+            yield return Tap(keyboard.spaceKey);
+            Assert.That(game.StartedRaces, Is.Zero);
+            yield return AssertReadable(screenShape);
+
+            game.Others = Everybody(1);
+            yield return null;
+            Assert.That(TestScene.Shown("notice"), Is.Empty);
+            yield return Tap(keyboard.spaceKey);
+            Assert.That(game.StartedRaces, Is.EqualTo(1));
         }
 
         [UnityTest]

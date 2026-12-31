@@ -62,8 +62,8 @@ namespace Bumpolino.Tests
         }
 
         [Test]
-        public void The_menu_can_say_whatever_is_wrong_with_the_Teams() =>
-            Assert.That(System.Enum.GetNames(typeof(TeamProblem)).Select(problem => $"menu.teams.{problem}"), Is.SubsetOf(TextsIn("English").Keys));
+        public void The_menu_can_say_why_a_contest_can_not_be_started() =>
+            Assert.That(System.Enum.GetNames(typeof(StartProblem)).Select(problem => $"menu.problem.{problem}"), Is.SubsetOf(TextsIn("English").Keys));
 
         [Test]
         public void Every_Award_has_a_name_and_says_what_it_is_for()

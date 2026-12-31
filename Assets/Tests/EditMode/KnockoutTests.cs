@@ -20,7 +20,13 @@ namespace Bumpolino.Tests
         public void It_takes_one_lap_less_than_there_are_Vehicles([Range(2, 8)] int count) => Assert.That(KnockoutRules.LapsFor(count), Is.EqualTo(count - 1));
 
         [Test]
-        public void Whoever_drives_alone_has_a_lap_to_drive() => Assert.That(KnockoutRules.LapsFor(1), Is.EqualTo(1));
+        public void Nobody_can_start_one_alone_but_with_a_Bot_or_another_Player()
+        {
+            Assert.That(ContestRules.ProblemWith(ContestKind.Knockout, new Team[1], hasBots: false), Is.EqualTo(StartProblem.TooFewVehicles));
+            Assert.That(ContestRules.ProblemWith(ContestKind.Knockout, new Team[1], hasBots: true), Is.Null);
+            Assert.That(ContestRules.ProblemWith(ContestKind.Knockout, new Team[2], hasBots: false), Is.Null);
+            Assert.That(ContestRules.ProblemWith(ContestKind.Race, new Team[1], hasBots: false), Is.Null, "a Race against nobody is possible");
+        }
 
         [Test]
         public void The_last_one_of_every_lap_is_out_until_one_is_left([Range(2, 8)] int count)

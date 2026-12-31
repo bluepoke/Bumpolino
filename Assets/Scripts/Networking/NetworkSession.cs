@@ -382,7 +382,7 @@ namespace Bumpolino.Networking
             racing.Clear();
             racing.UnionWith(lobby.ReadyPCs);
             // Somebody may have left since the last game. In the menu they see why it can't go on.
-            if (TeamProblem != null)
+            if (StartProblem != null)
             {
                 EndRaceForAll();
                 return;
@@ -394,9 +394,9 @@ namespace Bumpolino.Networking
             TellNews();
         }
 
-        /// <summary>What is wrong with the Teams of those who are going to play. Null if nothing is, and in any other contest.</summary>
-        TeamProblem? TeamProblem => options.Contest != ContestKind.Autoball ? null
-            : TeamRules.ProblemWith(lobby.Players.Where(player => racing.Contains(player.PC)).Select(player => player.Team.Value).ToArray(), options.Bots != null);
+        /// <summary>Why those who are going to take part can't start the contest. Null if they can.</summary>
+        StartProblem? StartProblem =>
+            ContestRules.ProblemWith(options.Contest, lobby.Players.Where(player => racing.Contains(player.PC)).Select(player => player.Team ?? default).ToArray(), options.Bots != null);
 
         public override void EndRace()
         {

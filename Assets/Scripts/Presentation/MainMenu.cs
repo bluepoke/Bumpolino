@@ -85,9 +85,9 @@ namespace Bumpolino.Presentation
         /// <summary>Whether the Players here can choose to have a Half of the screen each.</summary>
         bool CanSplitScreen => ShowsOptions && choices.Players.Count == SplitScreen.Halves;
 
-        /// <summary>Why Autoball can't be started with those who are here. Null if it can, and in any other contest.</summary>
-        TeamProblem? TeamProblem => Settled.Contest != ContestKind.Autoball ? null
-            : TeamRules.ProblemWith(NetworkPlay.Together is { } together ? together.Players.Select(player => player.Team ?? default).ToArray() : choices.Players.Select(player => player.Team).ToArray(), Settled.Bots != null);
+        /// <summary>Why the contest can't be started with those who are here. Null if it can.</summary>
+        StartProblem? StartProblem => ContestRules.ProblemWith(Settled.Contest,
+            NetworkPlay.Together is { } together ? together.Players.Select(player => player.Team ?? default).ToArray() : choices.Players.Select(player => player.Team).ToArray(), Settled.Bots != null);
 
         bool ShowsOptions => page == Page.Options;
 
@@ -447,7 +447,7 @@ namespace Bumpolino.Presentation
 
         void StartRace()
         {
-            if (TeamProblem != null) return;
+            if (StartProblem != null) return;
             if (NetworkPlay.Together is { } together)
             {
                 // It takes everybody there at the same time.
@@ -495,19 +495,19 @@ namespace Bumpolino.Presentation
         /// <summary>What everybody is waiting for, or why something did not work. Empty if there is nothing to say.</summary>
         string Notice()
         {
-            var teamProblem = TeamProblem is { } wrong && ShowsOptions && (isSettingUpRace || !IsAlone) ? Texts.Get($"menu.teams.{wrong}") : "";
-            if (!Play) return teamProblem;
+            var startProblem = StartProblem is { } wrong && ShowsOptions && (isSettingUpRace || !IsAlone) ? Texts.Get($"menu.problem.{wrong}") : "";
+            if (!Play) return startProblem;
             if (Play.IsJoining) return Texts.Get(page == Page.LanGames ? "menu.joining" : page == Page.NewGame ? "menu.creating" : "menu.joining-online");
             if (NetworkPlay.Together is { } together)
                 return together.IsMissingRace ? Texts.Get("menu.race-is-running")
-                    : teamProblem != "" ? teamProblem
+                    : startProblem != "" ? startProblem
                     : !together.AreAllReady ? Texts.Get("menu.waiting-for-players")
                     : together.IsLeader ? ""
                     : together is { IsOnServer: true, Leader: var (number, name) } ? Texts.Get("menu.waiting-for", Texts.NameOf(name, number)) : Texts.Get("menu.waiting-for-host");
             if (isCodeTooShort) return Texts.Get("menu.code-too-short", JoinCode.FewestLetters, JoinCode.MostLetters);
             if (page == Page.JoinCode) return Texts.Get("menu.asks-for-code", selectedGame.Name);
             if (IsLookingForGames && isTooFull) return Texts.Get("menu.no-room", choices.Players.Count);
-            if (teamProblem != "") return teamProblem;
+            if (startProblem != "") return startProblem;
             if (Play.LastEnd != null) return WhyEnded();
             return page switch
             {

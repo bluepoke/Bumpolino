@@ -7,7 +7,10 @@ namespace Bumpolino.Rules
     /// <summary>Decides who is out of a Knockout. Everything else is as in a Race. Repeatable like the other race rules.</summary>
     public static class KnockoutRules
     {
-        /// <summary>One is out after each, until one is left. Whoever drives alone has one to drive.</summary>
+        /// <summary>With fewer of them nobody could be out.</summary>
+        public const int FewestVehicles = 2;
+
+        /// <summary>One is out after each, until one is left. Never none, because the Vehicles enter one after the other.</summary>
         public static int LapsFor(int vehicles) => Math.Max(1, vehicles - 1);
 
         /// <summary>
