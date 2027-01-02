@@ -110,7 +110,7 @@ namespace Bumpolino.Tests
             Assert.That(Vector3.Distance(last.transform.position, place), Is.LessThan(0.01f), "no Reset either");
             Assert.That(last.Input.Steer, Is.EqualTo(0.5f), "what its Player wants");
             Assert.That(last.SecondsOut, Is.EqualTo(1.5f).Within(0.1f));
-            Assert.That((race.PlayerNameOf(last), race.PositionOf(last)), Is.EqualTo(("Ben", 3)));
+            Assert.That((race.NameOf(last), race.PositionOf(last)), Is.EqualTo(("Ben", 3)));
             var counts = race.CountsOf(last);
             Assert.That((counts.Ejections, counts.BumpsTaken), Is.EqualTo((0, 0)), "it is no Crash");
             yield return null;

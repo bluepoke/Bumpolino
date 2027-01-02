@@ -51,9 +51,10 @@ namespace Bumpolino.Networking
         {
             // The front of the grid does not always look the same.
             var model = models.All[Random.Range(0, models.All.Count)];
+            var names = BotNames.Draw(grid?.Cup, Texts.BotNames, race.Standings.Select(race.NameOf));
             for (var number = 0; race.HasRoom; number++)
             {
-                var vehicle = Add(grid?.ModelOfBot(number, models) ?? model, null, null, grid?.Bots[number]);
+                var vehicle = Add(grid?.ModelOfBot(number, models) ?? model, null, null, grid?.Bots[number], names.Of(number));
                 var driven = vehicle.GetComponent<Vehicle>();
                 vehicle.AssignToBot(race.MarkerOf(driven), NewBot(driven, levels.Of(number)));
                 model = models.After(model, 1);
@@ -62,13 +63,13 @@ namespace Bumpolino.Networking
 
         IVehicleControls NewBot(Vehicle vehicle, BotLevel level) => race.NewBot(vehicle, level, Random.Range(0, int.MaxValue));
 
-        NetworkVehicle Add(VehicleModel model, int? marker, int? playerNumber, CupEntrant? entrant, string playerName = "", Team? team = null, int pc = 0)
+        NetworkVehicle Add(VehicleModel model, int? marker, int? playerNumber, CupEntrant? entrant, string name, Team? team = null, int pc = 0)
         {
             var vehicle = Object.Instantiate(vehiclePrefab);
             var driven = vehicle.GetComponent<Vehicle>();
             driven.Model = model;
-            race.Enter(driven, marker, playerNumber, entrant, playerName, team, pc);
-            vehicle.DescribeForRace(playerNumber, playerName, entrant?.Points ?? 0);
+            race.Enter(driven, marker, playerNumber, entrant, name, team, pc);
+            vehicle.DescribeForRace(playerNumber, name, entrant?.Points ?? 0);
             return vehicle;
         }
     }

@@ -17,6 +17,7 @@ namespace Bumpolino.Controls
 
         readonly List<Vehicle> vehicles = new List<Vehicle>();
         BotLevels levels;
+        BotNames names;
         VehicleModel nextModel;
 
         /// <summary>To be set before the first one comes.</summary>
@@ -46,11 +47,13 @@ namespace Bumpolino.Controls
         {
             // The front of the grid does not always look the same.
             if (!nextModel) nextModel = models.All[Random.Range(0, models.All.Count)];
-            levels ??= new BotLevels(choice, Grid?.Lot);
+            levels ??= new BotLevels(choice, Grid?.Cup.Lot);
+            // All Players are there by now.
+            names ??= BotNames.Draw(Grid?.Cup, Texts.BotNames, race.Standings.Select(race.NameOf));
             var vehicle = Instantiate(vehiclePrefab);
             vehicle.Model = Grid?.ModelOfBot(vehicles.Count, models) ?? nextModel;
             nextModel = models.After(nextModel, 1);
-            race.Enter(vehicle, entrant: Grid?.Bots[vehicles.Count]);
+            race.Enter(vehicle, entrant: Grid?.Bots[vehicles.Count], name: names.Of(vehicles.Count));
             vehicle.GetComponent<PlayerControls>().DriveWith(race.NewBot(vehicle, levels.Of(vehicles.Count), Random.Range(0, int.MaxValue)));
             vehicles.Add(vehicle);
         }

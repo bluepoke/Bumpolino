@@ -9,6 +9,7 @@ using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
+using UnityEngine.UIElements;
 
 namespace Bumpolino.Tests
 {
@@ -57,6 +58,22 @@ namespace Bumpolino.Tests
         }
 
         [UnityTest]
+        public IEnumerator Every_Bot_has_a_name_of_its_own_above_its_Vehicle_however_many_there_are([Values(1, 2, 3, 4)] int playerCount)
+        {
+            // One of them is called like a Bot could be.
+            for (var i = 0; i < playerCount; i++) players.Join(new ScriptedControls(), name: i == 0 ? Texts.BotNames[0] : "");
+            yield return WaitUntil(() => race.Clock.Phase == RacePhase.Lights, 6f);
+            yield return null;
+            var names = bots.Vehicles.Select(race.NameOf).ToArray();
+            Assert.That(names.Length, Is.EqualTo(8 - playerCount));
+            Assert.That(names, Is.Unique);
+            Assert.That(names, Is.SubsetOf(Texts.BotNames.Skip(1)));
+            yield return null;
+            yield return null;
+            Assert.That(TestScene.Screen.Query<Label>("name-tag-text").ToList().Select(tag => tag.text), Is.EquivalentTo(names.Append(Texts.BotNames[0])));
+        }
+
+        [UnityTest]
         public IEnumerator Bots_leave_the_places_to_the_Players_until_the_lights_begin()
         {
             players.Join(new ScriptedControls());
@@ -85,7 +102,8 @@ namespace Bumpolino.Tests
             var bumps = race.Standings.Sum(vehicle => vehicle.GetComponent<BumpCounter>().BumpsTaken);
             TestContext.WriteLine($"{level}: winner after {winner:F0} s, {bumps} Bumps");
             Assert.That(bots.Vehicles.Count(vehicle => race.ProgressOf(vehicle).HasFinished), Is.EqualTo(7));
-            Assert.That(TestScene.Results().Take(7), Has.All.Contains("Bot, Finished!"));
+            yield return WaitUntil(() => TestScene.Results().Any(), 10f);
+            Assert.That(TestScene.Results().Take(7).ToArray(), Is.EqualTo(race.Standings.Take(7).Select((vehicle, i) => $"{Texts.Get($"position.{i + 1}")}, {race.NameOf(vehicle)}, Finished!").ToArray()));
             Assert.That(bumps, Is.InRange(1, 80), "now and then");
         }
 

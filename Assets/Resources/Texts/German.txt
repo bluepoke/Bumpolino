@@ -1,7 +1,17 @@
 language = Deutsch
 
 player = Spieler {0}
-bot = Bot
+
+bot.name.1 = Kunigunde
+bot.name.2 = Wilfried
+bot.name.3 = Adelheid
+bot.name.4 = Ottokar
+bot.name.5 = Walburga
+bot.name.6 = Eberhard
+bot.name.7 = Irmgard
+bot.name.8 = Kasimir
+bot.name.9 = Hedwig
+bot.name.10 = Hieronymus
 
 menu.join = Drücke Leertaste, Enter oder A
 menu.no-place = Das Spiel ist voll

@@ -107,7 +107,7 @@ namespace Bumpolino.Presentation
             var texts = Add(plate, new VisualElement(), "award-texts");
             var player = Add(texts, new VisualElement(), "award-player");
             AddSymbol(player, vehicle.GetComponent<MarkerBearer>().Marker);
-            Add(player, new NameLabel { text = Texts.NameOf(race.PlayerNameOf(vehicle), race.PlayerNumberOf(vehicle) ?? 0) }, "award-player-name");
+            Add(player, new NameLabel { text = Texts.NameOf(race.NameOf(vehicle), race.PlayerNumberOf(vehicle) ?? 0) }, "award-player-name");
             Add(texts, new Label(Texts.Get($"award.{given.Award}")), "award-name");
             Add(texts, new Label(Texts.Get($"award.{given.Award}.for", given.Number)), "award-reason");
         }

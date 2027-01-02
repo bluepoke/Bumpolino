@@ -105,7 +105,7 @@ namespace Bumpolino.Tests
             var symbol = TestScene.Screen.Query("found-power-up").ToList().Single(found => found.visible).worldBound;
             foreach (var vehicle in new[] { vehicles[0], vehicles[2] })
             {
-                var tag = tags.Single(shown => TextOf(shown) == race.PlayerNameOf(vehicle));
+                var tag = tags.Single(shown => TextOf(shown) == race.NameOf(vehicle));
                 var seen = view.WorldToViewportPoint(vehicle.transform.position);
                 var size = tag.parent.layout.size;
                 Assert.That(tag.visible, Is.True);
@@ -128,7 +128,7 @@ namespace Bumpolino.Tests
         {
             for (var i = 0; i < LocalPlayers.MostPlayers; i++) TestScene.Join($"Maximilian {i}");
             for (var i = LocalPlayers.MostPlayers; i < 8; i++)
-                race.Enter(Object.Instantiate(UnityEditor.AssetDatabase.LoadAssetAtPath<Vehicle>("Assets/Prefabs/Vehicle.prefab")), playerNumber: i + 1, playerName: $"Maximilian {i}");
+                race.Enter(Object.Instantiate(UnityEditor.AssetDatabase.LoadAssetAtPath<Vehicle>("Assets/Prefabs/Vehicle.prefab")), playerNumber: i + 1, name: $"Maximilian {i}");
             yield return null;
             zoom.enabled = false;
             view.transform.SetPositionAndRotation(zoom.FullTrackView.position, zoom.FullTrackView.rotation);
@@ -229,7 +229,7 @@ namespace Bumpolino.Tests
             UseScreen(screenShape);
             var winner = TestScene.Join("Maximilianos");
             for (var i = 1; i < 8; i++)
-                race.Enter(Object.Instantiate(UnityEditor.AssetDatabase.LoadAssetAtPath<Vehicle>("Assets/Prefabs/Vehicle.prefab")), playerNumber: i + 1, playerName: i % 2 == 0 ? "Maximilianos" : "WWWWWWWWWWWW");
+                race.Enter(Object.Instantiate(UnityEditor.AssetDatabase.LoadAssetAtPath<Vehicle>("Assets/Prefabs/Vehicle.prefab")), playerNumber: i + 1, name: i % 2 == 0 ? "Maximilianos" : "WWWWWWWWWWWW");
             LetWin(winner);
             for (var i = 0; i < 3; i++) yield return null;
 

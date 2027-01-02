@@ -136,8 +136,8 @@ namespace Bumpolino.Simulation
         /// <summary>Counted from 1 through all Players. Null for a Bot.</summary>
         public int? PlayerNumberOf(Vehicle vehicle) => EntryOf(vehicle).PlayerNumber;
 
-        /// <summary>The Player Name of whoever drives a Vehicle. Empty if they have none, and for a Bot.</summary>
-        public string PlayerNameOf(Vehicle vehicle) => EntryOf(vehicle).PlayerName;
+        /// <summary>The Player Name of whoever drives a Vehicle, or the name of a Bot. Empty for a Player without one.</summary>
+        public string NameOf(Vehicle vehicle) => EntryOf(vehicle).Name;
 
         /// <summary>The points that a Vehicle brings along from before in a Cup.</summary>
         public int CupPointsOf(Vehicle vehicle) => EntryOf(vehicle).CupPoints;
@@ -165,13 +165,13 @@ namespace Bumpolino.Simulation
         /// <param name="marker">The number of the Player Marker that it would like. It gets the first free one if that is taken.</param>
         /// <param name="playerNumber">Counted from 1. None for a Bot.</param>
         /// <param name="entrant">Only in a Cup, which also decides where it starts.</param>
-        /// <param name="playerName">Empty for a Bot, and for a Player without one.</param>
+        /// <param name="name">A Player Name or that of a Bot. Empty for a Player without one.</param>
         /// <param name="team">For which the Player wants to play. Only matters in Autoball.</param>
         /// <param name="pc">The number of the PC on which the Player sits. Always the same one without a network game.</param>
-        public void Enter(Vehicle vehicle, int? marker = null, int? playerNumber = null, CupEntrant? entrant = null, string playerName = "", Team? team = null, int pc = 0)
+        public void Enter(Vehicle vehicle, int? marker = null, int? playerNumber = null, CupEntrant? entrant = null, string name = "", Team? team = null, int pc = 0)
         {
             var free = Enumerable.Range(0, StartPlaces).Except(entries.Select(other => other.Marker)).ToArray();
-            var entry = new RaceEntry(vehicle, marker is { } wanted && free.Contains(wanted) ? wanted : free[0], playerNumber, playerName, entrant?.Racer, entrant?.Points ?? 0, pc);
+            var entry = new RaceEntry(vehicle, marker is { } wanted && free.Contains(wanted) ? wanted : free[0], playerNumber, name, entrant?.Racer, entrant?.Points ?? 0, pc);
             entry.Counts = entrant?.Counts ?? default;
             entry.ChosenTeam = team;
             entry.PlaceAt(entrant is { } placed ? StartPose(placed.StartPlace) : PoseWithMostRoom(Enumerable.Range(0, Places).Select(StartPose), entry));
@@ -213,7 +213,7 @@ namespace Bumpolino.Simulation
 
         /// <summary>Takes note of a Vehicle that takes part on the Host, who has placed it already.</summary>
         /// <param name="cupPoints">Those from before in a Cup.</param>
-        public void Follow(Vehicle vehicle, int marker, int? playerNumber, string playerName = "", int cupPoints = 0) => Add(new RaceEntry(vehicle, marker, playerNumber, playerName, null, cupPoints));
+        public void Follow(Vehicle vehicle, int marker, int? playerNumber, string name = "", int cupPoints = 0) => Add(new RaceEntry(vehicle, marker, playerNumber, name, null, cupPoints));
 
         /// <summary>Takes over how far a Vehicle has got for the Host.</summary>
         public void Accept(Vehicle vehicle, RaceProgress progress, int position)

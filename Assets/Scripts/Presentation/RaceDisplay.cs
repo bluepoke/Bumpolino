@@ -303,7 +303,7 @@ namespace Bumpolino.Presentation
         }
 
         string NameOf(Vehicle vehicle) =>
-            race.PlayerNumberOf(vehicle) is { } number ? Texts.NameOf(race.PlayerNameOf(vehicle), number) : Texts.Get("bot");
+            race.PlayerNumberOf(vehicle) is { } number ? Texts.NameOf(race.NameOf(vehicle), number) : race.NameOf(vehicle);
 
         static string MessageFor(RaceProgress progress) => progress.SecondsLeftOfStartBoost > 0f ? Texts.Get("race.boost") : "";
 

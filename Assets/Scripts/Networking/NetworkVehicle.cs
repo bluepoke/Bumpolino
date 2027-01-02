@@ -59,8 +59,8 @@ namespace Bumpolino.Networking
         // Counted from 1, or 0 for a Bot.
         GhostField<int> playerNumber;
 
-        // Empty if they have none.
-        GhostField<FixedString32Bytes> playerName;
+        // That of its Player, empty if they have none, or that of a Bot in the language of the Host.
+        GhostField<FixedString32Bytes> givenName;
         GhostField<int> model;
 
         // Those from the Races before.
@@ -94,6 +94,9 @@ namespace Bumpolino.Networking
 
         /// <summary>Counts from 0 through the Players on the PC that drives this Vehicle.</summary>
         public int LocalPlayer => localPlayer.Value;
+
+        /// <summary>What all PCs are told that its Player or its Bot is called. Empty for a Player without a Player Name.</summary>
+        public string Name => PlayerName.Clean(givenName.Value.ToString());
 
         /// <summary>What all PCs are told about the Award of its Player.</summary>
         public Award Award => (Award)award.Value;
@@ -142,7 +145,7 @@ namespace Bumpolino.Networking
             isInRace = true;
             if (IsServer) return;
             vehicle.Model = models.Numbered(model.Value);
-            race.Follow(vehicle, Place, playerNumber.Value > 0 ? playerNumber.Value : null, PlayerName.Clean(playerName.Value.ToString()), cupPoints.Value);
+            race.Follow(vehicle, Place, playerNumber.Value > 0 ? playerNumber.Value : null, Name, cupPoints.Value);
             // What has happened to it before this PC came must not look new.
             TakeOver();
             swaps = powerUps.State.Swaps;
@@ -177,14 +180,14 @@ namespace Bumpolino.Networking
 
         /// <summary>Tells the other PCs what they have to know about a Vehicle that has entered the Race on the Host.</summary>
         /// <param name="newPlayerNumber">Null for a Bot.</param>
-        /// <param name="newPlayerName">Empty if there is none.</param>
+        /// <param name="newName">A Player Name or that of a Bot. Empty if there is none.</param>
         /// <param name="newCupPoints">Those from the Races before in a Cup.</param>
-        public void DescribeForRace(int? newPlayerNumber, string newPlayerName, int newCupPoints)
+        public void DescribeForRace(int? newPlayerNumber, string newName, int newCupPoints)
         {
             cupPoints.Value = newCupPoints;
             model.Value = models.NumberOf(vehicle.Model);
             playerNumber.Value = newPlayerNumber ?? 0;
-            playerName.Value = newPlayerName;
+            givenName.Value = newName;
         }
 
         /// <summary>Lets a Bot on the Host drive. The other PCs treat it like a Player on another PC.</summary>

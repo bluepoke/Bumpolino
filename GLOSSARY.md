@@ -11,7 +11,7 @@ A human who controls exactly one **Vehicle**. Several **Players** can share one 
 _Avoid_: Client, user, participant
 
 **Bot**:
-A computer-controlled opponent that fills a free place in a **Race**, a **Derby**, a **Knockout** or **Autoball**.
+A computer-controlled opponent that fills a free place in a **Race**, a **Derby**, a **Knockout** or **Autoball**. Each has a funny, old-fashioned name of its own in the language of the **Host**, drawn anew for each of them, but kept for a whole **Cup**.
 _Avoid_: AI, NPC, CPU
 
 **Driver**:

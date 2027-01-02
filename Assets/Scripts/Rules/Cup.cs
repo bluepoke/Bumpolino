@@ -17,6 +17,7 @@ namespace Bumpolino.Rules
         // Only of those who took part in it.
         Dictionary<string, int> lastPositions = new Dictionary<string, int>();
         int racesDone;
+        BotNames botNames;
 
         /// <summary>The Tracks or the Arenas, in the order in which it leads over them.</summary>
         public readonly IReadOnlyList<string> Venues;
@@ -64,6 +65,11 @@ namespace Bumpolino.Rules
             var places = grid.ToList();
             return racers.Select((racer, i) => new CupEntrant(racer, places.IndexOf(i), PointsOf(racer), counts.TryGetValue(racer, out var counted) ? counted : default)).ToArray();
         }
+
+        /// <summary>What the Bots are called in every Race. Drawn only the first time, so later it does not matter what is given.</summary>
+        /// <param name="known">All names that there are.</param>
+        /// <param name="players">The Player Names of those who take part.</param>
+        public BotNames NameBots(IEnumerable<string> known, IEnumerable<string> players) => botNames ??= new BotNames(known, Lot, players);
 
         /// <summary>Gives everybody their points.</summary>
         /// <param name="racers">From the first to the last.</param>

@@ -8,7 +8,7 @@ using static Bumpolino.Presentation.Elements;
 namespace Bumpolino.Presentation
 {
     /// <summary>
-    /// Shows in one view the Player Names above the Vehicles of those who have one, each with the Player Marker, so that it
+    /// Shows in one view the names above the Vehicles of Bots and of Players who have one, each with the Player Marker, so that it
     /// is clear whose it is in a crowd. In a Knockout the Balloons have them too, those of Players without a name only the Player Marker.
     /// </summary>
     sealed class NameTags
@@ -52,7 +52,7 @@ namespace Bumpolino.Presentation
             var screen = layer.layout.size;
             foreach (var vehicle in race.Standings)
             {
-                var name = race.PlayerNameOf(vehicle);
+                var name = race.NameOf(vehicle);
                 var balloon = vehicle.IsOut ? vehicle.GetComponent<EjectorSeat>().Balloon : null;
                 if (name == "" && !balloon) continue;
                 if (!all.TryGetValue(vehicle, out var tag)) all.Add(vehicle, tag = AddTag(layer, vehicle, name));

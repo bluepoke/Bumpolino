@@ -117,8 +117,13 @@ namespace Bumpolino.Tests
         {
             yield return OpenGame(laps: 2);
             NetworkPlay.Current.Options.Weather = WeatherChoice.Rain;
+            // Only the Host decides in which language the Bots have their names.
+            Texts.Language = "German";
+            var namesOfBots = Texts.BotNames;
             var chosen = NetworkPlay.Current.Players.Select(player => player.Marker).ToArray();
             yield return StartRace();
+            Texts.Language = "English";
+            yield return null;
             var race = Object.FindAnyObjectByType<Race>();
             var players = Object.FindAnyObjectByType<LocalPlayers>().Vehicles;
             Assert.That(race.Standings.Count, Is.EqualTo(8), "Bots fill the free places");
@@ -127,6 +132,10 @@ namespace Bumpolino.Tests
             Assert.That(players.Select(race.MarkerOf), Is.EqualTo(chosen));
             Assert.That(players.Select(Object.FindAnyObjectByType<LocalPlayers>().GamepadOf), Is.EqualTo(gamepads), "each rumbles for its own Vehicle");
             Assert.That(race.Standings.Select(vehicle => vehicle.GetComponent<MarkerBearer>().Marker).Distinct().Count(), Is.EqualTo(8));
+            var bots = race.Standings.Where(vehicle => race.PlayerNumberOf(vehicle) == null).ToArray();
+            Assert.That(bots.Select(race.NameOf), Is.Unique.And.SubsetOf(namesOfBots));
+            foreach (var shared in Object.FindObjectsByType<NetworkVehicle>())
+                Assert.That(shared.Name, Is.EqualTo(race.NameOf(shared.GetComponent<Vehicle>())), "the other PCs are told");
             Assert.That(race.Configuration.Laps, Is.EqualTo(2));
             Assert.That(race.Track.Weather, Is.EqualTo(Weather.Rain));
             Assert.That(NetworkPlay.Current.AreAllReady, Is.True);
@@ -243,7 +252,7 @@ namespace Bumpolino.Tests
             yield return WaitUntil(() => race == null && Object.FindAnyObjectByType<LocalPlayers>() is { } players && players.Vehicles.Count == 2, 15f);
             var next = Object.FindAnyObjectByType<Race>();
             Assert.That(next.Clock.Phase, Is.EqualTo(RacePhase.Gathering));
-            Assert.That(next.Standings.Select(next.PlayerNameOf), Is.EquivalentTo(new[] { "A", "" }));
+            Assert.That(next.Standings.Select(next.NameOf), Is.EquivalentTo(new[] { "A", "" }));
             Assert.That(Object.FindObjectsByType<NetworkVehicle>().Length, Is.EqualTo(2), "none are left over");
         }
 

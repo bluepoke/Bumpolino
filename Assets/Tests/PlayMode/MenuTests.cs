@@ -1013,7 +1013,7 @@ namespace Bumpolino.Tests
         }
 
         [UnityTest]
-        public IEnumerator Bots_keep_their_points_looks_and_levels_in_a_Cup()
+        public IEnumerator Bots_keep_their_points_looks_names_and_levels_in_a_Cup()
         {
             yield return Choose("Race", ("Bots", "Mixed"), ("Laps", "1"), ("Cup", "On"));
             yield return JoinAlone();
@@ -1025,6 +1025,9 @@ namespace Bumpolino.Tests
             var race = Object.FindAnyObjectByType<Race>();
             var before = race.CupStandings.ToDictionary(entry => LookOf(entry.vehicle), entry => entry.points);
             Assert.That(before.Values, Is.EqualTo(new[] { 10, 8, 6, 5, 4, 3, 2, 1 }));
+            var names = race.Standings.ToDictionary(LookOf, race.NameOf);
+            Assert.That(names.Values.Where(name => name != ""), Is.Unique.And.SubsetOf(Texts.BotNames));
+            Assert.That(OverallStandings().Skip(1).Select(row => row.Split(", ")[1]), Is.EqualTo(race.CupStandings.Skip(1).Select(entry => race.NameOf(entry.vehicle))));
 
             yield return WaitForQuestion();
             yield return Tap(keyboard.spaceKey);
@@ -1032,9 +1035,33 @@ namespace Bumpolino.Tests
             yield return LetBotsIn();
             race = Object.FindAnyObjectByType<Race>();
             Assert.That(race.Standings.ToDictionary(LookOf, race.CupPointsOf), Is.EquivalentTo(before));
+            Assert.That(race.Standings.ToDictionary(LookOf, race.NameOf), Is.EquivalentTo(names));
             Assert.That(LevelsOfBots(), Is.EqualTo(levels));
             var grid = race.Standings.OrderBy(vehicle => MetresBehindLine(race, vehicle));
             Assert.That(grid.Select(race.CupPointsOf), Is.Ordered);
+        }
+
+        [UnityTest]
+        public IEnumerator A_Bot_that_wins_the_Cup_is_celebrated_by_its_name()
+        {
+            yield return Choose("Race", ("Bots", "Easy"), ("Laps", "1"), ("Cup", "On"));
+            yield return JoinAlone();
+            yield return StartRace(keyboard.spaceKey);
+            // The last Race of a Cup in which a Bot is far ahead.
+            var cup = new Cup(new[] { "City", "City", "RaceCircuit" }, 1);
+            for (var i = 0; i < 2; i++) cup.CountRace(new[] { "Bot 3" });
+            new RaceSetup(RaceSetup.Current.Players, RaceSetup.Current.Options, cup).StartRace();
+            yield return null;
+            yield return null;
+            yield return LetBotsIn();
+            yield return FinishRace();
+            var race = Object.FindAnyObjectByType<Race>();
+            var winner = race.CupStandings[0].vehicle;
+            Assert.That(race.PlayerNumberOf(winner), Is.Null);
+            yield return WaitForQuestion();
+            yield return WaitForQuestion();
+            Assert.That(Texts.BotNames, Does.Contain(race.NameOf(winner)));
+            Assert.That(TestScene.Shown("winner"), Is.EqualTo($"{race.NameOf(winner)} wins the Cup!"));
         }
 
         static BotLevel[] LevelsOfBots() => Object.FindAnyObjectByType<Bots>().Levels.ToArray();
@@ -1151,7 +1178,7 @@ namespace Bumpolino.Tests
             yield return Tap(gamepads[0].buttonSouth, keyboard.spaceKey, keyboard.enterKey);
             yield return StartRace(gamepads[0].buttonSouth);
             var race = Object.FindAnyObjectByType<Race>();
-            Assert.That(race.Standings.Select(race.PlayerNameOf).Where(name => name != ""), Is.EquivalentTo(new[] { "Bo", "Al" }), "but no Bot");
+            Assert.That(race.Standings.Where(vehicle => race.PlayerNumberOf(vehicle) != null).Select(race.NameOf).Where(name => name != ""), Is.EquivalentTo(new[] { "Bo", "Al" }));
             yield return FinishRace();
             Assert.That(TestScene.Results().Count(result => result.Contains(", Bo,") || result.Contains(", Al,") || result.Contains(", Player 3,")), Is.EqualTo(3));
 

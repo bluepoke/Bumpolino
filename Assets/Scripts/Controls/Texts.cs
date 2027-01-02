@@ -1,17 +1,17 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Bumpolino.Controls;
 using Bumpolino.Rules;
 using UnityEngine;
 
-namespace Bumpolino.Presentation
+namespace Bumpolino.Controls
 {
     /// <summary>Everything the game says, in the language of this PC. Each language is a file with a line "key = text" for each text.</summary>
     public static class Texts
     {
         const string Folder = "Texts";
         const string Usual = "English";
+        const string BeginningOfBotNames = "bot.name.";
 
         static string language;
         static Dictionary<string, string> texts;
@@ -52,6 +52,16 @@ namespace Bumpolino.Presentation
 
         /// <summary>What a Player is called on the screen: by their Player Name, or by their number if they have none.</summary>
         public static string NameOf(string playerName, int number) => string.IsNullOrEmpty(playerName) ? Get("player", number) : playerName;
+
+        /// <summary>All that a Bot can be called in the language of this PC.</summary>
+        public static IReadOnlyList<string> BotNames
+        {
+            get
+            {
+                _ = Language;
+                return texts.Where(text => text.Key.StartsWith(BeginningOfBotNames, StringComparison.Ordinal)).Select(text => text.Value).ToArray();
+            }
+        }
 
         public static Dictionary<string, string> Read(string file) =>
             file.Split('\n').Select(line => line.Split('=', 2)).Where(parts => parts.Length == 2)

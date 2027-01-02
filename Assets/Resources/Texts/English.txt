@@ -1,7 +1,17 @@
 language = English
 
 player = Player {0}
-bot = Bot
+
+bot.name.1 = Mildred
+bot.name.2 = Archibald
+bot.name.3 = Ethelbert
+bot.name.4 = Winifred
+bot.name.5 = Cuthbert
+bot.name.6 = Gertrude
+bot.name.7 = Algernon
+bot.name.8 = Hortense
+bot.name.9 = Barnaby
+bot.name.10 = Prudence
 
 menu.join = Press Space, Enter or A
 menu.no-place = The game is full
