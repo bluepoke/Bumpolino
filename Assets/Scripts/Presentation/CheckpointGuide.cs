@@ -22,6 +22,12 @@ namespace Bumpolino.Presentation
 
         const float ArrowHeight = 4.2f;
         const float ArrowSwing = 0.35f;
+
+        // In the Chase View. From that low it would only be seen from the side, and it must not hide the road.
+        const float ArrowHeightInChase = 4.6f;
+        const float ArrowSizeInChase = 0.6f;
+        const float TurnedUpInChase = 50f;
+
         const float SwingsPerSecond = 1.5f;
 
         static readonly int ColourId = Shader.PropertyToID("_BaseColor");
@@ -59,7 +65,7 @@ namespace Bumpolino.Presentation
                 Build(track, checkpoint, number, count);
             }
             if (view.Camera) sign.rotation = view.Camera.transform.rotation;
-            PointTo(track.Checkpoints[checkpoint], vehicle.transform.position);
+            PointTo(track.Checkpoints[checkpoint], vehicle);
         }
 
         /// <summary>What the arrow takes up on the screen while it swings, in pixels. Null if this view doesn't show it.</summary>
@@ -70,7 +76,7 @@ namespace Bumpolino.Presentation
             foreach (var across in new[] { -ArrowReach, ArrowReach })
                 foreach (var along in new[] { -ArrowReachBack - ArrowSwing, ArrowReachAhead + ArrowSwing })
                 {
-                    var place = from.Camera.WorldToViewportPoint(middleOfSwing + arrow.rotation * new Vector3(across, 0f, along));
+                    var place = from.Camera.WorldToViewportPoint(middleOfSwing + arrow.rotation * new Vector3(across, 0f, along) * arrow.localScale.x);
                     if (place.z <= 0f) return null;
                     var corner = Elements.OnScreen(screen, from.Camera, place);
                     (lowest, highest) = (Vector2.Min(lowest, corner), Vector2.Max(highest, corner));
@@ -80,13 +86,18 @@ namespace Bumpolino.Presentation
 
         void OnDestroy() => Destroy(arch.sharedMesh);
 
-        void PointTo(Checkpoint checkpoint, Vector3 place)
+        void PointTo(Checkpoint checkpoint, Vehicle vehicle)
         {
+            var place = vehicle.transform.position;
+            var isChased = ChaseView.Followed == vehicle;
             var way = Vector3.ProjectOnPlane(checkpoint.Position - place, Vector3.up);
             var direction = way == Vector3.zero ? checkpoint.Forward : way.normalized;
             var swing = Mathf.Sin(Time.time * SwingsPerSecond * 2f * Mathf.PI) * ArrowSwing;
-            middleOfSwing = place + Vector3.up * ArrowHeight;
-            arrow.SetPositionAndRotation(middleOfSwing + direction * swing, Quaternion.LookRotation(direction));
+            middleOfSwing = place + Vector3.up * (isChased ? ArrowHeightInChase * vehicle.Size : ArrowHeight);
+            // Towards the camera.
+            var turn = isChased ? Quaternion.AngleAxis(-TurnedUpInChase, view.Camera.transform.right) : Quaternion.identity;
+            arrow.localScale = Vector3.one * (isChased ? ArrowSizeInChase : 1f);
+            arrow.SetPositionAndRotation(middleOfSwing + turn * direction * swing, turn * Quaternion.LookRotation(direction));
         }
 
         void Wear(PlayerMarker marker)

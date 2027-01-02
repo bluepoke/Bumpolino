@@ -6,6 +6,8 @@ namespace Bumpolino.Presentation
     /// <summary>What several effects in the world are drawn with.</summary>
     static class Effects
     {
+        const float MetresToFullSign = 24f;
+
         /// <summary>Raised for every single particle.</summary>
         public static event Action<ParticleSystem, ParticleSystem.EmitParams> LetOut;
 
@@ -54,6 +56,11 @@ namespace Bumpolino.Presentation
             var camera = SplitScreen.Views[0].Camera;
             sign.SetPositionAndRotation(place, (camera ? camera.transform.rotation : Quaternion.identity) * turned);
         }
+
+        /// <summary>How large a sign above a Vehicle may be. From as close as in the Chase View it would hide the road.</summary>
+        /// <returns>1 from far away, less the closer it is.</returns>
+        public static float SizeOfSign(Camera view, Vector3 place) =>
+            ChaseView.IsShown ? Mathf.Clamp01(Vector3.Distance(view.transform.position, place) / MetresToFullSign) : 1f;
 
         /// <param name="rotation">The circle faces its forward axis.</param>
         public static void Circle(Vector3[] corners, Vector3 middle, Quaternion rotation, float radius)

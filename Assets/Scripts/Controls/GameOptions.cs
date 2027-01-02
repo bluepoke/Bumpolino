@@ -38,6 +38,7 @@ namespace Bumpolino.Controls
         [SerializeField] GraphicsQuality graphicsQuality;
         [SerializeField] bool hasSplitScreen;
         [SerializeField] bool areHalvesSwapped;
+        [SerializeField] bool hasChaseView;
         [SerializeField] bool hasScreenShake = true;
         [SerializeField] bool hasRumble = true;
         [SerializeField] bool hasHighlights = true;
@@ -118,6 +119,9 @@ namespace Bumpolino.Controls
 
         /// <summary>Whether the one who has joined first gets the right Half instead of the left one.</summary>
         public bool AreHalvesSwapped { get => areHalvesSwapped; set => areHalvesSwapped = value; }
+
+        /// <summary>Whether the only Player on this PC sees a Race or a Knockout in the Chase View. Means nothing for several of them.</summary>
+        public bool HasChaseView { get => hasChaseView; set => hasChaseView = value; }
 
         /// <summary>Whether the screen shakes at a Crash of a Player on this PC.</summary>
         public bool HasScreenShake { get => hasScreenShake; set => hasScreenShake = value; }

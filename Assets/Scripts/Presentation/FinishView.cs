@@ -6,7 +6,7 @@ namespace Bumpolino.Presentation
 {
     /// <summary>
     /// Swings the camera round for a moment when a Player whom it follows is about to win, and shows from the front how they
-    /// cross the finish line between the confetti. Then hands the picture back to the Shared Zoom.
+    /// cross the finish line between the confetti. Then hands the picture back to the Shared Zoom or the Chase View.
     /// </summary>
     [RequireComponent(typeof(SharedZoom))]
     // After the Shared Zoom, and before whatever is put on the screen beside a Vehicle.
@@ -95,6 +95,7 @@ namespace Bumpolino.Presentation
             var rotation = Quaternion.Euler(Mathf.LerpAngle(start.x, end.x, amount), Mathf.LerpAngle(start.y, end.y, amount), 0f);
             var place = Vector3.Lerp(SeenFrom(from, pivot), SeenFrom(to, pivot), amount);
             transform.SetPositionAndRotation(pivot - rotation * place, rotation);
+            view.fieldOfView = Mathf.Lerp(view.fieldOfView, zoom.FieldOfView, amount);
         }
 
         static Vector3 SeenFrom(Pose camera, Vector3 place) => Quaternion.Inverse(camera.rotation) * (place - camera.position);

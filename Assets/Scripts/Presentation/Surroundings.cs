@@ -11,9 +11,9 @@ namespace Bumpolino.Presentation
     /// is not enough for that: a roof has nothing to collide with, and a wall around an Arena is not to be seen. Has a
     /// world of physics of its own, so that the one of the contest does not notice.
     /// </summary>
-    sealed class HighlightSurroundings
+    sealed class Surroundings
     {
-        // m around a moment.
+        // m around a place.
         const float Radius = 32f;
 
         // m. Whatever is larger is the ground, the Sea or the marks on the road.
@@ -22,20 +22,31 @@ namespace Bumpolino.Presentation
         const int FirstTransparentQueue = 3000;
         const float FarAway = 100f;
 
+        // m that the ground may be above a place.
+        const float HighestHill = 4f;
+
+        // How level the ground is at the least, as the height of its normal. Whatever is steeper is a wall.
+        const float LevelGround = 0.5f;
+
         static readonly Collider[] Found = new Collider[8];
         static readonly RaycastHit[] Hits = new RaycastHit[16];
 
+        // No two scenes may have the same name.
+        static int count;
+
         readonly Venue venue;
         readonly HashSet<Renderer> known;
+        readonly MeshRenderer[] all;
         readonly Scene scene;
         readonly PhysicsScene physics;
 
         /// <param name="moving">Are not looked at, because they are somewhere else in a Highlight.</param>
-        public HighlightSurroundings(Venue venue, IEnumerable<Renderer> moving)
+        public Surroundings(Venue venue, IEnumerable<Renderer> moving)
         {
             this.venue = venue;
             known = new HashSet<Renderer>(moving);
-            scene = SceneManager.CreateScene($"Surroundings {Time.frameCount}", new CreateSceneParameters(LocalPhysicsMode.Physics3D));
+            all = Object.FindObjectsByType<MeshRenderer>();
+            scene = SceneManager.CreateScene($"Surroundings {++count}", new CreateSceneParameters(LocalPhysicsMode.Physics3D));
             physics = scene.GetPhysicsScene();
         }
 
@@ -48,9 +59,9 @@ namespace Bumpolino.Presentation
         public void LookAt(Vector3 place)
         {
             var near = new Bounds(place, Vector3.one * (2f * Radius));
-            foreach (var shown in Object.FindObjectsByType<MeshRenderer>())
+            foreach (var shown in all)
             {
-                if (known.Contains(shown) || !shown.enabled || !shown.bounds.Intersects(near) || Mathf.Max(shown.bounds.size.x, shown.bounds.size.z) > LargestThing) continue;
+                if (!shown || known.Contains(shown) || !shown.enabled || !shown.bounds.Intersects(near) || Mathf.Max(shown.bounds.size.x, shown.bounds.size.z) > LargestThing) continue;
                 if (!shown.TryGetComponent<MeshFilter>(out var filter) || filter.sharedMesh is not { isReadable: true } mesh || mesh.vertexCount == 0) continue;
                 known.Add(shown);
                 if (!shown.GetComponentInParent<RoofLook>() && shown.sharedMaterials.All(material => !material || material.renderQueue >= FirstTransparentQueue)) continue;
@@ -79,9 +90,41 @@ namespace Bumpolino.Presentation
             if (FirstHit(from, way.normalized, way.magnitude, seesBehind: true) < way.magnitude) return true;
             var count = Physics.RaycastNonAlloc(from, way, Hits, way.magnitude, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
             for (var i = 0; i < count; i++)
-                if (!Hits[i].rigidbody && (Hits[i].collider is MeshCollider || Hits[i].collider.TryGetComponent<TrackSurface>(out _))) return true;
+                if (IsPartOfVenue(Hits[i])) return true;
             return false;
         }
+
+        /// <summary>How far something round gets before it touches anything but the ground.</summary>
+        /// <param name="way">How far it wants to get, and where to.</param>
+        /// <returns>m</returns>
+        public float FreeWay(Vector3 from, Vector3 way, float radius)
+        {
+            var metres = way.magnitude;
+            if (metres == 0f) return 0f;
+            way /= metres;
+            // A sphere has to have a size.
+            radius = Mathf.Max(radius, 0.01f);
+            if (physics.SphereCast(from, radius, way, out var hit, metres, Physics.AllLayers, QueryTriggerInteraction.Ignore)) metres = hit.distance;
+            // What is too large to be looked at, such as the walls of a tunnel and a Bridge.
+            var count = Physics.SphereCastNonAlloc(from, radius, way, Hits, metres, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+            for (var i = 0; i < count; i++)
+                if (IsPartOfVenue(Hits[i]) && Hits[i].normal.y < LevelGround) metres = Mathf.Min(metres, Hits[i].distance);
+            return metres;
+        }
+
+        /// <summary>How high the ground is there, also if the place is a little below it. What is above a ceiling doesn't count.</summary>
+        /// <returns>m. Null if there is none.</returns>
+        public float? GroundAt(Vector3 place)
+        {
+            var from = place + Vector3.up * (FreeWay(place, Vector3.up * HighestHill, 0f) - 0.05f);
+            var count = Physics.RaycastNonAlloc(from, Vector3.down, Hits, FarAway, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+            float? highest = null;
+            for (var i = 0; i < count; i++)
+                if (IsPartOfVenue(Hits[i]) && !(highest >= Hits[i].point.y)) highest = Hits[i].point.y;
+            return highest;
+        }
+
+        static bool IsPartOfVenue(RaycastHit hit) => !hit.rigidbody && (hit.collider is MeshCollider || hit.collider.TryGetComponent<TrackSurface>(out _));
 
         /// <returns>m. Infinite if there is nothing.</returns>
         float FirstHit(Vector3 from, Vector3 way, float metres, bool seesBehind)

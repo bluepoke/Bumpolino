@@ -80,6 +80,7 @@ namespace Bumpolino.Presentation
             ClearTrack();
             // Whoever still drives must not be noticed.
             if (Camera.main.TryGetComponent<CameraShake>(out var shake)) shake.enabled = false;
+            if (Camera.main.TryGetComponent<ChaseView>(out var chase)) chase.enabled = false;
             if (race is Race { Track: var track }) PlaceOnStraight(track);
             podium.SetActive(true);
             var standings = race.CupStandings;

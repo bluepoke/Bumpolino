@@ -70,11 +70,11 @@ namespace Bumpolino.Tests
         /// <summary>One in the Race that no Player on this PC drives.</summary>
         /// <param name="playerNumber">None for a Bot.</param>
         /// <param name="pc">On which this Player sits.</param>
-        public static Vehicle JoinFromElsewhere(Contest race, int? playerNumber = null, int pc = 0)
+        public static Vehicle JoinFromElsewhere(Contest race, int? playerNumber = null, int pc = 0, string name = "")
         {
             var vehicle = Object.Instantiate(AssetDatabase.LoadAssetAtPath<Vehicle>("Assets/Prefabs/Vehicle.prefab"));
             vehicle.GetComponent<PlayerControls>().enabled = false;
-            race.Enter(vehicle, playerNumber: playerNumber, pc: pc);
+            race.Enter(vehicle, playerNumber: playerNumber, pc: pc, name: name);
             return vehicle;
         }
 

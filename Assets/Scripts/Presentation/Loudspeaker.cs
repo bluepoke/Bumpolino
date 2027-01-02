@@ -24,6 +24,10 @@ namespace Bumpolino.Presentation
         // Shares of the screen beyond its edge.
         const float HalfAsLoud = 0.35f;
 
+        // m from the Vehicle that the Chase View follows, wherever that is.
+        const float LoudestUntil = 12f;
+        const float HalfAsLoudAfter = 22f;
+
         [SerializeField] SoundSet sounds;
         [SerializeField] LocalPlayers players;
 
@@ -125,12 +129,20 @@ namespace Bumpolino.Presentation
         /// <returns>How loud, from 0 to 1, and from where on the whole screen, from -1 on the left to 1 on the right.</returns>
         static (float heard, float side) HearIn(Camera view, Vector3 source)
         {
+            if (ChaseView.Followed is { } followed) return HearAround(view, followed.transform.position, source);
             var place = view.WorldToViewportPoint(source);
             // Behind the camera it would be mirrored.
             if (place.z <= 0f) return (0f, 0f);
             var beyond = Mathf.Max(Mathf.Abs(place.x - 0.5f), Mathf.Abs(place.y - 0.5f)) - 0.5f;
             var across = Mathf.Lerp(view.rect.xMin, view.rect.xMax, place.x);
             return (1f / (1f + Mathf.Pow(Mathf.Max(0f, beyond) / HalfAsLoud, 2f)), 2f * across - 1f);
+        }
+
+        /// <summary>The same in the Chase View, where whoever is close behind is heard too, and whoever is at the horizon hardly is.</summary>
+        static (float heard, float side) HearAround(Camera view, Vector3 middle, Vector3 source)
+        {
+            var beyond = Mathf.Max(0f, Vector3.Distance(middle, source) - LoudestUntil);
+            return (1f / (1f + Mathf.Pow(beyond / HalfAsLoudAfter, 2f)), Mathf.Clamp(view.transform.InverseTransformPoint(source).x / LoudestUntil, -1f, 1f));
         }
 
         /// <summary>One for a sound that goes on.</summary>

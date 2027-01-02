@@ -102,6 +102,10 @@ _Avoid_: Dual view, two-player mode
 The left or the right part of the **Split Screen**, which belongs to one **Player** and shows what concerns only them. The two can be swapped on the last page of the menu or in the **Lobby**.
 _Avoid_: Side, viewport, pane
 
+**Chase View**:
+The view of one **PC** that its only **Player** can choose instead of the **Shared Zoom** for a **Race** or a **Knockout**: the camera follows their **Vehicle** from behind and a little above and looks ahead to the horizon. Once they are out of a **Knockout**, the **Shared Zoom** takes over. Each **PC** chooses for itself, before the contest.
+_Avoid_: Third-person view, pursuit camera, behind view
+
 ### Racing
 
 **Race**:

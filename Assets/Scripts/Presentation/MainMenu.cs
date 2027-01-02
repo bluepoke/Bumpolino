@@ -112,6 +112,9 @@ namespace Bumpolino.Presentation
         /// <summary>Whether the Players here can choose to have a Half of the screen each.</summary>
         bool CanSplitScreen => page is Page.Start or Page.Lobby && choices.Players.Count == SplitScreen.Halves;
 
+        /// <summary>Whether the only Player here can choose to follow their Vehicle in the Chase View.</summary>
+        bool CanChase => page is Page.Start or Page.Lobby && choices.Players.Count == 1 && Settled.Contest is ContestKind.Race or ContestKind.Knockout;
+
         /// <summary>Why the contest can't be started with those who are here. Null if it can.</summary>
         StartProblem? StartProblem => ContestRules.ProblemWith(Settled.Contest, TeamsHere, Settled.Bots != null);
 
@@ -284,6 +287,7 @@ namespace Bumpolino.Presentation
                     () => Texts.Get($"team.{choices.Players[number].Team}"), _ => choices.Players[number].ChangeTeam()));
             }
             AddOption("view", () => CanSplitScreen, () => Texts.Get(options.HasSplitScreen ? "menu.split-screen" : "menu.shared-zoom"), _ => options.HasSplitScreen = !options.HasSplitScreen);
+            AddOption("view", () => CanChase, () => Texts.Get(options.HasChaseView ? "menu.chase-view" : "menu.shared-zoom"), _ => options.HasChaseView = !options.HasChaseView);
             AddOption("halves", () => CanSplitScreen && options.HasSplitScreen, TextForHalves, _ => options.AreHalvesSwapped = !options.AreHalvesSwapped);
             AddOption("music", () => ShowsPreferences, () => TextForVolume(options.MusicVolume), steps => options.MusicVolume += steps);
             AddOption("sounds", () => ShowsPreferences, () => TextForVolume(options.SoundVolume), ChangeSoundVolume);

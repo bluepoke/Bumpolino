@@ -53,7 +53,7 @@ namespace Bumpolino.Presentation
         const float WidestIntoGoal = 50f;
 
         readonly Camera view;
-        readonly HighlightSurroundings surroundings;
+        readonly Surroundings surroundings;
         readonly Arena arena;
         (Pose place, float near, float field)? before;
         Shot[] shots;
@@ -61,7 +61,7 @@ namespace Bumpolino.Presentation
         Vector3 eye;
         Vector3 drift;
 
-        public HighlightCamera(Camera view, HighlightSurroundings surroundings, Venue venue)
+        public HighlightCamera(Camera view, Surroundings surroundings, Venue venue)
         {
             (this.view, this.surroundings) = (view, surroundings);
             arena = venue as Arena;

@@ -35,6 +35,10 @@ namespace Bumpolino.Presentation
         // Of the displays of the Players at the upper edge, in pixels.
         const float HeightOfDisplays = 64f;
 
+        // m from the Vehicle that the Chase View follows. Names fade away between them, or there would be a crowd at the horizon.
+        const float FadesFrom = 55f;
+        const float FadesUntil = 75f;
+
         // How fast a name moves because something is in its way.
         const float Haste = 20f;
 
@@ -57,8 +61,9 @@ namespace Bumpolino.Presentation
                 if (name == "" && !balloon) continue;
                 if (!all.TryGetValue(vehicle, out var tag)) all.Add(vehicle, tag = AddTag(layer, vehicle, name));
                 var size = tag.Plate.layout.size;
+                tag.Opacity = balloon ? 1f : OpacityOf(vehicle);
                 var place = view.WorldToViewportPoint(balloon ? balloon.Top : vehicle.transform.position);
-                tag.Plate.visible = (vehicle.IsOut ? balloon && balloon.IsOpen : name != "") && place is { z: > 0f, x: > 0f and < 1f, y: > 0f and < 1f } && !float.IsNaN(size.x) && !float.IsNaN(screen.x);
+                tag.Plate.visible = tag.Opacity > 0f && (vehicle.IsOut ? balloon && balloon.IsOpen : name != "") && place is { z: > 0f, x: > 0f and < 1f, y: > 0f and < 1f } && !float.IsNaN(size.x) && !float.IsNaN(screen.x);
                 if (!tag.Plate.visible)
                 {
                     shown.Remove(tag);
@@ -76,8 +81,15 @@ namespace Bumpolino.Presentation
             {
                 tag.Plate.style.left = tag.Place.x;
                 tag.Plate.style.top = tag.Place.y = tag.Middle + tag.Distance;
-                tag.Plate.style.opacity = rings.Any(ring => ring.Key != tag.Vehicle && ring.Value.Overlaps(tag.Place)) ? FaintOpacity : 1f;
+                tag.Plate.style.opacity = rings.Any(ring => ring.Key != tag.Vehicle && ring.Value.Overlaps(tag.Place)) ? Mathf.Min(FaintOpacity, tag.Opacity) : tag.Opacity;
             }
+        }
+
+        /// <summary>In the Chase View the Player knows their own Vehicle, and its name would hide the road.</summary>
+        static float OpacityOf(Vehicle vehicle)
+        {
+            if (!(ChaseView.Followed is { } own)) return 1f;
+            return vehicle == own ? 0f : Mathf.InverseLerp(FadesUntil, FadesFrom, Vector3.Distance(vehicle.transform.position, own.transform.position));
         }
 
         static Tag AddTag(VisualElement layer, Vehicle vehicle, string name)
@@ -168,6 +180,9 @@ namespace Bumpolino.Presentation
             public VisualElement Plate;
             public Vehicle Vehicle;
             public Rect Place;
+
+            /// <summary>1 unless it is far away in the Chase View.</summary>
+            public float Opacity;
 
             /// <summary>Its height if there is no room above the Vehicle.</summary>
             public float PlaceBelow;

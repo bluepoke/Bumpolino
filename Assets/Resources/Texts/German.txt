@@ -58,6 +58,7 @@ menu.refuelling = Tanken
 menu.view = Ansicht
 menu.shared-zoom = Gemeinsamer Zoom
 menu.split-screen = Geteilter Bildschirm
+menu.chase-view = Verfolgerkamera
 menu.halves = Linke | rechte Hälfte
 menu.screen-shake = Bildschirmwackeln
 menu.rumble = Gamepad-Vibration

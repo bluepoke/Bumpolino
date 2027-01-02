@@ -18,7 +18,7 @@ A cute arcade racing game in a toy world. Up to eight Vehicles race on compact T
 - **Preferences** on a page of their own: music, sounds, language, resolution, Graphics Quality, screen shake, rumble and Highlights. They apply to one PC only. All but the language can be changed in the Lobby of a network game too.
 - **Graphics Quality** High, Medium or Low. On Low the game also runs smoothly on a PC without a graphics card of its own.
 - **Refuelling:** whoever runs out of fuel can only crawl to the Pit Lane. It can be switched off.
-- **Up to four Players on one PC,** with a shared picture, or a split screen for two.
+- **Up to four Players on one PC,** with a shared picture, or a split screen for two. Whoever plays alone on a PC can also follow their vehicle from behind.
 - **Up to eight Vehicles in a network game** of several PCs, on the LAN or over the internet.
 - **Bots** that fill the free places, in three strengths or mixed, with names such as Mildred and Archibald.
 - **Colours and symbols** that tell the Vehicles apart, also for people who can't distinguish all colours.

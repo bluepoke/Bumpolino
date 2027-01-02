@@ -80,8 +80,10 @@ namespace Bumpolino.Presentation
             if (!view.Camera) return;
             view.Claim(shown.gameObject);
             var camera = view.Camera.transform;
-            shown.SetPositionAndRotation(transform.position + Vector3.up * (BubbleHeight * vehicle.Size) + camera.up * BubbleAbove, camera.rotation);
-            shown.localScale = Vector3.one * size;
+            var place = transform.position + Vector3.up * (BubbleHeight * vehicle.Size);
+            var largest = Effects.SizeOfSign(view.Camera, place);
+            shown.SetPositionAndRotation(place + camera.up * (BubbleAbove * largest), camera.rotation);
+            shown.localScale = Vector3.one * (size * largest);
         }
     }
 }

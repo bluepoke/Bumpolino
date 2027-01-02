@@ -718,7 +718,7 @@ namespace Bumpolino.Tests
         {
             yield return Choose("Race");
             yield return JoinAlone();
-            Assert.That(TestScene.AllShown("caption"), Has.No.Member("View"));
+            Assert.That(TestScene.AllShown("caption"), Has.No.Member("Left | right half"));
 
             yield return Tap(keyboard.enterKey, keyboard.enterKey);
             Assert.That(ValueOf("View"), Is.EqualTo("< Shared Zoom >"), "as long as nobody has changed it");
@@ -741,6 +741,51 @@ namespace Bumpolino.Tests
             yield return Tap(keyboard.spaceKey, keyboard.enterKey, keyboard.spaceKey, keyboard.enterKey);
             Assert.That(ValueOf("View"), Is.EqualTo("< Split Screen >"), "remembered");
             Assert.That(ValueOf("Left | right half"), Is.EqualTo("< Player 2 | Player 1 >"), "remembered");
+        }
+
+        [UnityTest]
+        public IEnumerator A_Player_who_is_alone_on_this_PC_can_choose_the_Chase_View_for_a_Race_or_a_Knockout([Values("Race", "Knockout")] string contest)
+        {
+            yield return Choose(contest);
+            yield return JoinAlone();
+            Assert.That(ValueOf("View"), Is.EqualTo("< Shared Zoom >"), "as long as nobody has changed it");
+            yield return SetUp("View", "Chase View");
+            Assert.That(TestScene.AllShown("caption"), Has.No.Member("Left | right half"));
+            yield return Tap(keyboard.enterKey, keyboard.enterKey);
+            Assert.That(ValueOf("View"), Is.EqualTo("< Shared Zoom >"), "two Players choose something else");
+
+            RaceSetup.Current = null;
+            yield return SceneManager.LoadSceneAsync("Menu");
+            yield return null;
+            yield return Choose(contest);
+            yield return JoinAlone();
+            Assert.That(ValueOf("View"), Is.EqualTo("< Chase View >"), "remembered");
+            Assert.That(GameOptions.Load().HasSplitScreen, Is.False);
+        }
+
+        [UnityTest]
+        public IEnumerator Nobody_can_choose_the_Chase_View_where_there_is_no_road([Values("Derby", "Autoball")] string contest)
+        {
+            new GameOptions { HasChaseView = true }.Save();
+            yield return SceneManager.LoadSceneAsync("Menu");
+            yield return null;
+            yield return Choose(contest);
+            yield return JoinAlone();
+            Assert.That(TestScene.AllShown("caption"), Has.No.Member("View"));
+        }
+
+        [UnityTest]
+        public IEnumerator A_Player_who_is_the_only_guest_on_a_PC_chooses_the_view_without_the_others()
+        {
+            var game = PretendedGame.Begin();
+            game.Others = Everybody(1);
+            game.SetByHost = new GameOptions { Track = "RaceCircuit" };
+            game.IsIn = true;
+            yield return null;
+            yield return JoinAlone();
+            yield return SetUp("View", "Chase View");
+            Assert.That(GameOptions.Load().HasChaseView, Is.True);
+            Assert.That(game.SetByHost.HasChaseView, Is.False);
         }
 
         [UnityTest]
@@ -983,7 +1028,7 @@ namespace Bumpolino.Tests
             yield return Select("Let Bots in");
             yield return Tap(keyboard.spaceKey);
             Assert.That(TestScene.Shown("notice"), Is.Empty);
-            Assert.That(TestScene.AllShown("caption"), Is.EqualTo(new[] { "Start the Knockout" }));
+            Assert.That(TestScene.AllShown("caption"), Is.EqualTo(new[] { "View", "Start the Knockout" }));
             Assert.That(TestScene.Shown("summary-options"), Does.EndWith("Bots: Mixed"), "as the last time");
             yield return StartRace(keyboard.spaceKey);
         }
@@ -1532,7 +1577,7 @@ namespace Bumpolino.Tests
             (game.IsIn, game.IsHere, game.IsServed) = (true, true, isOnServer);
             yield return null;
             yield return Tap(confirm, confirm);
-            Assert.That(TestScene.AllShown("caption"), Is.EqualTo(new[] { "Start the Race", "Change the mode", "Change the options", "Preferences", "Help", isOnServer ? "Leave the game" : "Close the LAN game" }));
+            Assert.That(TestScene.AllShown("caption"), Is.EqualTo(new[] { "View", "Start the Race", "Change the mode", "Change the options", "Preferences", "Help", isOnServer ? "Leave the game" : "Close the LAN game" }));
             Assert.That(Selected, Is.EqualTo("Start the Race"));
             Assert.That(TestScene.Shown("summary-contest"), Is.EqualTo("Race"));
             Assert.That(TestScene.Shown("summary-options"), Does.Contain("Laps: 7"));
@@ -1677,7 +1722,7 @@ namespace Bumpolino.Tests
             yield return Tap(gamepads[0].buttonSouth, gamepads[0].buttonSouth);
             Assert.That(TestScene.Shown("summary-contest"), Is.EqualTo("Race"));
             Assert.That(TestScene.Shown("summary-options"), Is.EqualTo("Race circuit  ·  Sun  ·  Laps: 7  ·  Bots: None  ·  Refuelling: On"));
-            Assert.That(TestScene.AllShown("caption"), Is.EqualTo(new[] { "Preferences", "Help", "Leave the LAN game" }));
+            Assert.That(TestScene.AllShown("caption"), Is.EqualTo(new[] { "View", "Preferences", "Help", "Leave the LAN game" }));
             Assert.That(TestScene.Shown("notice"), Is.EqualTo("The Host starts the game"));
             Assert.That(Selected, Is.EqualTo("Leave the LAN game"));
             yield return Tap(gamepads[0].dpad.up, gamepads[0].dpad.up);

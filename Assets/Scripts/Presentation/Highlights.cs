@@ -34,7 +34,7 @@ namespace Bumpolino.Presentation
         HighlightWatcher watcher;
         HighlightRecorder recorder;
         HighlightStage stage;
-        HighlightSurroundings surroundings;
+        Surroundings surroundings;
         HighlightCamera view;
         HighlightSounds sounds;
         readonly Dictionary<Highlight, HighlightFrame[]> moments = new Dictionary<Highlight, HighlightFrame[]>();
@@ -148,7 +148,7 @@ namespace Bumpolino.Presentation
             recorder.Stop();
             SplitScreen.Interrupt(true);
             stage = new HighlightStage(recorder);
-            surroundings = new HighlightSurroundings(race.Venue, recorder.Renderers);
+            surroundings = new Surroundings(race.Venue, recorder.Renderers);
             foreach (var moment in chosen) surroundings.LookAt(new Vector3(moment.Place.x, moment.Place.y, moment.Place.z));
             view = new HighlightCamera(Camera.main, surroundings, race.Venue);
             if (recorder.Loudspeaker) sounds = new HighlightSounds(recorder.Loudspeaker);

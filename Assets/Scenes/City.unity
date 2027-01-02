@@ -16401,6 +16401,7 @@ GameObject:
   - component: {fileID: 1077388921}
   - component: {fileID: 1077388922}
   - component: {fileID: 1077388923}
+  - component: {fileID: 2037007831}
   - component: {fileID: 1077388924}
   m_Layer: 0
   m_Name: Main Camera
@@ -16565,6 +16566,21 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Bumpolino.Presentation::Bumpolino.Presentation.FinishView
   race: {fileID: 2037007816}
+--- !u!114 &2037007831
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1077388917}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 43046b279c13463b98e93c6aa6480a9b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Bumpolino.Presentation::Bumpolino.Presentation.ChaseView
+  race: {fileID: 2037007816}
+  players: {fileID: 2037007818}
+  sky: {fileID: 2100000, guid: 2b19a5fa5a8a4c9c9f36ef03733d685c, type: 2}
 --- !u!114 &1077388924
 MonoBehaviour:
   m_ObjectHideFlags: 0

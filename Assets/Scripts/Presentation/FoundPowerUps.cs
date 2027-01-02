@@ -18,6 +18,9 @@ namespace Bumpolino.Presentation
         // m above the middle of the Vehicle.
         const float Above = 2.6f;
 
+        // Of the Vehicle that the Chase View follows, or it would hide the road.
+        const float AboveInChase = 3.9f;
+
         // Pixels, as in its style.
         const float Size = 64f;
 
@@ -56,7 +59,7 @@ namespace Bumpolino.Presentation
         public static Rect PlaceOnScreen(Vehicle vehicle, Vector2 screen, Camera view) =>
             new Rect(OnScreen(screen, view, PlaceInView(vehicle, view)) - Vector2.one * (Size / 2f), Vector2.one * Size);
 
-        static Vector3 PlaceInView(Vehicle vehicle, Camera view) => view.WorldToViewportPoint(vehicle.transform.position + Vector3.up * (Above * vehicle.Size));
+        static Vector3 PlaceInView(Vehicle vehicle, Camera view) => view.WorldToViewportPoint(vehicle.transform.position + Vector3.up * ((vehicle == ChaseView.Followed ? AboveInChase : Above) * vehicle.Size));
 
         sealed class Found
         {

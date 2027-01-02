@@ -50,9 +50,10 @@ namespace Bumpolino.Presentation
         void LateUpdate()
         {
             if (!Application.isPlaying) return;
-            // The camera of the Highlights is beneath it itself.
-            var isAnyoneBeneath = !Highlights.AreShown && race.Standings.Any(IsBeneath);
-            Opacity = Highlights.AreShown ? 1f : Mathf.MoveTowards(Opacity, isAnyoneBeneath ? leastOpacity : 1f, (1f - leastOpacity) * Time.deltaTime / secondsToFade);
+            // The cameras of the Highlights and of the Chase View are beneath it themselves.
+            var isSeenFromBelow = Highlights.AreShown || ChaseView.IsShown;
+            var isAnyoneBeneath = !isSeenFromBelow && race.Standings.Any(IsBeneath);
+            Opacity = isSeenFromBelow ? 1f : Mathf.MoveTowards(Opacity, isAnyoneBeneath ? leastOpacity : 1f, (1f - leastOpacity) * Time.deltaTime / secondsToFade);
             properties ??= new MaterialPropertyBlock();
             properties.SetFloat(OpacityId, Opacity);
             cover.GetComponent<MeshRenderer>().SetPropertyBlock(properties);
