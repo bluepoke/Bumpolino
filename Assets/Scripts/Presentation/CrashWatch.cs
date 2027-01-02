@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace Bumpolino.Presentation
 {
-    /// <summary>Notices every Crash in which a Vehicle is involved, whichever Driver is ejected. To be asked in every frame.</summary>
+    /// <summary>Notices every Crash in which a Vehicle is involved, whichever Driver is ejected. To be asked once in every frame.</summary>
     sealed class CrashWatch
     {
         // The Host may tell only a moment after the collision that it was a Crash.
@@ -55,9 +55,10 @@ namespace Bumpolino.Presentation
             return hasCrashed;
         }
 
+        /// <summary>A mere touch is never a Crash, so whoever is ejected right after it has crashed into something else.</summary>
         void Remember(BumpCounter.Hit hit)
         {
-            if (hit.Other && hit.Other.TryGetComponent<Ejection>(out var other)) met.Add((other, Time.time));
+            if (hit.Speed >= BumpRules.WeakestBump && hit.Other && hit.Other.TryGetComponent<Ejection>(out var other)) met.Add((other, Time.time));
         }
 
         /// <summary>Not if the Driver was in the air already.</summary>

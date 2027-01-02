@@ -122,6 +122,11 @@ namespace Bumpolino.Simulation
             /// <summary>Whether it only came down on the ground, as after a flight.</summary>
             public bool IsOnGround => !Other && Vector3.Angle(Normal, Vector3.up) < SteepestGround;
 
+            /// <summary>Neither the ground nor anything that gives way, such as a Loose Obstacle or the Ball.</summary>
+            public bool IsHard => Other
+                ? Other.TryGetComponent<Vehicle>(out _) || Other.TryGetComponent<Obstacle>(out var obstacle) && obstacle is not LooseObstacle
+                : !IsOnGround;
+
             public Hit(Rigidbody other, Vector3 point, Vector3 normal, float speed) => (Other, Point, Normal, Speed) = (other, point, normal, speed);
         }
     }

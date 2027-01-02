@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using System.Linq;
 using Bumpolino.Controls;
 using Bumpolino.Rules;
@@ -69,6 +70,21 @@ namespace Bumpolino.Tests
             Assert.That(vehicles[0].IsDriverless, Is.False);
             Assert.That(gamepads[0].IsRumbling, Is.True);
             Assert.That(gamepads[1].Strengths, Is.Empty);
+        }
+
+        [UnityTest]
+        public IEnumerator The_Crash_of_somebody_who_was_only_touched_is_not_felt()
+        {
+            yield return StartRace();
+            var other = TestScene.JoinFromElsewhere(race);
+            var touches = new List<float>();
+            vehicles[0].GetComponent<BumpCounter>().HitSomething += hit => { if (hit.Other) touches.Add(hit.Speed); };
+            yield return Meet(vehicles[0], other, speed: 3f, gap: 0.5f);
+            Assert.That(touches, Is.Not.Empty.And.All.LessThan(BumpRules.WeakestBump));
+            Crash(other);
+            yield return Wait(0.2f);
+            Assert.That(other.IsDriverless, Is.True);
+            Assert.That(gamepads[0].Strengths, Is.Empty);
         }
 
         [UnityTest]
@@ -198,15 +214,15 @@ namespace Bumpolino.Tests
         static void Crash(Vehicle who) => Assert.That(who.GetComponent<Ejection>().TryBegin(new Impact(20f, 0f, othersShareOfWeight: 1f)), Is.True);
 
         /// <summary>Drives straight into something on the road.</summary>
-        IEnumerator Meet(Vehicle vehicle, Component other, float speed)
+        IEnumerator Meet(Vehicle vehicle, Component other, float speed, float gap = 2.2f)
         {
             var pose = race.Track.PoseAt(50f, 0f);
             var (forward, place) = (pose.rotation * Vector3.forward, pose.position + Vector3.up * TestScene.RideHeight);
-            TestScene.Place(other, place + forward * 6f, pose.rotation.eulerAngles.y);
+            TestScene.Place(other, place + forward * (3.8f + gap), pose.rotation.eulerAngles.y);
             TestScene.Place(vehicle, place, pose.rotation.eulerAngles.y);
             vehicle.GetComponent<Rigidbody>().linearVelocity = forward * speed;
             // Until they have only just met.
-            yield return Wait(2.2f / speed + 0.1f);
+            yield return Wait(gap / speed + 0.1f);
         }
 
         IEnumerator Wait(float seconds)

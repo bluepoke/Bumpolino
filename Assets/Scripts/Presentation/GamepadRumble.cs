@@ -25,7 +25,7 @@ namespace Bumpolino.Presentation
             isWanted = GameOptions.Load().HasRumble;
         }
 
-        /// <summary>Also when the Track goes away or the game is closed, because the motors would go on.</summary>
+        /// <summary>Also when the contest goes away or the game is closed, because the motors would go on.</summary>
         void OnDisable()
         {
             foreach (var one in hands.Values) one.Close();
@@ -90,13 +90,8 @@ namespace Bumpolino.Presentation
             // At once. Whether it was a Crash may only turn out later.
             void Feel(BumpCounter.Hit hit)
             {
-                if (IsHard(hit) && IsDriving) rumble.FeelHit(hit.Speed);
+                if (hit.IsHard && IsDriving) rumble.FeelHit(hit.Speed);
             }
-
-            /// <summary>Not the ground, nor anything that gives way, such as a Loose Obstacle or the Ball.</summary>
-            static bool IsHard(BumpCounter.Hit hit) => hit.Other
-                ? hit.Other.TryGetComponent<Vehicle>(out _) || hit.Other.TryGetComponent<Obstacle>(out var obstacle) && obstacle is not LooseObstacle
-                : !hit.IsOnGround;
         }
     }
 }

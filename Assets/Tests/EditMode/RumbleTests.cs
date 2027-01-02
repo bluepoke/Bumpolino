@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using Bumpolino.Controls;
+using Bumpolino.Rules;
 using NUnit.Framework;
 
 namespace Bumpolino.Tests
@@ -10,7 +11,7 @@ namespace Bumpolino.Tests
         const float FrameTime = 1f / 60f;
 
         // m/s
-        const float WeakCrash = 14f;
+        const float WeakCrash = EjectionRules.WeakestCrash;
         const float ViolentCrash = 32f;
 
         Motors motors;
@@ -42,7 +43,7 @@ namespace Bumpolino.Tests
         }
 
         [Test]
-        public void A_lighter_hit_is_weaker_and_shorter_than_any_Crash_and_a_touch_is_not_felt()
+        public void A_lighter_hit_is_weaker_and_shorter_than_any_Crash_and_a_light_Bump_is_not_felt()
         {
             rumble.FeelHit(Rumble.WeakestHit - 0.1f);
             Pass(0.1f);

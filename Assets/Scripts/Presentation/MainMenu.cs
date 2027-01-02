@@ -290,9 +290,9 @@ namespace Bumpolino.Presentation
             AddOption("language", () => ShowsPreferences && IsAlone, () => Texts.Get("language"), steps => Texts.Language = options.Language = Next(Texts.Languages, Texts.Language, steps));
             AddOption("resolution", () => ShowsPreferences, TextForResolution, ChangeResolution);
             AddOption("graphics", () => ShowsPreferences, () => Texts.Get($"graphics.{options.GraphicsQuality}"), ChangeGraphicsQuality);
-            AddOption("screen-shake", () => ShowsPreferences, () => Texts.Get(options.HasScreenShake ? "menu.on" : "menu.off"), _ => options.HasScreenShake = !options.HasScreenShake);
-            AddOption("rumble", () => ShowsPreferences, () => Texts.Get(options.HasRumble ? "menu.on" : "menu.off"), _ => options.HasRumble = !options.HasRumble);
-            AddOption("highlights", () => ShowsPreferences, () => Texts.Get(options.HasHighlights ? "menu.on" : "menu.off"), _ => options.HasHighlights = !options.HasHighlights);
+            AddSwitch("screen-shake", () => options.HasScreenShake, isOn => options.HasScreenShake = isOn);
+            AddSwitch("rumble", () => options.HasRumble, isOn => options.HasRumble = isOn);
+            AddSwitch("highlights", () => options.HasHighlights, isOn => options.HasHighlights = isOn);
             rows.Add(start = new MenuRow(list, () => Texts.Get($"contest.{Settled.Contest}.start"), null, () => page == Page.Start || page == Page.Lobby && !IsGuest, StartRace));
             rows.Add(new MenuRow(list, "change-mode", () => page == Page.Lobby && !IsGuest, () => page = Page.WaysToPlay));
             rows.Add(new MenuRow(list, "change-options", () => page == Page.Lobby && !IsGuest, OpenOptions));
@@ -318,6 +318,9 @@ namespace Bumpolino.Presentation
 
             void AddOption(string what, Func<bool> isOffered, Func<string> value, Action<int> change) =>
                 rows.Add(new MenuRow(list, () => Texts.Get($"menu.{what}"), isOffered, value, change));
+
+            void AddSwitch(string what, Func<bool> isOn, Action<bool> set) =>
+                AddOption(what, () => ShowsPreferences, () => Texts.Get(isOn() ? "menu.on" : "menu.off"), _ => set(!isOn()));
         }
 
         static string TextForVolume(int volume) => volume == 0 ? Texts.Get("menu.off") : volume.ToString();
