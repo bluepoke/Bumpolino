@@ -13,6 +13,9 @@ namespace Bumpolino.Tests
     /// <summary>Sun and shadows on the race circuit.</summary>
     public class LightTests
     {
+        [TearDown]
+        public void RestorePhysics() => TestScene.RestorePhysics();
+
         [UnityTest]
         public IEnumerator The_sun_is_low_and_casts_soft_shadows()
         {
