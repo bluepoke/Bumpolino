@@ -23,9 +23,6 @@ namespace Bumpolino.Presentation
         // m/s
         const float FastestSpeed = 34f;
 
-        // Of the hardest Crash that still looks different from others, in m/s.
-        const float HardestJolt = 32f;
-
         // m above the seat.
         const float LowestFlight = 2.2f;
         const float HighestFlight = 4f;
@@ -163,7 +160,7 @@ namespace Bumpolino.Presentation
             for (var i = 0; i < Corners.Length; i++) places[i] = seat + rotation * Corners[i].Place * size;
             foreach (var limb in Limbs) places[limb.End] = seat + rotation * (limb.Root + limb.Rest) * size;
             floor = (Ground.At(ownVehicle.position)?.point ?? place, Vector3.up);
-            violence = Mathf.InverseLerp(EjectionRules.WeakestCrash, HardestJolt, jolt);
+            violence = EjectionRules.ViolenceOf(jolt);
             Launch(place);
         }
 

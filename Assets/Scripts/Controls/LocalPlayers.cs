@@ -17,6 +17,7 @@ namespace Bumpolino.Controls
 
         readonly List<Vehicle> vehicles = new List<Vehicle>();
         readonly List<PlayerDevices> devices = new List<PlayerDevices>();
+        readonly Dictionary<Vehicle, DeviceShare> shares = new Dictionary<Vehicle, DeviceShare>();
 
         /// <summary>The one that they take part in.</summary>
         public Contest Contest => race;
@@ -34,7 +35,8 @@ namespace Bumpolino.Controls
         public void Join(PlayerChoice player, CupEntrant? entrant = null)
         {
             devices.Add(new PlayerDevices(actions, player.Share));
-            Join(devices[devices.Count - 1], player.Model, player.Marker, entrant, player.Name, player.Team);
+            var vehicle = Join(devices[devices.Count - 1], player.Model, player.Marker, entrant, player.Name, player.Team);
+            shares[vehicle] = player.Share;
         }
 
         /// <param name="model">The usual one if none is given.</param>
@@ -52,6 +54,14 @@ namespace Bumpolino.Controls
         }
 
         /// <summary>Shows a Player their Vehicle that the network game has let in and drives for them.</summary>
-        public void Follow(Vehicle vehicle) => vehicles.Add(vehicle);
+        /// <param name="share">What the Player drives with.</param>
+        public void Follow(Vehicle vehicle, DeviceShare share)
+        {
+            vehicles.Add(vehicle);
+            shares[vehicle] = share;
+        }
+
+        /// <summary>The one that its Player drives with. Null if they use a keyboard, or if nobody on this PC drives it.</summary>
+        public Gamepad GamepadOf(Vehicle vehicle) => shares.TryGetValue(vehicle, out var share) ? share.Device as Gamepad : null;
     }
 }

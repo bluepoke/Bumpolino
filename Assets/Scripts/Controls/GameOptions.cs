@@ -39,6 +39,7 @@ namespace Bumpolino.Controls
         [SerializeField] bool hasSplitScreen;
         [SerializeField] bool areHalvesSwapped;
         [SerializeField] bool hasScreenShake = true;
+        [SerializeField] bool hasRumble = true;
         [SerializeField] bool hasHighlights = true;
         [SerializeField] List<Remembered> choices = new List<Remembered>();
         [SerializeField] List<Remembered> named = new List<Remembered>();
@@ -120,6 +121,9 @@ namespace Bumpolino.Controls
 
         /// <summary>Whether the screen shakes at a Crash of a Player on this PC.</summary>
         public bool HasScreenShake { get => hasScreenShake; set => hasScreenShake = value; }
+
+        /// <summary>Whether gamepads rumble at a Crash or a hard hit of the Player who holds them.</summary>
+        public bool HasRumble { get => hasRumble; set => hasRumble = value; }
 
         /// <summary>Whether this PC shows the Highlights after a contest.</summary>
         public bool HasHighlights { get => hasHighlights; set => hasHighlights = value; }

@@ -51,7 +51,7 @@ The short code that whoever creates a game on the **Server** can choose, so that
 _Avoid_: Lobby ID, password
 
 **Preferences**:
-What a **PC** decides for itself whatever is played: music, sounds, language, resolution, **Graphics Quality**, screen shake and **Highlights**. They are not sent to the other **PCs**.
+What a **PC** decides for itself whatever is played: music, sounds, language, resolution, **Graphics Quality**, screen shake, rumble and **Highlights**. They are not sent to the other **PCs**.
 _Avoid_: Settings, options, configuration
 
 **Graphics Quality**:

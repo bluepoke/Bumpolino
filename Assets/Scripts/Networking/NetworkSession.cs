@@ -739,8 +739,8 @@ namespace Bumpolino.Networking
         {
             var next = FindObjectsByType<NetworkVehicle>().FirstOrDefault(vehicle => vehicle.didStart && vehicle.IsDrivenHere && vehicle.LocalPlayer == vehiclesFollowed);
             if (!next) return;
+            FindAnyObjectByType<LocalPlayers>().Follow(next.GetComponent<Vehicle>(), RaceSetup.Current.Players[vehiclesFollowed].Share);
             vehiclesFollowed++;
-            FindAnyObjectByType<LocalPlayers>().Follow(next.GetComponent<Vehicle>());
         }
 
         void ReleaseDevices()

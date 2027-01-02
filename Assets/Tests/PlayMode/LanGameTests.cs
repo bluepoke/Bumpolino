@@ -125,6 +125,7 @@ namespace Bumpolino.Tests
             Assert.That(Object.FindObjectsByType<Vehicle>().All(vehicle => vehicle.GetComponent<GhostObject>()), Is.True, "all of them are shared");
             Assert.That(Object.FindObjectsByType<Obstacle>().Where(obstacle => obstacle.NetworkVersion).All(obstacle => obstacle.GetComponent<GhostObject>()), Is.True, "and so is what they can push");
             Assert.That(players.Select(race.MarkerOf), Is.EqualTo(chosen));
+            Assert.That(players.Select(Object.FindAnyObjectByType<LocalPlayers>().GamepadOf), Is.EqualTo(gamepads), "each rumbles for its own Vehicle");
             Assert.That(race.Standings.Select(vehicle => vehicle.GetComponent<MarkerBearer>().Marker).Distinct().Count(), Is.EqualTo(8));
             Assert.That(race.Configuration.Laps, Is.EqualTo(2));
             Assert.That(race.Track.Weather, Is.EqualTo(Weather.Rain));

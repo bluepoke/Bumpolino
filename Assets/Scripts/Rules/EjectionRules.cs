@@ -20,6 +20,9 @@ namespace Bumpolino.Rules
         /// <summary>m/s. A concrete block is that hard at about half the top speed, another Vehicle only when both drive towards each other or it is much heavier.</summary>
         public const float WeakestCrash = 14f;
 
+        /// <summary>m/s. Of the hardest Crash that still looks and feels different from others.</summary>
+        const float HardestJolt = 32f;
+
         /// <summary>m/s</summary>
         const float RunningSpeed = 7f;
 
@@ -28,6 +31,10 @@ namespace Bumpolino.Rules
 
         /// <summary>What a Crash leads to.</summary>
         public static EjectionState Begin(Impact impact) => new EjectionState { Phase = EjectionPhase.Flying, Jolt = impact.Jolt };
+
+        /// <summary>How violent a Crash is to look at and to feel, from 0 for the weakest to 1.</summary>
+        /// <param name="jolt">m/s by which it changed the speed of the Vehicle.</param>
+        public static float ViolenceOf(float jolt) => Math.Clamp((jolt - WeakestCrash) / (HardestJolt - WeakestCrash), 0f, 1f);
 
         /// <summary>Lets the Driver sit in the Vehicle at once if they are out, as after a Reset.</summary>
         public static EjectionState CutShort(EjectionState state) =>

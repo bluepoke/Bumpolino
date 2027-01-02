@@ -291,6 +291,7 @@ namespace Bumpolino.Presentation
             AddOption("resolution", () => ShowsPreferences, TextForResolution, ChangeResolution);
             AddOption("graphics", () => ShowsPreferences, () => Texts.Get($"graphics.{options.GraphicsQuality}"), ChangeGraphicsQuality);
             AddOption("screen-shake", () => ShowsPreferences, () => Texts.Get(options.HasScreenShake ? "menu.on" : "menu.off"), _ => options.HasScreenShake = !options.HasScreenShake);
+            AddOption("rumble", () => ShowsPreferences, () => Texts.Get(options.HasRumble ? "menu.on" : "menu.off"), _ => options.HasRumble = !options.HasRumble);
             AddOption("highlights", () => ShowsPreferences, () => Texts.Get(options.HasHighlights ? "menu.on" : "menu.off"), _ => options.HasHighlights = !options.HasHighlights);
             rows.Add(start = new MenuRow(list, () => Texts.Get($"contest.{Settled.Contest}.start"), null, () => page == Page.Start || page == Page.Lobby && !IsGuest, StartRace));
             rows.Add(new MenuRow(list, "change-mode", () => page == Page.Lobby && !IsGuest, () => page = Page.WaysToPlay));

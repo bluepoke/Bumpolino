@@ -50,6 +50,7 @@ menu.shared-zoom = Gemeinsamer Zoom
 menu.split-screen = Geteilter Bildschirm
 menu.halves = Linke | rechte Hälfte
 menu.screen-shake = Bildschirmwackeln
+menu.rumble = Gamepad-Vibration
 menu.highlights = Highlights
 menu.music = Musik
 menu.sounds = Geräusche

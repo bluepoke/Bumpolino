@@ -54312,6 +54312,7 @@ GameObject:
   - component: {fileID: 2037007819}
   - component: {fileID: 2037007820}
   - component: {fileID: 2037007821}
+  - component: {fileID: 2037007830}
   m_Layer: 0
   m_Name: Race
   m_TagString: Untagged
@@ -54408,6 +54409,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6fdead0c998cc1f4d840e317486dd1ef, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Bumpolino.Controls::Bumpolino.Controls.RaceFromMenu
+--- !u!114 &2037007830
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2037007815}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0792ca4a1251464cab14cac2185c3ce3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Bumpolino.Presentation::Bumpolino.Presentation.GamepadRumble
 --- !u!1001 &2046609910
 PrefabInstance:
   m_ObjectHideFlags: 0
