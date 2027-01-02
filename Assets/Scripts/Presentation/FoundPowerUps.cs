@@ -59,7 +59,7 @@ namespace Bumpolino.Presentation
         public static Rect PlaceOnScreen(Vehicle vehicle, Vector2 screen, Camera view) =>
             new Rect(OnScreen(screen, view, PlaceInView(vehicle, view)) - Vector2.one * (Size / 2f), Vector2.one * Size);
 
-        static Vector3 PlaceInView(Vehicle vehicle, Camera view) => view.WorldToViewportPoint(vehicle.transform.position + Vector3.up * ((vehicle == ChaseView.Followed ? AboveInChase : Above) * vehicle.Size));
+        static Vector3 PlaceInView(Vehicle vehicle, Camera view) => view.WorldToViewportPoint(vehicle.transform.position + Vector3.up * ((vehicle == ChaseView.SeenFromBehind ? AboveInChase : Above) * vehicle.Size));
 
         sealed class Found
         {

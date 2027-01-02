@@ -29,7 +29,7 @@ namespace Bumpolino.Presentation
         /// <summary>Only those that were to be seen, by their numbers.</summary>
         public readonly List<Piece> Pieces = new List<Piece>(1024);
 
-        public readonly List<(HighlightSign sign, Vector3 place)> Signs = new List<(HighlightSign, Vector3)>();
+        public readonly List<(HighlightSign sign, Vector3 place, float size)> Signs = new List<(HighlightSign, Vector3, float)>();
         public readonly List<Line> Lines = new List<Line>();
         public readonly List<Shine> Lights = new List<Shine>();
         public readonly List<RecordedVehicle> Vehicles = new List<RecordedVehicle>();
@@ -62,11 +62,11 @@ namespace Bumpolino.Presentation
             Ball = null;
         }
 
-        /// <summary>Where a sign was. Null if it was not to be seen.</summary>
-        public Vector3? PlaceOf(HighlightSign sign)
+        /// <summary>Where a sign was, and how much smaller than usual in the Chase View. Null if it was not to be seen.</summary>
+        public (Vector3 place, float size)? PlaceOf(HighlightSign sign)
         {
-            foreach (var (other, place) in Signs)
-                if (other == sign) return place;
+            foreach (var (other, place, size) in Signs)
+                if (other == sign) return (place, size);
             return null;
         }
 

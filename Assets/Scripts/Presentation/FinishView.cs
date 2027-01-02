@@ -9,7 +9,7 @@ namespace Bumpolino.Presentation
     /// cross the finish line between the confetti. Then hands the picture back to the Shared Zoom or the Chase View.
     /// </summary>
     [RequireComponent(typeof(SharedZoom))]
-    // After the Shared Zoom, and before whatever is put on the screen beside a Vehicle.
+    // After the Shared Zoom and the Chase View, and before whatever is put on the screen beside a Vehicle.
     [DefaultExecutionOrder(50)]
     public sealed class FinishView : MonoBehaviour
     {
@@ -38,6 +38,9 @@ namespace Bumpolino.Presentation
         float secondsSinceFinish;
         float share;
 
+        // Degrees from the usual view to the one in front. Null before it begins.
+        float? turn;
+
         /// <summary>From the beginning of the swing until the usual picture is back.</summary>
         public bool IsShowing => share > 0f || winner;
 
@@ -49,7 +52,7 @@ namespace Bumpolino.Presentation
 
         void LateUpdate() => Follow(Time.deltaTime);
 
-        /// <summary>Moves on by one frame, after the Shared Zoom.</summary>
+        /// <summary>Moves on by one frame, after the Shared Zoom and the Chase View.</summary>
         public void Follow(float deltaTime)
         {
             if (!IsShowing && !(winner = FindWinner())) return;
@@ -64,7 +67,7 @@ namespace Bumpolino.Presentation
                 Swing(Mathf.SmoothStep(0f, 1f, share));
                 return;
             }
-            winner = null;
+            (winner, turn) = (null, null);
             secondsShown = secondsSinceFinish = 0f;
         }
 
@@ -92,7 +95,10 @@ namespace Bumpolino.Presentation
             var pivot = winner.transform.position;
             var (from, to) = (new Pose(transform.position, transform.rotation), PoseInFront());
             var (start, end) = (from.rotation.eulerAngles, to.rotation.eulerAngles);
-            var rotation = Quaternion.Euler(Mathf.LerpAngle(start.x, end.x, amount), Mathf.LerpAngle(start.y, end.y, amount), 0f);
+            // Always around the same side. From the Chase View it is half a turn, and the shorter way could change in the middle.
+            var shortest = Mathf.DeltaAngle(start.y, end.y);
+            turn = turn is { } last ? last + Mathf.DeltaAngle(last, shortest) : shortest;
+            var rotation = Quaternion.Euler(Mathf.LerpAngle(start.x, end.x, amount), start.y + turn.Value * amount, 0f);
             var place = Vector3.Lerp(SeenFrom(from, pivot), SeenFrom(to, pivot), amount);
             transform.SetPositionAndRotation(pivot - rotation * place, rotation);
             view.fieldOfView = Mathf.Lerp(view.fieldOfView, zoom.FieldOfView, amount);

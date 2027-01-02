@@ -110,16 +110,16 @@ namespace Bumpolino.Presentation
                     if ((after.GetColumn(3) - place.GetColumn(3)).magnitude <= farthest) place = Between(place, after, share);
                     else if (share >= 0.5f) place = after;
                 }
-                if (before.What.Sign is { } sign && from.PlaceOf(sign) is { } middle) place = Turned(sign, middle, from.View, view) * place;
+                if (before.What.Sign is { } sign && from.PlaceOf(sign) is var (middle, size)) place = Turned(sign, middle, size, from.View, view) * place;
                 Draw(before, place);
             }
         }
 
         /// <summary>Turns something flat from the camera of that time to the one of now.</summary>
-        static Matrix4x4 Turned(HighlightSign sign, Vector3 place, Quaternion before, Quaternion now)
+        static Matrix4x4 Turned(HighlightSign sign, Vector3 place, float size, Quaternion before, Quaternion now)
         {
-            var below = place - before * Vector3.up * sign.Above;
-            return Matrix4x4.TRS(below, now * Quaternion.Inverse(before), Vector3.one * SizeOfSigns) * Matrix4x4.Translate(-below);
+            var below = place - before * Vector3.up * (sign.Above * size);
+            return Matrix4x4.TRS(below, now * Quaternion.Inverse(before), Vector3.one * (SizeOfSigns / size)) * Matrix4x4.Translate(-below);
         }
 
         void Draw(HighlightFrame.Piece piece, Matrix4x4 place)

@@ -25,21 +25,28 @@ namespace Bumpolino.Presentation
         // m between the camera and whatever is around it.
         const float Room = 0.45f;
 
-        // m. What is touched already would be in every way.
+        // m that are left to a Roof or a Bridge. If the camera touched it, it would be in its way everywhere.
         const float Gap = 0.05f;
+
+        // m
         const float LeastAboveGround = 1.2f;
 
-        // m above the road that are looked at for a ceiling, and how often.
-        const float HighestCeiling = 9f;
+        // m above the road that are looked at for a Roof or a Bridge, and how often.
+        const float HighestRoof = 9f;
         const int MetresBetweenLooksUp = 2;
 
         // m. Some of it because the middle of a Vehicle is above the road.
-        const float RoomBelowCeiling = 1.5f;
+        const float RoomBelowRoof = 1.5f;
 
+        // Degrees from the lower to the upper edge of the picture.
         const float FieldOfView = 55f;
+
+        // m. The usual one is for a camera high above.
         const float NearPlane = 0.3f;
 
         const float SecondsToTurn = 0.26f;
+
+        // Degrees per second.
         const float FastestTurn = 170f;
 
         // Degrees per second. No Vehicle is steered around that fast.
@@ -69,8 +76,11 @@ namespace Bumpolino.Presentation
         // m along the road between the places whose surroundings it knows, which reach further.
         const int MetresToLookAgain = 20;
 
-        // To the Shared Zoom.
-        const float SecondsToHandOver = 1.2f;
+        // Degrees. Whoever is turned further in one frame, was turned round by a Reset.
+        const float FarthestTurn = 45f;
+
+        // To the Shared Zoom. No slower than the ejector seat flies up.
+        const float SecondsToHandOver = 0.6f;
 
         static readonly int DistanceId = Shader.PropertyToID("_Distance");
 
@@ -81,6 +91,7 @@ namespace Bumpolino.Presentation
         [SerializeField, Tooltip("Instead of the single colour behind everything")] Material sky;
 
         SharedZoom zoom;
+        FinishView finish;
         Camera view;
         Skybox skybox;
         Surroundings surroundings;
@@ -99,6 +110,9 @@ namespace Bumpolino.Presentation
         float secondsToCalmDown;
         int? nearest;
         float heading, headingVelocity;
+
+        // Degrees to where it looked before a Swap.
+        float turnBack;
         float goal;
         float height, heightVelocity;
         float tilt, tiltVelocity;
@@ -106,15 +120,19 @@ namespace Bumpolino.Presentation
         float above, aboveVelocity;
         float behind, behindVelocity;
 
-        /// <summary>Whether it has the picture on this PC, at least in part.</summary>
-        public static bool IsShown => current && current.share > 0f;
+        /// <summary>Whether it has the picture on this PC, at least in part. Not in the Highlights.</summary>
+        public static bool IsShown => current && current.share > 0f && !Highlights.HaveThePicture;
 
-        /// <summary>The Vehicle that it is right behind. Null if it doesn't have the picture, or not any more.</summary>
+        /// <summary>The Vehicle that it follows, also in the view of the finish. Null if it doesn't have the picture, or not any more.</summary>
         public static Vehicle Followed => IsShown && current.followed ? current.followed : null;
+
+        /// <summary>The Vehicle that is seen from right behind. Null in the view of the finish as well.</summary>
+        public static Vehicle SeenFromBehind => Followed is { } vehicle && !(current.finish && current.finish.IsShowing) ? vehicle : null;
 
         void Awake()
         {
             zoom = GetComponent<SharedZoom>();
+            finish = GetComponent<FinishView>();
             view = GetComponent<Camera>();
             usualNearPlane = view.nearClipPlane;
             // That of this PC, not that of the Leader in a network game.
@@ -135,7 +153,7 @@ namespace Bumpolino.Presentation
 
         /// <summary>The Vehicle of the only Player here. In a network game several of them arrive one after the other.</summary>
         Vehicle ToFollow =>
-            isWanted && players.Vehicles.Count == 1 && RaceSetup.Current is not { IsShared: true, Players: { Count: > 1 } } && !SharedZoom.IsGone(players.Vehicles[0]) ? players.Vehicles[0] : null;
+            isWanted && players.Vehicles.Count == 1 && RaceSetup.Current is not { IsShared: true, Players: { Count: > 1 } } && !players.Vehicles[0].IsOut ? players.Vehicles[0] : null;
 
         /// <summary>Moves on by one frame, after the Shared Zoom.</summary>
         public void Follow(float deltaTime)
@@ -160,7 +178,7 @@ namespace Bumpolino.Presentation
             transform.SetPositionAndRotation(Vector3.Lerp(transform.position, pose.position, amount), Quaternion.Slerp(transform.rotation, pose.rotation, amount));
             view.fieldOfView = Mathf.Lerp(zoom.FieldOfView, FieldOfView, amount);
             view.nearClipPlane = NearPlane;
-            ShowSky(!Highlights.AreShown);
+            ShowSky(!Highlights.HaveThePicture);
         }
 
         /// <summary>Everything is as the Shared Zoom needs it.</summary>
@@ -196,16 +214,26 @@ namespace Bumpolino.Presentation
         {
             var hasSwapped = glide.Step(deltaTime, out var place);
             if (hasSwapped) nearest = null;
-            else if (!glide.IsUnderway && Vector3.Distance(place, lastPlace) > FarthestStep) Begin(place);
+            else if (!glide.IsUnderway && (Vector3.Distance(place, lastPlace) > FarthestStep || IsTurnedRound(vehicle))) Begin(place);
             lastPlace = place;
 
-            TurnTo(vehicle, deltaTime);
+            if (glide.IsUnderway) TurnAfterSwap(vehicle, hasSwapped);
+            else TurnTo(vehicle, deltaTime);
             height = Mathf.SmoothDamp(height, place.y, ref heightVelocity, SecondsToRise, Mathf.Infinity, deltaTime);
             tilt = Mathf.SmoothDamp(tilt, TiltOfRoad(place), ref tiltVelocity, SecondsToTilt, Mathf.Infinity, deltaTime);
             size = Mathf.SmoothDamp(size, vehicle.Size, ref sizeVelocity, SecondsToGrow, Mathf.Infinity, deltaTime);
             above = Mathf.SmoothDamp(above, HeightBelowRoof(Above * size), ref aboveVelocity, SecondsToGrow, Mathf.Infinity, deltaTime);
             var eased = new Vector3(place.x, height, place.z);
             return LookFrom(eased, place + Vector3.up * (AboveMiddle * size), deltaTime);
+        }
+
+        /// <summary>Turns to where the other one drove, so that it is behind the Vehicle when it gets there.</summary>
+        void TurnAfterSwap(Vehicle vehicle, bool hasSwapped)
+        {
+            goal = lastFacing = FacingOf(vehicle) ?? lastFacing;
+            if (hasSwapped) turnBack = Mathf.DeltaAngle(goal, heading);
+            heading = goal + turnBack * glide.ShareLeft;
+            headingVelocity = secondsToCalmDown = 0f;
         }
 
         /// <summary>Turns with the Vehicle, a little later. Not while that spins or its Driver is gone.</summary>
@@ -218,6 +246,8 @@ namespace Bumpolino.Presentation
             if (secondsToCalmDown <= 0f) goal = facing;
             heading = Mathf.SmoothDampAngle(heading, goal, ref headingVelocity, SecondsToTurn, FastestTurn, deltaTime);
         }
+
+        bool IsTurnedRound(Vehicle vehicle) => FacingOf(vehicle) is { } facing && Mathf.Abs(Mathf.DeltaAngle(lastFacing, facing)) > FarthestTurn;
 
         /// <returns>Degrees. Null for one that stands on its nose.</returns>
         static float? FacingOf(Vehicle vehicle)
@@ -245,8 +275,8 @@ namespace Bumpolino.Presentation
             for (var metres = -Mathf.RoundToInt(Behind * size) - MetresBehind; metres <= MetresBehind; metres += MetresBetweenLooksUp)
             {
                 var point = (nearest.Value + metres + count) % count;
-                var room = Mathf.Min(track.RoomBeneathRoof(point) ?? HighestCeiling, surroundings.FreeWay(track.CentreLine[point] + Vector3.up, Vector3.up * HighestCeiling, 0f) + 1f);
-                if (room < HighestCeiling) wanted = Mathf.Min(wanted, room - RoomBelowCeiling);
+                var room = Mathf.Min(track.RoomBeneathRoof(point) ?? HighestRoof, surroundings.FreeWay(track.CentreLine[point] + Vector3.up, Vector3.up * HighestRoof, 0f) + 1f);
+                if (room < HighestRoof) wanted = Mathf.Min(wanted, room - RoomBelowRoof);
             }
             return wanted;
         }
@@ -261,9 +291,9 @@ namespace Bumpolino.Presentation
             var up = Vector3.up * Mathf.Max(0f, middle.y + above - driver.y);
             var top = driver + up.normalized * Mathf.Max(0f, surroundings.FreeWay(driver, up, Room) - Gap);
             var back = middle + turn * new Vector3(0f, above, -Behind * size) - top;
-            var free = surroundings.FreeWay(top, back, Room) / back.magnitude;
-            while (free > 0.1f && IsHidden(driver, top + back * free)) free -= 0.1f;
-            free *= Behind * size;
+            var shareOfWay = surroundings.FreeWay(top, back, Room) / back.magnitude;
+            while (shareOfWay > 0.1f && IsHidden(driver, top + back * shareOfWay)) shareOfWay -= 0.1f;
+            var free = shareOfWay * Behind * size;
             behind = free < behind ? free : Mathf.SmoothDamp(behind, free, ref behindVelocity, SecondsToGoBack, Mathf.Infinity, deltaTime);
             if (free <= behind) behindVelocity = 0f;
 

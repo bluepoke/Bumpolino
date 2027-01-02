@@ -154,7 +154,7 @@ namespace Bumpolino.Presentation
             }
             if (hasGone) pieces.RemoveAll(one => !one.piece.Renderer);
             foreach (var sign in signs)
-                if (sign.Transform && sign.Transform.gameObject.activeInHierarchy) frame.Signs.Add((sign, sign.Transform.position));
+                if (sign.Transform && sign.Transform.gameObject.activeInHierarchy) frame.Signs.Add((sign, sign.Transform.position, Effects.SizeOfSign(Camera.main, sign.Transform.position)));
             foreach (var line in lines)
                 if (line && line.enabled && line.gameObject.activeInHierarchy && !line.forceRenderingOff) frame.Lines.Add(LineNow(line));
             foreach (var light in lights)

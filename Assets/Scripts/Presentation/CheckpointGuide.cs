@@ -89,7 +89,7 @@ namespace Bumpolino.Presentation
         void PointTo(Checkpoint checkpoint, Vehicle vehicle)
         {
             var place = vehicle.transform.position;
-            var isChased = ChaseView.Followed == vehicle;
+            var isChased = ChaseView.SeenFromBehind == vehicle;
             var way = Vector3.ProjectOnPlane(checkpoint.Position - place, Vector3.up);
             var direction = way == Vector3.zero ? checkpoint.Forward : way.normalized;
             var swing = Mathf.Sin(Time.time * SwingsPerSecond * 2f * Mathf.PI) * ArrowSwing;

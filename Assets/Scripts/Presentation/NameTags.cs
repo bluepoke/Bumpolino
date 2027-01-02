@@ -88,7 +88,7 @@ namespace Bumpolino.Presentation
         /// <summary>In the Chase View the Player knows their own Vehicle, and its name would hide the road.</summary>
         static float OpacityOf(Vehicle vehicle)
         {
-            if (!(ChaseView.Followed is { } own)) return 1f;
+            if (!(ChaseView.SeenFromBehind is { } own)) return 1f;
             return vehicle == own ? 0f : Mathf.InverseLerp(FadesUntil, FadesFrom, Vector3.Distance(vehicle.transform.position, own.transform.position));
         }
 

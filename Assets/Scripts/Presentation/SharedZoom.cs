@@ -101,7 +101,7 @@ namespace Bumpolino.Presentation
         }
 
         /// <summary>Whether it is out of a Knockout, and its ejector seat has been seen for long enough.</summary>
-        internal static bool IsGone(Vehicle vehicle) => vehicle.SecondsOut > SecondsToWatchOut;
+        static bool IsGone(Vehicle vehicle) => vehicle.SecondsOut > SecondsToWatchOut;
 
         /// <summary>The Ball as well, unless it is a Half of the Split Screen.</summary>
         Ball FollowedBall => autoball && onlyOne == null ? autoball.Ball : null;

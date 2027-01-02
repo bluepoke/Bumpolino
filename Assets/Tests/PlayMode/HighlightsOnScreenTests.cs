@@ -149,6 +149,33 @@ namespace Bumpolino.Tests
         }
 
         [UnityTest]
+        public IEnumerator Whoever_has_seen_the_Race_through_the_Chase_View_hears_what_is_shown_and_not_what_is_around_them()
+        {
+            new GameOptions { HasChaseView = true }.Save();
+            yield return Load();
+            Assert.That(ChaseView.Followed, Is.SameAs(vehicle));
+            yield return Crash(vehicle);
+            yield return EndRace();
+            TestScene.PlaceOnRoad(race.Track, vehicle, 300f);
+            var other = race.Standings.First(one => one != vehicle);
+            var heard = 0f;
+            new GameObject("After everything").AddComponent<AfterEverything>().Happens += () =>
+            {
+                other.transform.position = Highlights.PlaceOf(vehicle).Place;
+                heard = Object.FindAnyObjectByType<Loudspeaker>().Hear(other, out _);
+            };
+            yield return Drive(1f);
+            Assert.That(AreShown, Is.True);
+            Assert.That(ChaseView.IsShown, Is.False);
+            Assert.That(heard, Is.GreaterThan(0.3f));
+
+            while (AreShown) yield return Drive(TestScene.DeltaTime);
+            yield return Drive(TestScene.DeltaTime);
+            Assert.That(ChaseView.Followed, Is.SameAs(vehicle));
+            Assert.That(Camera.main.clearFlags, Is.EqualTo(CameraClearFlags.Skybox));
+        }
+
+        [UnityTest]
         public IEnumerator Whatever_has_jumped_does_not_glide_across_the_picture()
         {
             yield return Load();

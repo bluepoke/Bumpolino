@@ -49,12 +49,20 @@ namespace Bumpolino.Presentation
             ring.widthMultiplier = width * Mathf.Min(1f, 2f * (1f - share));
         }
 
-        /// <summary>Turns something flat to the cameras, which all look down from the same side. Upright, it would look too short from up there.</summary>
+        /// <summary>Turns something flat to the cameras, which all look from the same side. Upright, it would look too short from high above.</summary>
         /// <param name="turned">How it is turned in the picture.</param>
         public static void FaceCamera(Transform sign, Vector3 place, Quaternion turned)
         {
             var camera = SplitScreen.Views[0].Camera;
             sign.SetPositionAndRotation(place, (camera ? camera.transform.rotation : Quaternion.identity) * turned);
+        }
+
+        /// <summary>The same for a sign above a Vehicle, which grows and shrinks.</summary>
+        /// <param name="size">From 0 to 1.</param>
+        public static void FaceCamera(Transform sign, Vector3 place, Quaternion turned, float size)
+        {
+            FaceCamera(sign, place, turned);
+            sign.localScale = Vector3.one * (size * SizeOfSign(SplitScreen.Views[0].Camera, place));
         }
 
         /// <summary>How large a sign above a Vehicle may be. From as close as in the Chase View it would hide the road.</summary>

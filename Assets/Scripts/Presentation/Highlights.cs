@@ -54,6 +54,9 @@ namespace Bumpolino.Presentation
         /// <summary>Whether they are on the screen.</summary>
         public static bool AreShown => current && current.isShowing;
 
+        /// <summary>Until the contest is faded in again.</summary>
+        internal static bool HaveThePicture => AreShown && current.view != null;
+
         /// <summary>Whether the results have to wait for them.</summary>
         public static bool AreAwaited => current && current.IsWanted && !current.isDone;
 

@@ -107,8 +107,7 @@ namespace Bumpolino.Presentation
         void ShowSign(float passed, float left)
         {
             var turned = Quaternion.Euler(0f, 0f, DegreesToTurn * (1f - Mathf.SmoothStep(0f, 1f, passed / SecondsToTurn)));
-            Effects.FaceCamera(sign, transform.position + Vector3.up * (HeightOfSign * vehicle.Size), turned);
-            sign.localScale = Vector3.one * (Mathf.SmoothStep(0f, 1f, Mathf.Min(passed, left) / SecondsToPop) * Effects.SizeOfSign(SplitScreen.Views[0].Camera, sign.position));
+            Effects.FaceCamera(sign, transform.position + Vector3.up * (HeightOfSign * vehicle.Size), turned, Mathf.SmoothStep(0f, 1f, Mathf.Min(passed, left) / SecondsToPop));
         }
     }
 }

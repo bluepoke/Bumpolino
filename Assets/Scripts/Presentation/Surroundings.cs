@@ -16,7 +16,7 @@ namespace Bumpolino.Presentation
         // m around a place.
         const float Radius = 32f;
 
-        // m. Whatever is larger is the ground, the Sea or the marks on the road.
+        // m. Whatever is larger is the ground with the Bridges, the Sea or the marks on the road.
         const float LargestThing = 150f;
 
         const int FirstTransparentQueue = 3000;
@@ -32,7 +32,7 @@ namespace Bumpolino.Presentation
         static readonly RaycastHit[] Hits = new RaycastHit[16];
 
         // No two scenes may have the same name.
-        static int count;
+        static int scenes;
 
         readonly Venue venue;
         readonly HashSet<Renderer> known;
@@ -40,13 +40,13 @@ namespace Bumpolino.Presentation
         readonly Scene scene;
         readonly PhysicsScene physics;
 
-        /// <param name="moving">Are not looked at, because they are somewhere else in a Highlight.</param>
+        /// <param name="moving">Are not looked at, because they are soon somewhere else, or have been in a Highlight.</param>
         public Surroundings(Venue venue, IEnumerable<Renderer> moving)
         {
             this.venue = venue;
             known = new HashSet<Renderer>(moving);
             all = Object.FindObjectsByType<MeshRenderer>();
-            scene = SceneManager.CreateScene($"Surroundings {++count}", new CreateSceneParameters(LocalPhysicsMode.Physics3D));
+            scene = SceneManager.CreateScene($"Surroundings {++scenes}", new CreateSceneParameters(LocalPhysicsMode.Physics3D));
             physics = scene.GetPhysicsScene();
         }
 
@@ -112,7 +112,7 @@ namespace Bumpolino.Presentation
             return metres;
         }
 
-        /// <summary>How high the ground is there, also if the place is a little below it. What is above a ceiling doesn't count.</summary>
+        /// <summary>How high the ground is there, also if the place is a little below it. What is above a Roof or a Bridge there doesn't count.</summary>
         /// <returns>m. Null if there is none.</returns>
         public float? GroundAt(Vector3 place)
         {

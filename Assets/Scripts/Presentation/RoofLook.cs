@@ -8,7 +8,7 @@ namespace Bumpolino.Presentation
 {
     /// <summary>
     /// Shows one Roof of a Track. What hides the road turns transparent while a Vehicle or its Driver is beneath it, also the
-    /// mountain above a tunnel with what stands on it. The walls that can be seen from the inside stay.
+    /// mountain above a tunnel with what stands on it. Not in the Chase View and in the Highlights, which look from below. The walls that can be seen from the inside stay.
     /// </summary>
     [RequireComponent(typeof(MeshFilter), typeof(MeshRenderer))]
     public sealed class RoofLook : TrackLook

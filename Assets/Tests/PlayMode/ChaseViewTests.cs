@@ -142,6 +142,52 @@ namespace Bumpolino.Tests
         }
 
         [UnityTest]
+        public IEnumerator Is_right_behind_it_at_once_after_a_Reset_on_the_spot_that_turns_it_round()
+        {
+            yield return Load();
+            var vehicle = TestScene.Join();
+            TestScene.PlaceOnRoad(track, vehicle, 20f);
+            vehicle.transform.Rotate(0f, 180f, 0f);
+            for (var i = 0; i < 90; i++) Follow();
+            AssertBehind(vehicle);
+            TestScene.PlaceOnRoad(track, vehicle, 21f);
+            Follow();
+            AssertBehind(vehicle);
+        }
+
+        [UnityTest]
+        public IEnumerator Is_behind_it_as_soon_as_it_gets_there_after_a_Swap_with_somebody_who_drives_the_other_way()
+        {
+            yield return Load();
+            var own = TestScene.Join();
+            var other = TestScene.JoinFromElsewhere(race);
+            TestScene.StartRace(race);
+            TestScene.PlaceOnRoad(track, own, 5f);
+            race.Step(TestScene.DeltaTime);
+            TestScene.PlaceOnRoad(track, other, 40f);
+            race.Step(TestScene.DeltaTime);
+            other.transform.Rotate(0f, 180f, 0f);
+            Follow();
+            own.GetComponent<PowerUps>().TryCollect(PowerUp.Swap);
+            var before = own.transform.forward;
+            var seconds = 0f;
+            var fastest = 0f;
+            for (var i = 0; seconds < 0.7f; i++)
+            {
+                TestScene.Simulate(TestScene.DeltaTime, (own, new VehicleInput { UsePowerUp = i == 30 }), (other, default));
+                race.Step(TestScene.DeltaTime);
+                var turn = view.transform.rotation;
+                Follow();
+                fastest = Mathf.Max(fastest, Quaternion.Angle(turn, view.transform.rotation));
+                if (own.GetComponent<PowerUps>().State.Swaps > 0) seconds += TestScene.DeltaTime;
+                Assert.That(i, Is.LessThan(300), "never changes places");
+            }
+            Assert.That(Vector3.Angle(before, own.transform.forward), Is.GreaterThan(120f));
+            AssertBehind(own);
+            Assert.That(fastest, Is.LessThan(20f), "never jumps");
+        }
+
+        [UnityTest]
         public IEnumerator Glides_to_the_other_place_after_a_Swap()
         {
             yield return Load();
@@ -210,12 +256,15 @@ namespace Bumpolino.Tests
             TestScene.DriveLap(race, others);
             Assert.That(own.IsOut, Is.True);
             Follow();
-            Assert.That(ChaseView.Followed, Is.SameAs(own), "the ejector seat is to be seen first");
+            var driver = own.GetComponent<EjectorSeat>();
             for (var i = 0; i < 60 * 5; i++)
             {
                 race.Step(TestScene.DeltaTime);
                 TestScene.Simulate(TestScene.DeltaTime, others.Append(own).Select(vehicle => (vehicle, default(VehicleInput))).ToArray());
                 Follow();
+                // Flies 12 m high in the first 1.1 s.
+                var seconds = own.SecondsOut.Value;
+                if (driver.IsFlying) Assert.That(IsSeen(own.transform.position + Vector3.up * (12f * (1f - Mathf.Pow(1f - Mathf.Clamp01(seconds / 1.1f), 2f)))), $"loses sight of the Driver after {seconds:F2} s");
             }
             AssertIsSharedZoom();
         }
@@ -263,6 +312,37 @@ namespace Bumpolino.Tests
             Assert.That(view.GetComponent<FinishView>().IsShowing, Is.True);
             Assert.That(view.fieldOfView, Is.EqualTo(usual).Within(3f));
             Assert.That(IsSeen(vehicle.transform.position));
+        }
+
+        [UnityTest]
+        public IEnumerator The_view_of_the_finish_never_turns_round_in_the_middle_of_its_way()
+        {
+            yield return Load();
+            race.Laps = 1;
+            var vehicle = TestScene.Join();
+            TestScene.JoinFromElsewhere(race);
+            TestScene.StartRace(race);
+            Follow();
+            TestScene.Drive(race, vehicle, -2, track.CentreLine.Count - 22);
+            TestScene.PlaceOnRoad(track, vehicle, track.CentreLine.Count - 22f);
+            var body = vehicle.GetComponent<Rigidbody>();
+            var (place, straight) = (vehicle.transform.position, Quaternion.LookRotation(track.Checkpoints[0].Forward));
+            body.linearVelocity = vehicle.transform.forward * 22f;
+            for (var i = 0; i < 60; i++) Follow();
+            var finish = view.GetComponent<FinishView>();
+            var (before, fastest) = (view.transform.rotation, 0f);
+            for (var i = 0; i < 40; i++)
+            {
+                // Steers a little to the left and to the right of the straight way.
+                vehicle.transform.SetPositionAndRotation(place, straight * Quaternion.Euler(0f, 15f * Mathf.Sin(i * 0.15f), 0f));
+                Physics.SyncTransforms();
+                Follow();
+                finish.Follow(TestScene.DeltaTime);
+                fastest = Mathf.Max(fastest, Quaternion.Angle(before, view.transform.rotation));
+                before = view.transform.rotation;
+            }
+            Assert.That(finish.IsShowing, Is.True);
+            Assert.That(fastest, Is.LessThan(25f));
         }
 
         [UnityTest]

@@ -29,6 +29,9 @@ namespace Bumpolino.Presentation
         /// <summary>Whether it is still on the way.</summary>
         public bool IsUnderway => secondsLeft > 0f;
 
+        /// <summary>1 where it was before, 0 once it is there.</summary>
+        public float ShareLeft => Mathf.SmoothStep(0f, 1f, secondsLeft / Seconds);
+
         /// <summary>Moves on by one frame.</summary>
         /// <returns>Whether the Vehicle has changed places since the last one.</returns>
         public bool Step(float deltaTime, out Vector3 place)
@@ -37,7 +40,7 @@ namespace Bumpolino.Presentation
             var hasSwapped = powerUps.State.Swaps != swaps;
             if (hasSwapped) (swaps, back, secondsLeft) = (powerUps.State.Swaps, followed - place, Seconds);
             else secondsLeft = Mathf.Max(0f, secondsLeft - deltaTime);
-            place = followed = place + back * Mathf.SmoothStep(0f, 1f, secondsLeft / Seconds);
+            place = followed = place + back * ShareLeft;
             return hasSwapped;
         }
     }

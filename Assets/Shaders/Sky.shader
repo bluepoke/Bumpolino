@@ -59,7 +59,7 @@ Shader "Bumpolino/Sky"
                 return output;
             }
 
-            float Random(float2 place)
+            float Hash(float2 place)
             {
                 place = frac(place * float2(123.34, 456.21));
                 place += dot(place, place + 45.32);
@@ -71,7 +71,7 @@ Shader "Bumpolino/Sky"
                 float2 cell = floor(place);
                 float2 within = frac(place);
                 within = within * within * (3 - 2 * within);
-                return lerp(lerp(Random(cell), Random(cell + float2(1, 0)), within.x), lerp(Random(cell + float2(0, 1)), Random(cell + 1), within.x), within.y);
+                return lerp(lerp(Hash(cell), Hash(cell + float2(1, 0)), within.x), lerp(Hash(cell + float2(0, 1)), Hash(cell + 1), within.x), within.y);
             }
 
             float Puffs(float2 place)
@@ -102,8 +102,8 @@ Shader "Bumpolino/Sky"
                 colour = lerp(colour, cloudColour, cloud * 0.85 * smoothstep(0.05, 0.3, direction.y));
 
                 float2 cell = floor(direction.xz / (1 + abs(direction.y)) * 260);
-                half star = step(1 - _Stars, Random(cell + 3.1)) * smoothstep(0.08, 0.35, direction.y) * (1 - cloud);
-                colour += star * _Night * (0.25 + 0.5 * Random(cell));
+                half star = step(1 - _Stars, Hash(cell + 3.1)) * smoothstep(0.08, 0.35, direction.y) * (1 - cloud);
+                colour += star * _Night * (0.25 + 0.5 * Hash(cell));
 
                 float around = atan2(direction.x, direction.z);
                 float degrees = asin(direction.y) * 57.2958;

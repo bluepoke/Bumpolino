@@ -87,8 +87,7 @@ namespace Bumpolino.Presentation
             mark.gameObject.SetActive(secondsLeftOfMark > 0f);
             if (secondsLeftOfMark == 0f) return;
             var size = Mathf.Clamp01(Mathf.Min(SecondsOfMark - secondsLeftOfMark, secondsLeftOfMark) / SecondsToPop);
-            Effects.FaceCamera(mark, transform.position + Vector3.up * (HeightOfMark * vehicle.Size), Quaternion.identity);
-            mark.localScale = Vector3.one * (Mathf.SmoothStep(0f, 1f, size) * Effects.SizeOfSign(SplitScreen.Views[0].Camera, mark.position));
+            Effects.FaceCamera(mark, transform.position + Vector3.up * (HeightOfMark * vehicle.Size), Quaternion.identity, Mathf.SmoothStep(0f, 1f, size));
         }
     }
 }
