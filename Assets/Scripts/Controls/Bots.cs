@@ -47,9 +47,9 @@ namespace Bumpolino.Controls
         {
             // The front of the grid does not always look the same.
             if (!nextModel) nextModel = models.All[Random.Range(0, models.All.Count)];
-            levels ??= new BotLevels(choice, Grid?.Cup.Lot);
+            levels ??= new BotLevels(choice, Grid?.Lot);
             // All Players are there by now.
-            names ??= BotNames.Draw(Grid?.Cup, Texts.BotNames, race.Standings.Select(race.NameOf));
+            names ??= CupGrid.NameBots(Grid, race);
             var vehicle = Instantiate(vehiclePrefab);
             vehicle.Model = Grid?.ModelOfBot(vehicles.Count, models) ?? nextModel;
             nextModel = models.After(nextModel, 1);

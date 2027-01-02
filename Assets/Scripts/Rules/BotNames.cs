@@ -19,10 +19,6 @@ namespace Bumpolino.Rules
             drawn = known.OrderBy(name => taken.Any(player => PlayerName.AreSame(player, name))).ThenBy(_ => random.Next()).ToArray();
         }
 
-        /// <summary>New ones for a single contest, or those that the Bots have all through a Cup.</summary>
-        /// <param name="cup">The one that the contest belongs to, or null.</param>
-        public static BotNames Draw(Cup cup, IEnumerable<string> known, IEnumerable<string> players) => cup?.NameBots(known, players) ?? new BotNames(known, null, players);
-
         /// <param name="number">Counts from 0 through the Bots.</param>
         public string Of(int number) => drawn[number];
     }

@@ -76,7 +76,7 @@ The tests are in **Window → General → Test Runner**. Those of the service fo
 | --- | --- |
 | `Assets/Scripts/Rules` | Laps, points and other rules, without Unity |
 | `Assets/Scripts/Simulation` | Driving, collisions and everything that happens on a Track or in an Arena |
-| `Assets/Scripts/Controls` | Devices, Players, Bots and the options of a game |
+| `Assets/Scripts/Controls` | Devices, Players, Bots, the options of a game and everything it says |
 | `Assets/Scripts/Presentation` | Cameras, effects, sounds, displays and menus |
 | `Assets/Scripts/Networking` | Games on the LAN and over the internet |
 | `Assets/Tests` | Edit Mode and Play Mode tests |

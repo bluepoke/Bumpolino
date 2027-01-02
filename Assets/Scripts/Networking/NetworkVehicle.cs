@@ -59,7 +59,7 @@ namespace Bumpolino.Networking
         // Counted from 1, or 0 for a Bot.
         GhostField<int> playerNumber;
 
-        // That of its Player, empty if they have none, or that of a Bot in the language of the Host.
+        // That of its Player, empty if they have none, or that of a Bot, in the language of whoever decides.
         GhostField<FixedString32Bytes> givenName;
         GhostField<int> model;
 

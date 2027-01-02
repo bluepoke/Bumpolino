@@ -51,7 +51,7 @@ namespace Bumpolino.Networking
         {
             // The front of the grid does not always look the same.
             var model = models.All[Random.Range(0, models.All.Count)];
-            var names = BotNames.Draw(grid?.Cup, Texts.BotNames, race.Standings.Select(race.NameOf));
+            var names = CupGrid.NameBots(grid, race);
             for (var number = 0; race.HasRoom; number++)
             {
                 var vehicle = Add(grid?.ModelOfBot(number, models) ?? model, null, null, grid?.Bots[number], names.Of(number));

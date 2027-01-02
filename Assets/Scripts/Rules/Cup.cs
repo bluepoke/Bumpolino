@@ -66,7 +66,7 @@ namespace Bumpolino.Rules
             return racers.Select((racer, i) => new CupEntrant(racer, places.IndexOf(i), PointsOf(racer), counts.TryGetValue(racer, out var counted) ? counted : default)).ToArray();
         }
 
-        /// <summary>What the Bots are called in every Race. Drawn only the first time, so later it does not matter what is given.</summary>
+        /// <summary>What the Bots are called in every Race or Derby. Drawn only the first time, so later it does not matter what is given.</summary>
         /// <param name="known">All names that there are.</param>
         /// <param name="players">The Player Names of those who take part.</param>
         public BotNames NameBots(IEnumerable<string> known, IEnumerable<string> players) => botNames ??= new BotNames(known, Lot, players);

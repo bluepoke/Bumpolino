@@ -8,7 +8,10 @@ namespace Bumpolino.Controls
     /// <summary>Where the Players and the Bots start in a Race of a Cup, and which Vehicle Models the Bots keep all the time.</summary>
     public sealed class CupGrid
     {
-        public readonly Cup Cup;
+        readonly Cup cup;
+
+        /// <summary>That of the Cup, which decides everything that the Bots keep.</summary>
+        public int Lot => cup.Lot;
 
         public readonly IReadOnlyList<CupEntrant> Players;
         public readonly IReadOnlyList<CupEntrant> Bots;
@@ -17,7 +20,7 @@ namespace Bumpolino.Controls
         /// <param name="hasBots">Whether Bots fill the free places.</param>
         public CupGrid(Cup cup, IEnumerable<string> players, bool hasBots)
         {
-            Cup = cup;
+            this.cup = cup;
             var racers = players.ToArray();
             var bots = hasBots ? Enumerable.Range(0, Race.StartPlaces - racers.Length).Select(number => $"Bot {number}") : new string[0];
             var all = cup.LineUp(racers.Concat(bots).ToArray());
@@ -29,7 +32,15 @@ namespace Bumpolino.Controls
         /// <returns>The same in every Race, whoever else takes part.</returns>
         public static string RacerAt(string pc, int number) => $"Player {number} {pc}";
 
+        /// <summary>What the Bots are called. To be asked when all Players have entered the contest.</summary>
+        /// <param name="grid">Null outside a Cup. Otherwise they keep their names all through it.</param>
+        public static BotNames NameBots(CupGrid grid, Contest contest)
+        {
+            var players = contest.Standings.Select(contest.NameOf);
+            return grid?.cup.NameBots(Texts.BotNames, players) ?? new BotNames(Texts.BotNames, null, players);
+        }
+
         /// <param name="number">Counts from 0 through the Bots.</param>
-        public VehicleModel ModelOfBot(int number, VehicleModels models) => models.All[(Cup.Lot % models.All.Count + number) % models.All.Count];
+        public VehicleModel ModelOfBot(int number, VehicleModels models) => models.All[(Lot % models.All.Count + number) % models.All.Count];
     }
 }
